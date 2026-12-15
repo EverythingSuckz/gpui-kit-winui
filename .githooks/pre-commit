@@ -1,0 +1,11 @@
+#!/bin/sh
+# keeps the README's controls list and docs/progress.svg in step with the gallery.
+# enable once per clone: git config core.hooksPath .githooks
+git diff --cached --name-only | grep -qE '^crates/(gallery/src|xtask)/' || exit 0
+
+case "$(uname -s)" in
+  MINGW*|MSYS*|CYGWIN*) powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/cargo.ps1 run -q -p xtask -- progress ;;
+  *) cargo run -q -p xtask -- progress ;;
+esac || { echo "pre-commit: xtask progress failed" >&2; exit 1; }
+
+git add README.md docs/progress.svg

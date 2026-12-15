@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/logo.svg" width="96" alt="gpui-kit-winui logo">
+  <img src="https://raw.githubusercontent.com/EverythingSuckz/gpui-kit-winui/main/docs/logo.svg" width="96" alt="gpui-kit-winui logo">
 </p>
 
 <h1 align="center">gpui-kit-winui</h1>
@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshot.png" alt="The gallery, showing the ColorPicker page">
+  <img src="https://raw.githubusercontent.com/EverythingSuckz/gpui-kit-winui/main/docs/screenshot.png" alt="The gallery, showing the ColorPicker page">
 </p>
 
 > [!WARNING]
@@ -25,7 +25,7 @@ Every colour, size, radius and visual state comes from WinUI's own XAML, generat
 ## Controls
 
 <p align="center">
-  <img src="docs/progress.svg" alt="Port progress, one block per WinUI Gallery control">
+  <img src="https://raw.githubusercontent.com/EverythingSuckz/gpui-kit-winui/main/docs/progress.svg" alt="Port progress, one block per WinUI Gallery control">
 </p>
 
 <!-- controls -->

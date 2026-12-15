@@ -1,0 +1,22 @@
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  progress:
+    name: progress is up to date
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo run -q -p xtask -- progress
+      - name: Fail if README.md or docs/progress.svg changed
+        run: |
+          git diff --exit-code -- README.md docs/progress.svg || {
+            echo "::error::progress is stale: run 'cargo run -p xtask -- progress' (or enable the hook: git config core.hooksPath .githooks) and commit"
+            exit 1
+          }

@@ -29,6 +29,12 @@ powershell -NoProfile -File scripts/cargo.ps1 run -p xtask -- generate
 - Comments: lowercase `//`, only when the reason isn't obvious from the code. Public items get a short `///`.
 - A new gallery page goes in `crates/gallery/src` and ports the matching WinUI Gallery page's samples, options panel included.
 
+## Hooks and releases
+
+- Run `git config core.hooksPath .githooks` once per clone. The pre-commit hook regenerates the README's controls list and `docs/progress.svg` (`cargo run -p xtask -- progress`) when a commit touches `crates/gallery/src` or `crates/xtask`; CI fails if they are stale.
+- Commit messages follow Conventional Commits (`feat:`, `fix:`, `docs:` ...); release notes are built from them.
+- To release: `scripts/release.ps1 0.2.0` bumps the version, then commit, tag `v0.2.0` and push the tag. `.github/workflows/release.yml` checks the tag matches the version, publishes to crates.io (trusted publishing, skipped if that version is already published) and creates the GitHub Release. No workflow commits to the repository.
+
 ## Using it in a GPUI app
 
 ```toml

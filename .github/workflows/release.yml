@@ -1,0 +1,62 @@
+name: release
+
+# push a tag like v0.2.0 (after bumping the version with scripts/release.ps1);
+# nothing here commits, so the only commit authors stay the people who push
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write # the GitHub Release
+  id-token: write # crates.io trusted publishing
+
+jobs:
+  release:
+    # windows: cargo publish builds the crate, and gpui needs system libraries on linux
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Tag matches the crate version
+        id: version
+        run: |
+          version=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name == "gpui-kit-winui") | .version')
+          [ "v$version" = "$GITHUB_REF_NAME" ] || { echo "::error::tag $GITHUB_REF_NAME but Cargo.toml says $version"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          code=$(curl -s -o /dev/null -w '%{http_code}' -A 'gpui-kit-winui release workflow' "https://crates.io/api/v1/crates/gpui-kit-winui/$version")
+          echo "published=$([ "$code" = 200 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+      - uses: rust-lang/crates-io-auth-action@v1
+        if: steps.version.outputs.published == 'false'
+        id: auth
+      - name: Publish to crates.io
+        if: steps.version.outputs.published == 'false'
+        run: cargo publish -p gpui-kit-winui
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+
+      - name: Release notes from conventional commits
+        run: |
+          prev=$(git describe --tags --abbrev=0 "$GITHUB_REF_NAME^" 2>/dev/null || true)
+          range=${prev:+$prev..}$GITHUB_REF_NAME
+          log() { git log --no-merges --format='%s (%h)' "$range" | grep -E "^$1(\(.*\))?!?: " | sed -E 's/^[a-z]+(\([^)]*\))?!?: /- /'; }
+          {
+            for pair in "feat:Features" "fix:Fixes" "perf:Performance" "refactor:Refactoring" "docs:Documentation"; do
+              lines=$(log "${pair%%:*}")
+              [ -n "$lines" ] && printf '## %s\n\n%s\n\n' "${pair#*:}" "$lines"
+            done
+            [ -n "$prev" ] && echo "**Full changelog**: https://github.com/$GITHUB_REPOSITORY/compare/$prev...$GITHUB_REF_NAME"
+          } > notes.md
+          cat notes.md
+
+      - name: GitHub Release
+        run: gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag
+        env:
+          GH_TOKEN: ${{ github.token }}
