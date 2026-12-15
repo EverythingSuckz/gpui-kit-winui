@@ -40,7 +40,7 @@ powershell -NoProfile -File scripts/cargo.ps1 run -p xtask -- generate
 ```toml
 [dependencies]
 gpui-kit = "1"
-gpui-kit-winui = { git = "https://github.com/EverythingSuckz/gpui-kit-winui" }
+gpui-kit-winui = "0.1"
 ```
 
 ```rust

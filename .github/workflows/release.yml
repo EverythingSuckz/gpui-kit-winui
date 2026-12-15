@@ -46,13 +46,13 @@ jobs:
         run: |
           prev=$(git describe --tags --abbrev=0 "$GITHUB_REF_NAME^" 2>/dev/null || true)
           range=${prev:+$prev..}$GITHUB_REF_NAME
-          log() { git log --no-merges --format='%s (%h)' "$range" | grep -E "^$1(\(.*\))?!?: " | sed -E 's/^[a-z]+(\([^)]*\))?!?: /- /'; }
+          log() { git log --no-merges --format='%s (%h)' "$range" | { grep -E "^$1(\(.*\))?!?: " || true; } | sed -E 's/^[a-z]+(\([^)]*\))?!?: /- /'; }
           {
             for pair in "feat:Features" "fix:Fixes" "perf:Performance" "refactor:Refactoring" "docs:Documentation"; do
               lines=$(log "${pair%%:*}")
-              [ -n "$lines" ] && printf '## %s\n\n%s\n\n' "${pair#*:}" "$lines"
+              if [ -n "$lines" ]; then printf '## %s\n\n%s\n\n' "${pair#*:}" "$lines"; fi
             done
-            [ -n "$prev" ] && echo "**Full changelog**: https://github.com/$GITHUB_REPOSITORY/compare/$prev...$GITHUB_REF_NAME"
+            if [ -n "$prev" ]; then echo "**Full changelog**: https://github.com/$GITHUB_REPOSITORY/compare/$prev...$GITHUB_REF_NAME"; fi
           } > notes.md
           cat notes.md
 
