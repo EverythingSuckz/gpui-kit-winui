@@ -1,0 +1,11 @@
+[package]
+name = "gpui-kit-winui-gallery"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+gpui-kit-winui.workspace = true
+gpui-kit = { workspace = true, features = ["gpui-pre"] }
+time = { version = "0.3", features = ["local-offset"] }

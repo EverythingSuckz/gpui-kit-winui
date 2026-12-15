@@ -1,0 +1,287 @@
+<p align="center">
+  <img src="docs/logo.svg" width="96" alt="gpui-kit-winui logo">
+</p>
+
+<h1 align="center">gpui-kit-winui</h1>
+
+<p align="center">
+  WinUI 3 controls for <a href="https://github.com/longbridge/gpui-kit">GPUI Kit</a>, true to the pixel.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/version-0.1.0-0F6CBD" alt="version 0.1.0">
+  <img src="https://img.shields.io/badge/license-MIT%20%2F%20Apache--2.0-blue" alt="license">
+</p>
+
+<p align="center">
+  <img src="docs/screenshot.png" alt="The gallery, showing the ColorPicker page">
+</p>
+
+> [!WARNING]
+> gpui-kit-winui is at 0.1.0 and hasn't reached 1.0 yet. Expect missing controls and breaking API changes between releases.
+
+Every colour, size, radius and visual state comes from WinUI's own XAML, generated rather than eyeballed. Behaviour (input, focus, keyboard, accessibility) comes from `gpui-base`; animations follow WinUI's timings and curves. The bundled gallery mirrors WinUI 3 Gallery page by page, so the two can be compared side by side.
+
+## Controls
+
+<p align="center">
+  <img src="docs/progress.svg" alt="Port progress, one block per WinUI Gallery control">
+</p>
+
+<!-- controls -->
+<details><summary><b>All controls</b></summary>
+
+Generated from the gallery with `cargo run -p xtask -- progress`. "Not supported" controls need something gpui doesn't have, like a web engine or media playback.
+
+<details><summary><b>Basic input</b> &nbsp;14 / 14</summary>
+
+| Control | Status |
+|---|---|
+| Button | ✅ Done |
+| DropDownButton | ✅ Done |
+| HyperlinkButton | ✅ Done |
+| RepeatButton | ✅ Done |
+| ToggleButton | ✅ Done |
+| SplitButton | ✅ Done |
+| ToggleSplitButton | ✅ Done |
+| CheckBox | ✅ Done |
+| ColorPicker | ✅ Done |
+| ComboBox | ✅ Done |
+| RadioButton | ✅ Done |
+| RatingControl | ✅ Done |
+| Slider | ✅ Done |
+| ToggleSwitch | ✅ Done |
+
+</details>
+<details><summary><b>Collections</b> &nbsp;7 / 8</summary>
+
+| Control | Status |
+|---|---|
+| FlipView | ✅ Done |
+| GridView | ✅ Done |
+| ItemsRepeater | ✅ Done |
+| ItemsView | ✅ Done |
+| ListView | ✅ Done |
+| PullToRefresh | ✅ Done |
+| TableView | TODO |
+| TreeView | ✅ Done |
+
+</details>
+<details><summary><b>Date & time</b> &nbsp;0 / 4</summary>
+
+| Control | Status |
+|---|---|
+| CalendarDatePicker | TODO |
+| CalendarView | TODO |
+| DatePicker | TODO |
+| TimePicker | TODO |
+
+</details>
+<details><summary><b>Dialogs & flyouts</b> &nbsp;1 / 4</summary>
+
+| Control | Status |
+|---|---|
+| ContentDialog | TODO |
+| Flyout | ✅ Done |
+| Popup | TODO |
+| TeachingTip | TODO |
+
+</details>
+<details><summary><b>Layout</b> &nbsp;1 / 11</summary>
+
+| Control | Status |
+|---|---|
+| Border | TODO |
+| Canvas | TODO |
+| Expander | ✅ Done |
+| Grid | TODO |
+| LayoutPanel | TODO |
+| RelativePanel | TODO |
+| SplitView | TODO |
+| StackPanel | TODO |
+| VariableSizedWrapGrid | TODO |
+| WrapPanel | TODO |
+| Viewbox | TODO |
+
+</details>
+<details><summary><b>Media</b> &nbsp;0 / 3</summary>
+
+| Control | Status |
+|---|---|
+| AnimatedVisualPlayer | Not supported by gpui |
+| Capture Element / Camera Preview | Not supported by gpui |
+| Chart | TODO |
+| Image | TODO |
+| InkCanvas / InkToolbar | Not supported by gpui |
+| MapControl | Not supported by gpui |
+| MediaPlayerElement | Not supported by gpui |
+| PersonPicture | TODO |
+| Sound | Not supported by gpui |
+| WebView2 | Not supported by gpui |
+
+</details>
+<details><summary><b>Menus & toolbars</b> &nbsp;1 / 10</summary>
+
+| Control | Status |
+|---|---|
+| AppBarButton | TODO |
+| AppBarSeparator | TODO |
+| AppBarToggleButton | TODO |
+| CommandBar | TODO |
+| CommandBarFlyout | TODO |
+| MenuBar | TODO |
+| MenuFlyout | ✅ Done |
+| SwipeControl | TODO |
+| StandardUICommand | TODO |
+| XamlUICommand | TODO |
+
+</details>
+<details><summary><b>Motion</b> &nbsp;0 / 1</summary>
+
+| Control | Status |
+|---|---|
+| Animation interop | Not supported by gpui |
+| Composition | Not supported by gpui |
+| Connected Animation | Not supported by gpui |
+| Easing Functions | TODO |
+| Implicit Transitions | Not supported by gpui |
+| Page Transitions | Not supported by gpui |
+| Theme Transitions | Not supported by gpui |
+| ParallaxView | Not supported by gpui |
+
+</details>
+<details><summary><b>Navigation</b> &nbsp;1 / 5</summary>
+
+| Control | Status |
+|---|---|
+| BreadcrumbBar | TODO |
+| NavigationView | ✅ Done |
+| Pivot | TODO |
+| SelectorBar | TODO |
+| TabView | TODO |
+
+</details>
+<details><summary><b>Scrolling</b> &nbsp;1 / 6</summary>
+
+| Control | Status |
+|---|---|
+| AnnotatedScrollBar | TODO |
+| PipsPager | TODO |
+| PagerControl | TODO |
+| ScrollView | TODO |
+| ScrollViewer | ✅ Done |
+| SemanticZoom | TODO |
+
+</details>
+<details><summary><b>Shell</b> &nbsp;0 / 0</summary>
+
+| Control | Status |
+|---|---|
+| App notifications | Not supported by gpui |
+| Badge notifications | Not supported by gpui |
+| JumpList | Not supported by gpui |
+
+</details>
+<details><summary><b>Status & info</b> &nbsp;1 / 5</summary>
+
+| Control | Status |
+|---|---|
+| InfoBadge | TODO |
+| InfoBar | TODO |
+| ProgressBar | TODO |
+| ProgressRing | ✅ Done |
+| ToolTip | TODO |
+
+</details>
+<details><summary><b>Styles</b> &nbsp;0 / 4</summary>
+
+| Control | Status |
+|---|---|
+| AcrylicBrush | Not supported by gpui |
+| AnimatedIcon | Not supported by gpui |
+| Compact Sizing | TODO |
+| IconElement | TODO |
+| Line | TODO |
+| Shape | TODO |
+| RadialGradientBrush | Not supported by gpui |
+| System Backdrops (Mica/Acrylic) | Not supported by gpui |
+| SystemBackdropElement | Not supported by gpui |
+| ThemeShadow | Not supported by gpui |
+
+</details>
+<details><summary><b>System</b> &nbsp;0 / 0</summary>
+
+| Control | Status |
+|---|---|
+| Clipboard | Not supported by gpui |
+| ContentIsland | Not supported by gpui |
+| Storage pickers | Not supported by gpui |
+
+</details>
+<details><summary><b>Text</b> &nbsp;2 / 7</summary>
+
+| Control | Status |
+|---|---|
+| AutoSuggestBox | TODO |
+| NumberBox | ✅ Done |
+| PasswordBox | TODO |
+| RichEditBox | TODO |
+| RichTextBlock | TODO |
+| TextBlock | TODO |
+| TextBox | ✅ Done |
+
+</details>
+<details><summary><b>Windowing</b> &nbsp;1 / 4</summary>
+
+| Control | Status |
+|---|---|
+| AppWindow | TODO |
+| AppWindowTitleBar | TODO |
+| TitleBar | ✅ Done |
+| Window | TODO |
+
+</details>
+
+</details>
+<!-- /controls -->
+
+## Getting started
+
+```toml
+[dependencies]
+gpui-kit = "1"
+gpui-kit-winui = { git = "https://github.com/EverythingSuckz/gpui-kit-winui" }
+```
+
+```rust
+use gpui_kit_winui::{BACKDROP, titlebar_options};
+
+gpui_kit::application().run(|cx| {
+    gpui_kit::init(cx);
+    gpui_kit_winui::init(cx);
+    let options = WindowOptions {
+        titlebar: Some(titlebar_options("My app")),
+        window_background: BACKDROP,   // Mica
+        inactive_frame_interval: None, // keep animating at full rate when unfocused
+        ..Default::default()
+    };
+    gpui_kit::open_window(options, cx, |window, cx| { /* your root view */ });
+});
+```
+
+Put a `TitleBar` at the top of the root view and leave the root background transparent so Mica shows through. The theme follows the system light/dark setting; `WinUiTheme::set_variant` switches it, high contrast included.
+
+## Gallery
+
+```sh
+cargo run -p gpui-kit-winui-gallery            # opens on Button
+cargo run -p gpui-kit-winui-gallery -- ListView
+```
+
+On Windows, `scripts/cargo.ps1 <args>` runs cargo inside the MSVC environment.
+
+## License
+
+MIT or Apache-2.0, at your option.
+
+WinUI's theme resources ([microsoft-ui-xaml](https://github.com/microsoft/microsoft-ui-xaml)), the gallery's samples and media ([WinUI Gallery](https://github.com/microsoft/WinUI-Gallery)) and the progress chart's icons ([Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons)) are © Microsoft, used under the MIT license; see [`crates/winui/LICENSE-microsoft-ui-xaml`](crates/winui/LICENSE-microsoft-ui-xaml), [`crates/gallery/LICENSE-WinUI-Gallery`](crates/gallery/LICENSE-WinUI-Gallery) and [`crates/xtask/icons/LICENSE`](crates/xtask/icons/LICENSE). Not affiliated with Microsoft.

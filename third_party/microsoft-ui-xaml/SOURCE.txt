@@ -1,0 +1,8 @@
+microsoft/microsoft-ui-xaml @ 05009fb8fe064d9d002195bc9a53cdbd2eef3046
+files: controls/dev/CommonStyles/*.xaml (incl. MenuFlyout_themeresources, ListViewItem_themeresources, GridViewItem_themeresources), controls/dev/ComboBox/ComboBox_themeresources.xaml, controls/dev/ItemContainer/ItemContainer_themeresources.xaml, controls/dev/TreeView/TreeView_themeresources.xaml, controls/dev/CommonStyles/FlipView_themeresources.xaml, controls/dev/PullToRefresh/RefreshVisualizer/RefreshVisualizer_themeresources.xaml, controls/dev/PullToRefresh/RefreshContainer/RefreshContainer_themeresources.xaml,
+       controls/dev/Materials/Acrylic/AcrylicBrush_themeresources.xaml,
+       controls/dev/Expander/Expander_themeresources.xaml,
+       controls/dev/NavigationView/NavigationView_themeresources.xaml,
+       controls/dev/TitleBar/TitleBar_themeresources.xaml,
+       controls/dev/SplitButton/SplitButton{,_themeresources}.xaml, controls/dev/RatingControl/RatingControl{,_themeresources}.xaml,
+       controls/dev/ColorPicker/{ColorPicker,ColorPicker_themeresources,ColorSpectrum}.xaml, LICENSE (MIT)

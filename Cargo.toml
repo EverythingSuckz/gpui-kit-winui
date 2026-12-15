@@ -1,0 +1,23 @@
+[workspace]
+resolver = "3"
+members = ["crates/winui", "crates/gallery", "crates/xtask"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/EverythingSuckz/gpui-kit-winui"
+
+[workspace.dependencies]
+gpui-kit-winui = { path = "crates/winui", version = "0.1.0" }
+# kit pins gpui and gpui-base and re-exports both, so everything goes through it
+gpui-kit = { version = "1", default-features = false }
+
+# unoptimised layout, text shaping and image decoding make scrolling and
+# animations stutter in dev builds; optimise every dependency
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.dev]
+opt-level = 1

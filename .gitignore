@@ -1,0 +1,15 @@
+/target
+
+# notes and agent files stay local; only these two are published
+*.md
+!/README.md
+!/AGENTS.md
+
+.claude/
+.cursor/
+.codex/
+.gemini/
+.windsurf/
+.aider*
+.vscode/
+.idea/

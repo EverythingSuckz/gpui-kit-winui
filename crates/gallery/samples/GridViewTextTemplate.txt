@@ -1,0 +1,6 @@
+<!-- TextTemplate: -->
+<DataTemplate x:Key='TextTemplate' x:DataType='local: CustomDataObject'>
+    <StackPanel Width = '240' Orientation = 'Horizontal'>
+        <TextBlock Style = '{StaticResource TitleTextBlockStyle}' Margin = '8,0,0,0' Text = '{x:Bind Title}'/>
+            </StackPanel>
+</DataTemplate>

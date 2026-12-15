@@ -1,0 +1,158 @@
+// generated from WinUI-Gallery ControlInfoData.json (MIT): the nav tree and item descriptions
+
+pub struct Group { pub id: &'static str, pub title: &'static str, pub glyph: &'static str, pub items: &'static [Item] }
+pub struct Item { pub id: &'static str, pub title: &'static str, pub description: &'static str }
+
+pub const GROUPS: &[Group] = &[
+    Group { id: "BasicInput", title: "Basic input", glyph: "\u{e73a}", items: &[
+        Item { id: "Button", title: "Button", description: "The Button control provides a Click event to respond to user input from a touch, mouse, keyboard, stylus, or other input device. You can put different kinds of content in a button, such as text or an image, or you can restyle a button to give it a new look." },
+        Item { id: "DropDownButton", title: "DropDownButton", description: "A control that drops down a flyout of choices from which one can be chosen." },
+        Item { id: "HyperlinkButton", title: "HyperlinkButton", description: "A HyperlinkButton appears as a text hyperlink. When a user clicks it, it opens the page you specify in the NavigateUri property in the default browser. Or you can handle its Click event, typically to navigate within your app." },
+        Item { id: "RepeatButton", title: "RepeatButton", description: "The RepeatButton control is like a standard Button, except that the Click event occurs continuously while the user presses the RepeatButton." },
+        Item { id: "ToggleButton", title: "ToggleButton", description: "A ToggleButton looks like a Button, but works like a CheckBox. It typically has two states, checked (on) or unchecked (off), but can be indeterminate if the IsThreeState property is true. You can determine it's state by checking the IsChecked property." },
+        Item { id: "SplitButton", title: "SplitButton", description: "The SplitButton is a dropdown button, but with an addition execution hit target." },
+        Item { id: "ToggleSplitButton", title: "ToggleSplitButton", description: "A version of the SplitButton where the activation target toggles on/off." },
+        Item { id: "CheckBox", title: "CheckBox", description: "CheckBox controls let the user select a combination of binary options. In contrast, RadioButton controls allow the user to select from mutually exclusive options. The indeterminate state is used to indicate that an option is set for some, but not all, child options. Don't allow users to set an indeterminate state directly to indicate a third option." },
+        Item { id: "ColorPicker", title: "ColorPicker", description: "A selectable color spectrum." },
+        Item { id: "ComboBox", title: "ComboBox", description: "Use a ComboBox when you need to conserve on-screen space and when users select only one option at a time. A ComboBox shows only the currently selected item." },
+        Item { id: "RadioButton", title: "RadioButton", description: "Use RadioButton controls to let a user choose between mutually exclusive, related options. Generally contained within a RadioButtons group control." },
+        Item { id: "RatingControl", title: "RatingControl", description: "Rate something 1 to 5 stars." },
+        Item { id: "Slider", title: "Slider", description: "Use a Slider when you want your users to be able to set defined, contiguous values (such as volume or brightness) or a range of discrete values (such as screen resolution settings)." },
+        Item { id: "ToggleSwitch", title: "ToggleSwitch", description: "Use ToggleSwitch controls to present users with exactly two mutually exclusive options (like on/off), where choosing an option results in an immediate commit. A toggle switch should have a single label." },
+    ]},
+    Group { id: "Collections", title: "Collections", glyph: "\u{e80a}", items: &[
+        Item { id: "FlipView", title: "FlipView", description: "The FlipView lets you flip through a collection of items, one at a time. It's great for displaying images from a gallery, pages of a magazine, or similar items." },
+        Item { id: "GridView", title: "GridView", description: "The GridView lets you show a collection of items arranged in rows and columns that scroll horizontally." },
+        Item { id: "ItemsRepeater", title: "ItemsRepeater", description: "The ItemsRepeater is like a markup-based loop that supports virtualization." },
+        Item { id: "ItemsView", title: "ItemsView", description: "The ItemsView lets you show a collection of items using scrollable & swappable layouts." },
+        Item { id: "ListView", title: "ListView", description: "The ListView lets you show a collection of items in a list that scrolls vertically." },
+        Item { id: "PullToRefresh", title: "PullToRefresh", description: "PullToRefresh lets a user pull down on a list of data using touch in order to retrieve more data. PullToRefresh is widely used on devices with a touch screen." },
+        Item { id: "TableView", title: "TableView", description: "TableView presents an item collection as virtualized rows and developer-defined columns. It supports sorting, filtering, grouping, hierarchical rows, live data updates, context menus, column resizing, cell templates, frozen leading columns, single row selection, opt-in cell editing, display density, grid lines, and empty-state content." },
+        Item { id: "TreeView", title: "TreeView", description: "The TreeView control is a hierarchical list pattern with expanding and collapsing nodes that contain nested items. " },
+    ]},
+    Group { id: "DateAndTime", title: "Date & time", glyph: "\u{ec92}", items: &[
+        Item { id: "CalendarDatePicker", title: "CalendarDatePicker", description: "A control that lets users pick a date value using a calendar." },
+        Item { id: "CalendarView", title: "CalendarView", description: "CalendarView shows a larger view for showing and selecting dates.  DatePicker by contrast has a compact view with inline selection." },
+        Item { id: "DatePicker", title: "DatePicker", description: "Use a DatePicker to let users set a date in your app, for example to schedule an appointment. The DatePicker displays three controls for month, date, and year. These controls are easy to use with touch or mouse, and they can be styled and configured in several different ways." },
+        Item { id: "TimePicker", title: "TimePicker", description: "Use a TimePicker to let users set a time in your app, for example to set a reminder. The TimePicker displays three controls for hour, minute, and AM/PM. These controls are easy to use with touch or mouse, and they can be styled and configured in several different ways." },
+    ]},
+    Group { id: "DialogsAndFlyouts", title: "Dialogs & flyouts", glyph: "\u{e15f}", items: &[
+        Item { id: "ContentDialog", title: "ContentDialog", description: "Use a ContentDialog to show relevant information or to provide a modal dialog experience that can show any XAML content." },
+        Item { id: "Flyout", title: "Flyout", description: "A Flyout displays lightweight UI that is either information, or requires user interaction. Unlike a dialog, a Flyout can be light dismissed by clicking or tapping off of it. Use it to collect input from the user, show more details about an item, or ask the user to confirm an action." },
+        Item { id: "Popup", title: "Popup", description: "The Popup Control allows your app to display temporary content above other UI elements. It can be used for lightweight interactions such as tooltips, notifications, or custom floating panels to enhance user workflows or highlight specific parts of the interface." },
+        Item { id: "TeachingTip", title: "TeachingTip", description: "The XAML TeachingTip Control provides a way for your app to guide and inform users in your application with a non-invasive and content rich notification. TeachingTip can be used for bringing focus to a new or important feature, teaching users how to perform a task, or enhancing the user workflow by providing contextually relevant information to their task at hand." },
+    ]},
+    Group { id: "Layout", title: "Layout", glyph: "\u{e8a1}", items: &[
+        Item { id: "Border", title: "Border", description: "Use a Border control to draw a boundary line, background, or both, around another object. A Border can contain only one child object." },
+        Item { id: "Canvas", title: "Canvas", description: "The Canvas provides absolute positioning of controls or content. Content is positioned relative to the Canvas using the Canvas.Top and Canvas.Left attached properties." },
+        Item { id: "Expander", title: "Expander", description: "The Expander has a header and can expand to show a body with more content. Use an Expander when some content is only relevant some of the time (for example to read more information or access additional options for an item)." },
+        Item { id: "Grid", title: "Grid", description: "The Grid is used to arrange controls and content in rows and columns. Content is positioned in the grid using Grid.Row and Grid.Column attached properties." },
+        Item { id: "LayoutPanel", title: "LayoutPanel", description: "Use LayoutPanel to apply a reusable Layout, including a custom NonVirtualizingLayout, to ordinary panel children. LayoutPanel also provides border, corner radius, and padding properties." },
+        Item { id: "RelativePanel", title: "RelativePanel", description: "Use a RelativePanel to layout elements by defining the relationships between elements and in relation to the panel." },
+        Item { id: "SplitView", title: "SplitView", description: "Use a SplitView to display content, such as navigation options, in a pane on the side. There are multiple options for displaying the pane, namely CompactOverlay, Compact, Overlay, Inline. If you are looking for a hamburger navigation pattern, check out the NavigationView sample." },
+        Item { id: "StackPanel", title: "StackPanel", description: "A StackPanel is used to arrange items in a line, either horizontally or vertically." },
+        Item { id: "VariableSizedWrapGrid", title: "VariableSizedWrapGrid", description: "A VariableSizedWrapGrip is used to create grid layouts where content can span multiple rows and columns." },
+        Item { id: "WrapPanel", title: "WrapPanel", description: "Use a WrapPanel to arrange child elements sequentially and move overflowing items to a new row or column. You can configure its orientation, spacing, padding, and whether the final item stretches to fill the remaining space." },
+        Item { id: "Viewbox", title: "Viewbox", description: "Use a Viewbox control scale content up or down to a specified size." },
+    ]},
+    Group { id: "Media", title: "Media", glyph: "\u{e173}", items: &[
+        Item { id: "AnimatedVisualPlayer", title: "AnimatedVisualPlayer", description: "An element to render and control playback of motion graphics." },
+        Item { id: "CaptureElementPreview", title: "Capture Element / Camera Preview", description: "You can use a MediaPlayerElement control to show a camera preview with a MediaCapture object." },
+        Item { id: "Chart", title: "Chart", description: "Chart plots Samples with line, area, and bar series on category, linear, and date-time axes. Configure axis ranges, ticks, and grid lines, legends, series visibility, line and marker styles, data labels, per-point label and marker overrides, and updating series data." },
+        Item { id: "Image", title: "Image", description: "You can use an Image control to show and scale images." },
+        Item { id: "InkCanvas", title: "InkCanvas / InkToolbar", description: "Use InkCanvas to collect freeform ink with pen, touch, or mouse. Pair it with InkToolbar to choose drawing tools. Explore input settings, customize the available tools, and save and restore strokes." },
+        Item { id: "MapControl", title: "MapControl", description: "Displays a symbolic map of the Earth" },
+        Item { id: "MediaPlayerElement", title: "MediaPlayerElement", description: "You can use a MediaPlayerElement control to playback videos and show images. You can show transport controls or make the video autoplay." },
+        Item { id: "PersonPicture", title: "PersonPicture", description: "Displays the picture of a person/contact." },
+        Item { id: "Sound", title: "Sound", description: "Sound is enabled by default for UWP apps running on Xbox, but can be set to always play on all devices if desired. Sound may also be put into Spatial Audio mode for a more immersive 10ft experience." },
+        Item { id: "WebView2", title: "WebView2", description: "A Microsoft Edge (Chromium) based control that hosts HTML content in an app." },
+    ]},
+    Group { id: "MenusAndToolbars", title: "Menus & toolbars", glyph: "\u{e74e}", items: &[
+        Item { id: "AppBarButton", title: "AppBarButton", description: "AppBarButton differs from standard buttons in several ways:
+- Their default appearance is a transparent background with a smaller size.
+- You use the Label and Icon properties to set the content instead of the Content property. The Content property is ignored.
+- The button's IsCompact property controls its size." },
+        Item { id: "AppBarSeparator", title: "AppBarSeparator", description: "An AppBarSeparator creates a vertical line to visually separate groups of commands in a app bar. It has a compact state with reduced padding to match the compact state of the AppBarButton and AppBarToggleButton controls." },
+        Item { id: "AppBarToggleButton", title: "AppBarToggleButton", description: "An AppBarToggleButton looks like an AppBarButton, but works like a CheckBox. It typically has two states, checked (on) or unchecked (off), but can be indeterminate if the IsThreeState property is true. You can determine it's state by checking the IsChecked property." },
+        Item { id: "CommandBar", title: "CommandBar", description: "Command bars provide users with easy access to your app's most common tasks. Command bars can provide access to app-level or page-specific commands and can be used with any navigation pattern. By default, the command bar shows a row of icon buttons and an optional \"see more\" button, which is represented by an ellipsis [...]." },
+        Item { id: "CommandBarFlyout", title: "CommandBarFlyout", description: "A mini-toolbar which displays a set of proactive commands, as well as a secondary menu of commands if desired." },
+        Item { id: "MenuBar", title: "MenuBar", description: "The Menubar simplifies the creation of basic applications by providing a set of menus at the top of the app or window." },
+        Item { id: "MenuFlyout", title: "MenuFlyout", description: "A MenuFlyout displays lightweight UI that is light dismissed by clicking or tapping off of it. Use it to let the user choose from a contextual list of simple commands or options." },
+        Item { id: "SwipeControl", title: "SwipeControl", description: "Touch gesture for quick menu actions on items." },
+        Item { id: "StandardUICommand", title: "StandardUICommand", description: "StandardUICommands are a set of built-in XamlUICommands represeting commonly used commands. Including the look and feel of a given command, which can be reused across your app, and which is understood natively by the standard XAML controls. E.g. Save, Open, Copy, Paste, etc." },
+        Item { id: "XamlUICommand", title: "XamlUICommand", description: "An object which is used to define the look and feel of a given command, which can be reused across your app, and which is understood natively by the standard XAML controls." },
+    ]},
+    Group { id: "Motion", title: "Motion", glyph: "\u{e945}", items: &[
+        Item { id: "XamlCompInterop", title: "Animation interop", description: "XAML and Composition interop allows you to animate elements using expressions, natural animations, and more" },
+        Item { id: "Composition", title: "Composition", description: "Explore XAML and Composition interop by retrieving and attaching visuals, working with coordinate systems, applying transform matrices, and clipping content." },
+        Item { id: "ConnectedAnimation", title: "Connected Animation", description: "Connected animations continue elements during page navigation and help the user maintain their context between views." },
+        Item { id: "EasingFunction", title: "Easing Functions", description: "Easing is a way to manipulate the velocity of an object as it animates." },
+        Item { id: "ImplicitTransition", title: "Implicit Transitions", description: "Use Implicit Transitions to automatically animate changes to properties." },
+        Item { id: "PageTransition", title: "Page Transitions", description: "Page transitions provide visual feedback about the relationship between pages." },
+        Item { id: "ThemeTransition", title: "Theme Transitions", description: "Theme transitions are pre-packaged, easy-to-apply animations." },
+        Item { id: "ParallaxView", title: "ParallaxView", description: "A container control that provides the parallax effect when scrolling." },
+    ]},
+    Group { id: "Navigation", title: "Navigation", glyph: "\u{e700}", items: &[
+        Item { id: "BreadcrumbBar", title: "BreadcrumbBar", description: "The BreadcrumbBar control provides a common horizontal layout to display the trail of navigation taken to the current location. Resize to see the nodes crumble, starting at the root." },
+        Item { id: "NavigationView", title: "NavigationView", description: "The NavigationView control provides a common vertical layout for top-level areas of your app via a collapsible navigation menu." },
+        Item { id: "Pivot", title: "Pivot", description: "Pivot is not recommended for Windows 11 design patterns. Please use the SelectorBar and SelectorBarItem. A Pivot allows you to show a collection of items from different sources in a tabbed view." },
+        Item { id: "SelectorBar", title: "SelectorBar", description: "SelectorBar is used to modify the content shown by allowing users to select and switch between a small, finite set of data." },
+        Item { id: "TabView", title: "TabView", description: "TabView provides the user with a collection of tabs that can be used to display several documents." },
+    ]},
+    Group { id: "Scrolling", title: "Scrolling", glyph: "\u{e174}", items: &[
+        Item { id: "AnnotatedScrollBar", title: "AnnotatedScrollBar", description: "The AnnotatedScrollBar lets you navigate through a large collection of items via a clickable rail with labels which act as markers." },
+        Item { id: "PipsPager", title: "PipsPager", description: "A PipsPager allows the user to navigate through a paginated collection and is independent of the content shown. Use this control when the content in the layout is not explicitly ordered by relevancy or you desire a glyph-based representation of numbered pages. PipsPagers are commonly used in photo viewers, app lists, carousels, and when display space is limited." },
+        Item { id: "PagerControl", title: "PagerControl", description: "PagerControl provides numbered page navigation with multiple display modes and configurable navigation buttons." },
+        Item { id: "ScrollView", title: "ScrollView", description: "A ScrollView lets a user scroll, pan, and zoom to see content that's larger than the viewable area. The ItemsView has a ScrollView built into its control template to provide automatic scrolling." },
+        Item { id: "ScrollViewer", title: "ScrollViewer", description: "A ScrollViewer lets a user scroll, pan, and zoom to see content that's larger than the viewable area. Many content controls, like ListView, have ScrollViewers built into their control templates to provide automatic scrolling." },
+        Item { id: "SemanticZoom", title: "SemanticZoom", description: "The SemanticZoom lets you show grouped data in two different ways, and is useful for quickly navigating through large sets of data." },
+    ]},
+    Group { id: "Shell", title: "Shell", glyph: "\u{e1e4}", items: &[
+        Item { id: "AppNotification", title: "App notifications", description: "Send rich, interactive notifications from your app. Notifications can include text, images, and actions." },
+        Item { id: "BadgeNotificationManager", title: "Badge notifications", description: "Badge notifications are a lightweight way to show status or alerts as small overlays on your app's taskbar icon." },
+        Item { id: "JumpList", title: "JumpList", description: "Jump lists let you add custom tasks and groups to the app's right-click menu on the taskbar. Use them to provide quick access to frequently used actions or recently opened items." },
+    ]},
+    Group { id: "StatusAndInfo", title: "Status & info", glyph: "\u{e946}", items: &[
+        Item { id: "InfoBadge", title: "InfoBadge", description: "Badging is a non-intrusive and intuitive way to display notifications or bring focus to an area within an app - whether that be for notifications, indicating new content, or showing an alert." },
+        Item { id: "InfoBar", title: "InfoBar", description: "Use an InfoBar control when a user should be informed of, acknowledge, or take action on a changed application state. By default the notification will remain in the content area until closed by the user but will not necessarily break user flow." },
+        Item { id: "ProgressBar", title: "ProgressBar", description: "The ProgressBar has two different visual representations:
+Indeterminate - shows that a task is ongoing, but doesn't block user interaction.
+Determinate - shows how much progress has been made on a known amount of work." },
+        Item { id: "ProgressRing", title: "ProgressRing", description: "The ProgressRing has two different visual representations:
+Indeterminate - shows that a task is ongoing, but blocks user interaction.
+Determinate - shows how much progress has been made on a known amount of work." },
+        Item { id: "ToolTip", title: "ToolTip", description: "A ToolTip shows more information about a UI element. You might show information about what the element does, or what the user should do. The ToolTip is shown when a user hovers over or presses and holds the UI element." },
+    ]},
+    Group { id: "Styles", title: "Styles", glyph: "\u{e2b1}", items: &[
+        Item { id: "Acrylic", title: "AcrylicBrush", description: "A translucent material recommended for panel backgrounds." },
+        Item { id: "AnimatedIcon", title: "AnimatedIcon", description: "An element that displays and controls an icon that animates when the user interacts with the control." },
+        Item { id: "CompactSizing", title: "Compact Sizing", description: "Enables the creation of compact, smaller apps by adding a style resource at the app, page or control level." },
+        Item { id: "IconElement", title: "IconElement", description: "Represents icon controls that use different image types as its content." },
+        Item { id: "Line", title: "Line", description: "Draws a straight line between two points." },
+        Item { id: "Shape", title: "Shape", description: "Basic shapes are intended for decorative rendering or for compositing non-interactive parts of controls." },
+        Item { id: "RadialGradientBrush", title: "RadialGradientBrush", description: "Paints an area with a radial gradient. A center point defines the beginning of the gradient, and a radius defines the end point of the gradient." },
+        Item { id: "SystemBackdrops", title: "System Backdrops (Mica/Acrylic)", description: "System backdrops apply a material effect to the window background. Mica is opaque and samples the desktop wallpaper; Desktop Acrylic is semi-transparent and shows a blurred view of what is behind the window. Available backdrop kinds: Mica, Mica Alt, Desktop Acrylic Base, and Desktop Acrylic Thin. Use the built-in MicaBackdrop or DesktopAcrylicBackdrop types for simplicity, or use MicaController / DesktopAcrylicController for full customization." },
+        Item { id: "SystemBackdropElement", title: "SystemBackdropElement", description: "SystemBackdropElement applies system backdrop materials (Mica and Acrylic) to specific areas inside the UI tree, extending these materials beyond the window background to enable more flexible and immersive designs." },
+        Item { id: "ThemeShadow", title: "ThemeShadow", description: "Adds a realistic shadow effect to UI elements using the system's lighting and depth to enhance visual hierarchy." },
+    ]},
+    Group { id: "System", title: "System", glyph: "\u{e770}", items: &[
+        Item { id: "Clipboard", title: "Clipboard", description: "Use the Clipboard API to copy and paste text, images, and files. Configure clipboard history and roaming options, monitor content changes, and inspect available formats." },
+        Item { id: "ContentIsland", title: "ContentIsland", description: "Create ContentIslands to host other frameworks in your app." },
+        Item { id: "StoragePickers", title: "Storage pickers", description: "Use the FileOpenPicker, FileSavePicker, and FolderPicker APIs to let users select files and folders in a secure way." },
+    ]},
+    Group { id: "Text", title: "Text", glyph: "\u{e8d2}", items: &[
+        Item { id: "AutoSuggestBox", title: "AutoSuggestBox", description: "A text control that makes suggestions to users as they type. The app is notified when text has been changed by the user and is responsible for providing relevant suggestions for this control to display." },
+        Item { id: "NumberBox", title: "NumberBox", description: "Use NumberBox to allow users to enter algebraic equations and numeric input in your app." },
+        Item { id: "PasswordBox", title: "PasswordBox", description: "A user can enter a single line of non-wrapping text in a PasswordBox control. The text is masked by characters that you can specify by using the PasswordChar property, and you can specify the maximum number of characters that the user can enter by setting the MaxLength property." },
+        Item { id: "RichEditBox", title: "RichEditBox", description: "You can use a RichEditBox control to enter and edit rich text documents that contain formatted text, hyperlinks, and images. By default, the RichEditBox supports spell checking. You can make a RichEditBox read-only by setting its IsReadOnly property to true." },
+        Item { id: "RichTextBlock", title: "RichTextBlock", description: "RichTextBlock provides more advanced formatting features than the TextBlock control. You can apply character and paragraph formatting to the text in the RichTextBlock. For example, you can apply Bold, Italic, and Underline to any portion of the text in the control. You can use linked text containers (a RichTextBlock linked to RichTextBlockOverflow elements) to create advanced page layouts." },
+        Item { id: "TextBlock", title: "TextBlock", description: "TextBlock is the primary control for displaying read-only text in your app. You typically display text by setting the Text property to a simple string. You can also display a series of strings in Run elements and give each different formatting." },
+        Item { id: "TextBox", title: "TextBox", description: "Use a TextBox to let a user enter simple text input in your app. You can add a header and placeholder text to let the user know what the TextBox is for, and you can customize it in other ways." },
+    ]},
+    Group { id: "MultipleWindows", title: "Windowing", glyph: "\u{e7c4}", items: &[
+        Item { id: "AppWindow", title: "AppWindow", description: "AppWindow provides advanced window management, allowing customization of size, position, and presentation. This sample showcases different ways to create, display, and control windows for enhanced flexibility." },
+        Item { id: "AppWindowTitleBar", title: "AppWindowTitleBar", description: "Represents the title bar of an AppWindow and exposes APIs for deep, fine-grained customization, including advanced appearance changes, system button styling, and precise control over active and inactive window states." },
+        Item { id: "TitleBar", title: "TitleBar", description: "The TitleBar control provides a simple way to create a modern titlebar UX with interactive content." },
+        Item { id: "Windowing", title: "Window", description: "Create single-threaded top-level XAML windows, then explore experimental client-area sizing and minimum/maximum limits." },
+    ]},
+];

@@ -1,0 +1,6 @@
+<!-- ImageTemplate: -->
+<DataTemplate x:Key='ImageTemplate' x:DataType='local: CustomDataObject'>
+    <Image Stretch = 'UniformToFill' Source = '{x:Bind ImageLocation}' 
+           AutomationProperties.Name = '{x:Bind Title}' Width = '190' Height = '130' 
+           AutomationProperties.AccessibilityView = 'Raw'/>
+</DataTemplate> 

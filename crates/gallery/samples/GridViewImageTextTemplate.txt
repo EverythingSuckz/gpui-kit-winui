@@ -1,0 +1,21 @@
+<!-- ImageTextTemplate: -->
+<DataTemplate x: Key = 'ImageTextTemplate' x: DataType = 'local:CustomDataObject'>
+    <Grid AutomationProperties.Name = '{x:Bind Title}' Width = '280'>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width = 'Auto'/>
+                <ColumnDefinition Width = '*'/>
+        </Grid.ColumnDefinitions>
+        <Image Source = '{x:Bind ImageLocation}' Height = '100' Stretch = 'Fill' VerticalAlignment = 'Top'/>
+        <StackPanel Grid.Column = '1' Margin = '8,0,0,8'>
+            <TextBlock Text = '{x:Bind Title}' Style = '{ThemeResource SubtitleTextBlockStyle}' Margin = '0,0,0,8'/>
+            <StackPanel Orientation = 'Horizontal'>
+                <TextBlock Text = '{x:Bind Views}' Style = '{ThemeResource CaptionTextBlockStyle}'/>
+                    <TextBlock Text = ' Views ' Style = '{ThemeResource CaptionTextBlockStyle}'/>
+            </StackPanel>
+            <StackPanel Orientation = 'Horizontal'>
+                    <TextBlock Text = '{x:Bind Likes}' Style = '{ThemeResource CaptionTextBlockStyle}'/> 
+                    <TextBlock Text = ' Likes' Style = '{ThemeResource CaptionTextBlockStyle}'/>
+            </StackPanel>
+        </StackPanel>
+     </Grid>
+</DataTemplate>

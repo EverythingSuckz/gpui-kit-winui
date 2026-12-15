@@ -1,0 +1,31 @@
+[package]
+name = "gpui-kit-winui"
+description = "WinUI 3 (Windows 11) design tokens and controls for Longbridge GPUI Kit"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+keywords = ["winui", "windows", "gpui", "ui", "desktop"]
+categories = ["gui"]
+
+[features]
+default = ["full"]
+full = ["buttons", "toggles", "inputs"]
+# Button, ToggleButton, HyperlinkButton
+buttons = []
+# CheckBox, RadioButton, ToggleSwitch (they share the buttons' focus rect)
+toggles = ["buttons"]
+# TextBox, ComboBox
+inputs = ["buttons"]
+# kit's gpui-fast backend; off by default, the backend is the application's choice
+gpui-fast = ["gpui-kit/gpui-fast"]
+
+[dependencies]
+gpui-kit = { workspace = true, features = ["gpui-pre"] }
+# the colour ring bitmap, in the frame type gpui images take
+image = { version = "0.25", default-features = false }
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = ["UI", "UI_ViewManagement", "Win32_Foundation", "Win32_Graphics_Dwm", "Win32_Graphics_Gdi"] }
+raw-window-handle = "0.6"
