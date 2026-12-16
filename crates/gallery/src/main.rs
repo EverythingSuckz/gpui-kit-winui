@@ -93,7 +93,7 @@ fn api_names(page: &str) -> (&str, &str) {
 }
 
 /// Where a page's copy-link button points: the gallery on GitHub Pages.
-const SITE: &str = "https://everythingsuckz.github.io/gpui-kit-winui/";
+const SITE: &str = "https://gpui-kit-winui.wrench.rocks/";
 
 /// PageHeader's API details flyout: the Rust type, then the WinUI one it ports.
 fn api_details(page: &str) -> Flyout {

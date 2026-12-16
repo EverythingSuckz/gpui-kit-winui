@@ -11,7 +11,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/version-0.1.0-0F6CBD" alt="version 0.1.0">
   <img src="https://img.shields.io/badge/license-MIT%20%2F%20Apache--2.0-blue" alt="license">
-  <a href="https://everythingsuckz.github.io/gpui-kit-winui/"><img src="https://img.shields.io/badge/gallery-try_it_in_the_browser-0F6CBD" alt="Try the gallery in the browser"></a>
+  <a href="https://gpui-kit-winui.wrench.rocks/"><img src="https://img.shields.io/badge/gallery-try_it_in_the_browser-0F6CBD" alt="Try the gallery in the browser"></a>
 </p>
 
 <p align="center">
