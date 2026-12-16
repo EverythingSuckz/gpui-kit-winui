@@ -9,3 +9,19 @@ Using ToggleSplitButton to control bulleted list functionality in RichEditBox
         </Flyout>
     </ToggleSplitButton.Flyout>
 </ToggleSplitButton>
+--- rust
+ToggleSplitButton::new("myListButton")
+    .accessibility_label("Bullets")
+    .checked(self.list_on)
+    .on_click(cx.listener(|this, on: &bool, window, cx| {
+        this.list_on = *on;
+        this.apply_list(window, cx);
+    }))
+    .child(div().font_family(cx.winui().symbol_font()).text_size(px(20.)).child(self.list_symbol))
+    .flyout(Flyout::new(|handle, _, _| {
+        div().flex().children([("Bulleted list", "\u{e8fd}"), ("Roman numerals list", "\u{ea37}")].map(|(name, glyph)| {
+            let handle = handle.clone();
+            Button::new(name).accessibility_label(name).icon(glyph).m(px(6.)).on_click(move |_, _, cx| handle.hide(cx))
+        }))
+    })
+    .placement(FlyoutPlacement::Bottom))

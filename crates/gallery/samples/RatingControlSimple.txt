@@ -3,3 +3,14 @@ A simple RatingControl
 --- xaml
 <RatingControl AutomationProperties.Name="Simple RatingControl" IsClearEnabled="$(IsClearEnabled)"
     IsReadOnly="$(IsReadOnly)" Caption="$(Caption)"/>
+--- rust
+RatingControl::new("RatingControl1")
+    .caption(self.caption)
+    .value(self.rating)
+    .clear_enabled(true)
+    .read_only(false)
+    .on_change(cx.listener(|this, value: &Option<f32>, _, cx| {
+        this.rating = *value;
+        this.caption = "Your rating";
+        cx.notify();
+    }))

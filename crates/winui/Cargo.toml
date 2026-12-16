@@ -28,6 +28,8 @@ inputs = ["buttons"]
 gpui-fast = ["gpui-kit/gpui-fast"]
 
 [dependencies]
+# std::time::Instant panics in the browser; this is std on native
+web-time = "1"
 gpui-kit = { workspace = true, features = ["gpui-pre"] }
 # the colour ring bitmap, in the frame type gpui images take
 image = { version = "0.25", default-features = false }

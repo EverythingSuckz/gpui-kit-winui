@@ -38,3 +38,15 @@ ListView with Images
 </DataTemplate>
 </ListView.ItemTemplate>
 </ListView>
+--- rust
+ListView::new("Control4")
+    .w_full()
+    .h(px(400.))
+    .items(self.photos.iter().map(|photo| {
+        div()
+            .my(px(12.))
+            .flex()
+            .items_center()
+            .child(img(photo.image.clone()).w(px(150.)).h(px(100.)))
+            .child(div().ml(px(12.)).flex().flex_col().child(photo.title.clone()).child(photo.caption.clone()))
+    }))

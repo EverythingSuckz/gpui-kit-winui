@@ -11,6 +11,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/version-0.1.0-0F6CBD" alt="version 0.1.0">
   <img src="https://img.shields.io/badge/license-MIT%20%2F%20Apache--2.0-blue" alt="license">
+  <a href="https://everythingsuckz.github.io/gpui-kit-winui/"><img src="https://img.shields.io/badge/gallery-try_it_in_the_browser-0F6CBD" alt="Try the gallery in the browser"></a>
 </p>
 
 <p align="center">
@@ -284,4 +285,4 @@ On Windows, `scripts/cargo.ps1 <args>` runs cargo inside the MSVC environment.
 
 MIT or Apache-2.0, at your option.
 
-WinUI's theme resources ([microsoft-ui-xaml](https://github.com/microsoft/microsoft-ui-xaml)), the gallery's samples and media ([WinUI Gallery](https://github.com/microsoft/WinUI-Gallery)) and the progress chart's icons ([Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons)) are © Microsoft, used under the MIT license; see [`crates/winui/LICENSE-microsoft-ui-xaml`](crates/winui/LICENSE-microsoft-ui-xaml), [`crates/gallery/LICENSE-WinUI-Gallery`](crates/gallery/LICENSE-WinUI-Gallery) and [`crates/xtask/icons/LICENSE`](crates/xtask/icons/LICENSE). Not affiliated with Microsoft.
+WinUI's theme resources ([microsoft-ui-xaml](https://github.com/microsoft/microsoft-ui-xaml)), the gallery's XAML samples, control images and media ([WinUI Gallery](https://github.com/microsoft/WinUI-Gallery)) and the progress chart's icons ([Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons)) are © Microsoft, used under the MIT license; see [`crates/winui/LICENSE-microsoft-ui-xaml`](crates/winui/LICENSE-microsoft-ui-xaml), [`crates/gallery/LICENSE-WinUI-Gallery`](crates/gallery/LICENSE-WinUI-Gallery) and [`crates/xtask/icons/LICENSE`](crates/xtask/icons/LICENSE). The browser build of the gallery draws text with [Selawik](https://github.com/microsoft/Selawik) and code with [Cascadia Mono](https://github.com/microsoft/cascadia-code) (both SIL OFL 1.1), and icons with a font built from Fluent UI System Icons (MIT); their licences sit next to them in [`crates/winui/assets/web`](crates/winui/assets/web) and [`crates/gallery/assets/web`](crates/gallery/assets/web). Not affiliated with Microsoft.

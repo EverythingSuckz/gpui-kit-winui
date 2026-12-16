@@ -4,3 +4,6 @@ A determinate progress ring.
 <ProgressRing Width="60" Height="60" Value="$(DeterminateProgressValue)"
               IsIndeterminate="False"
               $(Background)/>
+--- rust
+// value is a percentage, 0 to 100
+ProgressRing::new().value(self.progress).size(px(60.))

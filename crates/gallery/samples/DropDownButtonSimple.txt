@@ -10,3 +10,8 @@ Simple DropDownButton
         </MenuFlyout>
     </DropDownButton.Flyout>
 </DropDownButton>
+--- rust
+Button::new("email")
+    .label("Email")
+    .drop_down()
+    .flyout(MenuFlyout::new().items(["Send", "Reply", "Reply All"].map(MenuFlyoutItem::new)))

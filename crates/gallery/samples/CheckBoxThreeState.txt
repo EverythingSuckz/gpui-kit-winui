@@ -6,3 +6,17 @@ A 3-state CheckBox.
           Checked="ThreeState_Checked"
           Unchecked="ThreeState_Unchecked"
           Indeterminate="ThreeState_Indeterminate" />
+--- rust
+// None is indeterminate; clicks cycle unchecked -> checked -> indeterminate
+Checkbox::new("three-state")
+    .label("Three-state CheckBox")
+    .checked(self.state == Some(true))
+    .indeterminate(self.state.is_none())
+    .on_click(cx.listener(|this, _, _, cx| {
+        this.state = match this.state {
+            Some(false) => Some(true),
+            Some(true) => None,
+            None => Some(false),
+        };
+        cx.notify();
+    }))

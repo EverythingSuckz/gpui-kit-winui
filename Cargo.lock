@@ -2461,6 +2461,7 @@ dependencies = [
  "gpui-kit",
  "image",
  "raw-window-handle",
+ "web-time",
  "windows 0.62.2",
 ]
 
@@ -2471,6 +2472,9 @@ dependencies = [
  "gpui-kit",
  "gpui-kit-winui",
  "time",
+ "wasm-bindgen",
+ "web-sys",
+ "web-time",
 ]
 
 [[package]]
@@ -6105,6 +6109,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cdb87b95ec50ddfa440816d227a17b2ccbdda963a316a727fda0fc4334f7d134"
 dependencies = [
  "deranged",
+ "js-sys",
  "libc",
  "num-conv",
  "num_threads",

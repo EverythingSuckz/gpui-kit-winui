@@ -17,3 +17,13 @@ Wrapping Buttons with large content
         </Button>
     </StackPanel>
 </StackPanel>
+--- rust
+// a long label wraps inside the button's max width
+Button::new("wrap")
+    .max_w(px(240.))
+    .child(
+        div()
+            .whitespace_normal()
+            .text_center()
+            .child("This is some text that is too long and will get cut off without wrapping"),
+    )

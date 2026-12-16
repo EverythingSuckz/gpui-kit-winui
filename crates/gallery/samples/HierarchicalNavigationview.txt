@@ -22,3 +22,23 @@ Hierarchical NavigationView
     </NavigationView.MenuItems>
     <Frame x:Name="contentFrame8" />
 </NavigationView>
+--- rust
+// with the pane collapsed, a parent's children open in a flyout
+NavigationView::new("nvSample8")
+    .menu_items([
+        NavItem::item("SamplePage1", "Home").icon("\u{e80f}"),
+        NavItem::item("SamplePage2", "Account").icon("\u{e77b}").children([
+            NavItem::item("SamplePage3", "Mail").icon("\u{e715}"),
+            NavItem::item("SamplePage4", "Calendar").icon("\u{e787}"),
+        ]),
+        NavItem::item("DocumentOptions", "Document options").icon("\u{e7c3}").children([
+            NavItem::item("SamplePage5", "Create new").icon("\u{e8f4}"),
+            NavItem::item("SamplePage6", "Upload file").icon("\u{e8da}"),
+        ]),
+    ])
+    .selected(Some(self.page.clone()))
+    .on_select(cx.listener(|this, id: &SharedString, _, cx| {
+        this.page = id.clone();
+        cx.notify();
+    }))
+    .child(div().p(px(24.)).child(self.page.clone()))

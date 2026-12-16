@@ -7,3 +7,12 @@ An Expander with text in the header and content areas
      VerticalAlignment="$(VerticalAlignment)"
      Header="This text is in the header"
      Content="This is in the content"/>
+--- rust
+Expander::new("Expander1")
+    .header("This text is in the header")
+    .expand_up(false)
+    .on_toggle(cx.listener(|this, expanded: &bool, _, cx| {
+        this.expanded = *expanded;
+        cx.notify();
+    }))
+    .child("This is in the content")

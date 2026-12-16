@@ -3,3 +3,9 @@ Built-in styles applied to Button.
 --- xaml
 <Button Style="{StaticResource AccentButtonStyle}" Content="Accent style button"/>
 <Button Style="{StaticResource SubtleButtonStyle}" Content="Subtle style button"/>
+--- rust
+div()
+    .flex()
+    .gap(px(16.))
+    .child(Button::new("accent").label("Accent style button").accent())
+    .child(Button::new("subtle").label("Subtle style button").subtle())

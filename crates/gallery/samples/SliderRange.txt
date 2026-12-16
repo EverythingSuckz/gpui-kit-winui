@@ -3,3 +3,6 @@ A Slider with range and steps specified.
 --- xaml
 <Slider Width="200" Minimum="$(MinimumValue)" Maximum="$(MaximumValue)" StepFrequency="$(StepFrequencyValue)"
         SmallChange="$(SmallChangeValue)" Value="$(Value)" />
+--- rust
+// in new(): cx.new(|_| SliderState::new().min(500.).max(1000.).step(10.).default_value(800.))
+Slider::new("Slider2", &self.slider).header("Control header").w(px(200.))

@@ -43,7 +43,7 @@ impl EventEmitter<NumberBoxChanged> for NumberBoxState {}
 
 impl NumberBoxState {
     pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
-        let input = cx.new(|cx| InputState::new(window, cx));
+        let input = cx.new(|cx| crate::TextBox::state(window, cx));
         let subscription = cx.subscribe_in(&input, window, |this, _, event: &InputEvent, window, cx| {
             if matches!(event, InputEvent::PressEnter { .. } | InputEvent::Blur) {
                 this.validate(window, cx);

@@ -1,12 +1,13 @@
-use std::time::Instant;
+use web_time::Instant;
 
 use gpui_kit::base::input::{Input, InputEditorStyle, InputState, Textarea, TextareaState};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, App, ElementId, Entity, EntityId, FocusHandle, Focusable as _, InteractiveElement as _, IntoElement, MouseButton, ParentElement,
-    Refineable as _, RenderOnce, SharedString, StyleRefinement, Styled, Window, div, px,
+    AnyElement, App, Context, ElementId, Entity, EntityId, FocusHandle, Focusable as _, InteractiveElement as _, IntoElement, MouseButton,
+    ParentElement, Refineable as _, RenderOnce, SharedString, StyleRefinement, Styled, Window, div, px,
 };
 
+use crate::ActiveWinUiTheme as _;
 use crate::templates::{CONTROL, Look, Override, Overrides, Template, styles};
 use crate::visual::{Chrome, VisualState, motion_ms, track_pointer};
 
@@ -17,7 +18,7 @@ const CONTENT: &str = "ContentElement";
 /// owns the [`InputState`], as with gpui-component's `Input`:
 ///
 /// ```ignore
-/// let state = cx.new(|cx| InputState::new(window, cx).placeholder("Name"));
+/// let state = cx.new(|cx| TextBox::state(window, cx).placeholder("Name"));
 /// TextBox::new(&state).header("Name")
 /// ```
 #[derive(IntoElement)]
@@ -32,6 +33,24 @@ pub struct TextBox {
 }
 
 impl TextBox {
+    /// A new [`InputState`] in the theme's font. Prefer it to `InputState::new`:
+    /// that lays out text set before the box first paints in the font current
+    /// when it's made (outside drawing, gpui's `.SystemUIFont`, which the web
+    /// build doesn't have, so it panics there).
+    pub fn state(window: &mut Window, cx: &mut Context<InputState>) -> InputState {
+        let mut state = InputState::new(window, cx);
+        // layout replaces the font, size and wrap width on the first paint
+        state.prewrap(gpui_kit::font(cx.winui().font_family.clone()), px(14.), px(4096.), cx);
+        state
+    }
+
+    /// [`TextBox::state`] for a multi-line box.
+    pub fn textarea_state(window: &mut Window, cx: &mut Context<TextareaState>) -> TextareaState {
+        let mut state = TextareaState::new(window, cx);
+        state.prewrap(gpui_kit::font(cx.winui().font_family.clone()), px(14.), px(4096.), cx);
+        state
+    }
+
     pub fn new(state: &Entity<InputState>) -> Self {
         Self::with_field(Field::Single(state.clone()))
     }

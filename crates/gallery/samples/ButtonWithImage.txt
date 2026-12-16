@@ -4,3 +4,13 @@ A Button with graphical content.
 <Button Content="Button" Click="Button_Click" AutomationProperties.Name="Pie">
     <Image Source="/Assets/SampleMedia/Slices.png" AutomationProperties.Name="Slice"/>
 </Button>
+--- rust
+Button::new("Button2")
+    .accessibility_label("Pie")
+    .w(px(50.))
+    .h(px(50.))
+    .child(img(slices).size(px(28.)))
+    .on_click(cx.listener(|this, _, _, cx| {
+        this.output = "You clicked: Button2".into();
+        cx.notify();
+    }))

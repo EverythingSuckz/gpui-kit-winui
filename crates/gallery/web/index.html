@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f3f3">
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#202020">
+    <meta name="description" content="Interactive gallery of gpui-kit-winui: WinUI 3 controls for GPUI Kit, running in the browser.">
+    <title>gpui-kit-winui Gallery</title>
+    <link rel="icon" href="logo.svg" type="image/svg+xml">
+    <link rel="modulepreload" href="wasm/gallery.js">
+    <style>
+      :root {
+        --bg: #f3f3f3; --fg: #1a1a1a; --fg2: #5d5d5d; --accent: #005fb8; --track: #8a8a8a66;
+        --card: #ffffffb3; --stroke: #0000000f; --on-accent: #fff;
+        font-family: "Segoe UI Variable Text", "Segoe UI", Selawik, system-ui, -apple-system, sans-serif;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #202020; --fg: #fff; --fg2: #c5c5c5; --accent: #60cdff; --track: #ffffff40;
+          --card: #ffffff0d; --stroke: #0000001a; --on-accent: #000;
+        }
+      }
+      html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--bg); }
+      canvas { display: block; }
+      #splash {
+        position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center;
+        justify-content: center; gap: 20px; background: var(--bg); color: var(--fg); transition: opacity 167ms linear;
+      }
+      #splash.done { opacity: 0; pointer-events: none; }
+      #splash img { width: 64px; height: 64px; }
+      #splash h1 { margin: 0; font-size: 20px; line-height: 28px; font-weight: 600; }
+      #status { margin: 0; min-height: 20px; font-size: 14px; line-height: 20px; color: var(--fg2); }
+      /* WinUI's ProgressBar: a 1px track under a 3px rounded indicator */
+      #progress { position: relative; width: min(280px, 70vw); height: 3px; }
+      #progress::before { content: ""; position: absolute; left: 0; right: 0; top: 1px; height: 1px; background: var(--track); }
+      #bar {
+        position: absolute; top: 0; left: 0; height: 3px; width: 0; border-radius: 1.5px;
+        background: var(--accent); transition: width 120ms linear;
+      }
+      #progress.indeterminate #bar { width: 40%; animation: slide 2s cubic-bezier(.4, 0, .6, 1) infinite; }
+      @keyframes slide { from { left: -40%; } to { left: 100%; } }
+      #detail {
+        display: none; max-width: min(640px, 90vw); max-height: 30vh; margin: 0; overflow: auto; padding: 12px;
+        border: 1px solid var(--stroke); border-radius: 8px; background: var(--card); color: var(--fg2);
+        font: 12px/18px "Cascadia Mono", Consolas, ui-monospace, monospace; white-space: pre-wrap;
+      }
+      #reload {
+        display: none; height: 32px; padding: 0 12px; border: 0; border-radius: 4px; background: var(--accent);
+        color: var(--on-accent); font: 14px/20px inherit; font-family: inherit; cursor: pointer;
+      }
+      #splash.failed #progress { display: none; }
+      #splash.failed #detail:not(:empty), #splash.failed #reload { display: block; }
+      @media (prefers-reduced-motion: reduce) { #splash, #bar { transition: none; } #progress.indeterminate #bar { animation: none; } }
+    </style>
+  </head>
+  <body>
+    <div id="splash">
+      <img src="logo.svg" alt="">
+      <h1>gpui-kit-winui Gallery</h1>
+      <div id="progress" class="indeterminate" role="progressbar" aria-label="Loading"><div id="bar"></div></div>
+      <p id="status" role="status" aria-live="polite">Loading…</p>
+      <pre id="detail"></pre>
+      <button id="reload" type="button" onclick="location.reload()">Reload</button>
+      <noscript><p>The gallery needs JavaScript and WebAssembly.</p></noscript>
+    </div>
+    <script type="module">
+      import init from "./wasm/gallery.js";
+
+      // the uncompressed size, written in at build time; Content-Length may be the gzipped one
+      const WASM_BYTES = Number("{{WASM_BYTES}}");
+      const splash = document.getElementById("splash");
+      const status = document.getElementById("status");
+      const progress = document.getElementById("progress");
+      const bar = document.getElementById("bar");
+
+      function fail(message, detail) {
+        splash.classList.add("failed");
+        status.textContent = message;
+        document.getElementById("detail").textContent = detail ?? "";
+      }
+
+      async function download(url) {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
+        if (!response.body || !WASM_BYTES) return new Uint8Array(await response.arrayBuffer());
+        progress.classList.remove("indeterminate");
+        const reader = response.body.getReader();
+        const bytes = new Uint8Array(WASM_BYTES);
+        let read = 0;
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          bytes.set(value, read);
+          read += value.length;
+          bar.style.width = `${Math.min(100, (read / WASM_BYTES) * 100)}%`;
+          status.textContent = `Downloading… ${(read / 1048576).toFixed(1)} of ${(WASM_BYTES / 1048576).toFixed(1)} MB`;
+        }
+        return bytes.subarray(0, read);
+      }
+
+      try {
+        if (!("gpu" in navigator) && !document.createElement("canvas").getContext("webgl2")) {
+          throw new Error("This browser supports neither WebGPU nor WebGL 2.");
+        }
+        const bytes = await download("wasm/gallery_bg.wasm");
+        progress.classList.add("indeterminate");
+        status.textContent = "Starting…";
+        await init({ module_or_path: bytes });
+        // the first frame lands a frame or two after main returns
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          splash.classList.add("done");
+          setTimeout(() => splash.remove(), 200);
+        }));
+      } catch (error) {
+        console.error(error);
+        fail("The gallery couldn't start.", String(error?.stack ?? error));
+      }
+    </script>
+  </body>
+</html>

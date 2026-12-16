@@ -2,3 +2,6 @@
 A simple TextBox.
 --- xaml
 <TextBox AutomationProperties.Name="simple TextBox"/>
+--- rust
+// in new(): let text = cx.new(|cx| TextBox::state(window, cx));
+TextBox::new(&self.text)

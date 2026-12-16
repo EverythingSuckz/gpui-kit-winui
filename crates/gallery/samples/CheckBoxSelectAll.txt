@@ -9,3 +9,29 @@ Using a 3-state CheckBox.
     <CheckBox x:Name="Option2CheckBox" Content="Option 2" Margin="24,0,0,0" Checked="Option_Checked" Unchecked="Option_Unchecked" IsChecked="True" />
     <CheckBox x:Name="Option3CheckBox" Content="Option 3" Margin="24,0,0,0" Checked="Option_Checked" Unchecked="Option_Unchecked" />
 </StackPanel>
+--- rust
+let all = self.options.iter().all(|o| *o);
+let none = !self.options.iter().any(|o| *o);
+div()
+    .flex()
+    .flex_col()
+    .child(
+        Checkbox::new("select-all")
+            .label("Select all")
+            .checked(all)
+            .indeterminate(!all && !none)
+            .on_click(cx.listener(move |this, _, _, cx| {
+                this.options = [!all; 3];
+                cx.notify();
+            })),
+    )
+    .children((0..3).map(|i| {
+        Checkbox::new(("option", i))
+            .label(format!("Option {}", i + 1))
+            .checked(self.options[i])
+            .on_click(cx.listener(move |this, on: &bool, _, cx| {
+                this.options[i] = *on;
+                cx.notify();
+            }))
+            .ml(px(24.))
+    }))

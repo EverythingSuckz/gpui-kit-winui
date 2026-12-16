@@ -1,16 +1,19 @@
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 use std::sync::Arc;
-use std::time::{Duration, Instant};
+use std::time::Duration;
+
+use web_time::Instant;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, Bounds, ElementId, Entity, FontWeight, InteractiveElement as _, IntoElement, ParentElement,
-    Pixels, RenderOnce, SharedString, StatefulInteractiveElement as _, Styled, Window, canvas, div, px,
+    Pixels, RenderOnce, SharedString, StatefulInteractiveElement as _, Styled, Window, canvas, div, point, px,
 };
 
 use crate::ActiveWinUiTheme as _;
-use crate::ScrollViewer;
+use crate::flyout::{self, AnyFlyout, Flyout};
+use crate::{ScrollViewer, tool_tip};
 use crate::tokens::keys;
 use crate::visual::{CommonState, Ease, ScalarTrack, VisualState, motion_ms, track_pointer};
 
@@ -54,15 +57,25 @@ const PANE_EASE: Ease = Ease::Bezier([0., 0.35, 0.15, 1.]);
 const INDICATOR_MS: u32 = 600;
 const STRETCH_EASE: Ease = Ease::Bezier([0.9, 0.1, 1., 0.2]);
 const SHRINK_EASE: Ease = Ease::Bezier([0.1, 0.9, 0.2, 1.]);
+// PlayIndicatorNonSameLevelAnimations: items at different depths scale the
+// old indicator out and the new one in, with Composition's default easing
+const SCALE_EASE: Ease = Ease::Bezier([0.25, 0.1, 0.25, 1.]);
+// children fold open and shut with Expander's content timings
+const EXPAND_MS: u32 = 333;
+const EXPAND_EASE: Ease = Ease::Bezier([0., 0., 0., 1.]);
+const COLLAPSE_MS: u32 = 167;
+const COLLAPSE_EASE: Ease = Ease::Bezier([1., 1., 0., 1.]);
 // NavigationViewItemBase::c_itemIndentation
 const INDENT: f32 = 31.;
 const HEADER_HEIGHT: f32 = 40.;
 
 /// An entry in a [`NavigationView`] pane.
+#[derive(Clone)]
 pub struct NavItem {
     kind: NavKind,
 }
 
+#[derive(Clone)]
 enum NavKind {
     Item { id: SharedString, label: SharedString, icon: Option<SharedString>, children: Vec<NavItem> },
     Header(SharedString),
@@ -91,7 +104,7 @@ impl NavItem {
         self
     }
 
-    /// Nested items; clicking the parent expands or collapses them.
+    /// Nested items; clicking the parent selects it and expands or collapses them.
     pub fn children(mut self, items: impl IntoIterator<Item = NavItem>) -> Self {
         if let NavKind::Item { children, .. } = &mut self.kind {
             children.extend(items);
@@ -191,8 +204,14 @@ struct NavState {
     pane_open: Option<bool>,
     pane: Option<ScalarTrack>,
     shown: Option<SharedString>,
-    slide: Option<Slide>,
-    tops: HashMap<SharedString, (usize, f32)>,
+    anim: Option<IndicatorAnim>,
+    // window y of each row's indicator, and the row's depth
+    tops: HashMap<SharedString, (f32, usize)>,
+    // children folding open (to 1) or shut (to 0)
+    fold: HashMap<SharedString, ScalarTrack>,
+    pane_top: f32,
+    // window bounds of the rows with children, where a closed pane's flyout opens
+    rows: HashMap<SharedString, Bounds<Pixels>>,
     list_origin: [f32; 2],
     menu_height: f32,
     menu_viewport: f32,
@@ -201,18 +220,38 @@ struct NavState {
     width: Option<f32>,
 }
 
+enum IndicatorAnim {
+    // items at the same depth, menu or footer: one indicator stretches across the pane
+    Stretch { from: f32, to: f32, depth: usize, start: Instant, duration: Duration },
+    Scale { prev: SharedString, next: SharedString, next_below: bool, start: Instant, duration: Duration },
+}
+
+impl IndicatorAnim {
+    fn t(&self, now: Instant) -> f32 {
+        let (start, duration) = match self {
+            Self::Stretch { start, duration, .. } | Self::Scale { start, duration, .. } => (*start, *duration),
+        };
+        now.saturating_duration_since(start).as_secs_f32() / duration.as_secs_f32().max(1e-6)
+    }
+}
+
+#[derive(Clone)]
+enum RowIndicator {
+    Static,
+    Hidden,
+    Scale { prev: SharedString, next: SharedString, next_below: bool, p: f32 },
+}
+
 struct Slide {
-    list: usize,
     from: f32,
     to: f32,
-    start: Instant,
-    duration: Duration,
+    t: f32,
 }
 
 impl Slide {
     /// Top and height of the indicator now, or None once it has landed.
-    fn frame(&self, now: Instant, dim: f32) -> Option<(f32, f32)> {
-        let t = now.saturating_duration_since(self.start).as_secs_f32() / self.duration.as_secs_f32().max(1e-6);
+    fn frame(&self, dim: f32) -> Option<(f32, f32)> {
+        let t = self.t;
         if t >= 1. {
             return None;
         }
@@ -228,13 +267,15 @@ impl Slide {
     }
 }
 
+#[derive(Clone)]
 struct Ctx {
     nav: ElementId,
     state: Entity<NavState>,
     on_select: Option<SelectHandler>,
     target: Option<SharedString>,
-    sliding: bool,
+    indicator: RowIndicator,
     open: bool,
+    now: Instant,
 }
 
 impl RenderOnce for NavigationView {
@@ -322,30 +363,48 @@ impl RenderOnce for NavigationView {
         let indicator_ms = motion_ms(INDICATOR_MS, cx);
         state.update(cx, |s, _| {
             if s.shown != target {
-                if let (Some(old), Some(new)) = (&s.shown, &target)
-                    && let (Some(&(la, a)), Some(&(lb, b))) = (s.tops.get(old), s.tops.get(new))
-                    && la == lb
-                    && indicator_ms > 0
-                {
-                    s.slide = Some(Slide {
-                        list: la,
-                        from: a,
-                        to: b,
-                        start: now,
-                        duration: Duration::from_millis(indicator_ms as u64),
-                    });
-                } else {
-                    s.slide = None;
-                }
+                let duration = Duration::from_millis(indicator_ms as u64);
+                s.anim = match (&s.shown, &target) {
+                    (Some(old), Some(new)) if indicator_ms > 0 => match (s.tops.get(old), s.tops.get(new)) {
+                        (Some(&(a, da)), Some(&(b, db))) if da == db => {
+                            Some(IndicatorAnim::Stretch { from: a, to: b, depth: da, start: now, duration })
+                        }
+                        (Some(&(a, _)), Some(&(b, _))) => Some(IndicatorAnim::Scale {
+                            prev: old.clone(),
+                            next: new.clone(),
+                            next_below: b > a,
+                            start: now,
+                            duration,
+                        }),
+                        _ => None,
+                    },
+                    _ => None,
+                };
                 s.shown = target.clone();
             }
         });
         let theme = cx.winui();
         let dim = theme.number(keys::NAVIGATION_VIEW_SELECTION_INDICATOR_HEIGHT);
-        let slide_frame = state.read(cx).slide.as_ref().and_then(|sl| sl.frame(now, dim).map(|f| (sl.list, f)));
-        if slide_frame.is_some() {
-            window.request_animation_frame();
-        }
+        let pane_top = state.read(cx).pane_top;
+        let mut stretch = None;
+        let row_indicator = match &state.read(cx).anim {
+            Some(anim) if anim.t(now) < 1. => {
+                window.request_animation_frame();
+                match anim {
+                    IndicatorAnim::Stretch { from, to, depth, .. } => {
+                        stretch = Slide { from: *from, to: *to, t: anim.t(now) }.frame(dim).map(|f| (*depth, f));
+                        RowIndicator::Hidden
+                    }
+                    IndicatorAnim::Scale { prev, next, next_below, .. } => RowIndicator::Scale {
+                        prev: prev.clone(),
+                        next: next.clone(),
+                        next_below: *next_below,
+                        p: SCALE_EASE.apply(anim.t(now)),
+                    },
+                }
+            }
+            _ => RowIndicator::Static,
+        };
 
         let ctx = Ctx {
             nav: self.id.clone(),
@@ -361,18 +420,38 @@ impl RenderOnce for NavigationView {
                 (_, handler) => handler,
             },
             target,
-            sliding: slide_frame.is_some(),
+            indicator: row_indicator,
             open: pane_open,
+            now,
         };
         let [margin_l, ..] = theme.edges(keys::NAVIGATION_VIEW_ITEM_BUTTON_MARGIN);
         let ind_w = theme.number(keys::NAVIGATION_VIEW_SELECTION_INDICATOR_WIDTH);
         let ind_r = theme.number(keys::NAVIGATION_VIEW_SELECTION_INDICATOR_RADIUS);
         let ind_c = theme.color(keys::NAVIGATION_VIEW_SELECTION_INDICATOR_FOREGROUND);
         let [_, pane_pad_t, _, pane_pad_b] = theme.edges(keys::NAVIGATION_VIEW_PANE_CONTENT_GRID_MARGIN);
-        let indicator = move |list: usize| {
-            slide_frame.filter(|(l, _)| *l == list).map(|(_, (top, height))| {
-                div().absolute().left(margin_l).top(px(top)).w(px(ind_w)).h(px(height)).rounded(px(ind_r)).bg(ind_c)
-            })
+        let stretch = stretch.map(|(depth, (top, height))| {
+            div()
+                .absolute()
+                .left(margin_l + px(depth as f32 * INDENT))
+                .top(px(top - pane_top))
+                .w(px(ind_w))
+                .h(px(height))
+                .rounded(px(ind_r))
+                .bg(ind_c)
+        });
+        let pane_probe = {
+            let state = state.clone();
+            canvas(
+                move |bounds: Bounds<Pixels>, _, cx| {
+                    let y = bounds.origin.y.as_f32();
+                    if state.read(cx).pane_top != y {
+                        state.update(cx, |s, _| s.pane_top = y);
+                    }
+                },
+                |_, _, _, _| {},
+            )
+            .absolute()
+            .inset_0()
         };
         let list = |index: usize, items: &[NavItem], window: &mut Window, cx: &mut App| {
             let measure = {
@@ -401,7 +480,6 @@ impl RenderOnce for NavigationView {
                 .flex_col()
                 .child(measure)
                 .children(render_items(items, 0, index, &ctx, window, cx))
-                .children(indicator(index))
         };
 
         let menu = list(0, &self.menu, window, cx);
@@ -472,9 +550,11 @@ impl RenderOnce for NavigationView {
         let pane_stroke = theme.color(keys::SURFACE_STROKE_COLOR_FLYOUT_BRUSH);
         let pane = div()
                     .flex_none()
+                    .relative()
                     .w(px(pane_w))
                     .h_full()
                     .overflow_hidden()
+                    .child(pane_probe)
                     .flex()
                     .flex_col()
                     .pt(pane_pad_t)
@@ -500,7 +580,8 @@ impl RenderOnce for NavigationView {
                                 .bg(sep_color),
                         )
                     })
-                    .children(footer.map(|f| div().w(px(open_len)).flex_none().child(f)));
+                    .children(footer.map(|f| div().w(px(open_len)).flex_none().child(f)))
+                    .children(stretch);
         let opened = overlay && pane_w > compact_len + 0.5;
         let pane = if overlay {
             div().flex_none().w(px(compact_len)).h_full().relative().child(
@@ -640,9 +721,34 @@ fn render_items(
             }
             NavKind::Item { id, label, icon, children } => {
                 let is_expanded = ctx.open && ctx.state.read(cx).expanded.contains(id);
-                out.push(render_row(id, label, icon.as_ref(), !children.is_empty(), is_expanded, depth, list, ctx, window, cx));
-                if is_expanded {
+                let shown = match ctx.state.read(cx).fold.get(id) {
+                    Some(track) if ctx.open && !track.done(ctx.now) => {
+                        window.request_animation_frame();
+                        track.value(ctx.now)
+                    }
+                    _ => if is_expanded { 1. } else { 0. },
+                };
+                out.push(render_row(id, label, icon.as_ref(), children, shown, depth, list, ctx, window, cx));
+                if shown >= 1. {
                     out.extend(render_items(children, depth + 1, list, ctx, window, cx));
+                } else if shown > 0. {
+                    // the rows slide down from under their parent, as Expander's content does
+                    let full = rows_height(children, &ctx.state.read(cx).expanded, cx);
+                    out.push(
+                        div()
+                            .flex_none()
+                            .h(px(full * shown))
+                            .overflow_hidden()
+                            .child(
+                                div()
+                                    .relative()
+                                    .top(px(-full * (1. - shown)))
+                                    .flex()
+                                    .flex_col()
+                                    .children(render_items(children, depth + 1, list, ctx, window, cx)),
+                            )
+                            .into_any_element(),
+                    );
                 }
             }
         }
@@ -650,20 +756,44 @@ fn render_items(
     out
 }
 
+// the laid-out height of `items`, for folding them open before they have been measured
+fn rows_height(items: &[NavItem], expanded: &HashSet<SharedString>, cx: &App) -> f32 {
+    let theme = cx.winui();
+    let [_, mt, _, mb] = theme.edges(keys::NAVIGATION_VIEW_ITEM_BUTTON_MARGIN);
+    let row = theme.number(keys::NAVIGATION_VIEW_ITEM_ON_LEFT_MIN_HEIGHT) + (mt + mb).as_f32();
+    let [_, st, _, sb] = theme.edges(keys::NAVIGATION_VIEW_ITEM_SEPARATOR_MARGIN);
+    let sep = theme.number(keys::NAVIGATION_VIEW_ITEM_SEPARATOR_HEIGHT) + (st + sb).as_f32();
+    items
+        .iter()
+        .map(|item| match &item.kind {
+            NavKind::Item { id, children, .. } => {
+                row + if expanded.contains(id) { rows_height(children, expanded, cx) } else { 0. }
+            }
+            NavKind::Header(_) => HEADER_HEIGHT,
+            NavKind::Separator => sep,
+        })
+        .sum()
+}
+
 #[allow(clippy::too_many_arguments)]
 fn render_row(
     id: &SharedString,
     label: &SharedString,
     icon: Option<&SharedString>,
-    has_children: bool,
-    expanded: bool,
+    children: &[NavItem],
+    // how far the children are folded open: the chevron turns with it
+    shown: f32,
     depth: usize,
     list: usize,
     ctx: &Ctx,
     window: &mut Window,
     cx: &mut App,
 ) -> AnyElement {
+    let has_children = !children.is_empty();
+    // a closed pane shows children in a flyout beside the row (NavigationViewItem's ChildrenFlyout)
+    let in_flyout = has_children && !ctx.open && depth == 0;
     let row_id = ElementId::NamedChild(Arc::new(ctx.nav.clone()), id.clone());
+    let flyout_state = in_flyout.then(|| flyout::state(&row_id, window, cx));
     let visual = VisualState::of(&row_id, window, cx);
     let common = visual.read(cx).common(false);
     let selected = ctx.target.as_ref() == Some(id);
@@ -691,6 +821,7 @@ fn render_row(
     let [cp_l, _, cp_r, _] = theme.edges(keys::NAVIGATION_VIEW_ITEM_CONTENT_PRESENTER_MARGIN);
     let [_, _, chev_r, _] = theme.edges(keys::NAVIGATION_VIEW_ITEM_EXPAND_CHEVRON_MARGIN);
     let min_h = theme.number(keys::NAVIGATION_VIEW_ITEM_ON_LEFT_MIN_HEIGHT);
+    let compact_len = theme.number(keys::NAVIGATION_VIEW_COMPACT_PANE_LENGTH);
     // IconCollapsed shrinks the column to 8
     let icon_w = if icon.is_some() { theme.number(keys::NAVIGATION_VIEW_COMPACT_PANE_LENGTH) - 8. } else { 8. };
     let icon_h = theme.number(keys::NAVIGATION_VIEW_ITEM_ON_LEFT_ICON_BOX_HEIGHT);
@@ -698,17 +829,41 @@ fn render_row(
     let ind_h = theme.number(keys::NAVIGATION_VIEW_SELECTION_INDICATOR_HEIGHT);
     let chevron_size = theme.number(keys::NAVIGATION_VIEW_ITEM_EXPANDED_GLYPH_FONT_SIZE);
     let symbol = theme.symbol_font();
+    // the indicator's offset and height in its slot this frame
+    let indicator = match &ctx.indicator {
+        RowIndicator::Static => selected.then_some((0., ind_h)),
+        RowIndicator::Hidden => None,
+        RowIndicator::Scale { prev, next, next_below, p } => {
+            // the old one shrinks toward the new, which grows from the side nearest the old
+            if prev == id {
+                let h = ind_h * (1. - p);
+                Some((if *next_below { ind_h - h } else { 0. }, h))
+            } else if next == id {
+                let h = ind_h * p;
+                Some((if *next_below { 0. } else { ind_h - h }, h))
+            } else {
+                None
+            }
+        }
+    };
 
     let measure = {
         let state = ctx.state.clone();
         let id = id.clone();
         canvas(
             move |bounds: Bounds<Pixels>, _, cx| {
+                // rows inside a children flyout have no list of their own
+                if list >= 2 {
+                    return;
+                }
                 let s = state.read(cx);
-                let top = bounds.origin.y.as_f32() - s.list_origin[list] + (bounds.size.height.as_f32() - ind_h) / 2.;
-                if s.tops.get(&id) != Some(&(list, top)) {
+                let top = bounds.origin.y.as_f32() + (bounds.size.height.as_f32() - ind_h) / 2.;
+                if s.tops.get(&id) != Some(&(top, depth)) || (has_children && s.rows.get(&id) != Some(&bounds)) {
                     state.update(cx, |s, _| {
-                        s.tops.insert(id, (list, top));
+                        s.tops.insert(id.clone(), (top, depth));
+                        if has_children {
+                            s.rows.insert(id, bounds);
+                        }
                     });
                 }
             },
@@ -718,16 +873,39 @@ fn render_row(
         .inset_0()
     };
 
+    let (expand_ms, collapse_ms) = (motion_ms(EXPAND_MS, cx), motion_ms(COLLAPSE_MS, cx));
     let click = {
         let state = ctx.state.clone();
         let on_select = ctx.on_select.clone();
         let id = id.clone();
+        let flyout_state = flyout_state.clone();
         move |_: &gpui_kit::ClickEvent, window: &mut Window, cx: &mut App| {
-            if has_children {
+            // SelectsOnInvoked: a parent is selected as well as expanded
+            if has_children && let Some(handler) = &on_select {
+                handler(&id, window, cx);
+            }
+            if let Some(fs) = &flyout_state {
+                if flyout::is_open(fs, cx) {
+                    flyout::close(fs, cx);
+                } else if let Some(row) = state.read(cx).rows.get(&id).copied() {
+                    // RightEdgeAlignedTop off the rail (rows keep the open pane's width under its clip),
+                    // with the presenter's -4 top margin lining it up with the item
+                    let at = point(row.left() + px(compact_len + flyout::MARGIN), row.top() + mt - px(4.));
+                    flyout::open_at(fs, at, window, cx);
+                }
+            } else if has_children {
+                let now = Instant::now();
                 state.update(cx, |s, cx| {
-                    if !s.expanded.remove(&id) {
+                    let open = !s.expanded.remove(&id);
+                    if open {
                         s.expanded.insert(id.clone());
                     }
+                    let from = s.fold.get(&id).map_or(if open { 0. } else { 1. }, |t| t.value(now));
+                    let (to, ms, ease) = if open { (1., expand_ms, EXPAND_EASE) } else { (0., collapse_ms, COLLAPSE_EASE) };
+                    s.fold.insert(
+                        id.clone(),
+                        ScalarTrack { from, to, start: now, duration: Duration::from_millis(ms as u64), ease },
+                    );
                     cx.notify();
                 });
                 window.refresh();
@@ -737,9 +915,9 @@ fn render_row(
         }
     };
 
-    track_pointer(
+    let row = track_pointer(
         div()
-            .id(row_id)
+            .id(row_id.clone())
             .relative()
             .flex()
             .items_center()
@@ -759,18 +937,17 @@ fn render_row(
                     .rounded(theme.radius(keys::CONTROL_CORNER_RADIUS))
                     .bg(theme.color(bg)),
             )
-            .when(selected && !ctx.sliding, |this| {
-                this.child(
+            .children(indicator.map(|(top, h)| {
                     div()
                         .absolute()
-                        .left(ml)
-                        .top(px((min_h - ind_h) / 2.) + mt)
+                        // inside PresenterContentRootGrid, which takes the item's indentation
+                        .left(ml + px(depth as f32 * INDENT))
+                        .top(px((min_h - ind_h) / 2. + top) + mt)
                         .w(px(ind_w))
-                        .h(px(ind_h))
+                        .h(px(h))
                         .rounded(px(theme.number(keys::NAVIGATION_VIEW_SELECTION_INDICATOR_RADIUS)))
-                        .bg(theme.color(keys::NAVIGATION_VIEW_SELECTION_INDICATOR_FOREGROUND)),
-                )
-            })
+                        .bg(theme.color(keys::NAVIGATION_VIEW_SELECTION_INDICATOR_FOREGROUND))
+            }))
             .child(
                 div()
                     .relative()
@@ -812,15 +989,34 @@ fn render_row(
                                 .mr(chev_r)
                                 .flex()
                                 .justify_center()
-                                .font_family(symbol.clone())
-                                .text_size(px(chevron_size))
-                                .line_height(px(chevron_size))
-                                .child(if expanded { "\u{e70e}" } else { "\u{e70d}" }),
+                                .child(crate::visual::chevron(shown, px(chevron_size), fg)),
                         )
                     }),
             )
+            .when(!ctx.open, |this| this.tooltip(tool_tip(label.clone())))
             .on_click(click),
         &visual,
     )
-    .into_any_element()
+    .into_any_element();
+    let Some(fs) = flyout_state else { return row };
+    let mut inner = ctx.clone();
+    inner.open = true;
+    inner.indicator = RowIndicator::Static;
+    let selected = ctx.state.read(cx).shown.clone();
+    let children: Vec<NavItem> = children.to_vec();
+    let [fl, ft, fr, fb] = theme.edges(keys::NAVIGATION_VIEW_ITEM_CHILDREN_MENU_FLYOUT_PADDING);
+    let panel = Flyout::new(move |handle, window, cx| {
+        let expanded = inner.state.read(cx).expanded.clone();
+        let sel = inner.state.read(cx).shown.clone().or(selected);
+        inner.target = sel.and_then(|sel| visible_target(&children, &sel, &expanded, true));
+        if let Some(handler) = inner.on_select.clone() {
+            inner.on_select = Some(Rc::new(move |id: &SharedString, window: &mut Window, cx: &mut App| {
+                handle.hide(cx);
+                handler(id, window, cx);
+            }));
+        }
+        div().flex().flex_col().children(render_items(&children, 0, 2, &inner, window, cx))
+    })
+    .padding([fl, ft, fr, fb]);
+    flyout::context_host(row, &row_id, AnyFlyout::Panel(panel), fs, window, cx)
 }

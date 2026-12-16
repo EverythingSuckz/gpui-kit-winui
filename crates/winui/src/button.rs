@@ -1,5 +1,7 @@
 use std::rc::Rc;
-use std::time::{Duration, Instant};
+use std::time::Duration;
+
+use web_time::Instant;
 
 use gpui_kit::base::{self, Disableable, Selectable};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -8,6 +10,7 @@ use gpui_kit::{
     Pixels, Refineable as _, RenderOnce, SharedString, StyleRefinement, Styled, Window, div, point, px,
 };
 
+use gpui_kit::StatefulInteractiveElement as _;
 use crate::ActiveWinUiTheme as _;
 use crate::templates::{CONTROL, Look, Override, Overrides, Template, styles};
 use crate::visual::{Chrome, CommonState, VisualState, motion_ms, track_pointer};
@@ -85,6 +88,7 @@ pub struct Button {
     accessibility_label: Option<SharedString>,
     on_click: Option<ClickHandler>,
     flyout: Option<crate::AnyFlyout>,
+    tooltip: Option<SharedString>,
     navigate_uri: Option<SharedString>,
     children: Vec<AnyElement>,
     style: StyleRefinement,
@@ -104,6 +108,7 @@ impl Button {
             accessibility_label: None,
             on_click: None,
             flyout: None,
+            tooltip: None,
             navigate_uri: None,
             children: Vec::new(),
             style: StyleRefinement::default(),
@@ -130,6 +135,12 @@ impl Button {
 
     /// A [`crate::MenuFlyout`] or [`crate::Flyout`] the button opens and
     /// closes on click (WinUI's `Button.Flyout`).
+    /// `ToolTipService.ToolTip`: a [`crate::tool_tip`] shown on hover.
+    pub fn tooltip(mut self, text: impl Into<SharedString>) -> Self {
+        self.tooltip = Some(text.into());
+        self
+    }
+
     pub fn flyout(mut self, flyout: impl Into<crate::AnyFlyout>) -> Self {
         self.flyout = Some(flyout.into());
         self
@@ -262,6 +273,9 @@ impl RenderOnce for Button {
             children.push(chevron.into_any_element());
         }
         let mut base = track_pointer(dress.apply(base, None, children), &visual);
+        if let Some(text) = self.tooltip {
+            base = base.tooltip(crate::tool_tip(text));
+        }
         base.style().refine(&self.style);
         match flyout {
             Some((flyout, state)) => crate::flyout::host(base.into_any_element(), &self.id, flyout, state, window, cx),

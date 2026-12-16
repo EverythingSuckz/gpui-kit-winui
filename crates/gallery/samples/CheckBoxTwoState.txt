@@ -4,3 +4,11 @@ A 2-state CheckBox.
 <CheckBox Content="Two-state CheckBox"
           Checked="TwoState_Checked"
           Unchecked="TwoState_Unchecked" />
+--- rust
+Checkbox::new("two-state")
+    .label("Two-state CheckBox")
+    .checked(self.checked)
+    .on_click(cx.listener(|this, on: &bool, _, cx| {
+        this.checked = *on;
+        cx.notify();
+    }))

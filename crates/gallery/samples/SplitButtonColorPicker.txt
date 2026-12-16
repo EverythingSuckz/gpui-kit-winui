@@ -9,3 +9,22 @@ A SplitButton controlling text color in a RichEditBox
         </Flyout>
     </SplitButton.Flyout>
 </SplitButton>
+--- rust
+let this = cx.entity().downgrade();
+SplitButton::new("myColorButton")
+    .accessibility_label("Font color")
+    .child(div().size(px(32.)).rounded_l(px(4.)).bg(rgb(self.colour)))
+    .flyout(Flyout::new(move |handle, _, _| {
+        div().flex().flex_wrap().w(px(108.)).children(SWATCHES.map(|(name, colour)| {
+            let (this, handle) = (this.clone(), handle.clone());
+            div().id(name).m(px(2.)).size(px(32.)).rounded(px(4.)).bg(rgb(colour)).on_click(move |_, _, cx| {
+                this.update(cx, |this, cx| {
+                    this.colour = colour;
+                    cx.notify();
+                })
+                .ok();
+                handle.hide(cx);
+            })
+        }))
+    })
+    .placement(FlyoutPlacement::Bottom))

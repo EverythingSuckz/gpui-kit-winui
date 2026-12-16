@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="5 6 38 38">
+  <defs>
+    <linearGradient id="t0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cf0"/><stop offset="1" stop-color="#5b3fd6"/></linearGradient>
+    <linearGradient id="t1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f94ff"/><stop offset="1" stop-color="#2f6fe0"/></linearGradient>
+    <linearGradient id="t2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6fd3ff"/><stop offset="1" stop-color="#20a8e8"/></linearGradient>
+  </defs>
+  <g stroke-linejoin="round" stroke-width="1.2">
+    <path d="M7 31 L24 39.5 L24 43.0 L7 34.5 Z" fill="#5b3fd6" stroke="#5b3fd6"/>
+    <path d="M24 39.5 L41 31 L41 34.5 L24 43.0 Z" fill="#4527b0" stroke="#4527b0"/>
+    <path d="M24 22.5 L41 31 L24 39.5 L7 31 Z" fill="url(#t0)" stroke="#7c5cf0"/>
+  </g>
+  <g stroke-linejoin="round" stroke-width="1.2">
+    <path d="M7 23.5 L24 32.0 L24 35.5 L7 27.0 Z" fill="#2f6fe0" stroke="#2f6fe0"/>
+    <path d="M24 32.0 L41 23.5 L41 27.0 L24 35.5 Z" fill="#1f4fb4" stroke="#1f4fb4"/>
+    <path d="M24 15.0 L41 23.5 L24 32.0 L7 23.5 Z" fill="url(#t1)" stroke="#4f94ff"/>
+  </g>
+  <g stroke-linejoin="round" stroke-width="1.2">
+    <path d="M7 16 L24 24.5 L24 28.0 L7 19.5 Z" fill="#20a8e8" stroke="#20a8e8"/>
+    <path d="M24 24.5 L41 16 L41 19.5 L24 28.0 Z" fill="#1584c0" stroke="#1584c0"/>
+    <path d="M24 7.5 L41 16 L24 24.5 L7 16 Z" fill="url(#t2)" stroke="#6fd3ff"/>
+  </g>
+</svg>

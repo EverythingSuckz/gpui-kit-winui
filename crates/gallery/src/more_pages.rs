@@ -52,9 +52,9 @@ impl State {
         });
         let pr_value = cx.new(|cx| NumberBoxState::new(window, cx).range(0., 100.).with_value(0., window, cx));
         cx.subscribe(&pr_value, |_, _, _: &NumberBoxChanged, cx| cx.notify()).detach();
-        let tb_title = cx.new(|cx| InputState::new(window, cx).default_value("WinUI Gallery"));
-        let tb_subtitle = cx.new(|cx| InputState::new(window, cx).default_value("Preview"));
-        let tb_search = cx.new(|cx| InputState::new(window, cx).placeholder("Search..."));
+        let tb_title = cx.new(|cx| TextBox::state(window, cx).default_value("WinUI Gallery"));
+        let tb_subtitle = cx.new(|cx| TextBox::state(window, cx).default_value("Preview"));
+        let tb_search = cx.new(|cx| TextBox::state(window, cx).placeholder("Search..."));
         for input in [&tb_title, &tb_subtitle] {
             cx.subscribe(input, |_, _, e: &InputEvent, cx| {
                 if matches!(e, InputEvent::Change) {
@@ -134,10 +134,6 @@ pub fn unsupported(id: &str) -> Option<&'static str> {
 }
 
 impl Gallery {
-    pub(super) fn unsupported_note(&mut self, note: &'static str, cx: &mut Context<Self>) -> AnyElement {
-        body(note).mt(px(12.)).text_color(cx.winui().color(keys::TEXT_FILL_COLOR_SECONDARY)).into_any_element()
-    }
-
     pub(super) fn number_box_samples(&mut self, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let this = cx.entity().downgrade();
         let m = &self.more;
@@ -296,10 +292,12 @@ impl Gallery {
             None,
             cx,
         );
-        let note = self.unsupported_note(
+        let note = body(
             "Not ported yet: cascading MenuFlyoutSubItem, ToggleMenuFlyoutItem, RadioMenuFlyoutItem, keyboard accelerator text and AppBarButton.",
-            cx,
-        );
+        )
+        .mt(px(12.))
+        .text_color(cx.winui().color(keys::TEXT_FILL_COLOR_SECONDARY))
+        .into_any_element();
         vec![icons, note]
     }
 
@@ -427,7 +425,7 @@ impl Gallery {
                     .child(row("Horizontal", combo("hsbvCombo", &VISIBILITY, vis[0], |s, i| s.sv_vis[0] = i)))
                     .child(row("Vertical", combo("vsbvCombo", &VISIBILITY, vis[1], |s, i| s.sv_vis[1] = i)).mt(px(8.)))
                     .child(
-                        body("Not ported: ctrl+wheel and pinch zoom; ZoomMode only turns the slider off.")
+                        body("Not ported: ctrl+wheel and pinch zoom • ZoomMode only turns the slider off.")
                             .mt(px(12.))
                             .text_color(cx.winui().color(keys::TEXT_FILL_COLOR_SECONDARY)),
                     )

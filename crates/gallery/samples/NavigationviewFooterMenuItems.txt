@@ -18,3 +18,21 @@ NavigationView with Footer Menu Items
         </NavigationView.FooterMenuItems>
     <Frame x:Name="contentFrame9" />
 </NavigationView>
+--- rust
+NavigationView::new("nvSample9")
+    .menu_items([
+        NavItem::item("SamplePage1", "Browse").icon("\u{e8f1}"),
+        NavItem::item("SamplePage2", "Track an Order").icon("\u{e707}"),
+        NavItem::item("SamplePage3", "Order History").icon("\u{e8ec}"),
+    ])
+    .footer_items([
+        NavItem::item("SamplePage4", "Account").icon("\u{e77b}"),
+        NavItem::item("SamplePage5", "Your Cart").icon("\u{e719}"),
+        NavItem::item("SamplePage6", "Help").icon("\u{e897}"),
+    ])
+    .selected(Some(self.page.clone()))
+    .on_select(cx.listener(|this, id: &SharedString, _, cx| {
+        this.page = id.clone();
+        cx.notify();
+    }))
+    .child(div().p(px(24.)).child(self.page.clone()))

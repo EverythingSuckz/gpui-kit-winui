@@ -2,3 +2,8 @@
 A hyperlink button that navigates to a URI.
 --- xaml
 <HyperlinkButton Content="Microsoft home page" NavigateUri="https://www.microsoft.com" $(IsEnabled)/>
+--- rust
+Button::new("Control1")
+    .label("Microsoft home page")
+    .hyperlink()
+    .navigate_uri("https://www.microsoft.com")

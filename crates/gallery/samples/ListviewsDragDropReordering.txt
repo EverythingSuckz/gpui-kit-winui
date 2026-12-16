@@ -9,3 +9,18 @@ source code for the WinUI Gallery. -->
     SelectionMode="Single" />
     
 <!-- DataTemplate used is the same as the above sample. -->
+--- rust
+// two lists in one drag group: drag within a list to reorder, across to move
+let source = ListView::new("SourceListView")
+    .h(px(400.))
+    .items(self.left.iter().map(|c| contact_row(c, cx)))
+    .drag_items("contacts", |i| div().child(format!("Contact {i}")))
+    .on_drop(cx.listener(|this, drop: &ListViewDrop, _, cx| {
+        this.move_contact(drop, cx);
+    }));
+let target = ListView::new("TargetListView")
+    .h(px(400.))
+    .items(self.right.iter().map(|c| contact_row(c, cx)))
+    .drag_items("contacts", |i| div().child(format!("Contact {i}")))
+    .on_drop(cx.listener(|this, drop: &ListViewDrop, _, cx| this.move_contact(drop, cx)));
+div().flex().gap(px(12.)).child(source).child(target)

@@ -2,3 +2,17 @@
 A simple RepeatButton with text content.
 --- xaml
 <RepeatButton Content="Click and hold" Click="RepeatButton_Click" $(IsEnabled)/>
+--- rust
+// Click fires on press, then every 33ms after a 500ms delay while held
+RepeatButton::new("RepeatButton1")
+    .label("Click and hold")
+    .on_click({
+        let this = cx.entity().downgrade();
+        move |_, cx| {
+            this.update(cx, |this, cx| {
+                this.clicks += 1;
+                cx.notify();
+            })
+            .ok();
+        }
+    })

@@ -11,3 +11,12 @@ A button with a flyout
         </Flyout>
     </Button.Flyout>
 </Button>
+--- rust
+Button::new("Control1").label("Empty cart").flyout(Flyout::new(|handle, _, _| {
+    div()
+        .flex()
+        .flex_col()
+        .gap(px(12.))
+        .child("All items will be removed. Do you want to continue?")
+        .child(Button::new("DeleteConfirmation").label("Yes, empty my cart").on_click(move |_, _, cx| handle.hide(cx)))
+}))

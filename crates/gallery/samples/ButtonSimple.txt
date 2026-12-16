@@ -2,8 +2,11 @@
 A simple Button with text content.
 --- xaml
 <Button Content="Standard XAML button" Click="Button_Click" $(IsEnabled)/>
---- c#
-private void Button_Click(object sender, RoutedEventArgs e)
-{
-    // Handle button click
-}
+--- rust
+Button::new("Button1")
+    .label("Standard XAML button")
+    .disabled(self.disabled)
+    .on_click(cx.listener(|this, _, _, cx| {
+        this.output = "You clicked: Button1".into();
+        cx.notify();
+    }))

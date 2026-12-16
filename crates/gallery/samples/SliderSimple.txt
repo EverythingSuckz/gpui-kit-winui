@@ -2,3 +2,6 @@
 A simple Slider.
 --- xaml
 <Slider AutomationProperties.Name="Simple example" Width="200"/>
+--- rust
+// in new(): let slider = cx.new(|_| SliderState::new().min(0.).max(100.));
+Slider::new("Slider1", &self.slider).accessibility_label("Simple example").w(px(200.))

@@ -25,3 +25,12 @@ DropDownButton with Icons
         </MenuFlyout>
     </DropDownButton.Flyout>
 </DropDownButton>
+--- rust
+Button::new("email")
+    .icon("\u{e715}")
+    .accessibility_label("Email")
+    .drop_down()
+    .flyout(MenuFlyout::new().items(
+        [("Send", "\u{e725}"), ("Reply", "\u{e8ca}"), ("Reply All", "\u{e8c2}")]
+            .map(|(text, glyph)| MenuFlyoutItem::new(text).icon(glyph)),
+    ))

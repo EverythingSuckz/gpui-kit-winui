@@ -200,6 +200,9 @@ impl WinUiTheme {
 
     /// The first family of the symbol (icon) font, Segoe Fluent Icons on Windows 11.
     pub fn symbol_font(&self) -> SharedString {
+        #[cfg(target_family = "wasm")]
+        return crate::web::ICON_FAMILY.into();
+        #[cfg(not(target_family = "wasm"))]
         match self.resource(keys::SYMBOL_THEME_FONT_FAMILY) {
             Some(Resource::Text(t)) => t.split(',').next().unwrap_or(t).trim().to_string().into(),
             _ => "Segoe Fluent Icons".into(),

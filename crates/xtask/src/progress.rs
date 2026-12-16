@@ -28,7 +28,7 @@ pub fn generate() {
     let main = read("main.rs");
     let more = read("more_pages.rs");
 
-    let samples = between(&main, "let samples = match id.as_ref() {", "other => match more_pages::unsupported");
+    let samples = between(&main, "let samples = match id.as_ref() {", "\n        };");
     let unsupported = between(&more, "Some(match id {", "\n}");
     let (done, unsupported) = (arm_names(samples), arm_names(unsupported));
 

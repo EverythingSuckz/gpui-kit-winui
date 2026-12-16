@@ -17,3 +17,10 @@ A MenuFlyout with icons.
         </MenuFlyout>
     </Button.Flyout>
 </Button>
+--- rust
+Button::new("edit").label("Edit Options").flyout(
+    MenuFlyout::new()
+        .items([("Share", "\u{e72d}"), ("Copy", "\u{e8c8}"), ("Delete", "\u{e74d}")].map(|(text, glyph)| MenuFlyoutItem::new(text).icon(glyph)))
+        .separator()
+        .items(["Rename", "Select"].map(MenuFlyoutItem::new)),
+)

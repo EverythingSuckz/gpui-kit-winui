@@ -21,9 +21,18 @@ Use FlowLayout with ItemsRepeater to wrap and virtualize a large collection.
         <TextBlock Text="{x:Bind Label}"/>
     </Border>
 </DataTemplate>
---- c#
-public IReadOnlyList<FlowLayoutItem> FlowLayoutItems { get; } = Enumerable.Range(1, 500)
-    .Select(index => new FlowLayoutItem($"Item {index}"))
-    .ToList();
-
-public sealed record FlowLayoutItem(string Label);
+--- rust
+ScrollViewer::new("flow-scroll").h(px(400.)).child(
+    ItemsRepeater::new("flow", 500, |i, _, _| tile(i).into_any_element())
+        .layout(RepeaterLayout::Flow {
+            vertical: false,
+            min_item_spacing: 8.,
+            line_spacing: 8.,
+            alignment: FlowAlignment::Start,
+        })
+        .item_size(|i, _, _| size(60. + (i % 5) as f32 * 20., 60.))
+        .on_realized(cx.listener(|this, count: &usize, _, cx| {
+            this.realized = *count;
+            cx.notify();
+        })),
+)

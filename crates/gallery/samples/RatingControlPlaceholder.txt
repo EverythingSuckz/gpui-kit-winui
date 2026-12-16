@@ -2,3 +2,6 @@
 PlaceholderValue of RatingControl
 --- xaml
 <RatingControl AutomationProperties.Name="RatingControl with placeholder" PlaceholderValue="$(Slider)" />
+--- rust
+// the placeholder shows, dimmed, until the user rates
+RatingControl::new("RatingControl2").placeholder_value(Some(3.5))

@@ -2,3 +2,6 @@
 A NumberBox that evaluates expressions.
 --- xaml
 <NumberBox Header="Enter an expression:" Value="NaN" PlaceholderText="1 + 2^2" AcceptsExpression="True" />
+--- rust
+// in new(): cx.new(|cx| NumberBoxState::new(window, cx).accepts_expression(true))
+NumberBox::new("number-expr", &self.number).header("Enter an expression:").hide_spin_buttons()

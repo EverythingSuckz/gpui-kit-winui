@@ -3,7 +3,9 @@
 //! microsoft/WinUI-Gallery (MIT).
 
 mod catalog;
+mod control_images;
 mod highlight;
+mod home;
 mod more_pages;
 mod pull_to_refresh_page;
 mod repeater_page;
@@ -19,7 +21,7 @@ use gpui_kit::{
 };
 use gpui_kit_winui::{
     ActiveWinUiTheme as _, Button, ButtonVariants as _, Checkbox, ColorPicker, ColorPickerState, ColorSpectrumShape, ComboBox,
-    Expander, FlipView, WinUiTheme, Flyout, FlyoutHandle, FlyoutPlacement, GridView, ItemsLayout, ItemsView, ListView, MenuFlyout, MenuFlyoutItem, NavItem, NavigationView, NumberBox,
+    Expander, FlipView, SettingsCard, SettingsExpander, WinUiTheme, Flyout, FlyoutHandle, FlyoutPlacement, GridView, ItemsLayout, ItemsView, ListView, MenuFlyout, MenuFlyoutItem, NavItem, NavigationView, NumberBox,
     NumberBoxChanged, NumberBoxState, ProgressRing, RadioButton, RatingControl, RepeatButton, ScrollViewer, Slider,
     SelectionMode, SliderState, SplitButton, TextBox, ThemeVariant, TreeDrop, TreeView, TreeViewNode, TickPlacement, TitleBar, ToggleButton, ToggleSplitButton, ToggleSwitch,
     templates::Override, titlebar_options, tokens::keys,
@@ -75,6 +77,93 @@ const SYMBOL_BULLETS: &str = "\u{ea37}";
 const FONT_SIZES: [f32; 14] = [8., 9., 10., 11., 12., 14., 16., 18., 20., 24., 28., 36., 48., 72.];
 const LOREM: &str = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Tempor commodo ullamcorper a lacus.";
 
+fn link(text: String, url: String) -> MenuFlyoutItem {
+    MenuFlyoutItem::new(text).icon("\u{e8a7}").on_click(move |_, cx| cx.open_url(&url))
+}
+
+/// The header's Documentation menu: our API on docs.rs (once ported) and WinUI's own reference.
+/// The gpui-kit-winui type a page shows, and the WinUI one it ports.
+fn api_names(page: &str) -> (&str, &str) {
+    let ours = match page {
+        "DropDownButton" | "HyperlinkButton" => "Button",
+        "PullToRefresh" => "RefreshContainer",
+        other => other,
+    };
+    (ours, if page == "PullToRefresh" { "RefreshContainer" } else { page })
+}
+
+/// Where a page's copy-link button points: the gallery on GitHub Pages.
+const SITE: &str = "https://everythingsuckz.github.io/gpui-kit-winui/";
+
+/// PageHeader's API details flyout: the Rust type, then the WinUI one it ports.
+fn api_details(page: &str) -> Flyout {
+    let page = page.to_string();
+    Flyout::new(move |_, _, cx| {
+        let t = cx.winui();
+        let secondary = t.color(keys::TEXT_FILL_COLOR_SECONDARY);
+        let divider = t.color(keys::DIVIDER_STROKE_COLOR_DEFAULT);
+        let (ours, winui) = api_names(&page);
+        let caption = |text: &'static str| div().text_size(px(12.)).line_height(px(16.)).text_color(secondary).child(text);
+        let code = |text: String| div().mt(px(4.)).font_family(family("Cascadia Mono")).text_size(px(12.)).line_height(px(16.)).child(text);
+        div()
+            .flex()
+            .flex_col()
+            .min_w(px(420.))
+            .max_w(px(800.))
+            .when(home::is_built(&page), |d| {
+                d.child(caption("gpui-kit-winui type"))
+                    .child(code(format!("gpui_kit_winui::{ours}")))
+                    .child(div().h(px(1.)).bg(divider).mx(px(-12.)).my(px(12.)))
+            })
+            .child(caption("Ports the WinUI type"))
+            .child(code(format!("Microsoft.UI.Xaml.Controls.{winui}")))
+    })
+    .placement(FlyoutPlacement::Bottom)
+}
+
+fn docs_menu(page: &str) -> MenuFlyout {
+    let (ours, winui) = api_names(page);
+    let menu = MenuFlyout::new();
+    let menu = match home::is_built(page) {
+        true => menu.item(link(format!("gpui-kit-winui API: {ours}"), format!("https://docs.rs/gpui-kit-winui/latest/gpui_kit_winui/?search={ours}"))),
+        false => menu,
+    };
+    menu.item(link(
+            format!("WinUI API: {winui}"),
+            format!("https://learn.microsoft.com/windows/windows-app-sdk/api/winrt/microsoft.ui.xaml.controls.{}", winui.to_lowercase()),
+        ))
+}
+
+/// The header's Source menu: the control's file in the library and the page's in the gallery.
+fn source_menu(page: &str) -> MenuFlyout {
+    let control = match page {
+        "Button" | "DropDownButton" | "HyperlinkButton" | "RepeatButton" | "ToggleButton" => "button".to_string(),
+        "SplitButton" | "ToggleSplitButton" => "split_button".to_string(),
+        "CheckBox" => "checkbox".to_string(),
+        "RadioButton" => "radio".to_string(),
+        "RatingControl" => "rating".to_string(),
+        "PullToRefresh" => "refresh_container".to_string(),
+        "Flyout" | "MenuFlyout" => "flyout".to_string(),
+        other => other.chars().enumerate().fold(String::new(), |mut s, (i, c)| {
+            if c.is_uppercase() && i > 0 {
+                s.push('_');
+            }
+            s.push(c.to_ascii_lowercase());
+            s
+        }),
+    };
+    let sample = match page {
+        "ItemsRepeater" => "repeater_page",
+        "PullToRefresh" => "pull_to_refresh_page",
+        "NumberBox" | "ProgressRing" | "Flyout" | "MenuFlyout" | "Expander" | "ScrollViewer" | "NavigationView" | "TitleBar" => "more_pages",
+        _ => "main",
+    };
+    let blob = format!("{}/blob/main/crates", home::REPO);
+    MenuFlyout::new()
+        .item(link("Control source code".into(), format!("{blob}/winui/src/{control}.rs")))
+        .item(link("Sample page source code".into(), format!("{blob}/gallery/src/{sample}.rs")))
+}
+
 fn message(number: usize, sent: bool) -> (String, String, bool) {
     let now = time::OffsetDateTime::now_local().unwrap_or_else(|_| time::OffsetDateTime::now_utc());
     let (hour, am) = match now.hour() {
@@ -108,7 +197,7 @@ const DUMMY_TEXTS: [&str; 8] = [
 ];
 
 fn random_counts(n: usize) -> Vec<(u32, u32)> {
-    let mut seed = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(1, |d| d.as_nanos() as u64) | 1;
+    let mut seed = web_time::SystemTime::now().duration_since(web_time::UNIX_EPOCH).map_or(1, |d| d.as_nanos() as u64) | 1;
     let mut next = move |lo: u32, hi: u32| {
         seed ^= seed << 13;
         seed ^= seed >> 7;
@@ -256,6 +345,18 @@ fn landscape(n: usize) -> Arc<Image> {
     images[n - 1].clone()
 }
 
+/// A font family the samples name. The browser has only the fonts loaded into
+/// gpui, which panics on any other, so these map onto those there.
+fn family(name: &'static str) -> &'static str {
+    if !cfg!(target_family = "wasm") {
+        name
+    } else if matches!(name, "Cascadia Mono" | "Courier New") {
+        "Cascadia Mono"
+    } else {
+        "Selawik"
+    }
+}
+
 fn logo() -> Arc<Image> {
     static LOGO: std::sync::OnceLock<Arc<Image>> = std::sync::OnceLock::new();
     LOGO.get_or_init(|| Arc::new(Image::from_bytes(ImageFormat::Svg, include_bytes!("../../../docs/logo.svg").to_vec()))).clone()
@@ -283,17 +384,18 @@ fn contacts() -> Vec<(&'static str, &'static str, &'static str)> {
 struct Sample {
     header: String,
     xaml: String,
-    csharp: String,
+    /// The same sample written with gpui-kit-winui.
+    rust: String,
 }
 
 fn sample(src: &str, subs: &[(&str, String)]) -> Sample {
-    let (mut header, mut xaml, mut csharp) = (String::new(), String::new(), String::new());
+    let (mut header, mut xaml, mut rust) = (String::new(), String::new(), String::new());
     let mut target = &mut header;
     for line in src.lines() {
         match line.trim_end() {
             "--- header" => target = &mut header,
             "--- xaml" => target = &mut xaml,
-            "--- c#" => target = &mut csharp,
+            "--- rust" => target = &mut rust,
             _ => {
                 target.push_str(line);
                 target.push('\n');
@@ -311,8 +413,8 @@ fn sample(src: &str, subs: &[(&str, String)]) -> Sample {
         *s = s.trim().replace('\t', "    ");
     };
     fill(&mut xaml);
-    fill(&mut csharp);
-    Sample { header: header.trim().to_string(), xaml, csharp }
+    rust = rust.trim().replace('\t', "    ");
+    Sample { header: header.trim().to_string(), xaml, rust }
 }
 
 struct Gallery {
@@ -388,10 +490,25 @@ struct Gallery {
     history: Vec<SharedString>,
     pane_open: bool,
     favourites: Vec<SharedString>,
+    /// Recents start after this much history ("Clear recents" in Settings).
+    recent_floor: usize,
+    links_scroll: ScrollHandle,
+    /// The header tiles' paging scroll: from, to, start.
+    links_anim: Option<(f32, f32, web_time::Instant)>,
+    copied_at: Option<web_time::Instant>,
+    theme_system: bool,
+    /// The page on screen, when it came in, and whether by Back, for its entrance.
+    entered: (SharedString, web_time::Instant, bool),
+    /// The next page change is a Back.
+    going_back: bool,
+    transition: PageTransition,
+    /// The Home page shows favourites rather than recent pages.
+    home_favourites: bool,
     search: Entity<InputState>,
-    csharp_tab: HashMap<&'static str, bool>,
+    /// Samples showing their XAML rather than their Rust.
+    xaml_tab: HashMap<&'static str, bool>,
     /// When each sample's code was last shown, for its drop-in.
-    code_shown: HashMap<&'static str, std::time::Instant>,
+    code_shown: HashMap<&'static str, web_time::Instant>,
     button_disabled: bool,
     button_output: Option<SharedString>,
     button2_output: Option<SharedString>,
@@ -436,9 +553,70 @@ impl Gallery {
     fn navigate(&mut self, page: SharedString, cx: &mut Context<Self>) {
         if page != self.page {
             self.history.push(std::mem::replace(&mut self.page, page));
+            url_page::set(&self.page);
             cx.notify();
         }
     }
+}
+
+/// The page to open: argv[1] on the desktop, the URL hash (`#ListView`) on the web.
+mod url_page {
+    #[cfg(target_family = "wasm")]
+    pub fn initial() -> Option<String> {
+        let hash = web_sys::window()?.location().hash().ok()?;
+        let page = hash.trim_start_matches('#');
+        (!page.is_empty()).then(|| page.to_string())
+    }
+
+    #[cfg(not(target_family = "wasm"))]
+    pub fn initial() -> Option<String> {
+        std::env::args().nth(1)
+    }
+
+    /// Each page is its own history entry, so the browser's Back goes to the page before.
+    #[cfg(target_family = "wasm")]
+    pub fn set(page: &str) {
+        if initial().as_deref() != Some(page)
+            && let Some(window) = web_sys::window()
+        {
+            let _ = window.location().set_hash(page);
+        }
+    }
+
+    #[cfg(not(target_family = "wasm"))]
+    pub fn set(_: &str) {}
+
+    /// Follows the hash when the browser changes it (Back, Forward, an edited address).
+    #[cfg(target_family = "wasm")]
+    pub fn watch(cx: &mut gpui_kit::Context<super::Gallery>) {
+        use wasm_bindgen::{JsCast as _, closure::Closure};
+        let this = cx.entity().downgrade();
+        let app = cx.to_async();
+        let listener = Closure::<dyn FnMut()>::new(move || {
+            let page = initial().unwrap_or_else(|| "Home".into());
+            let _ = app.update(|cx| {
+                this.update(cx, |g, cx| {
+                    if g.page.as_ref() == page {
+                    } else if g.history.last().is_some_and(|last| last.as_ref() == page) {
+                        // the browser's Back: unwind, and play the transition backwards
+                        g.page = g.history.pop().unwrap_or_default();
+                        g.going_back = true;
+                        cx.notify();
+                    } else {
+                        g.navigate(page.into(), cx);
+                    }
+                })
+            });
+        });
+        if let Some(window) = web_sys::window() {
+            let _ = window.add_event_listener_with_callback("hashchange", listener.as_ref().unchecked_ref());
+        }
+        // the gallery lives as long as the page
+        listener.forget();
+    }
+
+    #[cfg(not(target_family = "wasm"))]
+    pub fn watch(_: &mut gpui_kit::Context<super::Gallery>) {}
 }
 
 /// `f` applied to the gallery, from a handler that gets no event.
@@ -476,7 +654,51 @@ fn body(text: impl Into<SharedString>) -> Div {
 
 impl Render for Gallery {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        self.render_inner(window, cx)
+        let inner = self.render_inner(window, cx);
+        if cfg!(target_family = "wasm") {
+            // a browser has no Mica: draw WinUI's fallback for it
+            let base = cx.winui().color(keys::SOLID_BACKGROUND_FILL_COLOR_BASE);
+            div().size_full().bg(base).child(inner).into_any_element()
+        } else {
+            inner
+        }
+    }
+}
+
+/// The Frame's NavigationTransitionInfo for a new page.
+#[derive(Clone, Copy, PartialEq)]
+enum PageTransition {
+    /// EntranceNavigationTransitionInfo, the Frame's default: up from below, fading in.
+    Entrance,
+    /// SlideNavigationTransitionInfo FromRight.
+    FromRight,
+    /// SlideNavigationTransitionInfo FromLeft.
+    FromLeft,
+    /// SuppressNavigationTransitionInfo.
+    Suppress,
+}
+
+impl PageTransition {
+    const ALL: [(Self, &'static str); 4] = [
+        (Self::Entrance, "Bottom to top"),
+        (Self::FromRight, "Right to left"),
+        (Self::FromLeft, "Left to right"),
+        (Self::Suppress, "None"),
+    ];
+    const MS: f32 = 400.;
+    const FADE_MS: f32 = 150.;
+
+    /// Offset (x, y) and opacity `ms` into the transition; Back plays it the other way.
+    fn frame(self, ms: f32, back: bool) -> (f32, f32, f32) {
+        let (dx, dy) = match self {
+            Self::Entrance => (0., 140.),
+            Self::FromRight => (200., 0.),
+            Self::FromLeft => (-200., 0.),
+            Self::Suppress => return (0., 0., 1.),
+        };
+        let (dx, dy) = if back { (-dx, -dy) } else { (dx, dy) };
+        let left = 1. - gpui_kit_winui::visual::cubic_bezier(0.1, 0.9, 0.2, 1., (ms / Self::MS).min(1.));
+        (dx * left, dy * left, (ms / Self::FADE_MS).min(1.))
     }
 }
 
@@ -563,6 +785,8 @@ impl Gallery {
                 move |_, cx| {
                     this.update(cx, |g, cx| {
                         if let Some(prev) = g.history.pop() {
+                            g.going_back = true;
+                            url_page::set(&prev);
                             g.page = prev;
                             cx.notify();
                         }
@@ -573,7 +797,21 @@ impl Gallery {
             .on_pane_toggle(act(&this, |g| g.pane_open = !g.pane_open))
             .content(search);
 
-        let page = self.page(window, cx);
+        if self.entered.0 != self.page {
+            self.entered = (self.page.clone(), web_time::Instant::now(), std::mem::take(&mut self.going_back));
+        }
+        let ms = self.entered.1.elapsed().as_secs_f32() * 1000.;
+        if self.transition != PageTransition::Suppress && ms < PageTransition::MS {
+            window.request_animation_frame();
+        }
+        let (dx, dy, opacity) = self.transition.frame(ms, self.entered.2);
+        let page = div()
+            .relative()
+            .size_full()
+            .left(px(dx))
+            .top(px(dy))
+            .opacity(opacity)
+            .child(self.page(window, cx));
         let nav = NavigationView::new("nav")
             .menu_items(menu)
             .footer_items([NavItem::item("Settings", "Settings").icon("\u{e713}")])
@@ -614,12 +852,66 @@ impl Gallery {
 }
 
 impl Gallery {
-    fn page(&mut self, _: &mut Window, cx: &mut Context<Self>) -> AnyElement {
+    /// CopyButton.xaml's storyboard: the link glyph shrinks out, a check pops in
+    /// and holds, then the link comes back.
+    fn copy_glyphs(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
+        let t = cx.winui();
+        let symbol = t.symbol_font();
+        let s = self.copied_at.map_or(f32::MAX, |at| at.elapsed().as_secs_f32());
+        if s < 1.433 {
+            window.request_animation_frame();
+        } else {
+            self.copied_at = None;
+        }
+        let ease = |a: f32, b: f32, from: f32, to: f32| {
+            let p = ((s - a) / (b - a)).clamp(0., 1.);
+            from + (to - from) * gpui_kit_winui::visual::cubic_bezier(0.33, 0., 0.67, 1., p)
+        };
+        let (link_opacity, link_scale, check_opacity, check_scale) = if s >= 1.433 {
+            (1., 1., 0., 1.)
+        } else {
+            let link_opacity = if s < 1.3 { ease(0., 0.133, 1., 0.) } else { ease(1.3, 1.433, 0., 1.) };
+            let link_scale = if s < 1.167 { ease(0., 0.133, 1., 0.273) } else { ease(1.167, 1.2, 0.273, 1.) };
+            let check_opacity = if s < 1.167 { ease(0.133, 0.267, 0., 1.) } else { ease(1.167, 1.3, 1., 0.) };
+            let check_scale = if s < 0.267 { ease(0., 0.267, 0.385, 1.146) } else { ease(0.267, 0.333, 1.146, 1.) };
+            (link_opacity, link_scale, check_opacity, check_scale)
+        };
+        let glyph = |g: &'static str, opacity: f32, scale: f32| {
+            let size = 16. * scale;
+            div()
+                .absolute()
+                .inset_0()
+                .flex()
+                .items_center()
+                .justify_center()
+                .opacity(opacity)
+                .child(div().font_family(symbol.clone()).text_size(px(size)).line_height(px(size)).child(g))
+        };
+        div()
+            .relative()
+            .size(px(16.))
+            .child(glyph("\u{e71b}", link_opacity, link_scale))
+            .child(glyph("\u{e73e}", check_opacity, check_scale))
+            .into_any_element()
+    }
+
+    fn page(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         let id = self.page.clone();
-        let item = catalog::GROUPS.iter().flat_map(|g| g.items.iter()).find(|i| i.id == id.as_ref());
+        if id.as_ref() == "Home" {
+            return self.home(window, cx);
+        }
+        let item = home::item(&id);
         let (title, description): (SharedString, SharedString) = match item {
             Some(item) => (item.title.into(), item.description.into()),
-            None => (id.clone(), "".into()),
+            None => {
+                let title = home::OTHER_PAGES
+                    .iter()
+                    .find(|(p, _)| *p == id.as_ref())
+                    .map(|(_, t)| *t)
+                    .or_else(|| home::section_title(&id))
+                    .unwrap_or(id.as_ref());
+                (SharedString::from(title.to_string()), "".into())
+            }
         };
         let samples = match id.as_ref() {
             "Button" => self.button_samples(cx),
@@ -653,10 +945,9 @@ impl Gallery {
             "NavigationView" => self.navigation_view_samples(cx),
             "TitleBar" => self.title_bar_samples(cx),
             "Settings" => self.settings(cx),
-            other => match more_pages::unsupported(other) {
-                Some(note) => vec![self.unsupported_note(note, cx)],
-                None => vec![self.not_built(cx)],
-            },
+            "All" => self.all_controls(cx),
+            other if home::section_title(other).is_some() => self.section_page(other, cx),
+            other => vec![self.not_built(more_pages::unsupported(other), cx)],
         };
         let is_control = item.is_some();
 
@@ -664,7 +955,7 @@ impl Gallery {
             .size_full()
             .flex()
             .flex_col()
-            .child(self.page_header(title, is_control, cx))
+            .child(self.page_header(title, is_control, window, cx))
             .child(
                 ScrollViewer::new(SharedString::from(format!("page-{id}"))).flex_1().min_h_0().child(
                     div()
@@ -683,7 +974,8 @@ impl Gallery {
 
     /// WinUI-Gallery's PageHeader: title with an API-details button, then
     /// Documentation/Source drop-downs and theme, copy-link and favourite.
-    fn page_header(&self, title: SharedString, is_control: bool, cx: &mut Context<Self>) -> AnyElement {
+    fn page_header(&mut self, title: SharedString, is_control: bool, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
+        let copy_glyphs = self.copy_glyphs(window, cx);
         let t = cx.winui();
         let symbol = t.symbol_font();
         let accent_text = t.color(keys::ACCENT_TEXT_FILL_COLOR_PRIMARY_BRUSH);
@@ -705,7 +997,7 @@ impl Gallery {
                     .child(div().text_size(px(28.)).line_height(px(36.)).font_weight(FontWeight::SEMIBOLD).child(title))
                     .when(is_control, |d| {
                         d.child(
-                            Button::new("api-details").subtle().p(px(4.)).mb(px(3.)).child(
+                            Button::new("api-details").subtle().p(px(4.)).mb(px(3.)).tooltip("API details").flyout(api_details(&page)).child(
                                 div()
                                     .font_family(symbol.clone())
                                     .text_size(px(14.))
@@ -727,21 +1019,47 @@ impl Gallery {
                                 .flex()
                                 .flex_1()
                                 .gap(px(4.))
-                                .child(Button::new("docs").icon("\u{e8a5}").label("Documentation").drop_down())
-                                .child(Button::new("source").icon("\u{e943}").label("Source").drop_down()),
+                                .child(Button::new("docs").icon("\u{e8a5}").label("Documentation").drop_down().flyout(docs_menu(&page)))
+                                .when(home::is_built(&page), |d| {
+                                    d.child(Button::new("source").icon("\u{e943}").label("Source").drop_down().flyout(source_menu(&page)))
+                                }),
                         )
                         .child(
                             Button::new("page-theme")
                                 .h(px(32.))
+                                .tooltip("Toggle theme")
                                 .mr(px(4.))
                                 .child(glyph("\u{e793}"))
-                                .on_click(move |_, _, cx| {
-                                    let next = if dark { ThemeVariant::Light } else { ThemeVariant::Dark };
-                                    WinUiTheme::set_variant(next, cx);
+                                .on_click({
+                                    let this = this.clone();
+                                    move |_, _, cx| {
+                                        let next = if dark { ThemeVariant::Light } else { ThemeVariant::Dark };
+                                        WinUiTheme::set_variant(next, cx);
+                                        this.update(cx, |g, _| g.theme_system = false).ok();
+                                    }
                                 }),
                         )
                         .child(div().w(px(1.)).h(px(20.)).mx(px(2.)).bg(divider))
-                        .child(Button::new("copy-link").h(px(32.)).mx(px(4.)).px(px(11.)).child(glyph("\u{e71b}")))
+                        .child(
+                            Button::new("copy-link")
+                                .h(px(32.))
+                                .mx(px(4.))
+                                .px(px(11.))
+                                .tooltip("Copy link")
+                                .child(copy_glyphs)
+                                .on_click({
+                                    let this = this.clone();
+                                    let page = page.clone();
+                                    move |_, _, cx| {
+                                        cx.write_to_clipboard(gpui_kit::ClipboardItem::new_string(format!("{SITE}#{page}")));
+                                        this.update(cx, |g, cx| {
+                                            g.copied_at = Some(web_time::Instant::now());
+                                            cx.notify();
+                                        })
+                                        .ok();
+                                    }
+                                }),
+                        )
                         .child(
                             ToggleButton::new("favourite")
                                 .h(px(32.))
@@ -784,13 +1102,13 @@ impl Gallery {
         let divider = t.color(keys::DIVIDER_STROKE_COLOR_DEFAULT);
         let accent = t.color(keys::ACCENT_FILL_COLOR_DEFAULT_BRUSH);
         let code_bg = t.color(keys::CARD_BACKGROUND_FILL_COLOR_SECONDARY);
-        let csharp = self.csharp_tab.get(key).copied().unwrap_or(false) && !sample.csharp.is_empty();
-        let code = if csharp { sample.csharp.clone() } else { sample.xaml.clone() };
+        let rust = !self.xaml_tab.get(key).copied().unwrap_or(false) && !sample.rust.is_empty();
+        let code = if rust { sample.rust.clone() } else { sample.xaml.clone() };
         let dark = t.is_dark();
         let narrow = self.narrow;
         let this = cx.entity().downgrade();
 
-        let tab = |label: &'static str, selected: bool, to_csharp: bool| {
+        let tab = |label: &'static str, selected: bool, to_xaml: bool| {
             let this = this.clone();
             div()
                 .id(SharedString::from(format!("{key}-{label}")))
@@ -815,10 +1133,10 @@ impl Gallery {
                 })
                 .on_click(move |_, _, cx| {
                     this.update(cx, |g, cx| {
-                        if g.csharp_tab.get(key).copied().unwrap_or(false) != to_csharp {
-                            g.code_shown.insert(key, std::time::Instant::now());
+                        if g.xaml_tab.get(key).copied().unwrap_or(false) != to_xaml {
+                            g.code_shown.insert(key, web_time::Instant::now());
                         }
-                        g.csharp_tab.insert(key, to_csharp);
+                        g.xaml_tab.insert(key, to_xaml);
                         cx.notify();
                     })
                     .ok();
@@ -834,7 +1152,7 @@ impl Gallery {
             .on_toggle(move |open, _, cx| {
                 if *open {
                     shown_this.update(cx, |g, _| {
-                        g.code_shown.insert(key, std::time::Instant::now());
+                        g.code_shown.insert(key, web_time::Instant::now());
                     }).ok();
                 }
             })
@@ -851,8 +1169,8 @@ impl Gallery {
                         div()
                             .flex()
                             .ml(px(4.))
-                            .child(tab("XAML", !csharp, false))
-                            .when(!sample.csharp.is_empty(), |d| d.child(tab("C#", csharp, true))),
+                            .when(!sample.rust.is_empty(), |d| d.child(tab("Rust", rust, false)))
+                            .child(tab("XAML", !rust, true)),
                     )
                     .child(
                         div()
@@ -862,13 +1180,13 @@ impl Gallery {
                             .when(shown < 0.4, |d| {
                                 d.child(gpui_kit::canvas(|_, window, _| window.request_animation_frame(), |_, _, _, _| {}).absolute().size_0())
                             })
-                            .font_family("Cascadia Mono")
+                            .font_family(family("Cascadia Mono"))
                             .text_size(px(14.))
                             .line_height(px(20.))
                             // long lines scroll sideways, as in the gallery's code presenter
                             .child(
                                 ScrollViewer::new(SharedString::from(format!("code-{key}"))).horizontal(true).vertical(false).flex().child(
-                                    div().flex_none().px(px(16.)).pb(px(16.)).children(highlight::lines(&code, csharp, dark).into_iter().map(
+                                    div().flex_none().px(px(16.)).pb(px(16.)).children(highlight::lines(&code, rust, dark).into_iter().map(
                                         |(line, runs)| {
                                             let (line, runs) =
                                                 if line.is_empty() { (" ".to_string(), Vec::new()) } else { (line, runs) };
@@ -2923,7 +3241,7 @@ impl Gallery {
                                     div()
                                         .w(px(350.))
                                         .mb(px(10.))
-                                        .font_family("Segoe UI")
+                                        .font_family(family("Segoe UI"))
                                         .text_size(px(14.))
                                         .line_height(px(20.))
                                         .line_clamp(3)
@@ -3171,7 +3489,7 @@ impl Gallery {
                         .min_w(px(200.))
                         .on_change(pick(|g, i| g.font = Some(i))),
                 )
-                .child(body("You can set the font used for this text.").mt(px(8.)).ml(px(8.)).font_family(FONTS[font])),
+                .child(body("You can set the font used for this text.").mt(px(8.)).ml(px(8.)).font_family(family(FONTS[font]))),
             None,
             None,
             cx,
@@ -3213,7 +3531,7 @@ impl Gallery {
                     div()
                         .mt(px(8.))
                         .ml(px(8.))
-                        .font_family("Segoe UI")
+                        .font_family(family("Segoe UI"))
                         .text_size(px(size))
                         .child("You can set the font size used for this text."),
                 ),
@@ -3224,40 +3542,129 @@ impl Gallery {
         vec![inline, source, editable]
     }
 
+    /// WinUI Gallery's SettingsPage, in the Community Toolkit's settings cards.
     fn settings(&mut self, cx: &mut Context<Self>) -> Vec<AnyElement> {
-        let variant = cx.winui().variant;
-        let theme_button = |id: &'static str, label: &'static str, target: ThemeVariant| {
-            Button::new(id)
-                .label(label)
-                .when(variant == target, |b| b.accent())
-                .on_click(move |_, _, cx| WinUiTheme::set_variant(target, cx))
+        let t = cx.winui();
+        let secondary = t.color(keys::TEXT_FILL_COLOR_SECONDARY);
+        let this = cx.entity().downgrade();
+        const THEMES: [&str; 4] = ["Light", "Dark", "High contrast", "Use system setting"];
+        let theme_index = if self.theme_system {
+            3
+        } else {
+            match t.variant {
+                ThemeVariant::Light => 0,
+                ThemeVariant::Dark => 1,
+                ThemeVariant::HighContrast => 2,
+            }
         };
+        let header = |text: &'static str| div().mt(px(30.)).mb(px(6.)).ml(px(1.)).text_size(px(14.)).line_height(px(20.)).font_weight(FontWeight::SEMIBOLD).child(text);
+        let theme = SettingsCard::new("set-theme")
+            .icon("\u{e790}")
+            .header("App theme")
+            .description("Select which app theme to display")
+            .child(ComboBox::new("set-theme-combo").items(THEMES).selected_index(Some(theme_index)).on_change({
+                let this = this.clone();
+                move |i: &usize, window, cx| {
+                    let i = *i;
+                    let variant = match i {
+                        0 => ThemeVariant::Light,
+                        1 => ThemeVariant::Dark,
+                        2 => ThemeVariant::HighContrast,
+                        _ => ThemeVariant::from_appearance(window.appearance()),
+                    };
+                    WinUiTheme::set_variant(variant, cx);
+                    this.update(cx, |g, cx| {
+                        g.theme_system = i == 3;
+                        cx.notify();
+                    })
+                    .ok();
+                }
+            }));
+        let transition = SettingsCard::new("set-transition")
+            .icon("\u{e7c4}")
+            .header("Page transition")
+            .description("How a page comes in when you open it")
+            .child(
+                ComboBox::new("set-transition-combo")
+                    .items(PageTransition::ALL.map(|(_, name)| name))
+                    .selected_index(PageTransition::ALL.iter().position(|(t, _)| *t == self.transition))
+                    .on_change({
+                        let this = this.clone();
+                        move |i: &usize, _, cx| {
+                            let i = *i;
+                            this.update(cx, |g, cx| {
+                                g.transition = PageTransition::ALL[i].0;
+                                cx.notify();
+                            })
+                            .ok();
+                        }
+                    }),
+            );
+        let samples = SettingsCard::new("set-samples")
+            .icon("\u{e8a9}")
+            .header("Manage samples")
+            .description("Clear your recent or favorite samples")
+            .child(
+                div()
+                    .flex()
+                    .gap(px(8.))
+                    .child(Button::new("clear-recents").label("Clear recents").min_w(px(120.)).on_click({ let f = act(&this, |g| g.recent_floor = g.history.len()); move |_, w, cx| f(w, cx) }))
+                    .child(Button::new("clear-favourites").label("Remove favorites").min_w(px(120.)).on_click({ let f = act(&this, |g| g.favourites.clear()); move |_, w, cx| f(w, cx) })),
+            );
+        const CLONE: &str = "git clone https://github.com/EverythingSuckz/gpui-kit-winui";
+        let link = |id: &'static str, text: &'static str, url: &'static str| Button::new(id).hyperlink().label(text).navigate_uri(url);
+        let about = SettingsExpander::new("set-about")
+            .icon_element(img(logo()).size(px(20.)))
+            .header("gpui-kit-winui Gallery")
+            .description("MIT or Apache-2.0. Samples and assets from WinUI Gallery, \u{a9} Microsoft Corporation (MIT).")
+            .child(div().text_color(secondary).child(format!("Version {}", env!("CARGO_PKG_VERSION"))))
+            .item(
+                SettingsCard::new("set-clone")
+                    .header("To clone this repository")
+                    .action_icon("\u{e8c8}")
+                    .child(div().font_family(family("Cascadia Mono")).text_size(px(14.)).text_color(secondary).child(CLONE))
+                    .on_click(|_, _, cx| cx.write_to_clipboard(gpui_kit::ClipboardItem::new_string(CLONE.to_string()))),
+            )
+            .item(
+                SettingsCard::new("set-bug")
+                    .header("File a bug or request new sample")
+                    .action_icon("\u{e8a7}")
+                    .on_click(|_, _, cx| cx.open_url(&format!("{}/issues/new", home::REPO))),
+            )
+            .item(
+                SettingsCard::new("set-deps").header("Dependencies & references").content_below(true).child(
+                    div()
+                        .flex()
+                        .flex_col()
+                        .items_start()
+                        .ml(px(-12.))
+                        .child(link("dep-kit", "GPUI Kit", "https://github.com/longbridge/gpui-kit"))
+                        .child(link("dep-gpui", "GPUI", "https://www.gpui.rs"))
+                        .child(link("dep-gallery", "WinUI Gallery", "https://github.com/microsoft/WinUI-Gallery"))
+                        .child(link("dep-xaml", "microsoft-ui-xaml", "https://github.com/microsoft/microsoft-ui-xaml"))
+                        .child(link("dep-toolkit", "Windows Community Toolkit", "https://github.com/CommunityToolkit/Windows")),
+                ),
+            )
+            .item(SettingsCard::new("set-disclaimer").header(
+                "gpui-kit-winui is an independent port and is not affiliated with or endorsed by Microsoft.",
+            ));
         vec![
             div()
                 .flex()
                 .flex_col()
-                .gap(px(8.))
-                .mt(px(12.))
-                .child(body("Theme").font_weight(FontWeight::SEMIBOLD))
-                .child(
-                    div()
-                        .flex()
-                        .gap(px(8.))
-                        .child(theme_button("light", "Light", ThemeVariant::Light))
-                        .child(theme_button("dark", "Dark", ThemeVariant::Dark))
-                        .child(theme_button("hc", "High contrast", ThemeVariant::HighContrast)),
-                )
+                .max_w(px(1064.))
+                .gap(px(4.))
+                .pb(px(36.))
+                .child(header("Appearance & behavior"))
+                .child(theme)
+                .child(transition)
+                .child(samples)
+                .child(header("About"))
+                .child(about)
                 .into_any_element(),
         ]
     }
 
-    fn not_built(&mut self, cx: &mut Context<Self>) -> AnyElement {
-        let t = cx.winui();
-        body(format!("Not built in gpui-kit-winui yet. Built so far: {}.", BUILT.join(", ")))
-            .mt(px(12.))
-            .text_color(t.color(keys::TEXT_FILL_COLOR_SECONDARY))
-            .into_any_element()
-    }
 }
 
 fn roman(mut n: usize) -> String {
@@ -3272,9 +3679,24 @@ fn roman(mut n: usize) -> String {
 }
 
 fn main() {
-    gpui_kit::application().run(|cx: &mut App| {
+    #[cfg(target_family = "wasm")]
+    gpui_kit::platform::web_init();
+    #[cfg(not(target_family = "wasm"))]
+    let app = gpui_kit::application();
+    // the bundled fonts have no CJK: let the browser draw it, as it does emoji
+    #[cfg(target_family = "wasm")]
+    let app = gpui_kit::Application::with_platform(std::rc::Rc::new(gpui_kit::web::WebPlatform::new_with_backend_and_font_fallback(
+        false,
+        gpui_kit::web::WebBackendPreference::Auto,
+        gpui_kit::web::CanvasFontFallback::EmojiAndCjk,
+    )));
+    app.run(|cx: &mut App| {
         gpui_kit::init(cx);
         gpui_kit_winui::init(cx);
+        #[cfg(target_family = "wasm")]
+        cx.text_system()
+            .add_fonts(vec![std::borrow::Cow::Borrowed(include_bytes!("../assets/web/CascadiaMono-Regular.ttf"))])
+            .expect("the bundled code font parses");
         // the size WinUI Gallery opens at here, so the two compare 1:1
         let bounds = Bounds::centered(None, size(px(1536.), px(808.)), cx);
         let options = WindowOptions {
@@ -3286,10 +3708,10 @@ fn main() {
             ..Default::default()
         };
         gpui_kit::open_window(options, cx, |window, cx| {
-            let search = cx.new(|cx| InputState::new(window, cx).placeholder("Search controls and samples..."));
-            let text_simple = cx.new(|cx| InputState::new(window, cx));
-            let text_name = cx.new(|cx| InputState::new(window, cx).placeholder("Name"));
-            let rep_filter = cx.new(|cx| InputState::new(window, cx));
+            let search = cx.new(|cx| TextBox::state(window, cx).placeholder("Search controls and samples..."));
+            let text_simple = cx.new(|cx| TextBox::state(window, cx));
+            let text_name = cx.new(|cx| TextBox::state(window, cx).placeholder("Name"));
+            let rep_filter = cx.new(|cx| TextBox::state(window, cx));
             let mut slider = |min: f32, max: f32, step: f32, value: f32| {
                 cx.new(|_| SliderState::new().min(min).max(max).step(step).default_value(value))
             };
@@ -3300,11 +3722,11 @@ fn main() {
             let placeholder = slider(0., 5., 0.5, 0.);
             let color = cx.new(|cx| ColorPickerState::new(window, cx));
             let split_text = cx.new(|cx| {
-                let mut s = TextareaState::new(window, cx).placeholder("Type something here").auto_grow(1, 50);
+                let mut s = TextBox::textarea_state(window, cx).placeholder("Type something here").auto_grow(1, 50);
                 s.set_value(LOREM, window, cx);
                 s
             });
-            let list_text = cx.new(|cx| TextareaState::new(window, cx).auto_grow(1, 50));
+            let list_text = cx.new(|cx| TextBox::textarea_state(window, cx).auto_grow(1, 50));
             let mut number = |value: f64, min: f64, cx: &mut App| {
                 cx.new(|cx| NumberBoxState::new(window, cx).range(min, f64::MAX).with_value(value, window, cx))
             };
@@ -3314,7 +3736,7 @@ fn main() {
                 number(10., 1., cx),
                 number(10., f64::MIN, cx),
             ];
-            let list_filters = [(); 3].map(|_| cx.new(|cx| InputState::new(window, cx)));
+            let list_filters = [(); 3].map(|_| cx.new(|cx| TextBox::state(window, cx)));
             let grid_spacing = [(5., 0., 100.), (5., 0., 100.), (3., 1., 8.)]
                 .map(|(value, min, max)| cx.new(|cx| NumberBoxState::new(window, cx).range(min, max).with_value(value, window, cx)));
             let mut spin = |value: f64, min: f64, max: f64, cx: &mut App| {
@@ -3325,11 +3747,12 @@ fn main() {
             let items_grid = [spin(5., 0., 100., cx), spin(5., 0., 100., cx), spin(3., 1., 8., cx)];
             let list_into_index = cx.new(|cx| NumberBoxState::new(window, cx).range(0., 999.).large_change(10.).with_value(10., window, cx));
             let font_size_text = cx.new(|cx| {
-                let mut s = InputState::new(window, cx);
+                let mut s = TextBox::state(window, cx);
                 s.set_value("10", window, cx);
                 s
             });
             cx.new(|cx| {
+                url_page::watch(cx);
                 // OnFilterChanged: contacts that match again come back at the end, as in WinUI Gallery
                 for filter in &list_filters {
                     cx.subscribe_in(filter, window, |g: &mut Gallery, _, e: &InputEvent, _, cx| {
@@ -3374,12 +3797,21 @@ fn main() {
                 Gallery {
                     narrow: false,
                     more,
-                page: std::env::args().nth(1).unwrap_or_else(|| "Button".into()).into(),
+                page: url_page::initial().unwrap_or_else(|| "Home".into()).into(),
                 history: Vec::new(),
                 pane_open: true,
                 favourites: Vec::new(),
+                recent_floor: 0,
+                links_scroll: ScrollHandle::new(),
+                links_anim: None,
+                copied_at: None,
+                theme_system: true,
+                entered: (SharedString::default(), web_time::Instant::now(), false),
+                going_back: false,
+                transition: PageTransition::Entrance,
+                home_favourites: false,
                 search,
-                csharp_tab: HashMap::new(),
+                xaml_tab: HashMap::new(),
                 code_shown: HashMap::new(),
                 button_disabled: false,
                 button_output: None,

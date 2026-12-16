@@ -10,3 +10,19 @@ NavigationView with default PaneDisplayMode
     </NavigationView.MenuItems>
     <Frame x:Name="contentFrame"/>
 </NavigationView>
+--- rust
+// Auto: Left from 1008 wide, LeftCompact from 641, LeftMinimal below
+NavigationView::new("nvSample")
+    .menu_items([
+        NavItem::item("SamplePage1", "Menu Item1").icon("\u{e768}"),
+        NavItem::item("SamplePage2", "Menu Item2").icon("\u{e74e}"),
+        NavItem::item("SamplePage3", "Menu Item3").icon("\u{e72c}"),
+        NavItem::item("SamplePage4", "Menu Item4").icon("\u{e896}"),
+    ])
+    .footer_items([NavItem::item("Settings", "Settings").icon("\u{e713}")])
+    .selected(Some(self.page.clone()))
+    .on_select(cx.listener(|this, id: &SharedString, _, cx| {
+        this.page = id.clone();
+        cx.notify();
+    }))
+    .child(div().p(px(24.)).child(self.page.clone()))

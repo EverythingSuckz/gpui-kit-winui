@@ -3,3 +3,20 @@ A ComboBox with its ItemsSource set.
 --- xaml
 <ComboBox ItemsSource="{x:Bind Fonts}" DisplayMemberPath="Item1" SelectedValuePath="Item2"
           Header="Font" Width="200" Loaded="Combo2_Loaded"/>
+--- rust
+const FONTS: [&str; 5] = ["Arial", "Comic Sans MS", "Courier New", "Segoe UI", "Times New Roman"];
+div()
+    .flex()
+    .flex_col()
+    .child(
+        ComboBox::new("Combo2")
+            .header("Font")
+            .items(FONTS)
+            .selected_index(Some(self.font))
+            .min_w(px(200.))
+            .on_change(cx.listener(|this, index: &usize, _, cx| {
+                this.font = *index;
+                cx.notify();
+            })),
+    )
+    .child(div().font_family(FONTS[self.font]).child("You can set the font used for this text."))

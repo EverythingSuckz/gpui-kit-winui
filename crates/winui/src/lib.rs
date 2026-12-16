@@ -39,11 +39,13 @@ mod progress_ring;
 mod rating;
 mod refresh_container;
 mod scroll_viewer;
+mod settings_card;
 #[cfg(feature = "inputs")]
 mod slider;
 #[cfg(feature = "buttons")]
 mod split_button;
 mod title_bar;
+mod tool_tip;
 #[cfg(feature = "inputs")]
 mod text_box;
 #[cfg(feature = "toggles")]
@@ -78,6 +80,7 @@ pub use number_box::{NumberBox, NumberBoxChanged, NumberBoxState};
 pub use progress_ring::ProgressRing;
 pub use rating::RatingControl;
 pub use scroll_viewer::{ScrollBarVisibility, ScrollViewer};
+pub use settings_card::{SettingsCard, SettingsExpander};
 #[cfg(feature = "inputs")]
 pub use slider::{Slider, TickPlacement};
 #[cfg(feature = "inputs")]
@@ -85,6 +88,7 @@ pub use gpui_kit::base::slider::{SliderEvent, SliderState, SliderValue};
 #[cfg(feature = "buttons")]
 pub use split_button::{SplitButton, ToggleSplitButton};
 pub use title_bar::{TitleBar, titlebar_options};
+pub use tool_tip::tool_tip;
 #[cfg(feature = "inputs")]
 pub use text_box::TextBox;
 #[cfg(feature = "toggles")]
@@ -93,9 +97,14 @@ pub use tokens::{ActiveWinUiTheme, WinUiTheme, ThemeVariant};
 
 use gpui_kit::App;
 
+#[cfg(target_family = "wasm")]
+mod web;
+
 /// Installs the WinUI theme, following the system light/dark setting. Call it
 /// once, after `gpui_kit::init`.
 pub fn init(cx: &mut App) {
+    #[cfg(target_family = "wasm")]
+    web::load_fonts(cx);
     let variant = ThemeVariant::from_appearance(cx.window_appearance());
     WinUiTheme::set_variant(variant, cx);
 }

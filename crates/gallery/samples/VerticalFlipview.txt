@@ -15,3 +15,9 @@ Vertical FlipView
             </ItemsPanelTemplate>
         </FlipView.ItemsPanel>
 </FlipView>
+--- rust
+FlipView::new("FlipView3")
+    .vertical()
+    .w(px(400.))
+    .h(px(270.))
+    .items(self.photos.iter().map(|p| img(p.image.clone()).size_full().object_fit(ObjectFit::Cover)))

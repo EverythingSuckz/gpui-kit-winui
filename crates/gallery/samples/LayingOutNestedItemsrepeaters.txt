@@ -42,3 +42,18 @@ a CategoryName (string), and a collection of strings called CategoryItems. -->
                    HorizontalAlignment="Center" TextWrapping="Wrap" VerticalAlignment="Center"/>
     </Grid>
 </DataTemplate>
+--- rust
+let groups = self.groups.clone();
+ItemsRepeater::new("outer", groups.len(), move |g, _, _| {
+    let items = groups[g].items.clone();
+    div()
+        .flex()
+        .flex_col()
+        .child(groups[g].name.clone())
+        .child(
+            ItemsRepeater::new(("inner", g), items.len(), move |i, _, _| tile(&items[i]).into_any_element())
+                .layout(RepeaterLayout::Stack { vertical: false, spacing: 8. }),
+        )
+        .into_any_element()
+})
+.layout(RepeaterLayout::Stack { vertical: true, spacing: 16. })

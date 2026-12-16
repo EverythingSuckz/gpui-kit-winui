@@ -1,6 +1,6 @@
 use std::f32::consts::TAU;
 use std::sync::OnceLock;
-use std::time::Instant;
+use web_time::Instant;
 
 use gpui_kit::{
     App, Bounds, Hsla, IntoElement, ParentElement as _, PathBuilder, Pixels, Refineable as _, RenderOnce, StyleRefinement,

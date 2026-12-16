@@ -4,24 +4,20 @@ Basic PullToRefresh
 <RefreshContainer x:Name="rc" RefreshRequested="rc_RefreshRequested">
     <ListView x:Name="lv" Width="300" Height="300" BorderThickness="1" BorderBrush="Black"/>
 </RefreshContainer>
---- c#
-ObservableCollection<string> items = new ObservableCollection<string>();
-listview.ItemsSource = items;
-
-private void rc_RefreshRequested(RefreshContainer sender, RefreshRequestedEventArgs args)
-{
-    //Do some work to show new Content! Once the work is done, call RefreshCompletionDeferral.Complete()
-    this.RefreshCompletionDeferral = args.GetDeferral();
-    this.DoWork();
-}
-
-private void WorkCompleted()
-{
-    items.Insert(0, "NewControl");
-    if (this.RefreshCompletionDeferral != null)
-    {
-        this.RefreshCompletionDeferral.Complete();
-        this.RefreshCompletionDeferral.Dispose();
-        this.RefreshCompletionDeferral = null;
-    }
-}
+--- rust
+// pull down from the top of the list (touch, or a mouse drag) to refresh
+RefreshContainer::new("rc")
+    .track_scroll(&self.scroll)
+    .on_refresh_requested({
+        let this = cx.entity().downgrade();
+        move |deferral: RefreshDeferral, _, cx| {
+            this.update(cx, |this, cx| {
+                this.items.insert(0, this.next_item());
+                cx.notify();
+            })
+            .ok();
+            // the indicator spins until the deferral completes
+            deferral.complete(cx);
+        }
+    })
+    .child(ListView::new("lv").track_scroll(&self.scroll).items(self.items.iter().map(|s| div().child(s.clone()))))

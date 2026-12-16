@@ -7,3 +7,14 @@ A ComboBox with items defined inline and its width set.
     <x:String>Red</x:String>
     <x:String>Yellow</x:String>
 </ComboBox>
+--- rust
+ComboBox::new("Combo1")
+    .header("Colors")
+    .placeholder("Pick a color")
+    .items(["Blue", "Green", "Red", "Yellow"])
+    .selected_index(self.colour)
+    .w(px(200.))
+    .on_change(cx.listener(|this, index: &usize, _, cx| {
+        this.colour = Some(*index);
+        cx.notify();
+    }))

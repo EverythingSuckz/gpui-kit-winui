@@ -45,31 +45,15 @@ defines each of them: -->
                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
     </Grid>
 </DataTemplate>
---- c#
-// C# code-behind
-
-public class StringOrIntTemplateSelector : DataTemplateSelector
-{
-    // Define the (currently empty) data templates to return
-    // These will be "filled-in" in the XAML code.
-    public DataTemplate? StringTemplate { get; set; }
-
-    public DataTemplate? IntTemplate { get; set; }
-
-    protected override DataTemplate? SelectTemplateCore(object item)
-    {
-        // Return the correct data template based on the item's type.
-        if (item.GetType() == typeof(String))
-        {
-            return StringTemplate;
-        }
-        else if (item.GetType() == typeof(int))
-        {
-            return IntTemplate;
-        }
-        else
-        {
-            return null;
-        }
-    }
+--- rust
+enum Entry {
+    Number(i32),
+    Text(SharedString),
 }
+let entries = self.entries.clone();
+// a template per item type, as a DataTemplateSelector picks one
+ItemsRepeater::new("mixed", entries.len(), move |i, _, _| match &entries[i] {
+    Entry::Number(n) => div().text_color(gpui::blue()).child(n.to_string()).into_any_element(),
+    Entry::Text(s) => div().italic().child(s.clone()).into_any_element(),
+})
+.layout(RepeaterLayout::Stack { vertical: true, spacing: 4. })

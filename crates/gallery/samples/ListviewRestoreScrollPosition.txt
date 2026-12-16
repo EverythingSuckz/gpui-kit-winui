@@ -11,34 +11,13 @@ Save and restore the scroll position using ListViewPersistenceHelper.
         </DataTemplate>
     </ListView.ItemTemplate>
 </ListView>
---- c#
-// Persisted scroll position string. In a real app, store this somewhere that survives
-// the lifetime of the page (e.g. a static field, view-model, or app state) so it is
-// available after navigating away and back.
-private string _persistedPosition = string.Empty;
+--- rust
+// self.scroll is a ScrollHandle kept on the view
+ListView::new("RestoreScrollListView")
+    .w(px(400.))
+    .h(px(220.))
+    .track_scroll(&self.scroll)
+    .items(self.names.iter().map(|name| div().child(name.clone())))
 
-private void SavePositionButton_Click(object sender, RoutedEventArgs e)
-{
-    // GetRelativeScrollPosition returns an opaque string that identifies the
-    // item currently at the top of the viewport plus its pixel offset.
-    _persistedPosition = ListViewPersistenceHelper.GetRelativeScrollPosition(
-        RestoreScrollListView,
-        item => item as string ?? string.Empty);
-
-    RestorePositionButton.IsEnabled = true;
-}
-
-private async void RestorePositionButton_Click(object sender, RoutedEventArgs e)
-{
-    if (string.IsNullOrEmpty(_persistedPosition))
-    {
-        return;
-    }
-
-    // SetRelativeScrollPositionAsync scrolls the ListView back to the item identified
-    // by the saved string. The callback resolves a key back to its data item.
-    await ListViewPersistenceHelper.SetRelativeScrollPositionAsync(
-        RestoreScrollListView,
-        _persistedPosition,
-        key => Task.FromResult<object?>(contacts5.FirstOrDefault(c => c == key))!.AsAsyncOperation()!);
-}
+// save: self.saved = Some(self.scroll.logical_scroll_top());
+// restore: if let Some((row, offset)) = self.saved { self.scroll.scroll_to_top_of_item(row); }

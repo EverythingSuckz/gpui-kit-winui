@@ -10,3 +10,8 @@ A simple FlipView with items declared inline.
     <Image Source="ms-appx:///Assets/SampleMedia/sunset.jpg" AutomationProperties.Name="Sunset"/>
     <Image Source="ms-appx:///Assets/SampleMedia/valley.jpg" AutomationProperties.Name="Valley"/>
 </FlipView>
+--- rust
+FlipView::new("FlipView1")
+    .w(px(400.))
+    .h(px(270.))
+    .items(self.photos.iter().map(|p| img(p.image.clone()).size_full().object_fit(ObjectFit::Cover)))

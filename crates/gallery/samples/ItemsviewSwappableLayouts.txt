@@ -22,3 +22,19 @@ ItemsView with swappable layouts
         <LinedFlowLayout ItemsStretch="Fill" LineHeight="160" LineSpacing="5" MinItemSpacing="5"/>
     </ItemsView.Layout>
 </ItemsView>
+--- rust
+let layout = match self.layout {
+    0 => ItemsLayout::Stack { spacing: 8. },
+    1 => ItemsLayout::UniformGrid { min_row_spacing: 8., min_column_spacing: 8., max_columns: None },
+    _ => ItemsLayout::LinedFlow {
+        line_height: 160.,
+        line_spacing: 8.,
+        min_item_spacing: 8.,
+        aspect_ratios: self.photos.iter().map(|p| p.aspect_ratio).collect(),
+        min_item_width: 50.,
+    },
+};
+ItemsView::new("SwappableLayoutsItemsView")
+    .h(px(400.))
+    .layout(layout)
+    .items(self.photos.iter().map(|p| img(p.image.clone()).size_full().object_fit(ObjectFit::Cover)))

@@ -1,6 +1,8 @@
 use std::cell::RefCell;
 use std::rc::Rc;
-use std::time::{Duration, Instant};
+use std::time::Duration;
+
+use web_time::Instant;
 
 use gpui_kit::{
     AnyElement, App, Axis, DispatchPhase, ElementId, FocusHandle, Hitbox, HitboxBehavior, InteractiveElement as _,

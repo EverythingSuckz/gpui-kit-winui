@@ -1,4 +1,4 @@
-use std::time::Instant;
+use web_time::Instant;
 
 use gpui_kit::base::Disableable;
 use gpui_kit::base::slider::{Slider as BaseSlider, SliderIndicator, SliderState, SliderThumb, SliderTrack};
@@ -295,7 +295,7 @@ impl RenderOnce for Slider {
             window.request_animation_frame();
         }
         let tool_tip = (tip_a > 0.).then(|| {
-            let bubble = tool_tip_bubble(format_value(value), cx).opacity(tip_a);
+            let bubble = crate::tool_tip::bubble(format_value(value), cx).opacity(tip_a);
             let anchor = div().absolute().w(px(0.)).flex().justify_center();
             let anchor = if vertical {
                 anchor.top(relative(1. - pct)).left(px(-8.)).h(px(0.)).items_center().justify_end().flex_row()
@@ -360,30 +360,4 @@ impl RenderOnce for Slider {
         root.style().refine(&self.style);
         root
     }
-}
-
-/// A `DefaultToolTipStyle` bubble around `text`.
-pub(crate) fn tool_tip_bubble(text: impl Into<SharedString>, cx: &App) -> gpui_kit::Div {
-    let tip = Template::get(styles::DEFAULT_TOOL_TIP_STYLE).expect("tool tip template");
-    let tip = Look::new(tip, &[], None, cx);
-    let [pl, pt, pr, pb] = tip.edges(CONTROL, "Padding");
-    let [bl, bt, br, bb] = tip.edges(CONTROL, "BorderThickness");
-    div()
-        .flex_none()
-        .whitespace_nowrap()
-        .pl(pl)
-        .pt(pt)
-        .pr(pr)
-        .pb(pb)
-        .rounded(tip.px(CONTROL, "CornerRadius"))
-        .bg(tip.color(CONTROL, "Background"))
-        .border_color(tip.color(CONTROL, "BorderBrush"))
-        .border_l(bl)
-        .border_t(bt)
-        .border_r(br)
-        .border_b(bb)
-        .text_color(tip.color(CONTROL, "Foreground"))
-        .text_size(tip.px(CONTROL, "FontSize"))
-        .line_height(px(16.))
-        .child(text.into())
 }

@@ -1,5 +1,7 @@
 use std::rc::Rc;
-use std::time::{Duration, Instant};
+use std::time::Duration;
+
+use web_time::Instant;
 
 use gpui_kit::base::{self, CheckboxState, Disableable, Selectable};
 use gpui_kit::prelude::FluentBuilder as _;

@@ -11,18 +11,13 @@ Scroll a ListView programmatically with ScrollIntoView.
         </DataTemplate>
     </ListView.ItemTemplate>
 </ListView>
---- c#
-private void ScrollIntoViewButton_Click(object sender, RoutedEventArgs e)
-{
-    int index = (int)ScrollIndexNumberBox.Value;
-    if (index < 0 || index >= ScrollIntoViewListView.Items.Count)
-    {
-        return;
-    }
+--- rust
+ListView::new("ScrollIntoViewListView")
+    .w(px(400.))
+    .h(px(220.))
+    .track_scroll(&self.scroll)
+    .items(self.names.iter().map(|name| div().child(name.clone())))
 
-    var alignment = ScrollAlignmentComboBox.SelectedIndex == 1
-        ? ScrollIntoViewAlignment.Leading
-        : ScrollIntoViewAlignment.Default;
-
-    ScrollIntoViewListView.ScrollIntoView(ScrollIntoViewListView.Items[index], alignment);
-}
+// on "Scroll into view": bring a row in, at the top or just into view
+// self.scroll.scroll_to_top_of_item(index);   // Leading
+// self.scroll.scroll_to_item(index);          // Default

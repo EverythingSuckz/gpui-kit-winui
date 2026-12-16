@@ -1,5 +1,5 @@
 use std::rc::Rc;
-use std::time::Instant;
+use web_time::Instant;
 
 use gpui_kit::base::{self, Disableable, Selectable};
 use gpui_kit::prelude::FluentBuilder as _;

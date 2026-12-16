@@ -77,7 +77,7 @@ impl ColorPickerState {
         let slider = |cx: &mut Context<Self>| cx.new(|_| SliderState::new().min(0.).max(100.).step(1.).default_value(100.));
         let value_slider = slider(cx);
         let alpha_slider = slider(cx);
-        let input = |window: &mut Window, cx: &mut Context<Self>| cx.new(|cx| InputState::new(window, cx));
+        let input = |window: &mut Window, cx: &mut Context<Self>| cx.new(|cx| crate::TextBox::state(window, cx));
         let channels = [input(window, cx), input(window, cx), input(window, cx)];
         let alpha_input = input(window, cx);
         let hex = input(window, cx);
@@ -614,7 +614,7 @@ impl RenderOnce for ColorPicker {
                     .flex()
                     .justify_center()
                     .items_end()
-                    .child(crate::slider::tool_tip_bubble(name, cx)),
+                    .child(crate::tool_tip::bubble(name, cx)),
             )
             .with_priority(2)
         });

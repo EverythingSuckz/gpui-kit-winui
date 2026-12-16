@@ -1,6 +1,8 @@
 use std::rc::Rc;
 use std::sync::Arc;
-use std::time::{Duration, Instant};
+use std::time::Duration;
+
+use web_time::Instant;
 
 use gpui_kit::base::actions::{SelectDown, SelectUp};
 use gpui_kit::base::input::InputState;
@@ -301,6 +303,26 @@ impl RenderOnce for ComboBox {
 
         let popup = open.then(|| {
             let shadow_a = if theme.is_dark() { 0.26 } else { 0.14 };
+            // the popup is at least the box's width and grows to fit its widest item
+            let font = gpui_kit::font(theme.font_family.clone());
+            let widest = self
+                .items
+                .iter()
+                .map(|label| {
+                    let run = gpui_kit::TextRun {
+                        len: label.len(),
+                        font: font.clone(),
+                        color: Hsla::default(),
+                        background_color: None,
+                        underline: None,
+                        strikethrough: None,
+                    };
+                    window.text_system().shape_line(label.clone(), px(14.), &[run], None).width
+                })
+                .fold(px(0.), Pixels::max);
+            let popup_w = width.max(min_w).max(
+                widest + item_pad[0] + item_pad[2] + item_margin_l + item_margin_r + popup_bl + popup_br + px(1.),
+            );
             let items = self.items.iter().enumerate().map(|(i, label)| {
                 let id = ElementId::NamedChild(Arc::new(self.id.clone()), format!("item-{i}").into());
                 let item_visual = VisualState::of(&id, window, cx);
@@ -454,7 +476,7 @@ impl RenderOnce for ComboBox {
                             .id("winui-combo-surface")
                             .occlude()
                             .relative()
-                            .w(width.max(min_w))
+                            .w(popup_w)
                             .h(px(view_h))
                             .when(view_h < full_h, |d| d.overflow_hidden())
                             .on_mouse_down_out(move |_, _, cx| {

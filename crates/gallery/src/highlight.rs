@@ -1,5 +1,5 @@
 //! Colouring for the "Source code" panes, after the Visual Studio palettes
-//! WinUI Gallery's ColorCode formatter uses.
+//! WinUI Gallery's ColorCode formatter uses, for XAML and Rust.
 
 use std::ops::Range;
 
@@ -15,6 +15,7 @@ enum Kind {
     Keyword,
     Str,
     Number,
+    Type,
 }
 
 fn colour(kind: Kind, dark: bool) -> Hsla {
@@ -26,6 +27,7 @@ fn colour(kind: Kind, dark: bool) -> Hsla {
         (Kind::Comment, true) => 0x57a64a,
         (Kind::Keyword, true) => 0x569cd6,
         (Kind::Number, true) => 0xb5cea8,
+        (Kind::Type, true) => 0x4ec9b0,
         (Kind::Delimiter, false) => 0x0000ff,
         (Kind::Name, false) => 0xa31515,
         (Kind::Attribute, false) => 0xff0000,
@@ -34,16 +36,16 @@ fn colour(kind: Kind, dark: bool) -> Hsla {
         (Kind::Keyword, false) => 0x0000ff,
         (Kind::Str, false) => 0xa31515,
         (Kind::Number, false) => 0x000000,
+        (Kind::Type, false) => 0x2b91af,
     };
     rgb(hex).into()
 }
 
 const KEYWORDS: &[&str] = &[
-    "abstract", "as", "async", "await", "base", "bool", "break", "case", "catch", "class", "const", "continue",
-    "default", "double", "else", "enum", "false", "float", "for", "foreach", "get", "if", "in", "int", "interface",
-    "internal", "is", "long", "namespace", "new", "null", "object", "out", "override", "partial", "private",
-    "protected", "public", "readonly", "ref", "return", "sealed", "set", "static", "string", "struct", "switch",
-    "this", "throw", "true", "try", "typeof", "using", "var", "virtual", "void", "while",
+    "as", "async", "await", "break", "const", "continue", "crate", "dyn", "else", "enum", "false", "fn", "for", "if",
+    "impl", "in", "let", "loop", "match", "mod", "move", "mut", "pub", "ref", "return", "self", "Self", "static",
+    "struct", "super", "trait", "true", "type", "unsafe", "use", "where", "while", "bool", "f32", "f64", "i32", "u32",
+    "u64", "usize", "str",
 ];
 
 fn xaml(code: &str) -> Vec<(Range<usize>, Kind)> {
@@ -101,7 +103,7 @@ fn xaml(code: &str) -> Vec<(Range<usize>, Kind)> {
     out
 }
 
-fn csharp(code: &str) -> Vec<(Range<usize>, Kind)> {
+fn rust(code: &str) -> Vec<(Range<usize>, Kind)> {
     let b = code.as_bytes();
     let mut out = Vec::new();
     let mut i = 0;
@@ -115,9 +117,12 @@ fn csharp(code: &str) -> Vec<(Range<usize>, Kind)> {
             let end = code[i..].find("*/").map_or(b.len(), |e| i + e + 2);
             out.push((i..end, Kind::Comment));
             i = end;
-        } else if c == b'"' || (c == b'$' && b.get(i + 1) == Some(&b'"')) || c == b'\'' {
-            let q = if c == b'$' { b'"' } else { c };
-            let mut j = i + if c == b'$' { 2 } else { 1 };
+        } else if c == b'\'' && !(b.get(i + 2) == Some(&b'\'') || b.get(i + 1) == Some(&b'\\')) {
+            // a lifetime, not a char
+            i += 1;
+        } else if c == b'"' || c == b'\'' {
+            let q = c;
+            let mut j = i + 1;
             while j < b.len() && b[j] != q && b[j] != b'\n' {
                 j += if b[j] == b'\\' { 2 } else { 1 };
             }
@@ -138,6 +143,8 @@ fn csharp(code: &str) -> Vec<(Range<usize>, Kind)> {
             }
             if KEYWORDS.contains(&&code[i..j]) {
                 out.push((i..j, Kind::Keyword));
+            } else if c.is_ascii_uppercase() {
+                out.push((i..j, Kind::Type));
             }
             i = j;
         } else {
@@ -165,9 +172,9 @@ impl Utf8Hint for u8 {
 /// A line of code and its coloured runs, as byte ranges into the line.
 pub type Line = (String, Vec<(Range<usize>, Hsla)>);
 
-/// The lines of `code`, coloured.
-pub fn lines(code: &str, is_csharp: bool, dark: bool) -> Vec<Line> {
-    let spans = if is_csharp { csharp(code) } else { xaml(code) };
+/// The lines of `code` (Rust, or XAML), coloured.
+pub fn lines(code: &str, is_rust: bool, dark: bool) -> Vec<Line> {
+    let spans = if is_rust { rust(code) } else { xaml(code) };
     let mut out = Vec::new();
     let mut start = 0;
     for line in code.split('\n') {

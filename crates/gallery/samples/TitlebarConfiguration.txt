@@ -29,3 +29,21 @@ TitleBar configuration
             Initials="JD" />
     </TitleBar.RightHeader>
 </TitleBar>
+--- rust
+// in a window opened with titlebar_options("App"); embedded draws it inside a page instead
+let this = cx.entity().downgrade();
+let back = this.clone();
+TitleBar::new("WinUI Gallery")
+    .subtitle("Preview")
+    .icon(img(app_icon()).size(px(16.)))
+    .on_back(move |_, cx| {
+        back.update(cx, |this, cx| this.go_back(cx)).ok();
+    })
+    .on_pane_toggle(move |_, cx| {
+        this.update(cx, |this, cx| {
+            this.pane_open = !this.pane_open;
+            cx.notify();
+        })
+        .ok();
+    })
+    .content(div().w(px(360.)).child(TextBox::new(&self.search)))

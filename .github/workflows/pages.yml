@@ -1,0 +1,53 @@
+name: pages
+
+# the gallery, built for the browser, on GitHub Pages
+on:
+  push:
+    branches: [main]
+    paths: [crates/**, scripts/web.ps1, docs/logo.svg, Cargo.toml, Cargo.lock, .github/workflows/pages.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: web
+      - name: Install wasm-bindgen-cli and wasm-opt
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(cargo metadata --format-version 1 --locked | jq -r '.packages[] | select(.name == "wasm-bindgen") | .version')
+          curl -sSfL "https://github.com/wasm-bindgen/wasm-bindgen/releases/download/$version/wasm-bindgen-$version-x86_64-unknown-linux-musl.tar.gz" | tar -xz
+          echo "$PWD/wasm-bindgen-$version-x86_64-unknown-linux-musl" >> "$GITHUB_PATH"
+          gh release download -R WebAssembly/binaryen --pattern '*x86_64-linux.tar.gz' -O binaryen.tar.gz
+          mkdir binaryen && tar -xzf binaryen.tar.gz -C binaryen --strip-components 1
+          echo "$PWD/binaryen/bin" >> "$GITHUB_PATH"
+      - run: pwsh scripts/web.ps1
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: target/site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

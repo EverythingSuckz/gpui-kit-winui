@@ -9,3 +9,9 @@ Modifying Expanders content alignment
         <Button Margin="4" Content="This Button is left aligned"/>
     </Expander.Content>
 </Expander>
+--- rust
+Expander::new("expander-align")
+    .w(px(500.))
+    .content_padding(px(0.))
+    .header(div().flex().justify_center().child(ToggleButton::new("toggle").label("This ToggleButton is centered")))
+    .child(div().m(px(4.)).child(Button::new("button").label("This Button is left aligned")))

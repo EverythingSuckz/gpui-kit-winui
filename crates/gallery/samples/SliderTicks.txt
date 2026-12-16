@@ -6,3 +6,9 @@ A Slider with tick marks.
      TickFrequency="20"
      TickPlacement="Outside"
      SnapsTo="$(SnapsTo)" />
+--- rust
+// in new(): cx.new(|_| SliderState::new().min(0.).max(100.).step(20.))
+Slider::new("Slider3", &self.slider)
+    .accessibility_label("Example with ticks")
+    .ticks(20., TickPlacement::Outside)
+    .w(px(290.))

@@ -6,3 +6,18 @@ A group of RadioButton controls in a RadioButtons group.
     <RadioButton Content="Option 2" Checked="RadioButton_Checked"/>
     <RadioButton Content="Option 3" Checked="RadioButton_Checked"/>
 </RadioButtons>
+--- rust
+let this = cx.entity().downgrade();
+div().flex().flex_col().children((0..3).map(|i| {
+    let this = this.clone();
+    RadioButton::new(("option", i))
+        .label(format!("Option {}", i + 1))
+        .checked(self.choice == Some(i))
+        .on_click(move |_, cx| {
+            this.update(cx, |this, cx| {
+                this.choice = Some(i);
+                cx.notify();
+            })
+            .ok();
+        })
+}))

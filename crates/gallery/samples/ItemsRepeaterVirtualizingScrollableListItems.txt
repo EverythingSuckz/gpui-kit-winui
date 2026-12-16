@@ -47,23 +47,14 @@ of MyDataTemplateSelector are below: -->
 <!-- ActivityFeedLayout is a custom designed virtualizing layout that loads images only as you come 
 accross them, defined in the code-behind. View the WinUI Gallery source code to see more
 details about this custom layout. -->
---- c#
-// C# Code-behind
-
-public class MyDataTemplateSelector : DataTemplateSelector
-{
-    public DataTemplate? Normal { get; set; }
-    public DataTemplate? Accent { get; set; }
-
-    protected override DataTemplate? SelectTemplateCore(object item)
-    {
-        if ((int)item % 2 == 0)
-        {
-            return Normal;
-        }
-        else
-        {
-            return Accent;
-        }
-    }
-}
+--- rust
+// with an item size it only builds the items near the viewport
+ScrollViewer::new("scroll").h(px(400.)).child(
+    ItemsRepeater::new("numbers", 10_000, |i, _, _| tile(i).into_any_element())
+        .layout(RepeaterLayout::UniformGrid {
+            min_item: Some(size(108., 108.)),
+            min_row_spacing: 12.,
+            min_column_spacing: 12.,
+        })
+        .item_size(|_, _, _| size(108., 108.)),
+)

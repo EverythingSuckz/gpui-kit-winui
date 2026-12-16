@@ -44,3 +44,11 @@ The data template is defined to display a CustomDataObject object (same type as 
         </StackPanel>
     </Grid>
 </DataTemplate>
+--- rust
+GridView::new("StyledGrid")
+    // ItemContainerStyle Margin: left, top, right, bottom
+    .item_margin([5., 5., 5., 5.])
+    // ItemsWrapGrid MaximumRowsOrColumns
+    .max_columns(4)
+    .selection_mode(SelectionMode::Single)
+    .items(self.photos.iter().map(|p| photo_tile(p, cx)))

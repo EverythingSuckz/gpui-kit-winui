@@ -1,6 +1,6 @@
 use std::rc::Rc;
 use std::sync::Arc;
-use std::time::Instant;
+use web_time::Instant;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
@@ -26,7 +26,7 @@ const CLOSE_MS: u32 = 83;
 const PANEL_OFFSET: f32 = 4.;
 const PANEL_FADE_MS: u32 = 83;
 // FlyoutBase::FlyoutMargin: from the placement target and the window's edges
-const MARGIN: f32 = 4.;
+pub(crate) const MARGIN: f32 = 4.;
 const LINE: f32 = 19.;
 
 /// One command in a [`MenuFlyout`].
@@ -105,6 +105,8 @@ type PanelContent = Box<dyn FnOnce(FlyoutHandle, &mut Window, &mut App) -> AnyEl
 pub struct Flyout {
     content: PanelContent,
     placement: FlyoutPlacement,
+    // a FlyoutPresenterStyle's Padding, as NavigationView's children flyout sets it
+    padding: Option<[Pixels; 4]>,
 }
 
 /// `FlyoutBase.Placement`: the side of its target a flyout opens on, centred
@@ -121,11 +123,17 @@ impl Flyout {
         Self {
             content: Box::new(move |handle, window, cx| content(handle, window, cx).into_any_element()),
             placement: FlyoutPlacement::Top,
+            padding: None,
         }
     }
 
     pub fn placement(mut self, placement: FlyoutPlacement) -> Self {
         self.placement = placement;
+        self
+    }
+
+    pub(crate) fn padding(mut self, padding: [Pixels; 4]) -> Self {
+        self.padding = Some(padding);
         self
     }
 }
@@ -423,7 +431,7 @@ fn panel_surface(panel: Flyout, state: &Entity<FlyoutState>, window: &mut Window
     let presenter = Template::get(styles::DEFAULT_FLYOUT_PRESENTER_STYLE).expect("flyout presenter template");
     let frame = Look::new(presenter, &[], None, cx);
     let [bl, bt, br, bb] = frame.edges(CONTROL, "BorderThickness");
-    let [pl, pt, pr, pb] = frame.edges(CONTROL, "Padding");
+    let [pl, pt, pr, pb] = panel.padding.unwrap_or_else(|| frame.edges(CONTROL, "Padding"));
     let radius = frame.px(CONTROL, "CornerRadius");
     let text = frame.theme.color(keys::TEXT_FILL_COLOR_PRIMARY);
     let element = div()

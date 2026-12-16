@@ -9,3 +9,17 @@ A SplitButton with text
         </Flyout>
     </SplitButton.Flyout>
 </SplitButton>
+--- rust
+SplitButton::new("myColorButtonReveal")
+    .child("Choose color")
+    .flyout(Flyout::new(|handle, _, _| {
+        div().flex().flex_wrap().w(px(132.)).children(SWATCHES.map(|(name, colour)| {
+            let handle = handle.clone();
+            Button::new(name)
+                .accessibility_label(name)
+                .m(px(6.))
+                .child(div().size(px(32.)).rounded(px(4.)).bg(rgb(colour)))
+                .on_click(move |_, _, cx| handle.hide(cx))
+        }))
+    })
+    .placement(FlyoutPlacement::Bottom))

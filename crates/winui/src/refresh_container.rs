@@ -1,6 +1,8 @@
 use std::f32::consts::TAU;
 use std::rc::Rc;
-use std::time::{Duration, Instant};
+use std::time::Duration;
+
+use web_time::Instant;
 
 use gpui_kit::{
     AnyElement, App, Bounds, DispatchPhase, ElementId, Hsla, InteractiveElement as _, IntoElement, MouseButton, MouseDownEvent,

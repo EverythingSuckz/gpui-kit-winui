@@ -5,7 +5,7 @@ gpui-kit-winui gives [GPUI Kit](https://github.com/longbridge/gpui-kit) apps the
 ## Layout
 
 - `crates/winui`: the library (`gpui-kit-winui`). One file per control. `tokens/` and `templates/` hold the theme resources and control styles; `tokens/generated.rs` and `templates/generated.rs` are generated, never edit them by hand.
-- `crates/gallery`: a WinUI Gallery look-alike that shows every control. `samples/` holds the WinUI Gallery XAML/C# shown on each page; `assets/` its images and data.
+- `crates/gallery`: a WinUI Gallery look-alike that shows every control. `samples/` holds each sample's WinUI Gallery XAML and its gpui-kit-winui Rust (`--- header`, `--- xaml`, `--- rust` sections; the Rust is illustrative, written against the real API but not compiled); `assets/` its images, data and the WinUI Gallery control images the Home and All pages show.
 - `crates/xtask`: the generator. Reads the vendored XAML in `third_party/microsoft-ui-xaml`.
 
 ## Build and run
@@ -20,6 +20,8 @@ powershell -NoProfile -File scripts/cargo.ps1 run -p xtask -- generate
 ```
 
 `target\debug\gpui-kit-winui-gallery.exe ListView` opens the gallery on a page (the argument is the page id, e.g. `Button`, `ComboBox`). Stop a running gallery before rebuilding; Windows locks the exe.
+
+The gallery also builds for the browser: `pwsh scripts/web.ps1 -Serve` writes `target/site` and serves it on port 8080 (`#ListView` in the URL opens a page). `.github/workflows/pages.yml` deploys it to GitHub Pages on pushes to main. The browser has no Segoe fonts and gpui panics on a font family it hasn't loaded: `crates/winui/src/web.rs` loads Selawik and an icon font made by `scripts/web_icons.py` (rerun it, on Windows 11, after using a new Segoe Fluent Icons glyph), and the gallery maps the font names its samples use through `family()`.
 
 ## Working on controls
 

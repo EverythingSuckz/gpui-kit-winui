@@ -2,16 +2,7 @@
 A formatted NumberBox that rounds to the nearest 0.25.
 --- xaml
 <NumberBox x:Name="FormattedNumberBox" Header="Enter an dollar amount:" PlaceholderText="0.00" />
---- c#
-private void SetNumberBoxNumberFormatter()
-{
-    IncrementNumberRounder rounder = new IncrementNumberRounder();
-    rounder.Increment = 0.25;
-    rounder.RoundingAlgorithm = RoundingAlgorithm.RoundHalfUp;
-
-    DecimalFormatter formatter = new DecimalFormatter();
-    formatter.IntegerDigits = 1;
-    formatter.FractionDigits = 2;
-    formatter.NumberRounder = rounder;
-    FormattedNumberBox.NumberFormatter = formatter;
-}
+--- rust
+// in new(): rounds to the nearest 0.25 and shows two decimals
+// cx.new(|cx| NumberBoxState::new(window, cx).rounding(0.25, 2))
+NumberBox::new("FormattedNumberBox", &self.money).header("Enter a dollar amount:").hide_spin_buttons()

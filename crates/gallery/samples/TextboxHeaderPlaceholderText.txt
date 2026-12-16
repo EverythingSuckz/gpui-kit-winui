@@ -2,3 +2,6 @@
 A TextBox with a header and placeholder text.
 --- xaml
 <TextBox Header="Enter your name:" PlaceholderText="Name" />
+--- rust
+// in new(): let name = cx.new(|cx| TextBox::state(window, cx).placeholder("Name"));
+TextBox::new(&self.name).header("Enter your name:")

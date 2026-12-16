@@ -10,3 +10,14 @@ ColorPicker Properties.
       IsAlphaEnabled="$(IsAlphaEnabled)"
       IsAlphaSliderVisible="$(IsAlphaSliderVisible)"
       IsAlphaTextInputVisible="$(IsAlphaTextInputVisible)" />
+--- rust
+// in new(): let colour = cx.new(|cx| ColorPickerState::new(window, cx));
+ColorPicker::new("colorPicker", &self.colour)
+    .spectrum_shape(ColorSpectrumShape::Box)
+    .more_button(false)
+    .color_slider(true)
+    .channel_text_input(true)
+    .hex_input(true)
+    .alpha(false)
+    .alpha_slider(true)
+    .alpha_text_input(true)

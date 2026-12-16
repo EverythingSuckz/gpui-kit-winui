@@ -5,3 +5,19 @@ A ToggleSwitch with custom header and content.
     <ToggleSwitch Header="Toggle work" OffContent="Do work" OnContent="Working" IsOn="$(isOn)$(isOff)" />
     <ProgressRing IsActive="{x:Bind ToggleSwitch2.IsOn, Mode=OneWay}" Width="32"/>
 </StackPanel>
+--- rust
+div()
+    .flex()
+    .items_center()
+    .child(
+        ToggleSwitch::new("ToggleSwitch2")
+            .header("Toggle work")
+            .on_content("Working")
+            .off_content("Do work")
+            .checked(self.working)
+            .on_click(cx.listener(|this, on: &bool, _, cx| {
+                this.working = *on;
+                cx.notify();
+            })),
+    )
+    .child(ProgressRing::new().active(self.working))

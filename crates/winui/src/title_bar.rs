@@ -1,5 +1,5 @@
 use std::rc::Rc;
-use std::time::Instant;
+use web_time::Instant;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
@@ -131,7 +131,8 @@ impl RenderOnce for TitleBar {
             .on_pane_toggle
             .map(|h| bar_button("winui-titlebar-pane", "\u{e700}", "TitleBarPaneToggleButton", true, h, window, cx));
         let maximized = window.is_maximized();
-        let captions = (!embedded).then(|| [
+        // in a browser the page has no window frame to control
+        let captions = (!embedded && !cfg!(target_family = "wasm")).then(|| [
             caption_button("winui-caption-min", "\u{e921}", WindowControlArea::Min, window, cx),
             caption_button(
                 "winui-caption-max",

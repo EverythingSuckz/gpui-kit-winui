@@ -1,6 +1,8 @@
 use std::cell::RefCell;
 use std::rc::Rc;
-use std::time::{Duration, Instant};
+use std::time::Duration;
+
+use web_time::Instant;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
@@ -156,6 +158,8 @@ impl Glide {
 struct ScrollState {
     handle: ScrollHandle,
     glide: Glide,
+    // sideways wheel scrolling
+    glide_x: Glide,
     /// The scrollbar shows until then (pointer movement or scrolling extends it).
     active_until: Option<Instant>,
     bar_hovered: Option<Instant>,
@@ -179,6 +183,15 @@ impl ScrollState {
         let base = if self.glide.start.is_some() { self.glide.to } else { current };
         let to = (base + delta).clamp(-max, 0.);
         self.glide = Glide { from: current, to, start: now.checked_sub(HEAD_START), duration };
+        self.touch(now);
+    }
+
+    fn glide_x_by(&mut self, delta: f32, duration: Duration, now: Instant) {
+        let max = self.handle.max_offset().x.as_f32();
+        let current = self.glide_x.value(now).unwrap_or(self.handle.offset().x.as_f32());
+        let base = if self.glide_x.start.is_some() { self.glide_x.to } else { current };
+        let to = (base + delta).clamp(-max, 0.);
+        self.glide_x = Glide { from: current, to, start: now.checked_sub(HEAD_START), duration };
         self.touch(now);
     }
 
@@ -218,6 +231,7 @@ impl RenderOnce for ScrollViewer {
         let state: Entity<ScrollState> = window.use_keyed_state(self.id.clone(), cx, |_, _| ScrollState {
             handle: ScrollHandle::new(),
             glide: Glide::default(),
+            glide_x: Glide::default(),
             active_until: None,
             bar_hovered: None,
             bar_left: None,
@@ -241,6 +255,14 @@ impl RenderOnce for ScrollViewer {
             handle.set_offset(point(handle.offset().x, px(y)));
             if y == state.read(cx).glide.to {
                 state.update(cx, |s, _| s.glide.start = None);
+            } else {
+                animating = true;
+            }
+        }
+        if let Some(x) = state.read(cx).glide_x.value(now) {
+            handle.set_offset(point(px(x), handle.offset().y));
+            if x == state.read(cx).glide_x.to {
+                state.update(cx, |s, _| s.glide_x.start = None);
             } else {
                 animating = true;
             }
@@ -311,6 +333,7 @@ impl RenderOnce for ScrollViewer {
             .inset_0()
         };
         let wheel_vertical = self.vertical && self.v_bar != ScrollBarVisibility::Disabled;
+        let wheel_horizontal = self.horizontal && self.h_bar != ScrollBarVisibility::Disabled;
         let wheel = {
             let state = state.clone();
             canvas(
@@ -320,7 +343,30 @@ impl RenderOnce for ScrollViewer {
                     let scroll_state = state.clone();
                     let wheel_hitbox = hitbox.clone();
                     window.on_mouse_event(move |event: &ScrollEvent, phase, window, cx| {
-                        if phase != DispatchPhase::Capture || !wheel_vertical || !wheel_hitbox.is_hovered(window) {
+                        if phase != DispatchPhase::Capture || !wheel_hitbox.is_hovered(window) {
+                            return;
+                        }
+                        // shift+wheel and a tilting wheel scroll sideways: gpui reports shift+wheel on Windows
+                        // as a sideways delta already, a browser may not
+                        let d = event.delta.pixel_delta(px(1.));
+                        let sideways = d.x.as_f32() != 0. || event.modifiers.shift;
+                        if wheel_horizontal && sideways && !event.delta.precise() {
+                            let lines = if d.x.as_f32() != 0. { d.x } else { d.y }.as_f32();
+                            let s = scroll_state.read(cx);
+                            let max = s.handle.max_offset().x.as_f32();
+                            let at = if s.glide_x.start.is_some() { s.glide_x.to } else { s.handle.offset().x.as_f32() };
+                            if lines == 0. || (lines > 0. && at >= 0.) || (lines < 0. && at <= -max) {
+                                return;
+                            }
+                            scroll_state.update(cx, |s, _| {
+                                let viewport = s.handle.bounds().size.width.as_f32();
+                                s.glide_x_by(lines * VIEWPORT_PER_LINE * viewport, wheel_ms, Instant::now());
+                            });
+                            cx.stop_propagation();
+                            window.refresh();
+                            return;
+                        }
+                        if !wheel_vertical {
                             return;
                         }
                         let now = Instant::now();
@@ -551,7 +597,9 @@ impl RenderOnce for ScrollViewer {
         let outer_style = split_style(&mut self.style);
         let content = div().id(self.id).size_full();
         let content = if h_on { content.overflow_x_scroll() } else { content.overflow_x_hidden() };
-        let mut content = if v_on { content.overflow_y_scroll() } else { content.overflow_y_hidden() }.track_scroll(&handle);
+        let content = if v_on { content.overflow_y_scroll() } else { content.overflow_y_hidden() }.track_scroll(&handle);
+        // gpui turns the wheel onto a single-axis viewer's one axis; WinUI scrolls only the axis it was given
+        let mut content = if h_on != v_on { content.restrict_scroll_to_axis() } else { content };
         content.style().refine(&self.style);
         let mut outer = div().relative();
         outer.style().refine(&outer_style);

@@ -8,3 +8,9 @@ A NumberBox with a spin button.
     SpinButtonPlacementMode="$(SpinButtonPlacementMode)"
     SmallChange="10"
     LargeChange="100" />
+--- rust
+// in new(): cx.new(|cx| NumberBoxState::new(window, cx).small_change(10.).large_change(100.))
+NumberBox::new("NumberBoxSpinButtonPlacementExample", &self.number)
+    .header("Enter an integer:")
+    // or leave it out for the compact spin buttons that pop up on focus
+    .inline_spin_buttons()

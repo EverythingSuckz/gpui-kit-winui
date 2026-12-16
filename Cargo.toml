@@ -21,3 +21,11 @@ opt-level = 3
 
 [profile.dev]
 opt-level = 1
+
+# the web gallery: optimised for speed; wasm-opt takes size off afterwards
+[profile.web]
+inherits = "release"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

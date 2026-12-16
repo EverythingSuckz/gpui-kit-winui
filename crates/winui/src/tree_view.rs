@@ -271,8 +271,9 @@ struct TreeDragPreview {
 type AnyElementBuilder = Rc<dyn Fn() -> AnyElement>;
 
 impl gpui_kit::Render for TreeDragPreview {
-    fn render(&mut self, _: &mut Window, _: &mut gpui_kit::Context<Self>) -> impl IntoElement {
-        div().w(self.width).opacity(self.opacity).child((self.label)())
+    fn render(&mut self, _: &mut Window, cx: &mut gpui_kit::Context<Self>) -> impl IntoElement {
+        // drag previews are their own root: nothing above sets the font
+        div().font_family(cx.winui().font_family.clone()).w(self.width).opacity(self.opacity).child((self.label)())
     }
 }
 

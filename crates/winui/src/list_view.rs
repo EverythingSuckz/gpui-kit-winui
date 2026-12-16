@@ -82,8 +82,10 @@ struct DragPreview {
 }
 
 impl gpui_kit::Render for DragPreview {
-    fn render(&mut self, _: &mut Window, _: &mut gpui_kit::Context<Self>) -> impl IntoElement {
+    fn render(&mut self, _: &mut Window, cx: &mut gpui_kit::Context<Self>) -> impl IntoElement {
+        // drag previews are their own root: nothing above sets the font
         div()
+            .font_family(cx.winui().font_family.clone())
             .w(self.width)
             .opacity(0.8)
             .text_size(px(self.font_size))

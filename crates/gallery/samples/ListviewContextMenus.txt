@@ -50,12 +50,20 @@ ListView with context menus
         </DataTemplate>
     </ListView.ItemTemplate>
 </ListView>
---- c#
-ObservableCollection<Contact> contacts = new ObservableCollection<Contact>();
-
-private void ContactDeleteMenuItem_Click(object sender, RoutedEventArgs e)
-{
-    var item = (sender as FrameworkElement).DataContext;
-    var contact = item as Contact;
-    contacts.Remove(contact);
-}
+--- rust
+let this = cx.entity().downgrade();
+ListView::new("ContextMenuList")
+    .w(px(400.))
+    .h(px(400.))
+    .items(self.contacts.iter().map(|c| contact_row(c, cx)))
+    // right click (or the menu key) opens it at the pointer
+    .context_flyout(move |index| {
+        let this = this.clone();
+        MenuFlyout::new().item(MenuFlyoutItem::new("Delete").on_click(move |_, cx| {
+            this.update(cx, |this, cx| {
+                this.contacts.remove(index);
+                cx.notify();
+            })
+            .ok();
+        }))
+    })

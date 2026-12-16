@@ -152,8 +152,10 @@ struct GridDragPreview {
 }
 
 impl gpui_kit::Render for GridDragPreview {
-    fn render(&mut self, _: &mut Window, _: &mut gpui_kit::Context<Self>) -> impl IntoElement {
+    fn render(&mut self, _: &mut Window, cx: &mut gpui_kit::Context<Self>) -> impl IntoElement {
+        // drag previews are their own root: nothing above sets the font
         div()
+            .font_family(cx.winui().font_family.clone())
             .w(self.size.width)
             .h(self.size.height)
             .opacity(self.opacity)

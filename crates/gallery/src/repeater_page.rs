@@ -67,7 +67,7 @@ pub struct Rng(u64);
 
 impl Rng {
     pub fn seeded() -> Self {
-        Self(std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(1, |d| d.as_nanos() as u64) | 1)
+        Self(web_time::SystemTime::now().duration_since(web_time::UNIX_EPOCH).map_or(1, |d| d.as_nanos() as u64) | 1)
     }
 
     /// In `lo..hi`, as .NET's `Random.Next(lo, hi)`.

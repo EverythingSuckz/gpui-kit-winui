@@ -22,3 +22,21 @@ to handle the events of when a selection changes on the GridView and when an ite
 select from the options on the right. The currently selected DataTemplate is: -->
 
 $(DisplayDT)
+--- rust
+GridView::new("ContentGridView")
+    .selection_mode(SelectionMode::Multiple)
+    .right_to_left(false)
+    .items(self.items.iter().map(|&i| photo_tile(&self.photos[i], cx)))
+    // CanReorderItems: dragging moves the item, the others reflow
+    .reorder_items(|i| div().child(format!("Item {}", i + 1)))
+    .on_reorder({
+        let this = cx.entity().downgrade();
+        move |from, to, _, cx| {
+            this.update(cx, |this, cx| {
+                let item = this.items.remove(from);
+                this.items.insert(to, item);
+                cx.notify();
+            })
+            .ok();
+        }
+    })

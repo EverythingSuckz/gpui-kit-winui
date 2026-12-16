@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="5 5 38 38">
+  <defs>
+    <linearGradient id="top" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffd59e"/>
+      <stop offset="1" stop-color="#f4a95a"/>
+    </linearGradient>
+    <linearGradient id="left" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ec8d3c"/>
+      <stop offset="1" stop-color="#c8661c"/>
+    </linearGradient>
+    <linearGradient id="right" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c9681f"/>
+      <stop offset="1" stop-color="#9c4a10"/>
+    </linearGradient>
+  </defs>
+  <g stroke-linejoin="round" stroke-width="1.5">
+    <path d="M7 14.5 L24 23 L24 41 L7 32.5 Z" fill="url(#left)" stroke="#d27427"/>
+    <path d="M24 23 L41 14.5 L41 32.5 L24 41 Z" fill="url(#right)" stroke="#a9531a"/>
+    <path d="M24 6 L41 14.5 L24 23 L7 14.5 Z" fill="url(#top)" stroke="#f6b46c"/>
+  </g>
+  <g fill="#fff3e0" fill-opacity="0.85" stroke="#fff3e0" stroke-opacity="0.85" stroke-linejoin="round" stroke-width="0.5">
+    <path d="M13.46 11.27 L17.54 9.23 L34.54 17.73 L30.46 19.77 Z"/>
+  </g>
+  <path d="M30.46 19.77 L34.54 17.73 L34.54 35.73 L30.46 37.77 Z" fill="#e9c9a0" fill-opacity="0.8"/>
+  <path d="M7.6 15.4 L23.5 23.4" stroke="#ffffff" stroke-opacity="0.35" stroke-width="0.6" stroke-linecap="round"/>
+</svg>

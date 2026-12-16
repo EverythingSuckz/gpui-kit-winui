@@ -1,10 +1,10 @@
 use std::rc::Rc;
-use std::time::Instant;
+use web_time::Instant;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, Bounds, Corners, ElementId, Hsla, InteractiveElement as _, IntoElement, ParentElement, Pixels,
-    RenderOnce, SharedString, StatefulInteractiveElement as _, Styled, Window, canvas, div, px,
+    RenderOnce, StatefulInteractiveElement as _, Styled, Window, canvas, div, px,
 };
 
 use crate::ActiveWinUiTheme as _;
@@ -184,7 +184,8 @@ impl RenderOnce for Expander {
             keys::EXPANDER_CONTENT_DOWN_BORDER_THICKNESS
         });
         let content_padding = self.content_padding.unwrap_or(theme.edges(keys::EXPANDER_CONTENT_PADDING)[0]);
-        let glyph: SharedString = if expanded != up { "\u{e70e}".into() } else { "\u{e70d}".into() };
+        // the chevron turns with the content: up when open (down for an upward expander)
+        let turn = if up { tuck } else { 1. - tuck };
 
         let header = {
             let state = state.clone();
@@ -223,11 +224,7 @@ impl RenderOnce for Expander {
                             .rounded(radius)
                             .bg(theme.color(chevron_bg))
                             .border_color(theme.color(chevron_border))
-                            .font_family(theme.symbol_font())
-                            .text_size(glyph_size)
-                            .line_height(glyph_size)
-                            .text_color(theme.color(chevron_fg))
-                            .child(glyph),
+                            .child(crate::visual::chevron(turn, glyph_size, theme.color(chevron_fg))),
                     )
                     .when(!disabled, |this| {
                         this.on_click(move |_, window, cx| {

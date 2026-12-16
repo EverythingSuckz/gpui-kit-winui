@@ -2,3 +2,20 @@
 An editable ComboBox.
 --- xaml
 <ComboBox IsEditable="True" ItemsSource="{x:Bind FontSizes}" Width="200" TextSubmitted="Combo3_TextSubmitted"/>
+--- rust
+// in new(): let size_text = cx.new(|cx| TextBox::state(window, cx));
+ComboBox::new("Combo3")
+    .header("Font Size")
+    .items(FONT_SIZES.map(|s| s.to_string()))
+    .editable(&self.size_text)
+    .w(px(200.))
+    .on_change(cx.listener(|this, index: &usize, _, cx| {
+        this.font_size = FONT_SIZES[*index];
+        cx.notify();
+    }))
+    .on_text_submitted(cx.listener(|this, text: &SharedString, _, cx| {
+        if let Ok(size) = text.trim().parse::<f32>() {
+            this.font_size = size;
+            cx.notify();
+        }
+    }))

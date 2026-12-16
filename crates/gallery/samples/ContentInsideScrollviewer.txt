@@ -10,3 +10,12 @@ Content inside of a ScrollViewer.
     <Image Source="ms-appx:///Assets/SampleMedia/cliff.jpg" AutomationProperties.Name="cliff" Stretch="None"
            HorizontalAlignment="Left" VerticalAlignment="Top"/>
 </ScrollViewer>
+--- rust
+ScrollViewer::new("ScrollViewerControl")
+    .horizontal(true)
+    .vertical(true)
+    .horizontal_bar(ScrollBarVisibility::Auto)
+    .vertical_bar(ScrollBarVisibility::Visible)
+    .w(px(400.))
+    .h(px(266.))
+    .child(img(cliff()).flex_none().w(px(800.)).h(px(532.)))

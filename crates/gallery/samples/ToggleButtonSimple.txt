@@ -2,3 +2,11 @@
 A simple ToggleButton with text content.
 --- xaml
 <ToggleButton Content="ToggleButton" Click="Button_Click" $(IsEnabled)/>
+--- rust
+ToggleButton::new("Toggle1")
+    .label("ToggleButton")
+    .checked(self.on)
+    .on_click(cx.listener(|this, on: &bool, _, cx| {
+        this.on = *on;
+        cx.notify();
+    }))

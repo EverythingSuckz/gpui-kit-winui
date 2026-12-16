@@ -14,43 +14,22 @@ Two RadioButtons controls with strings as options.
 
 <Border x:Name="ControlOutput" BorderThickness="10" BorderBrush="#FFFFD700" Background="#FFFFFFFF"
         Height="50" Margin="0,10,0,10" />
---- c#
-private void BackgroundColor_SelectionChanged(object sender, SelectionChangedEventArgs e)
-{
-    if (ControlOutput != null && sender is RadioButtons rb)
-    {
-        string colorName = rb.SelectedItem as string;
-        switch (colorName)
-        {
-            case "Yellow":
-                ControlOutput.Background = new SolidColorBrush(Colors.Yellow);
-                break;
-            case "Green":
-                ControlOutput.Background = new SolidColorBrush(Colors.Green);
-                break;
-            case "White":
-                ControlOutput.Background = new SolidColorBrush(Colors.White);
-                break;
-        }
-    }
-}
-
-private void BorderBrush_SelectionChanged(object sender, SelectionChangedEventArgs e)
-{
-    if (ControlOutput != null && sender is RadioButtons rb)
-    {
-        string colorName = rb.SelectedItem as string;
-        switch (colorName)
-        {
-            case "Yellow":
-                ControlOutput.BorderBrush = new SolidColorBrush(Colors.Gold);
-                break;
-            case "Green":
-                ControlOutput.BorderBrush = new SolidColorBrush(Colors.DarkGreen);
-                break;
-            case "White":
-                ControlOutput.BorderBrush = new SolidColorBrush(Colors.White);
-                break;
-        }
-    }
-}
+--- rust
+let this = cx.entity().downgrade();
+let radios = |name: &'static str, picked: usize, set: fn(&mut Self, usize)| {
+    div().flex().flex_col().child(name).children(["Red", "Green", "Blue"].iter().enumerate().map(|(i, colour)| {
+        let this = this.clone();
+        RadioButton::new((name, i)).label(*colour).checked(picked == i).on_click(move |_, cx| {
+            this.update(cx, |this, cx| {
+                set(this, i);
+                cx.notify();
+            })
+            .ok();
+        })
+    }))
+};
+div()
+    .flex()
+    .flex_col()
+    .child(radios("Background", self.background, |this, i| this.background = i))
+    .child(radios("Border", self.border, |this, i| this.border = i))

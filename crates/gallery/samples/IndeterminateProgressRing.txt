@@ -2,3 +2,5 @@
 An indeterminate progress ring.
 --- xaml
 <ProgressRing IsActive="$(IsActive)" $(Background)/>
+--- rust
+ProgressRing::new().active(self.working).size(px(60.))

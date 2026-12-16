@@ -2,3 +2,8 @@
 A hyperlink button that handles a Click event.
 --- xaml
 <HyperlinkButton Content="ToggleButton" Click="HyperlinkButton_Click"/>
+--- rust
+Button::new("Control2")
+    .label("Go to ToggleButton")
+    .hyperlink()
+    .on_click(cx.listener(|this, _, _, cx| this.navigate("ToggleButton", cx)))

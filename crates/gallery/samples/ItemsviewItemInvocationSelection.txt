@@ -26,13 +26,24 @@ ItemsView item invocation and selection
         <UniformGridLayout MinRowSpacing="5" MinColumnSpacing="5" MaximumRowsOrColumns="3"/>
     </ItemsView.Layout>
 </ItemsView>
---- c#
-private void SwappableSelectionModesItemsView_ItemInvoked(ItemsView sender, ItemsViewItemInvokedEventArgs e)
-{
-    tblInvocationOutput.Text = "You invoked " + (e.InvokedItem as CustomDataObject).Title + ".";
-}
-
-private void SwappableSelectionModesItemsView_SelectionChanged(ItemsView sender, ItemsViewSelectionChangedEventArgs e)
-{
-    tblSelectionOutput.Text = string.Format("You have selected {0} item(s).", SwappableSelectionModesItemsView.SelectedItems.Count);
-}
+--- rust
+ItemsView::new("SelectionItemsView")
+    .h(px(400.))
+    .selection_mode(SelectionMode::Multiple)
+    .items(self.photos.iter().map(|p| photo_tile(p, cx)))
+    .selected(self.selected.clone())
+    .on_selection_change(cx.listener(|this, selected: &[usize], _, cx| {
+        this.selected = selected.to_vec();
+        cx.notify();
+    }))
+    // double click or Enter (a single click when SelectionMode is None)
+    .on_item_invoked({
+        let this = cx.entity().downgrade();
+        move |index, _, cx| {
+            this.update(cx, |this, cx| {
+                this.invoked = Some(index);
+                cx.notify();
+            })
+            .ok();
+        }
+    })

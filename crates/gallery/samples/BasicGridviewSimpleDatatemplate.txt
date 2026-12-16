@@ -26,22 +26,21 @@ is defined in the C# code-behind. It is bound to the GridView's ItemsSource prop
 The IsItemClickEnabled property allows items to be clicked, and a function called BasicGridView_ItemClick 
 is called when an item is clicked. This function is defined in the C# code-behind and simply outputs 
 the title of the selected item into a TextBlock below the GridView. -->
---- c#
-// C# Code
-
-// CustomDataObject class definition: 
-public class CustomDataObject
-{
-    public string Title { get; set; } = string.Empty;
-    public string ImageLocation { get; set; } = string.Empty;
-    public string Views { get; set; } = string.Empty;
-    public string Likes { get; set; } = string.Empty;
-    public string Description { get; set; } = string.Empty;
-
-    public CustomDataObject()
-    {
-    }
-
-	
-    // ... Methods ...
-}
+--- rust
+GridView::new("BasicGridView")
+    .items(self.photos.iter().map(|p| img(p.image.clone()).w(px(190.)).h(px(130.))))
+    .selected(self.selected.clone())
+    .on_selection_change(cx.listener(|this, selected: &[usize], _, cx| {
+        this.selected = selected.to_vec();
+        cx.notify();
+    }))
+    .on_item_click({
+        let this = cx.entity().downgrade();
+        move |index, _, cx| {
+            this.update(cx, |this, cx| {
+                this.clicked = Some(index);
+                cx.notify();
+            })
+            .ok();
+        }
+    })

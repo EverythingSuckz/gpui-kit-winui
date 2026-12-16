@@ -117,7 +117,12 @@ impl SystemColors {
 
 /// WinUI's `ContentControlThemeFontFamily` resolves to Segoe UI Variable on Windows 11.
 pub(crate) fn font_family() -> &'static str {
-    if cfg!(windows) { "Segoe UI Variable Text" } else { ".SystemUIFont" }
+    #[cfg(windows)]
+    return "Segoe UI Variable Text";
+    #[cfg(target_family = "wasm")]
+    return crate::web::TEXT_FAMILY;
+    #[cfg(not(any(windows, target_family = "wasm")))]
+    ".SystemUIFont"
 }
 
 #[cfg(windows)]

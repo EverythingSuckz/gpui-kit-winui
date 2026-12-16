@@ -5,7 +5,9 @@
 
 use std::collections::HashMap;
 use std::sync::Arc;
-use std::time::{Duration, Instant};
+use std::time::Duration;
+
+use web_time::Instant;
 
 use gpui_kit::prelude::*;
 use gpui_kit::{App, ElementId, Entity, Hsla, MouseButton, Rgba, Window};
@@ -331,4 +333,39 @@ mod tests {
         assert!(cubic_bezier(0.55, 0., 0., 1., 0.25) < 0.25);
         assert!(cubic_bezier(0.55, 0., 0., 1., 0.75) > 0.9);
     }
+}
+
+/// The ChevronDown glyph (E70D) drawn as a path so it can turn: 0 points
+/// down, 1 points up (E70E). The AnimatedIcon chevrons of Expander and
+/// NavigationViewItem flip this way between their Off and On states.
+pub fn chevron(turn: f32, size: gpui_kit::Pixels, color: Hsla) -> impl IntoElement {
+    let em = size.as_f32();
+    gpui_kit::canvas(
+        |_, _, _| {},
+        move |bounds, _, window, _| {
+            let options = gpui_kit::StrokeOptions {
+                line_width: em / 16.,
+                line_cap: gpui_kit::LineCap::Round,
+                line_join: gpui_kit::LineJoin::Round,
+                ..Default::default()
+            };
+            let mut path = gpui_kit::PathBuilder::stroke(gpui_kit::px(em / 16.))
+                .with_style(gpui_kit::PathStyle::Stroke(options));
+            // the glyph's centre line in em units, rotated about the em box centre
+            let (sin, cos) = (turn * std::f32::consts::PI).sin_cos();
+            let at = |x: f32, y: f32| {
+                let (dx, dy) = (x - 0.5, y - 0.5);
+                bounds.origin
+                    + gpui_kit::point(gpui_kit::px((0.5 + dx * cos - dy * sin) * em), gpui_kit::px((0.5 + dx * sin + dy * cos) * em))
+            };
+            path.move_to(at(0.15625, 0.34375));
+            path.line_to(at(0.5, 0.6875));
+            path.line_to(at(0.84375, 0.34375));
+            if let Ok(path) = path.build() {
+                window.paint_path(path, color);
+            }
+        },
+    )
+    .flex_none()
+    .size(size)
 }
