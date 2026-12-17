@@ -35,12 +35,20 @@ pub struct FlipView {
     items: Vec<AnyElement>,
     orientation: Axis,
     on_selection_change: Option<ChangeHandler>,
+    selected_index: Option<usize>,
     style: StyleRefinement,
 }
 
 impl FlipView {
     pub fn new(id: impl Into<ElementId>) -> Self {
-        Self { id: id.into(), items: Vec::new(), orientation: Axis::Horizontal, on_selection_change: None, style: StyleRefinement::default() }
+        Self {
+            id: id.into(),
+            items: Vec::new(),
+            orientation: Axis::Horizontal,
+            on_selection_change: None,
+            selected_index: None,
+            style: StyleRefinement::default(),
+        }
     }
 
     pub fn items(mut self, items: impl IntoIterator<Item = impl IntoElement>) -> Self {
@@ -51,6 +59,12 @@ impl FlipView {
     /// The items panel's orientation: horizontal (the default) or vertical.
     pub fn vertical(mut self) -> Self {
         self.orientation = Axis::Vertical;
+        self
+    }
+
+    /// `SelectedIndex` set from outside: the view flips there when it changes.
+    pub fn selected_index(mut self, index: usize) -> Self {
+        self.selected_index = Some(index);
         self
     }
 
@@ -82,9 +96,12 @@ impl FlipState {
     }
 
     fn flip_to(&mut self, to: usize, ms: u32, now: Instant) {
+        // FlipView::OnSelectedIndexChanged animates a move to a neighbour only; longer jumps snap
+        let adjacent = self.selected.abs_diff(to) == 1;
         let from = self.position(now);
         self.selected = to;
-        self.track = Some(ScalarTrack { from, to: to as f32, start: now, duration: Duration::from_millis(ms as u64), ease: FLIP_EASE });
+        self.track = adjacent
+            .then(|| ScalarTrack { from, to: to as f32, start: now, duration: Duration::from_millis(ms as u64), ease: FLIP_EASE });
     }
 }
 
@@ -155,6 +172,9 @@ impl RenderOnce for FlipView {
             wake_at: None,
             last_wheel: None,
         });
+        if let Some(to) = self.selected_index.filter(|&i| i < count && i != state.read(cx).selected) {
+            state.update(cx, |s, _| s.flip_to(to, flip_ms, now));
+        }
         if count > 0 && state.read(cx).selected >= count {
             state.update(cx, |s, _| {
                 s.selected = count - 1;

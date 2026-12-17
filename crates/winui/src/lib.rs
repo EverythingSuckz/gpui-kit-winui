@@ -45,6 +45,15 @@ mod slider;
 #[cfg(feature = "buttons")]
 mod split_button;
 mod title_bar;
+mod info_badge;
+mod info_bar;
+mod progress_bar;
+mod person_picture;
+mod pips_pager;
+mod breadcrumb_bar;
+mod selector_bar;
+mod app_bar_button;
+mod command_bar;
 mod tool_tip;
 #[cfg(feature = "inputs")]
 mod text_box;
@@ -74,7 +83,7 @@ pub use items_view::{ItemsLayout, ItemsView};
 pub use flip_view::FlipView;
 pub use tree_view::{TreeDrop, TreeView, TreeViewNode};
 pub use list_view::{ListView, SelectionMode};
-pub use navigation_view::{NavDisplayMode, NavItem, NavigationView};
+pub use navigation_view::{NavDisplayMode, NavItem, NavigationView, PaneDisplayMode};
 #[cfg(feature = "inputs")]
 pub use number_box::{NumberBox, NumberBoxChanged, NumberBoxState};
 pub use progress_ring::ProgressRing;
@@ -88,6 +97,24 @@ pub use gpui_kit::base::slider::{SliderEvent, SliderState, SliderValue};
 #[cfg(feature = "buttons")]
 pub use split_button::{SplitButton, ToggleSplitButton};
 pub use title_bar::{TitleBar, titlebar_options};
+#[allow(unused_imports)]
+pub use info_badge::*;
+#[allow(unused_imports)]
+pub use info_bar::*;
+#[allow(unused_imports)]
+pub use progress_bar::*;
+#[allow(unused_imports)]
+pub use person_picture::*;
+#[allow(unused_imports)]
+pub use pips_pager::*;
+#[allow(unused_imports)]
+pub use breadcrumb_bar::*;
+#[allow(unused_imports)]
+pub use selector_bar::*;
+#[allow(unused_imports)]
+pub use app_bar_button::*;
+#[allow(unused_imports)]
+pub use command_bar::*;
 pub use tool_tip::tool_tip;
 #[cfg(feature = "inputs")]
 pub use text_box::TextBox;

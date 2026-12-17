@@ -77,7 +77,7 @@ pub struct NavItem {
 
 #[derive(Clone)]
 enum NavKind {
-    Item { id: SharedString, label: SharedString, icon: Option<SharedString>, children: Vec<NavItem> },
+    Item { id: SharedString, label: SharedString, icon: Option<SharedString>, children: Vec<NavItem>, badge: Option<Box<crate::InfoBadge>>, gear: bool },
     Header(SharedString),
     Separator,
 }
@@ -85,7 +85,17 @@ enum NavKind {
 impl NavItem {
     /// A selectable item. `id` is what [`NavigationView::on_select`] reports.
     pub fn item(id: impl Into<SharedString>, label: impl Into<SharedString>) -> Self {
-        Self { kind: NavKind::Item { id: id.into(), label: label.into(), icon: None, children: Vec::new() } }
+        Self { kind: NavKind::Item { id: id.into(), label: label.into(), icon: None, children: Vec::new(), badge: None, gear: false } }
+    }
+
+    /// The settings item (`IsSettingsVisible`): a gear that turns on hover and
+    /// spins on release, as WinUI's AnimatedSettingsVisualSource does.
+    pub fn settings(id: impl Into<SharedString>, label: impl Into<SharedString>) -> Self {
+        let mut item = Self::item(id, label).icon("\u{e713}");
+        if let NavKind::Item { gear, .. } = &mut item.kind {
+            *gear = true;
+        }
+        item
     }
 
     pub fn header(label: impl Into<SharedString>) -> Self {
@@ -100,6 +110,14 @@ impl NavItem {
     pub fn icon(mut self, glyph: impl Into<SharedString>) -> Self {
         if let NavKind::Item { icon, .. } = &mut self.kind {
             *icon = Some(glyph.into());
+        }
+        self
+    }
+
+    /// `NavigationViewItem.InfoBadge`: beside the label, or on the icon's corner when the pane is closed.
+    pub fn info_badge(mut self, info_badge: crate::InfoBadge) -> Self {
+        if let NavKind::Item { badge, .. } = &mut self.kind {
+            *badge = Some(Box::new(info_badge));
         }
         self
     }
@@ -120,6 +138,21 @@ impl NavItem {
     }
 }
 
+/// `PaneDisplayMode`: where the menu sits. `Auto` follows the view's width.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum PaneDisplayMode {
+    #[default]
+    Auto,
+    /// The pane always open beside the content (Expanded).
+    Left,
+    /// An icon rail that opens over the content.
+    LeftCompact,
+    /// Hidden behind the menu button, opening over the content.
+    LeftMinimal,
+    /// The top-level items in a row above the content.
+    Top,
+}
+
 /// WinUI's NavigationView in Left mode: a pane of items that opens to
 /// `OpenPaneLength` or folds to icons, beside a rounded content area.
 #[derive(IntoElement)]
@@ -132,6 +165,7 @@ pub struct NavigationView {
     on_select: Option<SelectHandler>,
     on_pane_change: Option<PaneHandler>,
     pane_toggle: bool,
+    display_mode: PaneDisplayMode,
     content: Vec<AnyElement>,
 }
 
@@ -146,6 +180,7 @@ impl NavigationView {
             on_select: None,
             on_pane_change: None,
             pane_toggle: false,
+            display_mode: PaneDisplayMode::Auto,
             content: Vec::new(),
         }
     }
@@ -189,6 +224,12 @@ impl NavigationView {
         self.on_select = Some(Rc::new(handler));
         self
     }
+
+    /// `PaneDisplayMode`; `Auto` by default.
+    pub fn pane_display_mode(mut self, mode: PaneDisplayMode) -> Self {
+        self.display_mode = mode;
+        self
+    }
 }
 
 impl ParentElement for NavigationView {
@@ -201,8 +242,12 @@ impl ParentElement for NavigationView {
 struct NavState {
     expanded: HashSet<SharedString>,
     seeded: bool,
-    pane_open: Option<bool>,
+    // the pane width last aimed at, and the slide toward it
+    pane_to: Option<f32>,
     pane: Option<ScalarTrack>,
+    // the slide came from crossing a threshold: the content follows the pane
+    // instead of jumping to the rail's width under it
+    pane_inline: bool,
     shown: Option<SharedString>,
     anim: Option<IndicatorAnim>,
     // window y of each row's indicator, and the row's depth
@@ -298,7 +343,13 @@ impl RenderOnce for NavigationView {
         let (open_ms, close_ms) = (motion_ms(PANE_OPEN_MS, cx), motion_ms(PANE_CLOSE_MS, cx));
         let open_len = 320.;
         let width = state.read(cx).width.unwrap_or(window.viewport_size().width.as_f32());
-        let mode = NavDisplayMode::for_width(width);
+        let mode = match self.display_mode {
+            PaneDisplayMode::Auto => NavDisplayMode::for_width(width),
+            PaneDisplayMode::Left => NavDisplayMode::Expanded,
+            PaneDisplayMode::LeftCompact => NavDisplayMode::Compact,
+            PaneDisplayMode::LeftMinimal => NavDisplayMode::Minimal,
+            PaneDisplayMode::Top => return render_top(self, window, cx),
+        };
         let overlay = mode != NavDisplayMode::Expanded;
         let compact_len = match mode {
             NavDisplayMode::Minimal => 0.,
@@ -312,15 +363,12 @@ impl RenderOnce for NavigationView {
                 }
             }
         };
-        // a new mode resets the pane, as WinUI does on crossing a threshold
+        // a new mode opens or closes the pane, as WinUI does on crossing a threshold
         let mut pane_open = self.pane_open;
         let last_mode = state.read(cx).mode;
+        let mode_shift = last_mode.is_some_and(|m| m != mode);
         if last_mode != Some(mode) {
-            state.update(cx, |s, _| {
-                s.mode = Some(mode);
-                s.pane = None;
-                s.pane_open = None;
-            });
+            state.update(cx, |s, _| s.mode = Some(mode));
             // a first render in Compact or Minimal starts closed too, as WinUI
             // closes the pane when it loads in an overlay mode
             if last_mode.is_some() || overlay {
@@ -331,20 +379,16 @@ impl RenderOnce for NavigationView {
             }
         }
         state.update(cx, |s, _| {
-            if let Some(was) = s.pane_open
-                && was != pane_open
+            let to = if pane_open { open_len } else { compact_len };
+            if let Some(was) = s.pane_to
+                && was != to
             {
-                let from = s.pane.as_ref().map_or(if was { open_len } else { compact_len }, |t| t.value(now));
-                let (to, ms) = if pane_open { (open_len, open_ms) } else { (compact_len, close_ms) };
-                s.pane = Some(ScalarTrack {
-                    from,
-                    to,
-                    start: now,
-                    duration: Duration::from_millis(ms as u64),
-                    ease: PANE_EASE,
-                });
+                let from = s.pane.as_ref().map_or(was, |t| t.value(now));
+                let ms = if to > from { open_ms } else { close_ms };
+                s.pane = Some(ScalarTrack { from, to, start: now, duration: Duration::from_millis(ms as u64), ease: PANE_EASE });
+                s.pane_inline = mode_shift;
             }
-            s.pane_open = Some(pane_open);
+            s.pane_to = Some(to);
         });
         let pane_w = match &state.read(cx).pane {
             Some(track) => {
@@ -355,6 +399,7 @@ impl RenderOnce for NavigationView {
             }
             None => if pane_open { open_len } else { compact_len },
         };
+        let sliding_inline = state.read(cx).pane_inline && state.read(cx).pane.as_ref().is_some_and(|t| !t.done(now));
 
         // the indicator sits on the selected item, or on the nearest ancestor
         // whose children are folded away
@@ -544,7 +589,7 @@ impl RenderOnce for NavigationView {
             .absolute()
             .inset_0()
         };
-        let pane_bg = if overlay && pane_w > compact_len + 0.5 {
+        let pane_bg = if overlay && !sliding_inline && pane_w > compact_len + 0.5 {
             theme.color(keys::NAVIGATION_VIEW_DEFAULT_PANE_BACKGROUND)
         } else {
             theme.color(keys::NAVIGATION_VIEW_EXPANDED_PANE_BACKGROUND)
@@ -584,9 +629,9 @@ impl RenderOnce for NavigationView {
                     })
                     .children(footer.map(|f| div().w(px(open_len)).flex_none().child(f)))
                     .children(stretch);
-        let opened = overlay && pane_w > compact_len + 0.5;
+        let opened = overlay && !sliding_inline && pane_w > compact_len + 0.5;
         let pane = if overlay {
-            div().flex_none().w(px(compact_len)).h_full().relative().child(
+            div().flex_none().w(px(if sliding_inline { pane_w } else { compact_len })).h_full().relative().child(
                 gpui_kit::deferred(
                     pane.absolute()
                         .top_0()
@@ -639,7 +684,137 @@ impl RenderOnce for NavigationView {
                     .children(self.content),
             )
             .children(dismiss)
+            .into_any_element()
     }
+}
+
+/// `PaneDisplayMode="Top"`: the top-level items in a row (the top pane's
+/// NavigationViewItemPresenter), the content below. Children and the
+/// overflow menu are not built.
+fn render_top(nav: NavigationView, window: &mut Window, cx: &mut App) -> AnyElement {
+    let pane_h = cx.winui().number(keys::NAVIGATION_VIEW_TOP_PANE_HEIGHT);
+    let items: Vec<AnyElement> = nav
+        .menu
+        .iter()
+        .chain(nav.footer.iter())
+        .filter_map(|item| match &item.kind {
+            NavKind::Item { id, label, icon, badge, .. } => {
+                let row_id = ElementId::NamedChild(Arc::new(nav.id.clone()), id.clone());
+                let visual = VisualState::of(&row_id, window, cx);
+                let common = visual.read(cx).common(false);
+                let selected = nav.selected.as_ref() == Some(id);
+                let t = cx.winui();
+                let (bg, fg) = match (selected, common) {
+                    (true, CommonState::Pressed) => {
+                        (keys::TOP_NAVIGATION_VIEW_ITEM_BACKGROUND_SELECTED_PRESSED, keys::TOP_NAVIGATION_VIEW_ITEM_FOREGROUND_SELECTED_PRESSED)
+                    }
+                    (true, CommonState::PointerOver) => (
+                        keys::TOP_NAVIGATION_VIEW_ITEM_BACKGROUND_SELECTED_POINTER_OVER,
+                        keys::TOP_NAVIGATION_VIEW_ITEM_FOREGROUND_SELECTED_POINTER_OVER,
+                    ),
+                    (true, _) => (keys::TOP_NAVIGATION_VIEW_ITEM_BACKGROUND_SELECTED, keys::TOP_NAVIGATION_VIEW_ITEM_FOREGROUND_SELECTED),
+                    (false, CommonState::Pressed) => {
+                        (keys::TOP_NAVIGATION_VIEW_ITEM_BACKGROUND_PRESSED, keys::TOP_NAVIGATION_VIEW_ITEM_FOREGROUND_PRESSED)
+                    }
+                    (false, CommonState::PointerOver) => {
+                        (keys::TOP_NAVIGATION_VIEW_ITEM_BACKGROUND_POINTER_OVER, keys::TOP_NAVIGATION_VIEW_ITEM_FOREGROUND_POINTER_OVER)
+                    }
+                    (false, _) => (keys::NAVIGATION_VIEW_ITEM_BACKGROUND, keys::TOP_NAVIGATION_VIEW_ITEM_FOREGROUND),
+                };
+                let [ml, mt, mr, mb] = t.edges(keys::NAVIGATION_VIEW_ITEM_BUTTON_MARGIN);
+                let [cl, _, cr, _] = t.edges(keys::TOP_NAVIGATION_VIEW_ITEM_CONTENT_PRESENTER_MARGIN);
+                let on_select = nav.on_select.clone();
+                let target = id.clone();
+                let item = div()
+                    .id(row_id)
+                    .relative()
+                    .flex_none()
+                    .h(px(pane_h))
+                    .pl(ml)
+                    .pt(mt)
+                    .pr(mr)
+                    .pb(mb)
+                    .text_color(t.color(fg))
+                    .child(
+                        div()
+                            .relative()
+                            .h_full()
+                            .flex()
+                            .items_center()
+                            .rounded(t.radius(keys::CONTROL_CORNER_RADIUS))
+                            .bg(t.color(bg))
+                            .children(icon.clone().map(|glyph| {
+                                div()
+                                    .flex_none()
+                                    .ml(px(12.))
+                                    .size(px(16.))
+                                    .flex()
+                                    .items_center()
+                                    .justify_center()
+                                    .font_family(t.symbol_font())
+                                    .text_size(px(16.))
+                                    .line_height(px(16.))
+                                    .child(glyph)
+                            }))
+                            .child(
+                                div()
+                                    .ml(if icon.is_some() { cl } else { px(12.) })
+                                    .mr(cr)
+                                    .text_size(px(14.))
+                                    .line_height(px(20.))
+                                    .whitespace_nowrap()
+                                    .child(label.clone()),
+                            )
+                            // InfoBadgePresenter Margin="-16,0,2,13": tucked up against the label's end
+                            .children(badge.clone().map(|badge| *badge).map(|badge| div().flex_none().ml(px(-16.)).mr(px(2.)).mb(px(13.)).child(badge)))
+                            .when(selected, |d| {
+                                d.child(
+                                    div()
+                                        .absolute()
+                                        .left_0()
+                                        .right_0()
+                                        .bottom(px(4.) - mb)
+                                        .flex()
+                                        .justify_center()
+                                        .child(
+                                            div()
+                                                .w(px(16.))
+                                                .h(px(3.))
+                                                .rounded(px(2.))
+                                                .bg(t.color(keys::NAVIGATION_VIEW_SELECTION_INDICATOR_FOREGROUND)),
+                                        ),
+                                )
+                            }),
+                    )
+                    .on_click(move |_, window, cx| {
+                        if let Some(handler) = &on_select {
+                            handler(&target, window, cx);
+                        }
+                    });
+                Some(track_pointer(item, &visual).into_any_element())
+            }
+            _ => None,
+        })
+        .collect();
+    let t = cx.winui();
+    div()
+        .id(nav.id.clone())
+        .flex()
+        .flex_col()
+        .size_full()
+        .overflow_hidden()
+        .child(div().flex().flex_none().h(px(pane_h)).bg(t.color(keys::NAVIGATION_VIEW_TOP_PANE_BACKGROUND)).children(items))
+        .child(
+            div()
+                .flex_1()
+                .min_h_0()
+                .bg(t.color(keys::NAVIGATION_VIEW_CONTENT_BACKGROUND))
+                .border_t_1()
+                .border_color(t.color(keys::NAVIGATION_VIEW_CONTENT_GRID_BORDER_BRUSH))
+                .overflow_hidden()
+                .children(nav.content),
+        )
+        .into_any_element()
 }
 
 fn collect_ancestors(items: &[NavItem], target: &SharedString, out: &mut HashSet<SharedString>) -> bool {
@@ -721,7 +896,7 @@ fn render_items(
                         .into_any_element(),
                 );
             }
-            NavKind::Item { id, label, icon, children } => {
+            NavKind::Item { id, label, icon, children, badge, gear } => {
                 let is_expanded = ctx.open && ctx.state.read(cx).expanded.contains(id);
                 let shown = match ctx.state.read(cx).fold.get(id) {
                     Some(track) if ctx.open && !track.done(ctx.now) => {
@@ -730,7 +905,7 @@ fn render_items(
                     }
                     _ => if is_expanded { 1. } else { 0. },
                 };
-                out.push(render_row(id, label, icon.as_ref(), children, shown, depth, list, ctx, window, cx));
+                out.push(render_row(id, label, icon.as_ref(), *gear, badge.as_deref(), children, shown, depth, list, ctx, window, cx));
                 if shown >= 1. {
                     out.extend(render_items(children, depth + 1, list, ctx, window, cx));
                 } else if shown > 0. {
@@ -782,6 +957,8 @@ fn render_row(
     id: &SharedString,
     label: &SharedString,
     icon: Option<&SharedString>,
+    gear: bool,
+    badge: Option<&crate::InfoBadge>,
     children: &[NavItem],
     // how far the children are folded open: the chevron turns with it
     shown: f32,
@@ -799,6 +976,7 @@ fn render_row(
     let visual = VisualState::of(&row_id, window, cx);
     let common = visual.read(cx).common(false);
     let selected = ctx.target.as_ref() == Some(id);
+    let gear_angle = gear.then(|| gear_angle(&row_id, common, window, cx));
     let theme = cx.winui();
 
     let (bg, fg) = match (selected, common) {
@@ -968,7 +1146,10 @@ fn render_row(
                             .font_family(symbol.clone())
                             .text_size(px(icon_h))
                             .line_height(px(icon_h))
-                            .children(icon.cloned()),
+                            .map(|this| match gear_angle {
+                                Some(angle) => this.child(crate::visual::settings_gear(angle, px(icon_h), fg)),
+                                None => this.children(icon.cloned()),
+                            }),
                     )
                     .child(
                         div()
@@ -983,6 +1164,7 @@ fn render_row(
                             .text_ellipsis()
                             .child(label.clone()),
                     )
+                    .when_some(badge.filter(|_| ctx.open).cloned(), |this, badge| this.child(badge.flex_none()))
                     .when(has_children, |this| {
                         this.child(
                             div()
@@ -995,6 +1177,12 @@ fn render_row(
                         )
                     }),
             )
+            // ClosedCompactAndTopLevelItem: the badge moves onto the icon's top right corner, margin 0,2,2,0
+            .when_some(badge.filter(|_| !ctx.open).cloned(), |this, badge| {
+                this.child(
+                    div().absolute().left_0().top(mt + px(2.)).w(px(compact_len) - mr - px(2.)).flex().justify_end().child(badge),
+                )
+            })
             .when(!ctx.open, |this| this.tooltip(tool_tip(label.clone())))
             .on_click(click),
         &visual,
@@ -1021,4 +1209,41 @@ fn render_row(
     })
     .padding([fl, ft, fr, fb]);
     flyout::context_host(row, &row_id, AnyFlyout::Panel(panel), fs, window, cx)
+}
+
+// AnimatedSettingsVisualSource's markers: a press turns the gear to -20 degrees in
+// 9 frames and the release spins it on to 360 in 39 (60fps). NavigationView's
+// settings item plays no pointer-over segment, so hovering leaves it still.
+fn gear_angle(row: &ElementId, common: CommonState, window: &mut Window, cx: &mut App) -> f32 {
+    let id = ElementId::NamedChild(Arc::new(row.clone()), "gear".into());
+    let state = window.use_keyed_state(id, cx, |_, _| (CommonState::Normal, None::<ScalarTrack>));
+    let now = Instant::now();
+    let (last, track) = *state.read(cx);
+    // a finished spin rests at 360: start the next turn from the same pose at 0
+    let angle = track.as_ref().map_or(0., |t| t.value(now)).rem_euclid(360.);
+    let angle = if angle > 340. { angle - 360. } else { angle };
+    let spinning = track.as_ref().is_some_and(|t| t.to == 360. && !t.done(now));
+    if common != last {
+        let next = match (last, common) {
+            (CommonState::Pressed, CommonState::PointerOver) => Some((360., 650, Ease::Bezier([0., 0., 0., 1.]))),
+            // a spin carries on when the pointer leaves or comes back
+            _ if spinning => None,
+            (_, CommonState::Pressed) => Some((-20., 150, Ease::Bezier([0.167, 0.167, 1., 1.]))),
+            // pressed and dragged away: back to rest without a jump
+            _ if angle.abs() > 0.01 && angle < 0. => Some((0., 150, Ease::Bezier([0., 0., 0., 1.]))),
+            _ => None,
+        };
+        let ms = next.map_or(0, |(_, ms, _)| motion_ms(ms, cx));
+        state.update(cx, |s, _| {
+            s.0 = common;
+            if let Some((to, _, ease)) = next {
+                s.1 = Some(ScalarTrack { from: angle, to, start: now, duration: Duration::from_millis(ms as u64), ease });
+            }
+        });
+    }
+    let track = state.read(cx).1;
+    if track.as_ref().is_some_and(|t| !t.done(now)) {
+        window.request_animation_frame();
+    }
+    track.map_or(0., |t| t.value(now))
 }

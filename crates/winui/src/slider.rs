@@ -302,7 +302,7 @@ impl RenderOnce for Slider {
             } else {
                 anchor.left(relative(pct)).bottom(cross - (cross - thumb) / 2. + px(8.)).items_end()
             };
-            deferred(anchor.child(bubble)).with_priority(2)
+            deferred(anchor.child(bubble)).with_priority(4)
         });
 
         let travel = SliderIndicator::new(&self.state)

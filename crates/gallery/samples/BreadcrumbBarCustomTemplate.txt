@@ -1,0 +1,22 @@
+--- header
+BreadCrumbBar Control with Custom DataTemplate
+--- xaml
+<BreadcrumbBar x:Name="BreadcrumbBar2" ItemsSource="{x:Bind Folders, Mode=OneWay}">
+    <BreadcrumbBar.ItemTemplate>
+        <DataTemplate x:DataType="l:Folder">
+            <BreadcrumbBarItem Content="{Binding}" AutomationProperties.Name="{Binding Name}">
+                <BreadcrumbBarItem.ContentTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding Name}" />
+                    </DataTemplate>
+                </BreadcrumbBarItem.ContentTemplate>
+            </BreadcrumbBarItem>
+        </DataTemplate>
+    </BreadcrumbBar.ItemTemplate>
+</BreadcrumbBar>
+--- rust
+// item templates aren't ported: items are text. Clicking an item drops the ones after it.
+let folders = self.folders.clone();
+BreadcrumbBar::new("folders")
+    .items(folders)
+    .on_item_click(move |index, _, cx| self.folders.truncate(index + 1))

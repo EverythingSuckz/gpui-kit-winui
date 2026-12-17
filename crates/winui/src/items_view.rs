@@ -26,6 +26,9 @@ type ItemHandler = Rc<dyn Fn(usize, &mut Window, &mut App)>;
 pub enum ItemsLayout {
     /// `StackLayout`: one item a row, stretched across.
     Stack { spacing: f32 },
+    /// `StackLayout` with `Orientation="Horizontal"`: one row at the items' own
+    /// sizes, scrolling sideways.
+    HorizontalStack { spacing: f32 },
     /// `UniformGridLayout`: cells the first item's size, in as many columns
     /// as fit (at most `max_columns`).
     UniformGrid { min_row_spacing: f32, min_column_spacing: f32, max_columns: Option<usize> },
@@ -271,7 +274,7 @@ impl RenderOnce for ItemsView {
         let width = view.read(cx).width.as_f32();
         let first = view.read(cx).first;
         let (columns, cell, lines) = match &self.layout {
-            ItemsLayout::Stack { .. } => (1, None, None),
+            ItemsLayout::Stack { .. } | ItemsLayout::HorizontalStack { .. } => (1, None, None),
             ItemsLayout::UniformGrid { min_column_spacing, max_columns, .. } => {
                 let fit = first.filter(|_| width > 0.).map(|(w, _)| {
                     let w = w.as_f32();
@@ -402,9 +405,13 @@ impl RenderOnce for ItemsView {
             containers.push(track_pointer(container, &visual).into_any_element());
         }
 
+        let horizontal = matches!(self.layout, ItemsLayout::HorizontalStack { .. });
         let body = match &self.layout {
             ItemsLayout::Stack { spacing } => {
                 div().flex().flex_col().items_start().gap(px(*spacing)).children(containers).into_any_element()
+            }
+            ItemsLayout::HorizontalStack { spacing } => {
+                div().flex().flex_row().items_start().gap(px(*spacing)).children(containers).into_any_element()
             }
             ItemsLayout::UniformGrid { min_row_spacing, min_column_spacing, .. } => {
                 let mut rows = Vec::new();
@@ -459,7 +466,8 @@ impl RenderOnce for ItemsView {
             .child(
                 ScrollViewer::new(ElementId::NamedChild(std::sync::Arc::new(self.id), "scroll".into()))
                     .size_full()
-                    .child(div().relative().w_full().child(width_probe).child(body)),
+                    .when(horizontal, |v| v.horizontal(true).vertical(false))
+                    .child(div().relative().when(!horizontal, |d| d.w_full()).child(width_probe).child(body)),
             )
             .on_key_down(move |event, window, cx| {
                 if count == 0 {

@@ -1,0 +1,12 @@
+--- header
+An AppBarButton with a symbol icon.
+--- xaml
+<AppBarButton Icon="Like" Label="SymbolIcon" Click="AppBarButton_Click"/>
+--- rust
+AppBarButton::new("AppBarButton1")
+    .label("SymbolIcon")
+    .icon("\u{E8E1}")
+    .on_click(cx.listener(|this, _, _, cx| {
+        this.clicked = "Button1";
+        cx.notify();
+    }))

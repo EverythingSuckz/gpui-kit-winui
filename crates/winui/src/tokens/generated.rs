@@ -6,7 +6,10 @@
 //        controls/dev/NavigationView/NavigationView_themeresources.xaml,
 //        controls/dev/TitleBar/TitleBar_themeresources.xaml,
 //        controls/dev/SplitButton/SplitButton{,_themeresources}.xaml, controls/dev/RatingControl/RatingControl{,_themeresources}.xaml,
-//        controls/dev/ColorPicker/{ColorPicker,ColorPicker_themeresources,ColorSpectrum}.xaml, LICENSE (MIT)
+//        controls/dev/ColorPicker/{ColorPicker,ColorPicker_themeresources,ColorSpectrum}.xaml,
+//        controls/dev/{InfoBadge,InfoBar,ProgressBar,PersonPicture,PipsPager}/<Name>{,_themeresources}.xaml,
+//        controls/dev/Breadcrumb/BreadcrumbBar{,_themeresources}.xaml, controls/dev/SelectorBar/SelectorBar{,_themeresources}.xaml,
+//        controls/dev/CommonStyles/{CommandBar,AppBarButton,AppBarToggleButton,AppBarSeparator}_themeresources.xaml, LICENSE (MIT)
 
 use super::{AccentShade, Gradient, Paint, Resource, Source, SystemColor};
 
@@ -52,25 +55,156 @@ static DARK: &[(&str, Resource)] = &[
     ("AcrylicInAppFillColorDefaultInverseBrush", Resource::Paint(Paint { source: Source::Argb(0xfff9f9f9), opacity: 1.0 })),
     ("AppBarButtonBackground", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
     ("AppBarButtonBackgroundDisabled", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
-    ("AppBarButtonBackgroundPointerOver", Resource::Paint(Paint { source: Source::Argb(0x19ffffff), opacity: 1.0 })),
-    ("AppBarButtonBackgroundPressed", Resource::Paint(Paint { source: Source::Argb(0x33ffffff), opacity: 1.0 })),
+    ("AppBarButtonBackgroundPointerOver", Resource::Paint(Paint { source: Source::Argb(0x0fffffff), opacity: 1.0 })),
+    ("AppBarButtonBackgroundPressed", Resource::Paint(Paint { source: Source::Argb(0x0affffff), opacity: 1.0 })),
+    ("AppBarButtonBackgroundSubMenuOpened", Resource::Paint(Paint { source: Source::Argb(0x0fffffff), opacity: 1.0 })),
     ("AppBarButtonBorderBrush", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
     ("AppBarButtonBorderBrushDisabled", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("AppBarButtonBorderBrushPointerOver", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
     ("AppBarButtonBorderBrushPressed", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("AppBarButtonBorderBrushSubMenuOpened", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("AppBarButtonContentViewboxCollapsedMargin", Resource::Edges([0.0, 16.0, 0.0, 2.0])),
+    ("AppBarButtonContentViewboxCompactMargin", Resource::Edges([0.0, 12.0, 0.0, 12.0])),
+    ("AppBarButtonContentViewboxMargin", Resource::Edges([12.0, 16.0, 0.0, 10.0])),
+    ("AppBarButtonFlyoutGlyph", Resource::Text("\u{e974}")),
     ("AppBarButtonForeground", Resource::Paint(Paint { source: Source::Argb(0xffffffff), opacity: 1.0 })),
-    ("AppBarButtonForegroundDisabled", Resource::Paint(Paint { source: Source::Argb(0x66ffffff), opacity: 1.0 })),
+    ("AppBarButtonForegroundDisabled", Resource::Paint(Paint { source: Source::Argb(0x5dffffff), opacity: 1.0 })),
     ("AppBarButtonForegroundPointerOver", Resource::Paint(Paint { source: Source::Argb(0xffffffff), opacity: 1.0 })),
-    ("AppBarButtonForegroundPressed", Resource::Paint(Paint { source: Source::Argb(0xffffffff), opacity: 1.0 })),
+    ("AppBarButtonForegroundPressed", Resource::Paint(Paint { source: Source::Argb(0xc5ffffff), opacity: 1.0 })),
+    ("AppBarButtonForegroundSubMenuOpened", Resource::Paint(Paint { source: Source::Argb(0xffffffff), opacity: 1.0 })),
+    ("AppBarButtonInnerBorderCompactMargin", Resource::Edges([2.0, 6.0, 2.0, 22.0])),
+    ("AppBarButtonInnerBorderMargin", Resource::Edges([2.0, 6.0, 2.0, 6.0])),
+    ("AppBarButtonInnerBorderOverflowMargin", Resource::Edges([4.0, 0.0, 4.0, 0.0])),
+    ("AppBarButtonKeyboardAcceleratorTextForeground", Resource::Paint(Paint { source: Source::Argb(0xc5ffffff), opacity: 1.0 })),
+    ("AppBarButtonKeyboardAcceleratorTextForegroundDisabled", Resource::Paint(Paint { source: Source::Argb(0x5dffffff), opacity: 1.0 })),
+    ("AppBarButtonKeyboardAcceleratorTextForegroundPointerOver", Resource::Paint(Paint { source: Source::Argb(0xc5ffffff), opacity: 1.0 })),
+    ("AppBarButtonKeyboardAcceleratorTextForegroundPressed", Resource::Paint(Paint { source: Source::Argb(0x87ffffff), opacity: 1.0 })),
+    ("AppBarButtonKeyboardAcceleratorTextForegroundSubMenuOpened", Resource::Paint(Paint { source: Source::Argb(0xc5ffffff), opacity: 1.0 })),
+    ("AppBarButtonLabelFontSize", Resource::Number(12.0)),
+    ("AppBarButtonOverflowFlyoutGlyph", Resource::Text("\u{e974}")),
+    ("AppBarButtonOverflowTextLabelPadding", Resource::Edges([0.0, 5.0, 0.0, 8.0])),
+    ("AppBarButtonOverflowTextTouchMargin", Resource::Edges([0.0, 9.0, 0.0, 12.0])),
+    ("AppBarButtonSecondarySubItemChevronFontSize", Resource::Number(12.0)),
+    ("AppBarButtonSecondarySubItemChevronMargin", Resource::Edges([0.0, 0.0, 16.0, 0.0])),
+    ("AppBarButtonSubItemChevronFontSize", Resource::Number(8.0)),
+    ("AppBarButtonSubItemChevronForeground", Resource::Paint(Paint { source: Source::Argb(0xc5ffffff), opacity: 1.0 })),
+    ("AppBarButtonSubItemChevronForegroundDisabled", Resource::Paint(Paint { source: Source::Argb(0x5dffffff), opacity: 1.0 })),
+    ("AppBarButtonSubItemChevronForegroundPointerOver", Resource::Paint(Paint { source: Source::Argb(0xc5ffffff), opacity: 1.0 })),
+    ("AppBarButtonSubItemChevronForegroundPressed", Resource::Paint(Paint { source: Source::Argb(0x87ffffff), opacity: 1.0 })),
+    ("AppBarButtonSubItemChevronForegroundSubMenuOpened", Resource::Paint(Paint { source: Source::Argb(0xc5ffffff), opacity: 1.0 })),
+    ("AppBarButtonSubItemChevronLabelOnRightMargin", Resource::Edges([-7.0, 20.0, 12.0, 0.0])),
+    ("AppBarButtonSubItemChevronMargin", Resource::Edges([-23.0, 20.0, 12.0, 0.0])),
+    ("AppBarButtonTextLabelMargin", Resource::Edges([2.0, 0.0, 2.0, 8.0])),
+    ("AppBarButtonTextLabelOnRightMargin", Resource::Edges([8.0, 16.0, 12.0, 10.0])),
+    ("AppBarEllipsisButtonInnerBorderMargin", Resource::Edges([2.0, 6.0, 6.0, 6.0])),
+    ("AppBarMoreButtonColumnMinWidth", Resource::Number(6.0)),
+    ("AppBarOverflowSeparatorHeight", Resource::Number(1.0)),
+    ("AppBarOverflowSeparatorMargin", Resource::Edges([0.0, 4.0, 0.0, 4.0])),
+    ("AppBarSeparatorCornerRadius", Resource::Number(0.5)),
+    ("AppBarSeparatorForeground", Resource::Paint(Paint { source: Source::Argb(0x15ffffff), opacity: 1.0 })),
+    ("AppBarSeparatorMargin", Resource::Edges([2.0, 8.0, 2.0, 8.0])),
+    ("AppBarSeparatorWidth", Resource::Number(1.0)),
     ("AppBarThemeCompactHeight", Resource::Number(40.0)),
-    ("AppBarToggleButtonBackgroundChecked", Resource::Paint(Paint { source: Source::Accent(AccentShade::Base), opacity: 1.0 })),
-    ("AppBarToggleButtonBackgroundCheckedPointerOver", Resource::Paint(Paint { source: Source::Accent(AccentShade::Base), opacity: 1.0 })),
-    ("AppBarToggleButtonBackgroundCheckedPressed", Resource::Paint(Paint { source: Source::Accent(AccentShade::Base), opacity: 1.0 })),
-    ("AppBarToggleButtonBorderBrushChecked", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("AppBarThemeMinHeight", Resource::Number(64.0)),
+    ("AppBarToggleButtonBackground", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonBackgroundChecked", Resource::Paint(Paint { source: Source::Accent(AccentShade::Light2), opacity: 1.0 })),
+    ("AppBarToggleButtonBackgroundCheckedDisabled", Resource::Paint(Paint { source: Source::Argb(0x28ffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonBackgroundCheckedPointerOver", Resource::Paint(Paint { source: Source::Accent(AccentShade::Light2), opacity: 0.9 })),
+    ("AppBarToggleButtonBackgroundCheckedPressed", Resource::Paint(Paint { source: Source::Accent(AccentShade::Light2), opacity: 0.8 })),
+    ("AppBarToggleButtonBackgroundDisabled", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonBackgroundHighLightOverlay", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonBackgroundHighLightOverlayCheckedPointerOver", Resource::Paint(Paint { source: Source::Argb(0x0fffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonBackgroundHighLightOverlayCheckedPressed", Resource::Paint(Paint { source: Source::Argb(0x0affffff), opacity: 1.0 })),
+    ("AppBarToggleButtonBackgroundHighLightOverlayPointerOver", Resource::Paint(Paint { source: Source::Argb(0x0fffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonBackgroundHighLightOverlayPressed", Resource::Paint(Paint { source: Source::Argb(0x0affffff), opacity: 1.0 })),
+    ("AppBarToggleButtonBackgroundPointerOver", Resource::Paint(Paint { source: Source::Argb(0x0fffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonBackgroundPressed", Resource::Paint(Paint { source: Source::Argb(0x0affffff), opacity: 1.0 })),
+    ("AppBarToggleButtonBorderBrush", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonBorderBrushChecked", Resource::Gradient(Gradient { stops: &[(0.33, Paint { source: Source::Argb(0x23000000), opacity: 1.0 }), (1.0, Paint { source: Source::Argb(0x14ffffff), opacity: 1.0 })], flipped: true, extent: Some(3.0) })),
+    ("AppBarToggleButtonBorderBrushCheckedDisabled", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonBorderBrushCheckedPointerOver", Resource::Gradient(Gradient { stops: &[(0.33, Paint { source: Source::Argb(0x23000000), opacity: 1.0 }), (1.0, Paint { source: Source::Argb(0x14ffffff), opacity: 1.0 })], flipped: true, extent: Some(3.0) })),
     ("AppBarToggleButtonBorderBrushCheckedPressed", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
-    ("AppBarToggleButtonForegroundChecked", Resource::Paint(Paint { source: Source::Argb(0xffffffff), opacity: 1.0 })),
-    ("AppBarToggleButtonForegroundCheckedPointerOver", Resource::Paint(Paint { source: Source::Argb(0xffffffff), opacity: 1.0 })),
-    ("AppBarToggleButtonForegroundCheckedPressed", Resource::Paint(Paint { source: Source::Argb(0xffffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonBorderBrushDisabled", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonBorderBrushPointerOver", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonBorderBrushPressed", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonBorderThemeThickness", Resource::Edges([1.0, 1.0, 1.0, 1.0])),
+    ("AppBarToggleButtonCheckGlyphForeground", Resource::Paint(Paint { source: Source::Argb(0xffffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonCheckGlyphForegroundChecked", Resource::Paint(Paint { source: Source::Argb(0xff000000), opacity: 1.0 })),
+    ("AppBarToggleButtonCheckGlyphForegroundCheckedDisabled", Resource::Paint(Paint { source: Source::Argb(0x87ffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonCheckGlyphForegroundCheckedPointerOver", Resource::Paint(Paint { source: Source::Argb(0xff000000), opacity: 1.0 })),
+    ("AppBarToggleButtonCheckGlyphForegroundCheckedPressed", Resource::Paint(Paint { source: Source::Argb(0x80000000), opacity: 1.0 })),
+    ("AppBarToggleButtonCheckGlyphForegroundDisabled", Resource::Paint(Paint { source: Source::Argb(0x5dffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonCheckGlyphForegroundPointerOver", Resource::Paint(Paint { source: Source::Argb(0xffffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonCheckGlyphForegroundPressed", Resource::Paint(Paint { source: Source::Argb(0xc5ffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonCheckedBackgroundThemeBrush", Resource::Paint(Paint { source: Source::Argb(0xffffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonCheckedBorderThemeBrush", Resource::Paint(Paint { source: Source::Argb(0xffffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonCheckedDisabledBackgroundThemeBrush", Resource::Paint(Paint { source: Source::Argb(0x66ffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonCheckedDisabledBorderThemeBrush", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonCheckedDisabledForegroundThemeBrush", Resource::Paint(Paint { source: Source::Argb(0xff000000), opacity: 1.0 })),
+    ("AppBarToggleButtonCheckedForegroundThemeBrush", Resource::Paint(Paint { source: Source::Argb(0xff000000), opacity: 1.0 })),
+    ("AppBarToggleButtonCheckedPointerOverBackgroundThemeBrush", Resource::Paint(Paint { source: Source::Argb(0x99ffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonCheckedPointerOverBorderThemeBrush", Resource::Paint(Paint { source: Source::Argb(0x99ffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonCheckedPressedBackgroundThemeBrush", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonCheckedPressedBorderThemeBrush", Resource::Paint(Paint { source: Source::Argb(0xffffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonCheckedPressedForegroundThemeBrush", Resource::Paint(Paint { source: Source::Argb(0xffffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonForeground", Resource::Paint(Paint { source: Source::Argb(0xffffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonForegroundChecked", Resource::Paint(Paint { source: Source::Argb(0xff000000), opacity: 1.0 })),
+    ("AppBarToggleButtonForegroundCheckedDisabled", Resource::Paint(Paint { source: Source::Argb(0x87ffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonForegroundCheckedPointerOver", Resource::Paint(Paint { source: Source::Argb(0xff000000), opacity: 1.0 })),
+    ("AppBarToggleButtonForegroundCheckedPressed", Resource::Paint(Paint { source: Source::Argb(0x80000000), opacity: 1.0 })),
+    ("AppBarToggleButtonForegroundDisabled", Resource::Paint(Paint { source: Source::Argb(0x5dffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonForegroundPointerOver", Resource::Paint(Paint { source: Source::Argb(0xffffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonForegroundPressed", Resource::Paint(Paint { source: Source::Argb(0xc5ffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonKeyboardAcceleratorTextForeground", Resource::Paint(Paint { source: Source::Argb(0xc5ffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonKeyboardAcceleratorTextForegroundChecked", Resource::Paint(Paint { source: Source::Argb(0xc5ffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonKeyboardAcceleratorTextForegroundCheckedDisabled", Resource::Paint(Paint { source: Source::Argb(0x5dffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonKeyboardAcceleratorTextForegroundCheckedPointerOver", Resource::Paint(Paint { source: Source::Argb(0xc5ffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonKeyboardAcceleratorTextForegroundCheckedPressed", Resource::Paint(Paint { source: Source::Argb(0x87ffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonKeyboardAcceleratorTextForegroundDisabled", Resource::Paint(Paint { source: Source::Argb(0x5dffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonKeyboardAcceleratorTextForegroundPointerOver", Resource::Paint(Paint { source: Source::Argb(0xc5ffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonKeyboardAcceleratorTextForegroundPressed", Resource::Paint(Paint { source: Source::Argb(0x87ffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonOverflowCheckMargin", Resource::Edges([12.0, 4.0, 12.0, 4.0])),
+    ("AppBarToggleButtonOverflowCheckTouchMargin", Resource::Edges([12.0, 10.0, 12.0, 10.0])),
+    ("AppBarToggleButtonOverflowLabelForegroundCheckedDisabled", Resource::Paint(Paint { source: Source::Argb(0x5dffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonOverflowLabelForegroundCheckedPointerOver", Resource::Paint(Paint { source: Source::Argb(0xffffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonOverflowLabelForegroundCheckedPressed", Resource::Paint(Paint { source: Source::Argb(0xc5ffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonOverflowLabelForegroundDisabled", Resource::Paint(Paint { source: Source::Argb(0x5dffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonOverflowLabelForegroundPointerOver", Resource::Paint(Paint { source: Source::Argb(0xffffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonOverflowLabelForegroundPressed", Resource::Paint(Paint { source: Source::Argb(0xc5ffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonOverflowTextLabelPadding", Resource::Edges([0.0, 5.0, 0.0, 8.0])),
+    ("AppBarToggleButtonOverflowTextTouchMargin", Resource::Edges([0.0, 9.0, 0.0, 12.0])),
+    ("AppBarToggleButtonPointerOverBackgroundThemeBrush", Resource::Paint(Paint { source: Source::Argb(0x21ffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonTextLabelMargin", Resource::Edges([2.0, 0.0, 2.0, 8.0])),
+    ("AppBarToggleButtonTextLabelOnRightMargin", Resource::Edges([8.0, 16.0, 12.0, 10.0])),
     ("ApplicationPageBackgroundThemeBrush", Resource::Paint(Paint { source: Source::Argb(0xff202020), opacity: 1.0 })),
+    ("BreadcrumbBarBackgroundBrush", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("BreadcrumbBarBorderBrush", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("BreadcrumbBarChevronFontSize", Resource::Number(12.0)),
+    ("BreadcrumbBarChevronLeftToRight", Resource::Text("\u{e974}")),
+    ("BreadcrumbBarChevronPadding", Resource::Edges([2.0, 0.0, 2.0, 0.0])),
+    ("BreadcrumbBarChevronRightToLeft", Resource::Text("\u{e973}")),
+    ("BreadcrumbBarCurrentDisabledForegroundBrush", Resource::Paint(Paint { source: Source::Argb(0x5dffffff), opacity: 1.0 })),
+    ("BreadcrumbBarCurrentFocusForegroundBrush", Resource::Paint(Paint { source: Source::Argb(0xffffffff), opacity: 1.0 })),
+    ("BreadcrumbBarCurrentHoverForegroundBrush", Resource::Paint(Paint { source: Source::Argb(0xc5ffffff), opacity: 1.0 })),
+    ("BreadcrumbBarCurrentNormalForegroundBrush", Resource::Paint(Paint { source: Source::Argb(0xffffffff), opacity: 1.0 })),
+    ("BreadcrumbBarCurrentPressedForegroundBrush", Resource::Paint(Paint { source: Source::Argb(0x87ffffff), opacity: 1.0 })),
+    ("BreadcrumbBarDisabledForegroundBrush", Resource::Paint(Paint { source: Source::Argb(0x5dffffff), opacity: 1.0 })),
+    ("BreadcrumbBarEllipsisDropDownItemBackground", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("BreadcrumbBarEllipsisDropDownItemBackgroundDisabled", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("BreadcrumbBarEllipsisDropDownItemBackgroundPointerOver", Resource::Paint(Paint { source: Source::Argb(0x0fffffff), opacity: 1.0 })),
+    ("BreadcrumbBarEllipsisDropDownItemBackgroundPressed", Resource::Paint(Paint { source: Source::Argb(0x0affffff), opacity: 1.0 })),
+    ("BreadcrumbBarEllipsisDropDownItemForegroundDisabled", Resource::Paint(Paint { source: Source::Argb(0x5dffffff), opacity: 1.0 })),
+    ("BreadcrumbBarEllipsisDropDownItemForegroundPointerOver", Resource::Paint(Paint { source: Source::Argb(0xffffffff), opacity: 1.0 })),
+    ("BreadcrumbBarEllipsisDropDownItemForegroundPressed", Resource::Paint(Paint { source: Source::Argb(0xffffffff), opacity: 1.0 })),
+    ("BreadcrumbBarEllipsisFlyoutPresenterBackground", Resource::Paint(Paint { source: Source::Argb(0xff2c2c2c), opacity: 1.0 })),
+    ("BreadcrumbBarEllipsisFlyoutPresenterBorderBrush", Resource::Paint(Paint { source: Source::Argb(0x33000000), opacity: 1.0 })),
+    ("BreadcrumbBarEllipsisFlyoutPresenterBorderThemeThickness", Resource::Edges([1.0, 1.0, 1.0, 1.0])),
+    ("BreadcrumbBarFocusForegroundBrush", Resource::Paint(Paint { source: Source::Argb(0xffffffff), opacity: 1.0 })),
+    ("BreadcrumbBarForegroundBrush", Resource::Paint(Paint { source: Source::Argb(0xffffffff), opacity: 1.0 })),
+    ("BreadcrumbBarHoverForegroundBrush", Resource::Paint(Paint { source: Source::Argb(0xc5ffffff), opacity: 1.0 })),
+    ("BreadcrumbBarItemThemeFontSize", Resource::Number(14.0)),
+    ("BreadcrumbBarNormalForegroundBrush", Resource::Paint(Paint { source: Source::Argb(0xffffffff), opacity: 1.0 })),
+    ("BreadcrumbBarPressedForegroundBrush", Resource::Paint(Paint { source: Source::Argb(0x87ffffff), opacity: 1.0 })),
     ("ButtonBackground", Resource::Paint(Paint { source: Source::Argb(0x0fffffff), opacity: 1.0 })),
     ("ButtonBackgroundDisabled", Resource::Paint(Paint { source: Source::Argb(0x0bffffff), opacity: 1.0 })),
     ("ButtonBackgroundPointerOver", Resource::Paint(Paint { source: Source::Argb(0x15ffffff), opacity: 1.0 })),
@@ -348,6 +482,27 @@ static DARK: &[(&str, Resource)] = &[
     ("ComboBoxSelectedPointerOverBackgroundThemeBrush", Resource::Paint(Paint { source: Source::Argb(0xff5f37be), opacity: 1.0 })),
     ("ComboBoxThemeMinWidth", Resource::Number(64.0)),
     ("ComboBoxTopHeaderMargin", Resource::Edges([0.0, 0.0, 0.0, 8.0])),
+    ("CommandBarBackground", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("CommandBarBackgroundOpen", Resource::Paint(Paint { source: Source::Argb(0xff2c2c2c), opacity: 1.0 })),
+    ("CommandBarBorderBrushOpen", Resource::Paint(Paint { source: Source::Argb(0xff1c1c1c), opacity: 1.0 })),
+    ("CommandBarBorderThicknessOpen", Resource::Edges([1.0, 1.0, 1.0, 1.0])),
+    ("CommandBarEllipsisIconForegroundDisabled", Resource::Paint(Paint { source: Source::Argb(0x5dffffff), opacity: 1.0 })),
+    ("CommandBarForeground", Resource::Paint(Paint { source: Source::Argb(0xffffffff), opacity: 1.0 })),
+    ("CommandBarHighContrastBorder", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("CommandBarLightDismissOverlayBackground", Resource::Paint(Paint { source: Source::Argb(0x99000000), opacity: 1.0 })),
+    ("CommandBarOverflowMaxHeight", Resource::Number(198.0)),
+    ("CommandBarOverflowMaxWidth", Resource::Number(480.0)),
+    ("CommandBarOverflowMinWidth", Resource::Number(160.0)),
+    ("CommandBarOverflowPresenterBackground", Resource::Paint(Paint { source: Source::Argb(0xff2c2c2c), opacity: 1.0 })),
+    ("CommandBarOverflowPresenterBorderBrush", Resource::Paint(Paint { source: Source::Argb(0xff000000), opacity: 0.36 })),
+    ("CommandBarOverflowPresenterBorderDownPadding", Resource::Edges([0.0, 0.0, 0.0, 0.0])),
+    ("CommandBarOverflowPresenterBorderDownThickness", Resource::Edges([0.0, 0.0, 0.0, 1.0])),
+    ("CommandBarOverflowPresenterBorderPadding", Resource::Edges([0.0, 0.0, 0.0, 0.0])),
+    ("CommandBarOverflowPresenterBorderThickness", Resource::Edges([1.0, 1.0, 1.0, 1.0])),
+    ("CommandBarOverflowPresenterBorderUpPadding", Resource::Edges([0.0, 0.0, 0.0, 0.0])),
+    ("CommandBarOverflowPresenterBorderUpThickness", Resource::Edges([0.0, 1.0, 0.0, 0.0])),
+    ("CommandBarOverflowPresenterMargin", Resource::Edges([0.0, 4.0, 0.0, 4.0])),
+    ("CommandBarOverflowTouchMinWidth", Resource::Number(240.0)),
     ("ContentControlThemeFontFamily", Resource::Text("XamlAutoFontFamily")),
     ("ControlAltFillColorDisabled", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
     ("ControlAltFillColorDisabledBrush", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
@@ -544,6 +699,57 @@ static DARK: &[(&str, Resource)] = &[
     ("HyperlinkButtonForegroundDisabled", Resource::Paint(Paint { source: Source::Argb(0x5dffffff), opacity: 1.0 })),
     ("HyperlinkButtonForegroundPointerOver", Resource::Paint(Paint { source: Source::Accent(AccentShade::Light3), opacity: 1.0 })),
     ("HyperlinkButtonForegroundPressed", Resource::Paint(Paint { source: Source::Accent(AccentShade::Light2), opacity: 1.0 })),
+    ("IconInfoBadgeFontIconMargin", Resource::Edges([4.0, 0.0, 4.0, 2.0])),
+    ("IconInfoBadgeIconMargin", Resource::Edges([4.0, 4.0, 4.0, 4.0])),
+    ("InfoBadgeBackground", Resource::Paint(Paint { source: Source::Accent(AccentShade::Light2), opacity: 1.0 })),
+    ("InfoBadgeForeground", Resource::Paint(Paint { source: Source::Argb(0xff000000), opacity: 1.0 })),
+    ("InfoBadgeIconHeight", Resource::Number(8.0)),
+    ("InfoBadgeIconWidth", Resource::Number(12.0)),
+    ("InfoBadgeMaxHeight", Resource::Number(16.0)),
+    ("InfoBadgeMinHeight", Resource::Number(4.0)),
+    ("InfoBadgeMinWidth", Resource::Number(4.0)),
+    ("InfoBadgePadding", Resource::Edges([0.0, 0.0, 0.0, 0.0])),
+    ("InfoBadgeValueFontSize", Resource::Number(11.0)),
+    ("InfoBarActionHorizontalOrientationMargin", Resource::Edges([16.0, 8.0, 0.0, 0.0])),
+    ("InfoBarActionVerticalOrientationMargin", Resource::Edges([0.0, 12.0, 0.0, 0.0])),
+    ("InfoBarBorderBrush", Resource::Paint(Paint { source: Source::Argb(0x19000000), opacity: 1.0 })),
+    ("InfoBarBorderThickness", Resource::Edges([1.0, 1.0, 1.0, 1.0])),
+    ("InfoBarCloseButtonGlyphSize", Resource::Number(16.0)),
+    ("InfoBarCloseButtonSize", Resource::Number(38.0)),
+    ("InfoBarContentRootPadding", Resource::Edges([16.0, 0.0, 0.0, 0.0])),
+    ("InfoBarErrorIconGlyph", Resource::Text("\u{f13d}")),
+    ("InfoBarErrorSeverityBackgroundBrush", Resource::Paint(Paint { source: Source::Argb(0xff442726), opacity: 1.0 })),
+    ("InfoBarErrorSeverityIconBackground", Resource::Paint(Paint { source: Source::Argb(0xffff99a4), opacity: 1.0 })),
+    ("InfoBarErrorSeverityIconForeground", Resource::Paint(Paint { source: Source::Argb(0xe4000000), opacity: 1.0 })),
+    ("InfoBarHyperlinkButtonForeground", Resource::Paint(Paint { source: Source::Accent(AccentShade::Light3), opacity: 1.0 })),
+    ("InfoBarHyperlinkButtonMargin", Resource::Edges([-12.0, 0.0, 0.0, 0.0])),
+    ("InfoBarIconBackgroundGlyph", Resource::Text("\u{f136}")),
+    ("InfoBarIconFontSize", Resource::Number(16.0)),
+    ("InfoBarIconMargin", Resource::Edges([0.0, 16.0, 14.0, 16.0])),
+    ("InfoBarInformationalIconGlyph", Resource::Text("\u{f13f}")),
+    ("InfoBarInformationalSeverityBackgroundBrush", Resource::Paint(Paint { source: Source::Argb(0x08ffffff), opacity: 1.0 })),
+    ("InfoBarInformationalSeverityIconBackground", Resource::Paint(Paint { source: Source::Accent(AccentShade::Light2), opacity: 1.0 })),
+    ("InfoBarInformationalSeverityIconForeground", Resource::Paint(Paint { source: Source::Argb(0xe4000000), opacity: 1.0 })),
+    ("InfoBarMessageFontSize", Resource::Number(14.0)),
+    ("InfoBarMessageForeground", Resource::Paint(Paint { source: Source::Argb(0xffffffff), opacity: 1.0 })),
+    ("InfoBarMessageHorizontalOrientationMargin", Resource::Edges([12.0, 14.0, 0.0, 0.0])),
+    ("InfoBarMessageVerticalOrientationMargin", Resource::Edges([0.0, 4.0, 0.0, 0.0])),
+    ("InfoBarMinHeight", Resource::Number(48.0)),
+    ("InfoBarPanelHorizontalOrientationPadding", Resource::Edges([0.0, 0.0, 0.0, 0.0])),
+    ("InfoBarPanelMargin", Resource::Edges([0.0, 0.0, 16.0, 0.0])),
+    ("InfoBarPanelVerticalOrientationPadding", Resource::Edges([0.0, 14.0, 0.0, 18.0])),
+    ("InfoBarSuccessIconGlyph", Resource::Text("\u{f13e}")),
+    ("InfoBarSuccessSeverityBackgroundBrush", Resource::Paint(Paint { source: Source::Argb(0xff393d1b), opacity: 1.0 })),
+    ("InfoBarSuccessSeverityIconBackground", Resource::Paint(Paint { source: Source::Argb(0xff6ccb5f), opacity: 1.0 })),
+    ("InfoBarSuccessSeverityIconForeground", Resource::Paint(Paint { source: Source::Argb(0xe4000000), opacity: 1.0 })),
+    ("InfoBarTitleFontSize", Resource::Number(14.0)),
+    ("InfoBarTitleForeground", Resource::Paint(Paint { source: Source::Argb(0xffffffff), opacity: 1.0 })),
+    ("InfoBarTitleHorizontalOrientationMargin", Resource::Edges([0.0, 14.0, 0.0, 0.0])),
+    ("InfoBarTitleVerticalOrientationMargin", Resource::Edges([0.0, 14.0, 0.0, 0.0])),
+    ("InfoBarWarningIconGlyph", Resource::Text("\u{f13c}")),
+    ("InfoBarWarningSeverityBackgroundBrush", Resource::Paint(Paint { source: Source::Argb(0xff433519), opacity: 1.0 })),
+    ("InfoBarWarningSeverityIconBackground", Resource::Paint(Paint { source: Source::Argb(0xfffce100), opacity: 1.0 })),
+    ("InfoBarWarningSeverityIconForeground", Resource::Paint(Paint { source: Source::Argb(0xe4000000), opacity: 1.0 })),
     ("IsApplicationFocusVisualKindReveal", Resource::Text("False")),
     ("ItemContainerBackground", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
     ("ItemContainerBorderBrush", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
@@ -828,10 +1034,76 @@ static DARK: &[(&str, Resource)] = &[
     ("PaneOverlayShadowDepth", Resource::Number(16.0)),
     ("PaneToggleButtonHeight", Resource::Number(36.0)),
     ("PaneToggleButtonWidth", Resource::Number(40.0)),
+    ("PersonPictureBadgeGridMargin", Resource::Edges([0.0, -4.0, -4.0, 0.0])),
+    ("PersonPictureEllipseBadgeFillThemeBrush", Resource::Paint(Paint { source: Source::Accent(AccentShade::Light2), opacity: 1.0 })),
+    ("PersonPictureEllipseBadgeForegroundThemeBrush", Resource::Paint(Paint { source: Source::Argb(0xff000000), opacity: 1.0 })),
+    ("PersonPictureEllipseBadgeImageSourceStrokeOpacity", Resource::Number(1.0)),
+    ("PersonPictureEllipseBadgeStrokeOpacity", Resource::Number(1.0)),
+    ("PersonPictureEllipseBadgeStrokeThemeBrush", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("PersonPictureEllipseBadgeStrokeThickness", Resource::Number(2.0)),
+    ("PersonPictureEllipseFillStrokeBrush", Resource::Paint(Paint { source: Source::Argb(0x19000000), opacity: 1.0 })),
+    ("PersonPictureEllipseFillThemeBrush", Resource::Paint(Paint { source: Source::Argb(0x12ffffff), opacity: 1.0 })),
+    ("PersonPictureEllipseStrokeThickness", Resource::Number(1.0)),
+    ("PersonPictureForegroundThemeBrush", Resource::Paint(Paint { source: Source::Argb(0xffffffff), opacity: 1.0 })),
     ("PhoneFontFamilyNormal", Resource::Text("Segoe UI")),
     ("PhoneFontFamilySemiLight", Resource::Text("Segoe UI")),
+    ("PipsPagerButtonBorderThickness", Resource::Edges([1.0, 1.0, 1.0, 1.0])),
+    ("PipsPagerButtonHeight", Resource::Number(12.0)),
+    ("PipsPagerButtonWidth", Resource::Number(20.0)),
+    ("PipsPagerHorizontalOrientationButtonHeight", Resource::Number(24.0)),
+    ("PipsPagerHorizontalOrientationButtonWidth", Resource::Number(12.0)),
+    ("PipsPagerNavigationButtonBackground", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("PipsPagerNavigationButtonBackgroundDisabled", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("PipsPagerNavigationButtonBackgroundPointerOver", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("PipsPagerNavigationButtonBackgroundPressed", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("PipsPagerNavigationButtonBorderBrush", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("PipsPagerNavigationButtonBorderBrushDisabled", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("PipsPagerNavigationButtonBorderBrushPointerOver", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("PipsPagerNavigationButtonBorderBrushPressed", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("PipsPagerNavigationButtonBorderThickness", Resource::Edges([1.0, 1.0, 1.0, 1.0])),
+    ("PipsPagerNavigationButtonFontSize", Resource::Number(8.0)),
+    ("PipsPagerNavigationButtonForeground", Resource::Paint(Paint { source: Source::Argb(0x8bffffff), opacity: 1.0 })),
+    ("PipsPagerNavigationButtonForegroundDisabled", Resource::Paint(Paint { source: Source::Argb(0x3fffffff), opacity: 1.0 })),
+    ("PipsPagerNavigationButtonForegroundPointerOver", Resource::Paint(Paint { source: Source::Argb(0xc5ffffff), opacity: 1.0 })),
+    ("PipsPagerNavigationButtonForegroundPressed", Resource::Paint(Paint { source: Source::Argb(0xc5ffffff), opacity: 1.0 })),
+    ("PipsPagerNavigationButtonHeight", Resource::Number(24.0)),
+    ("PipsPagerNavigationButtonScalePressed", Resource::Number(0.875)),
+    ("PipsPagerNavigationButtonWidth", Resource::Number(24.0)),
+    ("PipsPagerNextPageButtonGlyph", Resource::Text("\u{eddc}")),
+    ("PipsPagerNormalGlyph", Resource::Text("\u{ea3b}")),
+    ("PipsPagerNormalGlyphFontSize", Resource::Text("4")),
+    ("PipsPagerPreviousPageButtonGlyph", Resource::Text("\u{eddb}")),
+    ("PipsPagerSelectedGlyph", Resource::Text("\u{ea3b}")),
+    ("PipsPagerSelectedGlyphFontSize", Resource::Text("6")),
+    ("PipsPagerSelectionIndicatorBackground", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("PipsPagerSelectionIndicatorBackgroundDisabled", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("PipsPagerSelectionIndicatorBackgroundPointerOver", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("PipsPagerSelectionIndicatorBackgroundPressed", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("PipsPagerSelectionIndicatorBackgroundSelected", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("PipsPagerSelectionIndicatorBorderBrush", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("PipsPagerSelectionIndicatorBorderBrushDisabled", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("PipsPagerSelectionIndicatorBorderBrushPointerOver", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("PipsPagerSelectionIndicatorBorderBrushPressed", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("PipsPagerSelectionIndicatorBorderBrushSelected", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("PipsPagerSelectionIndicatorForeground", Resource::Paint(Paint { source: Source::Argb(0x8bffffff), opacity: 1.0 })),
+    ("PipsPagerSelectionIndicatorForegroundDisabled", Resource::Paint(Paint { source: Source::Argb(0x3fffffff), opacity: 1.0 })),
+    ("PipsPagerSelectionIndicatorForegroundPointerOver", Resource::Paint(Paint { source: Source::Argb(0xc5ffffff), opacity: 1.0 })),
+    ("PipsPagerSelectionIndicatorForegroundPressed", Resource::Paint(Paint { source: Source::Argb(0xc5ffffff), opacity: 1.0 })),
+    ("PipsPagerSelectionIndicatorForegroundSelected", Resource::Paint(Paint { source: Source::Argb(0x8bffffff), opacity: 1.0 })),
+    ("PipsPagerVerticalOrientationButtonHeight", Resource::Number(12.0)),
+    ("PipsPagerVerticalOrientationButtonWidth", Resource::Number(24.0)),
     ("PivotHeaderItemFontFamily", Resource::Text("XamlAutoFontFamily")),
     ("PivotTitleFontFamily", Resource::Text("XamlAutoFontFamily")),
+    ("ProgressBarBackground", Resource::Paint(Paint { source: Source::Argb(0x8bffffff), opacity: 1.0 })),
+    ("ProgressBarBorderBrush", Resource::Paint(Paint { source: Source::Argb(0x12ffffff), opacity: 1.0 })),
+    ("ProgressBarBorderThemeThickness", Resource::Edges([0.0, 0.0, 0.0, 0.0])),
+    ("ProgressBarCornerRadius", Resource::Radius([1.5, 1.5, 1.5, 1.5])),
+    ("ProgressBarErrorForegroundColor", Resource::Paint(Paint { source: Source::Argb(0xffff99a4), opacity: 1.0 })),
+    ("ProgressBarForeground", Resource::Paint(Paint { source: Source::Accent(AccentShade::Light2), opacity: 1.0 })),
+    ("ProgressBarMinHeight", Resource::Number(3.0)),
+    ("ProgressBarPausedForegroundColor", Resource::Paint(Paint { source: Source::Argb(0xfffce100), opacity: 1.0 })),
+    ("ProgressBarTrackCornerRadius", Resource::Radius([0.5, 0.5, 0.5, 0.5])),
+    ("ProgressBarTrackHeight", Resource::Number(1.0)),
     ("RadioButtonBackground", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
     ("RadioButtonBackgroundDisabled", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
     ("RadioButtonBackgroundPointerOver", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
@@ -1004,6 +1276,37 @@ static DARK: &[(&str, Resource)] = &[
     ("ScrollBarVerticalIncreaseMargin", Resource::Edges([0.0, 0.0, 0.0, 4.0])),
     ("ScrollBarVerticalThumbMinHeight", Resource::Number(30.0)),
     ("ScrollBarVerticalThumbMinWidth", Resource::Number(8.0)),
+    ("SelectorBarBackground", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("SelectorBarBorderThickness", Resource::Edges([1.0, 1.0, 1.0, 1.0])),
+    ("SelectorBarItemBackground", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("SelectorBarItemBackgroundDisabled", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("SelectorBarItemBackgroundPointerOver", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("SelectorBarItemBackgroundPressed", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("SelectorBarItemBackgroundSelected", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("SelectorBarItemBorderBrush", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("SelectorBarItemBorderBrushDisabled", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("SelectorBarItemBorderBrushPointerOver", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("SelectorBarItemBorderBrushPressed", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("SelectorBarItemBorderBrushSelected", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("SelectorBarItemBorderThickness", Resource::Edges([1.0, 1.0, 1.0, 1.0])),
+    ("SelectorBarItemDisabledPillFill", Resource::Paint(Paint { source: Source::Argb(0x28ffffff), opacity: 1.0 })),
+    ("SelectorBarItemFocusVisualMargin", Resource::Edges([-2.0, -2.0, -2.0, -2.0])),
+    ("SelectorBarItemForeground", Resource::Paint(Paint { source: Source::Argb(0xffffffff), opacity: 1.0 })),
+    ("SelectorBarItemForegroundDisabled", Resource::Paint(Paint { source: Source::Argb(0x5dffffff), opacity: 1.0 })),
+    ("SelectorBarItemForegroundPointerOver", Resource::Paint(Paint { source: Source::Argb(0xc5ffffff), opacity: 1.0 })),
+    ("SelectorBarItemForegroundPressed", Resource::Paint(Paint { source: Source::Argb(0x87ffffff), opacity: 1.0 })),
+    ("SelectorBarItemForegroundSelected", Resource::Paint(Paint { source: Source::Argb(0xffffffff), opacity: 1.0 })),
+    ("SelectorBarItemIconScale", Resource::Number(0.8)),
+    ("SelectorBarItemIconVisualMargin", Resource::Edges([-2.0, 0.0, -2.0, 0.0])),
+    ("SelectorBarItemPadding", Resource::Edges([12.0, 10.0, 12.0, 7.0])),
+    ("SelectorBarItemPillFill", Resource::Paint(Paint { source: Source::Accent(AccentShade::Light2), opacity: 1.0 })),
+    ("SelectorBarItemPillHeight", Resource::Number(3.0)),
+    ("SelectorBarItemPillWidth", Resource::Number(4.0)),
+    ("SelectorBarItemSelectionVisualMargin", Resource::Edges([0.0, 0.0, 0.0, 0.0])),
+    ("SelectorBarItemSpacing", Resource::Number(8.0)),
+    ("SelectorBarItemTextVisualMargin", Resource::Edges([0.0, 0.0, 0.0, 0.0])),
+    ("SelectorBarPadding", Resource::Edges([0.0, 4.0, 0.0, 4.0])),
+    ("SelectorBarSelectedInnerThickness", Resource::Edges([1.0, 1.0, 1.0, 1.0])),
     ("SliderBorderThemeBrush", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
     ("SliderBorderThemeThickness", Resource::Edges([0.0, 0.0, 0.0, 0.0])),
     ("SliderContainerBackground", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
@@ -1746,181 +2049,182 @@ static DARK: &[(&str, Resource)] = &[
     ("TreeViewItemSelectionIndicatorForegroundPointerOver", Resource::Paint(Paint { source: Source::Accent(AccentShade::Light2), opacity: 1.0 })),
     ("TreeViewItemSelectionIndicatorForegroundPressed", Resource::Paint(Paint { source: Source::Accent(AccentShade::Light2), opacity: 1.0 })),
     ("UseSystemFocusVisuals", Resource::Text("True")),
+    ("ValueInfoBadgeTextMargin", Resource::Edges([4.0, 0.0, 4.0, 2.0])),
 ];
 
 #[rustfmt::skip]
 static DARK_SLOTS: [u16; 4096] = [
-    65535, 65535, 65535, 65535, 186, 65535, 1119, 175, 65535, 600, 567, 1318, 1606, 929, 1373, 65535, 1027, 65535, 65535, 65535, 65535, 65535, 65535, 100,
-    818, 1360, 65535, 65535, 775, 741, 282, 463, 1128, 322, 65535, 1133, 65535, 65535, 65535, 670, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535,
-    1578, 1590, 65535, 1554, 64, 1196, 65535, 65535, 1271, 871, 65535, 718, 65535, 65535, 65535, 349, 65535, 1331, 1464, 1222, 65535, 65535, 65535, 65535,
-    65535, 65535, 65535, 65535, 65535, 65535, 321, 394, 384, 441, 812, 65535, 447, 65535, 958, 1178, 1268, 1535, 65535, 609, 918, 647, 571, 1441,
-    1522, 65535, 65535, 65535, 1403, 1209, 935, 65535, 65535, 65535, 65535, 65535, 1182, 1608, 91, 65535, 65535, 1402, 65535, 65535, 1521, 753, 65535, 65535,
-    546, 65535, 1037, 896, 1167, 575, 65535, 422, 65535, 111, 65535, 65535, 1045, 65535, 161, 572, 1009, 1385, 65535, 65535, 65535, 65535, 65535, 293,
-    65535, 65535, 65535, 1580, 65535, 65535, 65535, 65535, 36, 554, 1039, 341, 1510, 65535, 65535, 308, 65535, 65535, 797, 65535, 65535, 1660, 542, 822,
-    65535, 65535, 182, 819, 1485, 748, 1047, 1577, 1102, 1506, 72, 1691, 168, 1051, 1382, 65535, 65535, 1234, 65535, 1075, 151, 65535, 1060, 820,
-    772, 65535, 65535, 1259, 65535, 65535, 534, 65535, 65535, 65535, 65535, 248, 874, 65535, 65535, 65535, 808, 88, 1426, 676, 65535, 729, 1352, 1719,
-    65535, 65535, 357, 278, 891, 65535, 65535, 65535, 65535, 458, 1470, 65535, 449, 65535, 65535, 320, 453, 880, 1004, 65535, 1520, 65535, 65535, 605,
-    385, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1262, 65535, 65535, 65535, 65535, 65535, 65535, 1706, 65535, 65535, 65535, 263, 374, 65535, 65535,
-    65535, 65535, 65535, 65535, 65535, 65535, 120, 333, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1152, 65535, 665, 65535, 65535, 65535, 65535, 65535,
-    317, 1113, 1126, 464, 65535, 65535, 65535, 65535, 477, 902, 1505, 65535, 65535, 1324, 65535, 751, 904, 65535, 1552, 1582, 65535, 65535, 65535, 65535,
-    1057, 1069, 65535, 1458, 65535, 65535, 65535, 65535, 65535, 1109, 65535, 65535, 65535, 553, 65535, 65535, 65535, 65535, 1444, 1634, 272, 65535, 690, 65535,
-    65535, 450, 916, 1179, 1449, 65535, 65535, 1215, 65535, 65535, 65535, 298, 65535, 65535, 664, 1642, 65535, 65535, 65535, 842, 1414, 65535, 65535, 68,
-    65535, 1264, 920, 296, 117, 1386, 1275, 65535, 895, 519, 65535, 65535, 253, 1008, 254, 65535, 65535, 65535, 713, 836, 1350, 65535, 992, 220,
-    1353, 65535, 65535, 65535, 123, 606, 794, 908, 65535, 65535, 65535, 65535, 65535, 65535, 523, 1549, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535,
-    154, 65535, 65535, 136, 190, 287, 846, 792, 1267, 1496, 1711, 714, 390, 1379, 1071, 65535, 1002, 612, 1525, 65535, 65535, 65535, 65535, 451,
-    189, 493, 65535, 1251, 65535, 440, 1650, 472, 833, 1330, 65535, 65535, 65535, 216, 65535, 97, 1612, 65535, 243, 65535, 65535, 65535, 65535, 638,
-    65535, 65535, 65535, 65535, 639, 65535, 255, 866, 65535, 65535, 65535, 65535, 576, 153, 850, 65535, 41, 84, 545, 1147, 1395, 1585, 65535, 65535,
-    1653, 65535, 839, 65535, 65535, 65535, 65535, 1348, 65535, 65535, 65535, 65535, 1508, 65535, 65535, 65535, 65535, 65535, 130, 830, 1640, 65535, 65535, 65535,
-    424, 65535, 1598, 65535, 65535, 1457, 65535, 1637, 1428, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 981, 65535, 65535, 1454,
-    1718, 1194, 65535, 366, 556, 65535, 1674, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 945, 65535, 65535, 65535, 65535, 1620, 65535, 65535, 1072,
-    959, 913, 65535, 65535, 65535, 65535, 65535, 700, 933, 784, 1046, 65535, 65535, 439, 754, 1479, 201, 1500, 65535, 1151, 1135, 931, 1189, 65535,
-    65535, 65535, 65535, 942, 1199, 1137, 127, 78, 474, 1284, 1290, 1304, 1389, 1684, 65535, 225, 548, 626, 65535, 65535, 65535, 65535, 65535, 65535,
-    65535, 238, 65535, 65535, 62, 757, 1077, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1509, 196, 65535, 65535, 65535, 65535, 65535, 65535, 65535,
-    65535, 65535, 65535, 65535, 67, 65535, 65535, 883, 65535, 1175, 1584, 65535, 495, 795, 1158, 65535, 65535, 65535, 703, 65535, 65535, 65535, 65535, 65535,
-    65535, 65535, 1211, 65535, 442, 38, 1111, 1462, 875, 65535, 65535, 655, 65535, 976, 1361, 65535, 65535, 65535, 589, 65535, 65535, 529, 65535, 470,
-    65535, 1038, 65535, 65535, 1705, 65535, 1703, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1247, 65535, 65535, 877, 65535, 146,
-    65535, 65535, 65535, 65535, 302, 65535, 65535, 65535, 65535, 849, 1216, 1088, 1154, 1245, 65535, 65535, 65535, 325, 1364, 1081, 1433, 402, 1207, 65535,
-    65535, 636, 65535, 1084, 65535, 65535, 65535, 65535, 65535, 290, 1587, 65535, 1170, 716, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1597,
-    65535, 65535, 65535, 137, 378, 499, 1453, 1484, 65535, 286, 331, 478, 492, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535,
-    1396, 65535, 1272, 65535, 635, 1325, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1265, 65535, 98, 65535, 65535, 65535, 128, 70, 65535, 65535, 65535,
-    65535, 65535, 1390, 65535, 65535, 65535, 1236, 65535, 65535, 110, 65535, 65535, 962, 65535, 65535, 73, 65535, 65535, 65535, 65535, 65535, 1482, 65535, 1434,
-    65535, 65535, 65535, 724, 1486, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1709, 892, 65535, 65535, 459, 1366, 65535, 65535,
-    65535, 65535, 65535, 2, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 683, 1134, 65535, 65535, 65535, 501, 65535, 65535, 65535, 65535, 1106, 65535,
-    65535, 65535, 65535, 65535, 65535, 886, 114, 176, 323, 1717, 65535, 65535, 65535, 65535, 149, 65535, 179, 65535, 65535, 304, 65535, 65535, 1571, 65535,
-    65535, 65535, 65535, 65535, 65535, 65535, 65535, 803, 1698, 65535, 65535, 65535, 65535, 65535, 964, 65535, 65535, 65535, 147, 65535, 882, 65535, 65535, 65535,
-    65535, 65535, 65535, 126, 65535, 65535, 510, 65535, 926, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1274, 857, 65535, 65535, 65535,
-    65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 75, 65535, 224, 65535, 65535, 1093, 65535, 65535, 989, 65535, 65535, 1121, 65535,
-    270, 354, 1437, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1321, 65535, 65535, 65535, 65535, 65535, 907, 58, 1043, 1371, 1480, 37, 695, 1586,
-    65535, 65535, 65535, 712, 732, 1524, 1538, 65535, 1125, 65535, 65535, 20, 1278, 1511, 65535, 65535, 65535, 65535, 65535, 157, 443, 65535, 821, 483,
-    1042, 65535, 65535, 1017, 65535, 65535, 65535, 65535, 504, 985, 65535, 131, 65535, 65535, 452, 1122, 599, 479, 940, 1656, 65535, 1603, 1024, 65535,
-    65535, 65535, 65535, 65535, 65535, 65535, 65535, 172, 562, 619, 628, 1567, 785, 65535, 239, 65535, 65535, 65535, 250, 65535, 65535, 65535, 65535, 65535,
-    65535, 1127, 65535, 843, 1023, 65535, 404, 1513, 65535, 1, 1277, 65535, 65535, 65535, 905, 65535, 65535, 1589, 65535, 65535, 65535, 65535, 65535, 65535,
-    65535, 65535, 65535, 65535, 535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 526, 1206, 608, 65535, 65535, 762, 864, 473, 65535,
-    415, 1512, 65535, 391, 65535, 214, 532, 1099, 1569, 728, 1490, 65535, 141, 65535, 65535, 1644, 1720, 1466, 1374, 65535, 65535, 65535, 65535, 1310,
-    65535, 65535, 65535, 65535, 65535, 710, 1293, 1704, 1333, 65535, 65535, 65535, 65535, 344, 65535, 1079, 1110, 338, 65535, 65535, 1415, 537, 862, 965,
-    1309, 1092, 1478, 65535, 65535, 65535, 65535, 1419, 65535, 65535, 559, 65535, 226, 122, 65535, 65535, 1312, 65535, 65535, 65535, 1166, 924, 65535, 1623,
-    65535, 1489, 1162, 65535, 65535, 65535, 65535, 903, 528, 65535, 65535, 65535, 65535, 65535, 13, 687, 1427, 65535, 301, 411, 506, 334, 541, 632,
-    192, 1501, 1729, 454, 65535, 65535, 65535, 65535, 279, 653, 65535, 65535, 749, 560, 1622, 65535, 65535, 32, 313, 65535, 476, 65535, 77, 65535,
-    65535, 65535, 65535, 65535, 65535, 1536, 27, 438, 65535, 65535, 65535, 1223, 65535, 155, 65535, 65535, 65535, 588, 65535, 65535, 65535, 65535, 65535, 1435,
-    65535, 65535, 65535, 65535, 65535, 1560, 66, 65535, 65535, 65535, 65535, 336, 215, 65535, 65535, 954, 65535, 65535, 1563, 1022, 1473, 863, 872, 1073,
-    1103, 1527, 1543, 65535, 65535, 65535, 65535, 1572, 1030, 65535, 1107, 656, 65535, 150, 121, 1168, 1411, 65535, 65535, 65535, 65535, 39, 229, 1112,
-    1286, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1667, 652, 771, 1354, 210, 53, 17, 1394, 65535, 65535, 65535, 65535,
-    1041, 65535, 65535, 245, 361, 410, 667, 65535, 1123, 65535, 65535, 1693, 65535, 65535, 1118, 65535, 1136, 1279, 65535, 1225, 65535, 1058, 376, 65535,
-    65535, 65535, 1086, 65535, 65535, 65535, 65535, 552, 65535, 332, 143, 835, 549, 733, 972, 1192, 65535, 1504, 65535, 65535, 65535, 65535, 65535, 65535,
-    399, 467, 310, 65535, 65535, 65535, 65535, 65535, 65535, 193, 727, 778, 65535, 1276, 1599, 65535, 65535, 65535, 65535, 65535, 65535, 269, 65535, 65535,
-    65535, 65535, 65535, 340, 65535, 65535, 65535, 65535, 65535, 1327, 1665, 1461, 1628, 65535, 1412, 983, 65535, 1648, 65535, 129, 65535, 65535, 1356, 65535,
-    65535, 65535, 352, 369, 1105, 180, 1661, 65535, 65535, 18, 1416, 1647, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1456,
-    65535, 1015, 65535, 65535, 65535, 1187, 65535, 65535, 65535, 900, 65535, 65535, 858, 65535, 1065, 1242, 533, 1035, 65535, 65535, 65535, 946, 65535, 1716,
-    1326, 1026, 356, 932, 65535, 65535, 10, 71, 1499, 65535, 1049, 65535, 65535, 620, 1533, 706, 734, 65535, 65535, 1291, 1541, 65535, 65535, 1699,
-    65535, 65535, 65535, 427, 65535, 1663, 65535, 551, 461, 1346, 1217, 456, 969, 65535, 65535, 65535, 65535, 65535, 65535, 177, 1497, 1269, 208, 1224,
-    65535, 1530, 65535, 65535, 65535, 1388, 1702, 65535, 65535, 557, 1098, 1657, 65535, 1542, 65535, 65535, 1544, 699, 65535, 65535, 65535, 65535, 65535, 951,
-    869, 1547, 65535, 65535, 1641, 197, 65535, 65535, 1149, 1193, 65535, 65535, 218, 1143, 689, 1421, 1532, 1248, 295, 1700, 65535, 65535, 65535, 910,
-    65535, 65535, 1091, 330, 827, 855, 115, 347, 65535, 65535, 65535, 65535, 65535, 403, 65535, 65535, 65535, 65535, 65535, 804, 65535, 65535, 973, 417,
-    1409, 65535, 809, 65535, 65535, 825, 65535, 65535, 685, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1208, 65535, 65535, 65535, 1323, 1418, 65535, 65535,
-    1336, 1659, 251, 398, 879, 952, 1249, 1495, 507, 630, 1503, 65535, 1465, 65535, 1679, 65535, 508, 1579, 65535, 1299, 1159, 65535, 234, 65535,
-    65535, 65535, 65535, 1424, 65535, 22, 292, 993, 65535, 65535, 65535, 65535, 65535, 65535, 897, 8, 65535, 65535, 870, 65535, 1714, 65535, 65535, 65535,
-    578, 773, 893, 28, 658, 65535, 65535, 826, 1001, 684, 65535, 423, 65535, 1605, 65535, 65535, 65535, 912, 65535, 65535, 65535, 65535, 1012, 109,
-    446, 1518, 65535, 65535, 134, 328, 598, 468, 1397, 1594, 1155, 65535, 358, 65535, 65535, 86, 65535, 1157, 65535, 1174, 521, 65535, 241, 11,
-    65535, 781, 65535, 65535, 65535, 65535, 65535, 406, 65535, 65535, 65535, 65535, 65535, 94, 512, 1328, 998, 65535, 65535, 65535, 65535, 65535, 65535, 65535,
-    65535, 65535, 65535, 502, 65535, 65535, 65535, 604, 207, 1556, 65535, 65535, 191, 1171, 65535, 65535, 65535, 1237, 1592, 65535, 65535, 927, 1101, 669,
-    1701, 65535, 65535, 65535, 65535, 1713, 65535, 65535, 810, 65535, 65535, 65535, 65535, 65535, 65535, 1540, 65535, 65535, 65535, 65535, 65535, 184, 1212, 65535,
-    437, 65535, 65535, 1302, 65535, 65535, 65535, 1050, 65535, 987, 65535, 1564, 65535, 65535, 44, 65535, 65535, 590, 688, 65535, 761, 1337, 65535, 65535,
-    807, 65535, 65535, 104, 65535, 65535, 65535, 388, 1010, 522, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 783, 65535, 65535, 65535, 65535, 65535, 1406,
-    1104, 1487, 65535, 65535, 65535, 65535, 400, 65535, 1282, 1393, 65535, 1288, 65535, 65535, 65535, 65535, 65535, 56, 392, 1070, 1493, 65535, 65535, 65535,
-    65535, 61, 799, 1142, 817, 65535, 65535, 1226, 42, 65535, 1611, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 203, 938, 65535, 65535, 65535, 798,
-    65535, 65535, 65535, 178, 65535, 65535, 65535, 65535, 65535, 486, 1296, 1690, 65535, 1408, 1188, 350, 65535, 65535, 65535, 3, 569, 756, 1420, 65535,
-    65535, 65535, 429, 828, 1451, 65535, 65535, 65535, 65535, 1150, 65535, 65535, 65535, 65535, 65535, 65535, 261, 65535, 266, 65535, 65535, 65535, 65535, 618,
-    65535, 133, 65535, 65535, 65535, 160, 1287, 1658, 65535, 65535, 65535, 65535, 65535, 256, 405, 65535, 65535, 65535, 65535, 666, 65535, 65535, 65535, 65535,
-    181, 65535, 65535, 65535, 65535, 65535, 240, 1298, 65535, 135, 65535, 65535, 65535, 65535, 397, 65535, 65535, 65535, 65535, 789, 1422, 1455, 305, 1146,
-    386, 1097, 275, 1537, 65535, 65535, 65535, 906, 531, 65535, 65535, 65535, 65535, 65535, 1675, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1688, 65535,
-    65535, 65535, 65535, 898, 65535, 65535, 65535, 1006, 409, 480, 937, 943, 1252, 925, 1502, 1528, 83, 1314, 65535, 65535, 377, 1452, 174, 847,
-    1410, 851, 1463, 949, 1629, 65535, 436, 736, 1370, 65535, 65535, 211, 603, 914, 12, 1367, 1417, 65535, 65535, 324, 648, 262, 65535, 65535,
-    65535, 65535, 1430, 65535, 65535, 65535, 65535, 65535, 65535, 244, 944, 65535, 65535, 564, 65535, 65535, 65535, 65535, 65535, 1529, 65535, 209, 722, 65535,
-    65535, 65535, 65535, 65535, 273, 65535, 65535, 222, 768, 1347, 1429, 65535, 65535, 65535, 645, 65535, 65535, 30, 65535, 65535, 65535, 1239, 65535, 65535,
-    65535, 63, 65535, 65535, 412, 677, 80, 1358, 1474, 1007, 1163, 921, 1076, 1431, 634, 779, 65535, 65535, 65535, 1677, 65535, 65535, 65535, 65535,
-    1235, 1477, 65535, 65535, 1448, 737, 1214, 65535, 65535, 1233, 65535, 65535, 65535, 738, 65535, 1548, 1034, 65535, 300, 614, 1220, 65535, 65535, 65535,
-    65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 206, 65535, 1583, 65535, 1246, 65535, 65535, 65535, 65535, 65535, 704, 65535, 65535, 65535, 65535,
-    65535, 65535, 887, 139, 1483, 1676, 568, 1066, 65535, 853, 65535, 65535, 23, 746, 65535, 672, 1186, 1404, 65535, 65535, 693, 329, 65535, 1715,
-    1204, 642, 500, 65535, 65535, 345, 65535, 1432, 65535, 978, 65535, 65535, 65535, 65535, 65535, 311, 65535, 550, 65535, 65535, 65535, 1708, 212, 65535,
-    65535, 65535, 65535, 65535, 15, 65535, 649, 1335, 1553, 65535, 1253, 1445, 65535, 65535, 79, 511, 686, 1355, 1681, 65535, 65535, 1311, 65535, 65535,
-    95, 430, 65535, 65535, 801, 1476, 573, 65535, 65535, 1184, 793, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1515, 65535, 24, 1630, 1643, 65535,
-    1153, 65535, 170, 65535, 50, 116, 396, 953, 1067, 1141, 372, 1377, 1723, 65535, 65535, 65535, 65535, 957, 65535, 65535, 1507, 65535, 1120, 680,
-    65535, 776, 994, 1240, 1680, 65535, 1369, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 646, 65535, 65535, 1666, 1295, 543, 65535, 65535, 375, 65535,
-    65535, 65535, 65535, 65535, 65535, 1322, 382, 65535, 65535, 65535, 544, 1316, 1727, 65535, 65535, 65535, 65535, 65535, 455, 65535, 65535, 65535, 65535, 1210,
-    1031, 65535, 1446, 65535, 360, 1308, 65535, 65535, 65535, 65535, 65535, 623, 65535, 1602, 1618, 65535, 65535, 1725, 65535, 65535, 65535, 65535, 65535, 65535,
-    124, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 40, 1114, 65535, 65535, 1342, 1232, 65535, 1116, 47, 602, 1228,
-    1555, 1363, 481, 281, 1600, 1384, 65535, 159, 65535, 489, 65535, 65535, 65535, 65535, 65535, 1349, 65535, 65535, 65535, 65535, 1450, 65535, 65535, 65535,
-    65535, 739, 65535, 65535, 65535, 934, 1357, 65535, 1329, 587, 65535, 65535, 782, 65535, 911, 200, 65535, 65535, 1048, 65535, 65535, 260, 65535, 65535,
-    102, 759, 764, 1033, 831, 1481, 65535, 65535, 719, 988, 65535, 1494, 65535, 65535, 65535, 1025, 65535, 65535, 65535, 65535, 698, 65535, 755, 65535,
-    65535, 283, 1376, 490, 112, 1523, 65535, 65535, 65535, 65535, 65535, 806, 65535, 65535, 65535, 65535, 65535, 1387, 164, 592, 1197, 1689, 233, 621,
-    708, 1173, 65535, 627, 919, 65535, 65535, 65535, 65535, 65535, 25, 89, 65535, 65535, 65535, 65535, 786, 65535, 65535, 1021, 65535, 65535, 956, 65535,
-    1063, 65535, 65535, 838, 65535, 65535, 65535, 65535, 65535, 1696, 65535, 65535, 65535, 475, 444, 19, 65535, 65535, 1014, 1292, 982, 1614, 720, 65535,
-    65535, 65535, 1615, 65535, 1289, 364, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 743, 767, 346, 65535, 65535, 65535, 65535, 65535, 65535, 65535,
-    1124, 65535, 65535, 65535, 65535, 760, 65535, 1301, 586, 774, 1056, 1447, 65535, 65535, 416, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 691, 65535,
-    65535, 187, 65535, 65535, 517, 1258, 867, 1317, 1469, 955, 1303, 65535, 65535, 65535, 65535, 65535, 1313, 65535, 65535, 65535, 65535, 271, 65535, 65535,
-    930, 132, 326, 65535, 65535, 339, 1655, 1588, 276, 1345, 65535, 65535, 595, 65535, 65535, 990, 65535, 65535, 788, 418, 140, 1413, 65535, 65535,
-    65535, 513, 527, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 285, 433, 65535, 65535, 65535, 65535, 675, 65535, 65535, 65535, 99, 65535,
-    65535, 65535, 217, 1425, 65535, 65535, 65535, 1550, 65535, 65535, 65535, 1011, 65535, 65535, 65535, 1055, 231, 848, 65535, 65535, 65535, 65535, 65535, 65535,
-    986, 1244, 65535, 65535, 65535, 14, 65535, 65535, 1082, 520, 1368, 65535, 144, 259, 65535, 142, 1440, 419, 65535, 65535, 65535, 65535, 65535, 65535,
-    581, 65535, 65535, 65535, 65535, 195, 65535, 65535, 65535, 65535, 65535, 1096, 65535, 65535, 65535, 65535, 267, 65535, 1601, 65535, 65535, 65535, 65535, 650,
-    65535, 65535, 65535, 235, 145, 922, 26, 65535, 65535, 51, 113, 65535, 65535, 65535, 65535, 1294, 65535, 696, 1443, 65535, 65535, 65535, 65535, 65535,
-    65535, 65535, 460, 65535, 65535, 1195, 65535, 65535, 65535, 60, 65535, 673, 65535, 791, 65535, 65535, 613, 1176, 596, 1654, 395, 65535, 65535, 65535,
-    65535, 1492, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 601, 65535, 65535, 1534, 1645, 65535, 868, 65535, 65535, 1108, 1710, 65535, 65535, 65535, 65535,
-    1407, 65535, 1568, 65535, 637, 303, 381, 16, 745, 941, 1604, 65535, 65535, 65535, 65535, 1281, 65535, 1399, 65535, 65535, 373, 65535, 65535, 65535,
-    65535, 65535, 65535, 65535, 65535, 65535, 1061, 65535, 65535, 65535, 316, 890, 1256, 1392, 65535, 65535, 1254, 780, 163, 1471, 65535, 65535, 65535, 65535,
-    841, 1391, 65535, 65535, 343, 65535, 46, 65535, 65535, 840, 65535, 65535, 1334, 577, 65535, 9, 975, 65535, 237, 65535, 65535, 65535, 65535, 65535,
-    65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 55, 65535, 65535, 65535, 65535, 65535, 107, 65535, 65535, 1423, 1573, 65535, 65535, 65535, 65535,
-    65535, 65535, 65535, 65535, 65535, 65535, 401, 65535, 65535, 65535, 65535, 65535, 1626, 65535, 65535, 709, 65535, 984, 815, 876, 65535, 1593, 65535, 65535,
-    65535, 65535, 65535, 610, 65535, 65535, 65535, 65535, 65535, 1436, 65535, 65535, 57, 249, 1263, 1682, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535,
-    431, 65535, 221, 236, 65535, 65535, 65535, 65535, 1257, 65535, 65535, 81, 1181, 65535, 643, 832, 997, 65535, 65535, 65535, 660, 65535, 65535, 65535,
-    65535, 65535, 65535, 65535, 291, 692, 65535, 873, 65535, 811, 65535, 65535, 65535, 34, 536, 1315, 65535, 65535, 540, 787, 65535, 65535, 65535, 169,
-    103, 85, 65535, 65535, 800, 65535, 65535, 65535, 65535, 1607, 65535, 960, 65535, 65535, 65535, 65535, 65535, 448, 65535, 1213, 65535, 93, 65535, 65535,
-    65535, 1519, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 917, 65535, 65535, 999, 65535, 65535, 466, 679, 65535, 65535, 65535, 65535,
-    65535, 387, 979, 1130, 389, 65535, 1117, 65535, 65535, 65535, 65535, 65535, 65535, 1639, 65535, 977, 991, 1140, 76, 617, 1148, 1156, 1297, 65535,
-    1219, 65535, 65535, 711, 65535, 1619, 65535, 971, 65535, 183, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 497, 854, 65535, 48, 65535, 65535, 65535,
-    65535, 65535, 65535, 425, 1566, 408, 426, 1338, 65535, 65535, 885, 593, 65535, 65535, 65535, 1686, 367, 539, 65535, 1365, 52, 1561, 484, 65535,
-    1400, 413, 715, 65535, 65535, 65535, 65535, 1646, 1273, 65535, 65535, 65535, 947, 65535, 65535, 65535, 1638, 515, 961, 65535, 65535, 65535, 1627, 65535,
-    1053, 65535, 1089, 1498, 651, 96, 65535, 65535, 814, 65535, 769, 1090, 65535, 65535, 65535, 312, 65535, 65535, 65535, 65535, 65535, 1652, 1283, 65535,
-    1144, 65535, 1083, 65535, 69, 65535, 65535, 65535, 1203, 65535, 1488, 379, 1621, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535,
-    65535, 65535, 1516, 701, 65535, 54, 232, 1132, 420, 65535, 566, 1241, 1721, 1078, 1617, 65535, 65535, 65535, 657, 65535, 65535, 65535, 1712, 65535,
-    65535, 65535, 65535, 514, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 939, 289, 861, 265, 65535, 1726, 65535, 731, 65535, 65535, 65535, 974,
-    368, 1161, 1383, 29, 1261, 538, 1546, 65535, 65535, 1238, 65535, 65535, 659, 65535, 65535, 1344, 65535, 65535, 65535, 1190, 824, 65535, 188, 65535,
-    65535, 65535, 65535, 65535, 65535, 744, 65535, 65535, 1230, 65535, 65535, 65535, 65535, 65535, 65535, 1250, 65535, 288, 65535, 65535, 65535, 65535, 694, 274,
-    1062, 31, 579, 65535, 65535, 202, 65535, 65535, 1285, 65535, 65535, 498, 674, 65535, 65535, 65535, 65535, 284, 1372, 252, 1439, 65535, 65535, 65535,
-    65535, 307, 837, 65535, 65535, 65535, 105, 766, 633, 65535, 65535, 65535, 65535, 1558, 1339, 65535, 65535, 65535, 65535, 726, 65535, 319, 92, 65535,
-    65535, 65535, 65535, 65535, 65535, 496, 65535, 65535, 65535, 65535, 74, 1694, 65535, 65535, 1198, 1343, 65535, 631, 1191, 7, 723, 65535, 65535, 65535,
-    65535, 1362, 65535, 65535, 65535, 1319, 65535, 65535, 65535, 393, 65535, 565, 65535, 65535, 306, 852, 65535, 65535, 6, 1169, 1565, 65535, 844, 65535,
-    65535, 65535, 1472, 65535, 65535, 65535, 65535, 1631, 65535, 487, 465, 1401, 45, 1616, 742, 1064, 740, 1624, 1695, 65535, 65535, 65535, 65535, 65535,
-    65535, 65535, 1381, 65535, 1491, 65535, 65535, 1649, 65535, 65535, 65535, 1201, 65535, 65535, 65535, 65535, 485, 65535, 65535, 561, 1574, 1183, 65535, 65535,
-    65535, 1040, 65535, 65535, 65535, 1005, 65535, 65535, 1595, 1669, 65535, 65535, 65535, 65535, 65535, 948, 65535, 1052, 662, 227, 750, 65535, 65535, 101,
-    881, 583, 1531, 1243, 1670, 65535, 65535, 65535, 119, 407, 936, 65535, 65535, 65535, 65535, 65535, 65535, 1459, 1728, 65535, 65535, 445, 1671, 1139,
-    65535, 65535, 228, 65535, 1231, 65535, 65535, 65535, 1032, 1559, 65535, 65535, 65535, 928, 1185, 570, 1270, 1683, 65535, 65535, 65535, 1596, 65535, 65535,
-    65535, 342, 668, 65535, 65535, 199, 805, 1003, 65535, 1341, 65535, 594, 1632, 65535, 65535, 230, 607, 845, 138, 1160, 359, 563, 1205, 1570,
-    1636, 65535, 923, 702, 1526, 65535, 65535, 65535, 796, 82, 371, 1687, 65535, 899, 49, 457, 765, 1221, 752, 901, 65535, 65535, 802, 1707,
-    65535, 65535, 65535, 1359, 65535, 65535, 1131, 65535, 166, 242, 383, 65535, 219, 348, 65535, 555, 65535, 509, 65535, 213, 65535, 65535, 65535, 65535,
-    65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 246, 558, 1668, 65535, 65535, 1266, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 707,
-    65535, 156, 65535, 65535, 65535, 65535, 1722, 173, 1320, 1306, 65535, 1673, 1468, 65535, 65535, 106, 909, 697, 488, 158, 65535, 65535, 65535, 65535,
-    65535, 654, 915, 1044, 1200, 65535, 966, 681, 1300, 1609, 65535, 65535, 65535, 65535, 644, 1177, 1307, 65535, 65535, 65535, 65535, 1664, 65535, 622,
-    859, 894, 1610, 65535, 167, 65535, 471, 65535, 65535, 65535, 65535, 65535, 1115, 65535, 65535, 65535, 1172, 65535, 1651, 337, 65535, 967, 65535, 1551,
-    65535, 705, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 834, 65535, 264, 1018, 1625, 65535, 65535, 65535, 65535, 1576, 65535, 65535, 65535, 65535,
-    65535, 482, 65535, 1380, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 591, 790, 1591, 65535, 258, 65535, 223, 462, 1692, 678, 823, 65535, 65535,
-    65535, 65535, 65535, 1100, 65535, 1545, 65535, 65535, 65535, 518, 1229, 65535, 65535, 717, 257, 629, 1074, 65535, 65535, 1562, 363, 65535, 65535, 763,
-    65535, 65535, 641, 65535, 65535, 65535, 277, 661, 663, 65535, 65535, 65535, 995, 152, 65535, 1375, 65535, 1517, 65535, 65535, 65535, 335, 171, 1438,
-    65535, 65535, 65535, 65535, 503, 65535, 59, 65535, 65535, 0, 65535, 65535, 65535, 1460, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1635,
-    65535, 65535, 1405, 247, 65535, 65535, 65535, 65535, 355, 65535, 65535, 299, 524, 1218, 294, 185, 65535, 65535, 65535, 1059, 1442, 65535, 65535, 1202,
-    813, 90, 162, 1068, 816, 35, 1633, 65535, 65535, 165, 315, 65535, 65535, 65535, 65535, 65535, 280, 65535, 1036, 65535, 65535, 65535, 65535, 65535,
-    65535, 856, 353, 43, 370, 65535, 65535, 65535, 1054, 65535, 65535, 491, 65535, 65535, 421, 671, 65535, 65535, 65535, 682, 65535, 1138, 65535, 65535,
-    1029, 1164, 725, 65535, 1662, 365, 65535, 65535, 65535, 65535, 65535, 65535, 525, 730, 65535, 65535, 65535, 65535, 65535, 65535, 1085, 1475, 65535, 65535,
-    1678, 65535, 65535, 65535, 1467, 65535, 65535, 65535, 65535, 65535, 1227, 65535, 65535, 65535, 65535, 65535, 65535, 547, 829, 1013, 65535, 268, 1019, 65535,
-    747, 380, 615, 33, 1095, 1685, 65535, 65535, 432, 21, 1514, 616, 65535, 65535, 65535, 584, 65535, 494, 65535, 65535, 980, 65535, 585, 1581,
-    777, 65535, 1080, 65535, 65535, 414, 65535, 963, 65535, 65535, 65535, 1087, 65535, 65535, 574, 1000, 125, 889, 611, 860, 65535, 118, 65535, 625,
-    1672, 65535, 950, 65535, 65535, 65535, 770, 65535, 65535, 65535, 65535, 65535, 888, 65535, 1260, 65535, 1028, 65535, 1724, 65535, 362, 758, 65, 65535,
-    65535, 65535, 65535, 65535, 65535, 65535, 65535, 865, 65535, 1020, 309, 65535, 435, 65535, 721, 65535, 65535, 516, 65535, 4, 198, 1305, 1332, 65535,
-    65535, 65535, 65535, 65535, 968, 1165, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1697, 65535, 65535, 65535, 65535, 194, 65535, 65535,
-    505, 65535, 1398, 65535, 65535, 65535, 1340, 65535, 65535, 65535, 65535, 87, 469, 884, 1145, 65535, 1378, 205, 1351, 5, 65535, 351, 65535, 1016,
-    1129, 297, 65535, 65535, 878, 1557, 65535, 1255, 65535, 204, 597, 1575, 1094, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 640, 148, 970,
-    1280, 1613, 428, 434, 65535, 65535, 65535, 65535, 65535, 735, 65535, 65535, 65535, 65535, 108, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535,
-    65535, 580, 65535, 65535, 624, 530, 1539, 318, 314, 327, 582, 1180, 996, 65535, 65535, 65535,
+    65535, 65535, 65535, 65535, 317, 65535, 1419, 306, 65535, 803, 770, 1618, 1906, 1198, 1673, 65535, 1327, 65535, 65535, 65535, 65535, 65535, 65535, 45,
+    231, 1087, 1660, 65535, 978, 944, 413, 615, 1428, 453, 65535, 1433, 65535, 1056, 65535, 873, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535,
+    1878, 1890, 65535, 1854, 195, 1496, 65535, 65535, 1571, 1140, 65535, 921, 65535, 107, 65535, 501, 65535, 1631, 1764, 1522, 65535, 65535, 65535, 65535,
+    65535, 65535, 65535, 65535, 65535, 65535, 452, 546, 536, 593, 1026, 65535, 599, 65535, 145, 1227, 1478, 1568, 1835, 812, 712, 850, 774, 1187,
+    1280, 1741, 1822, 65535, 1703, 1509, 1204, 65535, 65535, 65535, 65535, 65535, 1482, 1908, 222, 65535, 1032, 1702, 173, 65535, 1821, 956, 65535, 65535,
+    749, 174, 46, 144, 1165, 778, 1337, 574, 1467, 242, 65535, 65535, 72, 1345, 292, 775, 1309, 1685, 65535, 65535, 65535, 65535, 65535, 424,
+    65535, 65535, 127, 1880, 65535, 65535, 65535, 65535, 36, 757, 1339, 152, 493, 1810, 65535, 439, 65535, 65535, 1000, 65535, 65535, 1960, 745, 1091,
+    1275, 65535, 313, 1088, 1785, 951, 1347, 1877, 1402, 1806, 203, 1991, 299, 1078, 1351, 1682, 65535, 1534, 65535, 1375, 282, 65535, 1360, 1089,
+    975, 65535, 65535, 1559, 65535, 711, 737, 65535, 723, 65535, 65535, 379, 1143, 65535, 65535, 65535, 1011, 219, 1726, 879, 65535, 99, 932, 1652,
+    2019, 65535, 509, 409, 1160, 65535, 65535, 65535, 65535, 610, 1770, 65535, 601, 65535, 65535, 451, 605, 1149, 1304, 65535, 1820, 65535, 65535, 808,
+    537, 65535, 65535, 65535, 65535, 65535, 109, 65535, 65535, 1562, 65535, 65535, 65535, 65535, 65535, 65535, 2006, 65535, 65535, 65535, 394, 526, 65535, 65535,
+    65535, 65535, 65535, 65535, 65535, 65535, 251, 485, 65535, 82, 65535, 65535, 65535, 65535, 65535, 65535, 1452, 65535, 868, 65535, 65535, 65535, 65535, 65535,
+    41, 448, 1413, 616, 1426, 65535, 65535, 65535, 629, 1171, 1805, 65535, 65535, 1624, 65535, 954, 1173, 65535, 1852, 1882, 65535, 65535, 65535, 65535,
+    1357, 1369, 65535, 1758, 1041, 65535, 65535, 65535, 1265, 1409, 65535, 65535, 65535, 756, 65535, 65535, 65535, 65535, 1744, 1934, 403, 65535, 114, 893,
+    65535, 602, 1185, 1479, 1749, 65535, 65535, 1515, 65535, 65535, 65535, 429, 65535, 65535, 867, 1942, 65535, 65535, 65535, 1111, 1714, 65535, 65535, 199,
+    65535, 1564, 1189, 427, 248, 1686, 1575, 65535, 1164, 671, 65535, 65535, 384, 1308, 385, 65535, 65535, 65535, 916, 1105, 1650, 65535, 1292, 351,
+    1653, 65535, 65535, 65535, 254, 809, 997, 1177, 65535, 65535, 65535, 65535, 65535, 65535, 675, 178, 1849, 65535, 65535, 1075, 65535, 165, 65535, 65535,
+    285, 65535, 65535, 63, 267, 321, 418, 995, 1115, 1039, 1567, 917, 542, 1679, 1371, 1796, 1302, 815, 1825, 1035, 2011, 153, 65535, 603,
+    320, 645, 65535, 1551, 65535, 592, 1950, 624, 1102, 1630, 65535, 65535, 65535, 347, 65535, 228, 1912, 65535, 374, 65535, 65535, 65535, 65535, 841,
+    65535, 65535, 65535, 65535, 842, 65535, 386, 1135, 65535, 65535, 65535, 65535, 779, 284, 1119, 65535, 48, 215, 748, 1447, 1695, 1885, 65535, 65535,
+    1953, 65535, 1108, 65535, 65535, 1083, 65535, 1648, 65535, 65535, 65535, 65535, 1808, 65535, 65535, 65535, 65535, 65535, 261, 1099, 1940, 65535, 1053, 65535,
+    576, 65535, 1898, 65535, 65535, 1757, 65535, 1937, 1728, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 81, 1250, 65535, 65535, 1754,
+    2018, 1494, 65535, 518, 759, 65535, 1974, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1214, 65535, 65535, 65535, 65535, 1920, 65535, 65535, 696,
+    1228, 466, 1182, 1372, 65535, 65535, 65535, 903, 1202, 987, 1346, 65535, 65535, 591, 957, 1779, 332, 162, 1800, 1451, 1435, 1200, 1489, 65535,
+    65535, 65535, 65535, 1211, 1499, 1437, 258, 209, 626, 1584, 1590, 1604, 1689, 1984, 65535, 356, 751, 829, 65535, 65535, 65535, 65535, 65535, 65535,
+    65535, 369, 1269, 65535, 193, 960, 1377, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1809, 327, 65535, 65535, 65535, 65535, 65535, 65535, 65535,
+    65535, 65535, 65535, 65535, 198, 65535, 726, 1152, 65535, 1475, 1884, 65535, 647, 998, 1458, 65535, 65535, 65535, 906, 65535, 65535, 65535, 65535, 65535,
+    65535, 1079, 1511, 65535, 594, 39, 1081, 1411, 96, 159, 1144, 858, 1762, 87, 1245, 1661, 65535, 65535, 792, 65535, 65535, 732, 65535, 622,
+    65535, 1338, 65535, 65535, 2005, 65535, 2003, 65535, 65535, 65535, 65535, 65535, 682, 65535, 65535, 65535, 65535, 65535, 1547, 65535, 65535, 1146, 65535, 277,
+    65535, 65535, 65535, 65535, 433, 65535, 1036, 463, 65535, 1118, 1516, 1388, 1454, 1545, 65535, 118, 65535, 456, 470, 1381, 1664, 554, 1507, 1733,
+    65535, 839, 65535, 1384, 65535, 65535, 65535, 65535, 65535, 421, 1029, 1887, 1470, 919, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1897,
+    65535, 65535, 65535, 268, 530, 651, 1753, 1784, 65535, 417, 462, 630, 644, 65535, 65535, 65535, 65535, 65535, 149, 65535, 65535, 65535, 65535, 65535,
+    1696, 65535, 1572, 65535, 838, 1625, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1565, 65535, 229, 65535, 65535, 65535, 259, 201, 65535, 65535, 65535,
+    65535, 65535, 1690, 76, 140, 65535, 1536, 65535, 65535, 241, 65535, 65535, 1231, 65535, 65535, 204, 65535, 65535, 65535, 65535, 65535, 1782, 65535, 1734,
+    65535, 65535, 65535, 927, 1786, 65535, 703, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 2009, 1161, 65535, 65535, 611, 1666, 65535, 65535,
+    65535, 65535, 65535, 2, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 886, 1434, 65535, 65535, 65535, 653, 65535, 65535, 65535, 65535, 1406, 65535,
+    65535, 65535, 65535, 65535, 65535, 1155, 245, 307, 454, 2017, 1287, 168, 65535, 65535, 280, 65535, 310, 65535, 65535, 435, 65535, 65535, 1871, 65535,
+    65535, 65535, 65535, 65535, 65535, 65535, 65535, 1006, 1998, 65535, 65535, 65535, 65535, 1059, 1233, 65535, 65535, 65535, 278, 65535, 1151, 65535, 65535, 65535,
+    1067, 65535, 65535, 257, 65535, 65535, 662, 65535, 1195, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1574, 1126, 65535, 65535, 65535,
+    65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 206, 65535, 143, 355, 65535, 1393, 65535, 65535, 1289, 65535, 473, 1421, 65535,
+    401, 506, 1737, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1621, 65535, 65535, 65535, 65535, 65535, 1176, 189, 1343, 1671, 1780, 37, 898, 1024,
+    1886, 65535, 65535, 915, 935, 1068, 1824, 1838, 1425, 718, 65535, 20, 1578, 1811, 65535, 65535, 65535, 65535, 65535, 288, 595, 65535, 1090, 635,
+    1342, 65535, 1028, 1317, 65535, 65535, 65535, 65535, 656, 1254, 1281, 262, 65535, 65535, 135, 604, 802, 184, 155, 631, 122, 1034, 1209, 1324,
+    1422, 1903, 1956, 1015, 65535, 65535, 65535, 303, 765, 822, 831, 1867, 988, 65535, 370, 65535, 151, 65535, 381, 65535, 116, 65535, 65535, 65535,
+    65535, 1427, 65535, 1112, 1323, 65535, 556, 1813, 65535, 1, 1577, 65535, 65535, 65535, 1174, 65535, 65535, 1889, 65535, 65535, 65535, 65535, 65535, 65535,
+    65535, 65535, 65535, 65535, 738, 65535, 180, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 678, 1506, 811, 65535, 65535, 965, 1133, 625, 65535,
+    567, 1812, 65535, 543, 65535, 345, 102, 735, 1399, 931, 1790, 1869, 272, 65535, 65535, 1944, 2020, 1766, 1674, 65535, 65535, 65535, 481, 1610,
+    65535, 65535, 65535, 65535, 65535, 913, 1593, 701, 1272, 1633, 2004, 65535, 65535, 496, 65535, 1379, 1410, 490, 65535, 65535, 1715, 740, 1131, 70,
+    1234, 1392, 1609, 1778, 65535, 65535, 65535, 1719, 1262, 65535, 762, 65535, 357, 253, 698, 65535, 1612, 65535, 65535, 65535, 483, 1193, 1466, 1923,
+    65535, 1789, 478, 1462, 65535, 65535, 65535, 1172, 731, 65535, 65535, 65535, 65535, 65535, 13, 890, 1727, 65535, 432, 563, 658, 486, 744, 835,
+    323, 1801, 2029, 606, 65535, 59, 65535, 65535, 410, 856, 65535, 65535, 952, 763, 1922, 65535, 65535, 32, 77, 444, 628, 65535, 208, 65535,
+    65535, 65535, 65535, 65535, 65535, 1836, 27, 590, 65535, 65535, 65535, 60, 1523, 286, 65535, 65535, 65535, 791, 65535, 1263, 65535, 65535, 65535, 1735,
+    65535, 65535, 65535, 65535, 65535, 1860, 197, 65535, 65535, 65535, 65535, 488, 346, 65535, 65535, 1223, 65535, 65535, 1863, 1322, 1773, 1132, 1141, 1373,
+    1403, 1827, 1843, 65535, 65535, 65535, 1267, 472, 1330, 1872, 1407, 125, 859, 281, 252, 1468, 1711, 65535, 65535, 65535, 170, 40, 360, 1412,
+    1586, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1967, 855, 974, 1654, 341, 132, 17, 1694, 65535, 65535, 65535, 65535,
+    1341, 65535, 65535, 376, 513, 562, 870, 1043, 1423, 65535, 65535, 1993, 65535, 141, 1418, 65535, 1436, 1579, 65535, 1525, 65535, 1358, 528, 65535,
+    65535, 65535, 1386, 65535, 65535, 65535, 65535, 755, 65535, 484, 274, 1104, 752, 936, 1241, 1492, 688, 479, 1804, 65535, 65535, 65535, 65535, 65535,
+    551, 619, 441, 65535, 65535, 65535, 65535, 65535, 65535, 324, 930, 981, 65535, 1576, 1899, 65535, 65535, 65535, 65535, 65535, 65535, 400, 65535, 65535,
+    65535, 65535, 65535, 492, 65535, 67, 65535, 65535, 65535, 1627, 1965, 1761, 1928, 65535, 1712, 1252, 65535, 1948, 65535, 260, 65535, 65535, 1656, 158,
+    65535, 65535, 504, 521, 1405, 311, 1961, 65535, 65535, 18, 1716, 1947, 65535, 65535, 65535, 65535, 1033, 164, 65535, 65535, 1271, 65535, 65535, 1756,
+    65535, 480, 1315, 65535, 65535, 1487, 65535, 65535, 65535, 1169, 65535, 65535, 1127, 65535, 1365, 1542, 736, 1335, 65535, 65535, 65535, 1215, 65535, 2016,
+    1626, 1326, 508, 1201, 121, 65535, 10, 202, 1045, 1799, 1349, 65535, 65535, 823, 1833, 909, 937, 65535, 65535, 1591, 53, 1841, 65535, 1999,
+    65535, 65535, 65535, 579, 65535, 92, 1963, 754, 613, 1646, 1517, 608, 1238, 65535, 65535, 65535, 65535, 65535, 65535, 44, 308, 1021, 339, 1524,
+    1569, 1797, 1830, 716, 65535, 1688, 2002, 65535, 65535, 760, 1398, 1957, 65535, 1842, 65535, 65535, 1844, 902, 65535, 65535, 65535, 65535, 65535, 1220,
+    1138, 1847, 65535, 65535, 1941, 328, 65535, 65535, 1449, 1493, 65535, 65535, 349, 1443, 892, 1721, 1832, 1548, 426, 2000, 65535, 65535, 65535, 1179,
+    65535, 65535, 1391, 461, 1096, 1124, 246, 499, 65535, 65535, 65535, 65535, 65535, 555, 65535, 65535, 65535, 65535, 65535, 1007, 47, 65535, 1242, 569,
+    1709, 65535, 1012, 469, 65535, 1094, 65535, 65535, 888, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1508, 65535, 65535, 685, 1623, 1718, 65535, 65535,
+    1636, 1959, 382, 474, 550, 1148, 1221, 1549, 659, 833, 1795, 1803, 1765, 65535, 1979, 65535, 660, 1879, 65535, 1599, 1459, 65535, 365, 65535,
+    1025, 65535, 65535, 1724, 65535, 22, 423, 54, 1030, 1293, 65535, 65535, 65535, 65535, 1166, 8, 65535, 65535, 1139, 183, 2014, 65535, 65535, 1282,
+    781, 976, 1162, 28, 861, 65535, 65535, 74, 172, 887, 1095, 575, 1055, 1301, 1905, 65535, 65535, 1181, 65535, 65535, 65535, 65535, 1312, 240,
+    598, 1818, 65535, 65535, 265, 459, 801, 620, 160, 683, 1455, 1697, 510, 1894, 65535, 217, 65535, 1457, 65535, 1474, 673, 65535, 372, 11,
+    65535, 984, 65535, 65535, 65535, 65535, 65535, 558, 65535, 65535, 65535, 65535, 65535, 225, 664, 1628, 1298, 1071, 65535, 65535, 65535, 65535, 65535, 65535,
+    65535, 65535, 65535, 654, 65535, 65535, 65535, 807, 338, 1856, 65535, 65535, 322, 1471, 65535, 1277, 65535, 55, 1537, 1054, 69, 1196, 1401, 872,
+    1892, 2001, 65535, 65535, 2030, 2013, 1050, 65535, 1013, 65535, 163, 65535, 65535, 65535, 65535, 1840, 65535, 65535, 62, 65535, 65535, 315, 1512, 65535,
+    589, 65535, 65535, 1602, 65535, 65535, 65535, 1350, 65535, 1256, 65535, 1864, 65535, 93, 51, 65535, 65535, 793, 891, 65535, 964, 1637, 65535, 65535,
+    1010, 65535, 65535, 235, 65535, 65535, 65535, 540, 1310, 674, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 986, 65535, 65535, 65535, 1061, 65535, 1706,
+    1404, 1787, 65535, 65535, 65535, 65535, 552, 65535, 1582, 1693, 1260, 1588, 65535, 65535, 65535, 1022, 65535, 187, 544, 1370, 1793, 65535, 65535, 65535,
+    65535, 192, 1002, 1442, 1086, 65535, 65535, 1526, 49, 65535, 1911, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 334, 1207, 1048, 65535, 65535, 1001,
+    65535, 65535, 65535, 309, 65535, 65535, 65535, 65535, 65535, 638, 1596, 1990, 65535, 1708, 1488, 502, 65535, 65535, 65535, 3, 772, 959, 1720, 65535,
+    65535, 65535, 581, 1097, 1751, 65535, 65535, 65535, 1019, 1450, 65535, 65535, 65535, 65535, 65535, 65535, 392, 65535, 397, 65535, 65535, 103, 1023, 821,
+    65535, 264, 65535, 65535, 65535, 291, 1587, 1958, 65535, 65535, 65535, 65535, 65535, 100, 387, 557, 65535, 65535, 65535, 869, 65535, 65535, 65535, 65535,
+    312, 702, 65535, 65535, 175, 65535, 371, 1598, 693, 266, 65535, 65535, 65535, 65535, 549, 65535, 65535, 65535, 468, 992, 1722, 1755, 89, 436,
+    538, 1397, 406, 1446, 1837, 65535, 65535, 1175, 734, 65535, 65535, 65535, 65535, 695, 684, 1975, 65535, 65535, 1286, 65535, 65535, 65535, 1988, 65535,
+    65535, 65535, 65535, 727, 1167, 65535, 65535, 1306, 561, 632, 1206, 1212, 1552, 1194, 1802, 1828, 214, 1614, 65535, 65535, 529, 699, 305, 1116,
+    1710, 477, 1120, 1218, 1752, 1763, 588, 939, 1058, 1670, 1929, 342, 806, 1183, 12, 1667, 1717, 65535, 65535, 455, 851, 393, 65535, 65535,
+    65535, 65535, 1730, 65535, 65535, 65535, 65535, 65535, 65535, 130, 375, 1213, 65535, 767, 65535, 65535, 65535, 65535, 65535, 1829, 65535, 340, 925, 1069,
+    65535, 65535, 65535, 65535, 404, 65535, 65535, 353, 971, 1647, 1729, 65535, 65535, 65535, 848, 65535, 106, 30, 65535, 65535, 65535, 1539, 65535, 65535,
+    65535, 194, 65535, 65535, 564, 880, 211, 1658, 1774, 1307, 1463, 1190, 1376, 57, 837, 982, 142, 1731, 65535, 1977, 65535, 65535, 65535, 1284,
+    1535, 1777, 65535, 65535, 1748, 715, 940, 1514, 65535, 1533, 65535, 65535, 65535, 941, 65535, 1848, 1334, 65535, 431, 817, 1520, 65535, 65535, 65535,
+    65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 337, 65535, 1883, 65535, 1546, 65535, 65535, 65535, 176, 65535, 907, 65535, 65535, 65535, 65535,
+    65535, 65535, 1156, 38, 270, 1783, 771, 1366, 1976, 1122, 65535, 65535, 23, 949, 65535, 875, 1486, 1704, 65535, 65535, 896, 460, 65535, 2015,
+    1504, 845, 652, 65535, 65535, 497, 724, 1732, 65535, 1247, 65535, 65535, 65535, 65535, 65535, 442, 65535, 753, 720, 65535, 65535, 2008, 343, 65535,
+    65535, 65535, 65535, 65535, 15, 65535, 852, 709, 1635, 1853, 1553, 1745, 65535, 65535, 210, 465, 663, 889, 123, 1655, 1981, 1611, 65535, 65535,
+    226, 582, 1077, 65535, 1004, 1776, 776, 65535, 65535, 1484, 996, 65535, 95, 65535, 65535, 65535, 65535, 65535, 1815, 65535, 24, 1930, 1943, 65535,
+    1453, 65535, 301, 65535, 104, 247, 548, 1222, 128, 1367, 524, 1441, 1677, 2023, 65535, 65535, 65535, 1226, 65535, 65535, 1807, 65535, 1420, 883,
+    65535, 979, 1294, 1540, 1980, 65535, 1669, 65535, 65535, 65535, 65535, 65535, 181, 65535, 849, 65535, 65535, 1966, 1595, 746, 65535, 65535, 527, 65535,
+    65535, 65535, 65535, 65535, 65535, 1622, 534, 65535, 65535, 65535, 747, 1616, 2027, 65535, 65535, 1047, 65535, 65535, 607, 65535, 65535, 65535, 65535, 1510,
+    1331, 65535, 1746, 65535, 512, 730, 1608, 1273, 65535, 65535, 65535, 66, 826, 1902, 1918, 65535, 65535, 2025, 65535, 65535, 697, 65535, 65535, 475,
+    255, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 58, 65535, 65535, 65535, 65535, 42, 1414, 65535, 65535, 1642, 1532, 65535, 1416, 90, 805, 1528,
+    52, 1663, 633, 412, 1855, 1684, 1900, 290, 65535, 641, 65535, 65535, 65535, 65535, 65535, 1649, 1049, 65535, 65535, 65535, 1750, 65535, 65535, 65535,
+    65535, 942, 65535, 65535, 65535, 1203, 1657, 65535, 1629, 790, 65535, 65535, 467, 985, 1180, 331, 65535, 65535, 78, 1348, 65535, 391, 65535, 65535,
+    233, 962, 967, 1333, 1100, 1781, 65535, 65535, 922, 1288, 65535, 1794, 65535, 65535, 65535, 1325, 65535, 65535, 65535, 65535, 901, 65535, 958, 65535,
+    65535, 414, 1676, 642, 243, 1823, 719, 65535, 65535, 65535, 65535, 721, 1009, 65535, 65535, 65535, 65535, 1687, 295, 795, 1497, 1989, 364, 824,
+    911, 1473, 65535, 830, 1188, 65535, 65535, 65535, 65535, 65535, 25, 220, 65535, 65535, 65535, 65535, 989, 65535, 65535, 1321, 65535, 65535, 1225, 65535,
+    1363, 65535, 65535, 1107, 65535, 65535, 65535, 65535, 65535, 1996, 65535, 65535, 65535, 627, 596, 19, 179, 65535, 1314, 1592, 1251, 1914, 923, 65535,
+    65535, 65535, 1915, 65535, 1589, 516, 686, 722, 65535, 65535, 65535, 65535, 65535, 65535, 946, 970, 498, 65535, 65535, 65535, 65535, 65535, 65535, 65535,
+    1424, 65535, 700, 1259, 65535, 963, 65535, 1601, 789, 977, 1356, 1747, 65535, 65535, 568, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 894, 1031,
+    65535, 318, 65535, 65535, 669, 105, 1136, 1558, 124, 1224, 1603, 1617, 1769, 1278, 112, 65535, 1613, 1051, 65535, 156, 65535, 402, 65535, 65535,
+    1199, 263, 457, 65535, 65535, 139, 491, 1888, 407, 1645, 1955, 65535, 798, 65535, 65535, 1290, 65535, 65535, 991, 570, 271, 136, 1713, 65535,
+    65535, 665, 679, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 185, 416, 585, 65535, 65535, 65535, 878, 65535, 65535, 65535, 83, 230,
+    65535, 65535, 108, 348, 1725, 65535, 65535, 1850, 65535, 1257, 692, 1311, 65535, 65535, 65535, 1355, 362, 1117, 65535, 65535, 65535, 65535, 65535, 65535,
+    1255, 1544, 65535, 65535, 65535, 14, 65535, 65535, 1382, 672, 1668, 65535, 80, 275, 390, 273, 1740, 571, 65535, 65535, 65535, 65535, 65535, 65535,
+    784, 65535, 65535, 65535, 65535, 326, 65535, 65535, 73, 65535, 65535, 1396, 65535, 65535, 65535, 65535, 398, 65535, 1901, 65535, 65535, 65535, 65535, 853,
+    1076, 126, 65535, 366, 276, 1191, 26, 65535, 681, 129, 244, 65535, 65535, 65535, 65535, 1594, 1042, 899, 1743, 65535, 65535, 65535, 65535, 65535,
+    65535, 65535, 612, 65535, 1060, 1495, 65535, 65535, 65535, 191, 65535, 876, 65535, 994, 65535, 65535, 816, 1476, 799, 1954, 547, 65535, 1072, 65535,
+    65535, 1792, 65535, 65535, 182, 65535, 65535, 65535, 65535, 804, 65535, 65535, 1834, 1945, 65535, 1137, 65535, 65535, 1408, 148, 2010, 65535, 65535, 65535,
+    1707, 65535, 1868, 146, 840, 434, 533, 16, 948, 1210, 1904, 65535, 65535, 117, 65535, 1581, 65535, 1699, 65535, 65535, 525, 65535, 65535, 65535,
+    65535, 65535, 65535, 65535, 65535, 65535, 1361, 65535, 65535, 65535, 447, 1082, 1159, 1057, 1556, 1692, 1554, 983, 294, 1771, 65535, 65535, 65535, 728,
+    1110, 1691, 65535, 65535, 495, 65535, 88, 65535, 65535, 1109, 65535, 65535, 1634, 780, 65535, 9, 1244, 65535, 368, 65535, 65535, 115, 65535, 65535,
+    65535, 65535, 65535, 65535, 65535, 690, 65535, 65535, 65535, 186, 65535, 65535, 65535, 65535, 65535, 238, 65535, 65535, 1723, 1873, 65535, 65535, 65535, 65535,
+    65535, 65535, 65535, 65535, 65535, 65535, 553, 65535, 65535, 65535, 65535, 65535, 1926, 65535, 65535, 912, 65535, 1253, 1074, 1145, 65535, 1893, 65535, 65535,
+    65535, 65535, 65535, 813, 1285, 65535, 1276, 65535, 65535, 1736, 65535, 65535, 188, 380, 1563, 687, 1982, 65535, 65535, 65535, 65535, 1044, 65535, 65535,
+    583, 65535, 352, 367, 65535, 65535, 65535, 65535, 1557, 65535, 65535, 212, 1481, 65535, 846, 1101, 1297, 65535, 65535, 65535, 863, 65535, 65535, 65535,
+    65535, 65535, 65535, 65535, 422, 895, 65535, 1142, 65535, 1014, 65535, 65535, 65535, 34, 739, 1615, 65535, 65535, 743, 990, 65535, 65535, 65535, 300,
+    234, 216, 482, 65535, 1003, 65535, 65535, 65535, 65535, 1907, 65535, 1229, 65535, 65535, 65535, 65535, 65535, 600, 65535, 1513, 1020, 224, 1080, 65535,
+    65535, 1819, 65535, 65535, 1065, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1186, 65535, 65535, 1299, 65535, 65535, 618, 882, 65535, 714, 65535, 65535,
+    65535, 539, 1248, 1430, 541, 65535, 1417, 65535, 1264, 65535, 65535, 65535, 65535, 1939, 65535, 1246, 1291, 1440, 207, 820, 1037, 1448, 1456, 1597,
+    1519, 65535, 65535, 134, 177, 914, 1919, 1240, 65535, 314, 1261, 1268, 65535, 65535, 65535, 65535, 65535, 649, 1123, 65535, 91, 65535, 65535, 65535,
+    65535, 65535, 65535, 577, 1866, 560, 578, 1638, 65535, 65535, 1154, 796, 65535, 65535, 65535, 1986, 519, 742, 65535, 1665, 131, 1861, 636, 713,
+    1700, 565, 918, 65535, 65535, 1046, 65535, 1946, 1573, 65535, 65535, 65535, 1216, 65535, 65535, 65535, 729, 667, 1230, 1938, 65535, 65535, 1927, 154,
+    1063, 1353, 1389, 1798, 854, 227, 708, 65535, 1073, 65535, 972, 1390, 65535, 65535, 65535, 443, 65535, 65535, 65535, 65535, 65535, 1952, 161, 1583,
+    1444, 86, 1383, 65535, 200, 65535, 65535, 65535, 1503, 65535, 1788, 531, 1921, 65535, 65535, 65535, 65535, 65535, 65535, 1279, 65535, 680, 65535, 65535,
+    65535, 65535, 471, 904, 1816, 157, 363, 1432, 572, 65535, 769, 1541, 2021, 1378, 1917, 65535, 65535, 65535, 860, 65535, 65535, 65535, 2012, 65535,
+    65535, 65535, 65535, 666, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1208, 119, 420, 396, 1130, 2026, 65535, 934, 65535, 65535, 65535, 1243,
+    520, 1461, 1683, 29, 1561, 741, 1283, 1846, 65535, 1538, 65535, 65535, 862, 65535, 65535, 1644, 167, 65535, 65535, 1490, 1093, 65535, 319, 65535,
+    65535, 65535, 65535, 65535, 65535, 64, 947, 65535, 1530, 65535, 65535, 65535, 65535, 65535, 65535, 1550, 65535, 419, 65535, 65535, 65535, 65535, 897, 405,
+    1362, 31, 782, 65535, 65535, 333, 65535, 65535, 1585, 65535, 65535, 650, 877, 65535, 65535, 65535, 65535, 415, 1672, 383, 171, 1739, 65535, 65535,
+    65535, 438, 1106, 65535, 65535, 65535, 236, 969, 836, 65535, 65535, 65535, 65535, 1858, 1639, 65535, 65535, 65535, 65535, 929, 1266, 450, 223, 65535,
+    65535, 65535, 65535, 65535, 65535, 648, 65535, 110, 65535, 65535, 205, 1994, 65535, 65535, 1498, 1643, 65535, 834, 1491, 7, 926, 65535, 717, 65535,
+    1066, 1662, 65535, 65535, 65535, 1619, 65535, 65535, 65535, 61, 545, 768, 65535, 65535, 437, 1121, 65535, 65535, 6, 1469, 1865, 65535, 1113, 65535,
+    65535, 65535, 1772, 65535, 65535, 65535, 65535, 1931, 65535, 639, 617, 1701, 85, 689, 945, 1364, 943, 1916, 1924, 1995, 65535, 56, 65535, 65535,
+    65535, 65535, 1681, 65535, 1791, 65535, 65535, 1949, 65535, 65535, 65535, 1501, 65535, 65535, 65535, 65535, 637, 65535, 65535, 764, 1874, 1483, 65535, 65535,
+    65535, 1340, 694, 65535, 65535, 1305, 65535, 65535, 1895, 1969, 65535, 65535, 65535, 65535, 65535, 1217, 65535, 1352, 865, 358, 953, 65535, 65535, 232,
+    1150, 786, 476, 1543, 1831, 1970, 65535, 65535, 250, 559, 1205, 65535, 65535, 65535, 65535, 65535, 65535, 1759, 1038, 2028, 65535, 597, 1971, 1439,
+    65535, 65535, 359, 65535, 1531, 65535, 65535, 65535, 1332, 1859, 65535, 65535, 65535, 1197, 1485, 773, 1570, 79, 1983, 65535, 65535, 1896, 65535, 65535,
+    98, 494, 871, 1270, 65535, 330, 1008, 1303, 65535, 1641, 65535, 797, 1932, 65535, 65535, 361, 810, 1114, 269, 1460, 511, 766, 1018, 1064,
+    1505, 1870, 1192, 905, 1826, 1936, 65535, 65535, 999, 213, 523, 1987, 65535, 1168, 101, 609, 968, 1521, 707, 955, 1170, 65535, 1005, 2007,
+    65535, 65535, 65535, 1659, 65535, 94, 1431, 65535, 297, 373, 535, 65535, 350, 500, 65535, 758, 65535, 661, 65535, 344, 65535, 65535, 65535, 65535,
+    65535, 1070, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 377, 761, 1968, 65535, 65535, 1566, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 137, 910,
+    65535, 287, 65535, 43, 65535, 65535, 2022, 304, 1620, 1606, 65535, 1973, 1768, 65535, 65535, 111, 237, 900, 640, 289, 1178, 65535, 65535, 65535,
+    65535, 857, 147, 1184, 1344, 1500, 1235, 884, 1600, 1909, 65535, 65535, 65535, 65535, 847, 1477, 1607, 150, 65535, 65535, 65535, 1964, 65535, 825,
+    1128, 1163, 1910, 65535, 298, 65535, 623, 65535, 65535, 65535, 65535, 65535, 1415, 65535, 65535, 65535, 1472, 65535, 1951, 489, 65535, 1236, 65535, 1851,
+    133, 908, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1103, 65535, 395, 1318, 138, 1925, 65535, 65535, 65535, 1876, 65535, 65535, 65535, 65535,
+    65535, 634, 65535, 1258, 1680, 1052, 65535, 705, 65535, 65535, 65535, 794, 993, 1891, 65535, 389, 65535, 354, 614, 1992, 881, 1092, 65535, 65535,
+    65535, 706, 71, 710, 1400, 1845, 65535, 65535, 65535, 670, 1529, 65535, 65535, 920, 388, 832, 1374, 65535, 65535, 1862, 515, 65535, 65535, 966,
+    65535, 65535, 844, 65535, 65535, 65535, 408, 864, 866, 65535, 65535, 65535, 1295, 283, 65535, 1675, 725, 1817, 65535, 65535, 65535, 487, 302, 1738,
+    65535, 65535, 65535, 65535, 655, 65535, 190, 65535, 65535, 0, 65535, 65535, 65535, 1760, 65535, 65535, 65535, 65535, 65535, 704, 65535, 65535, 65535, 1935,
+    65535, 1017, 1705, 378, 65535, 65535, 65535, 65535, 507, 65535, 65535, 430, 676, 1518, 425, 316, 65535, 65535, 65535, 1359, 1742, 97, 65535, 1502,
+    1027, 221, 293, 1368, 1085, 35, 1933, 65535, 65535, 65, 296, 446, 65535, 65535, 65535, 65535, 411, 65535, 1336, 65535, 65535, 1084, 65535, 65535,
+    65535, 1125, 505, 50, 522, 65535, 65535, 65535, 1354, 65535, 65535, 643, 65535, 65535, 573, 874, 65535, 65535, 65535, 885, 65535, 1438, 65535, 65535,
+    1329, 1464, 75, 928, 1962, 517, 65535, 65535, 65535, 65535, 65535, 65535, 68, 677, 933, 65535, 65535, 65535, 65535, 65535, 1385, 1775, 65535, 65535,
+    1978, 65535, 65535, 65535, 1767, 65535, 65535, 65535, 65535, 65535, 1527, 65535, 65535, 65535, 65535, 65535, 65535, 750, 1098, 1313, 65535, 399, 1319, 65535,
+    950, 532, 818, 33, 1395, 1985, 65535, 65535, 584, 21, 1814, 819, 65535, 65535, 65535, 787, 65535, 646, 65535, 65535, 1249, 65535, 788, 1881,
+    980, 65535, 1380, 65535, 65535, 566, 65535, 1232, 65535, 65535, 65535, 1387, 65535, 65535, 777, 1300, 256, 1158, 814, 1129, 65535, 249, 65535, 828,
+    1972, 65535, 1219, 464, 65535, 65535, 973, 65535, 65535, 65535, 65535, 65535, 1157, 65535, 1560, 65535, 1328, 65535, 2024, 65535, 514, 961, 196, 65535,
+    65535, 65535, 65535, 65535, 65535, 1062, 65535, 1134, 65535, 1320, 440, 65535, 587, 65535, 924, 65535, 65535, 668, 65535, 4, 329, 1605, 1632, 65535,
+    65535, 65535, 65535, 65535, 1237, 1465, 65535, 65535, 1040, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1997, 65535, 65535, 65535, 65535, 325, 65535, 65535,
+    657, 65535, 1698, 65535, 84, 65535, 1640, 65535, 65535, 65535, 65535, 218, 169, 621, 1153, 1445, 1678, 336, 1651, 5, 65535, 503, 1274, 1316,
+    1429, 428, 65535, 65535, 1147, 1857, 65535, 1555, 65535, 335, 800, 1875, 1394, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 843, 279, 1239,
+    1580, 1913, 580, 586, 65535, 65535, 65535, 113, 120, 938, 65535, 65535, 65535, 65535, 239, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535,
+    65535, 783, 1016, 65535, 691, 733, 827, 166, 445, 449, 458, 785, 1296, 1480, 1839, 65535,
 ];
 
 pub(super) fn light(key: &str) -> Option<Resource> {
@@ -1965,25 +2269,156 @@ static LIGHT: &[(&str, Resource)] = &[
     ("AcrylicInAppFillColorDefaultInverseBrush", Resource::Paint(Paint { source: Source::Argb(0xff2c2c2c), opacity: 1.0 })),
     ("AppBarButtonBackground", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
     ("AppBarButtonBackgroundDisabled", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
-    ("AppBarButtonBackgroundPointerOver", Resource::Paint(Paint { source: Source::Argb(0x19000000), opacity: 1.0 })),
-    ("AppBarButtonBackgroundPressed", Resource::Paint(Paint { source: Source::Argb(0x33000000), opacity: 1.0 })),
+    ("AppBarButtonBackgroundPointerOver", Resource::Paint(Paint { source: Source::Argb(0x09000000), opacity: 1.0 })),
+    ("AppBarButtonBackgroundPressed", Resource::Paint(Paint { source: Source::Argb(0x06000000), opacity: 1.0 })),
+    ("AppBarButtonBackgroundSubMenuOpened", Resource::Paint(Paint { source: Source::Argb(0x09000000), opacity: 1.0 })),
     ("AppBarButtonBorderBrush", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
     ("AppBarButtonBorderBrushDisabled", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("AppBarButtonBorderBrushPointerOver", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
     ("AppBarButtonBorderBrushPressed", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
-    ("AppBarButtonForeground", Resource::Paint(Paint { source: Source::Argb(0xff000000), opacity: 1.0 })),
-    ("AppBarButtonForegroundDisabled", Resource::Paint(Paint { source: Source::Argb(0x66000000), opacity: 1.0 })),
-    ("AppBarButtonForegroundPointerOver", Resource::Paint(Paint { source: Source::Argb(0xff000000), opacity: 1.0 })),
-    ("AppBarButtonForegroundPressed", Resource::Paint(Paint { source: Source::Argb(0xff000000), opacity: 1.0 })),
+    ("AppBarButtonBorderBrushSubMenuOpened", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("AppBarButtonContentViewboxCollapsedMargin", Resource::Edges([0.0, 16.0, 0.0, 2.0])),
+    ("AppBarButtonContentViewboxCompactMargin", Resource::Edges([0.0, 12.0, 0.0, 12.0])),
+    ("AppBarButtonContentViewboxMargin", Resource::Edges([12.0, 16.0, 0.0, 10.0])),
+    ("AppBarButtonFlyoutGlyph", Resource::Text("\u{e974}")),
+    ("AppBarButtonForeground", Resource::Paint(Paint { source: Source::Argb(0xe4000000), opacity: 1.0 })),
+    ("AppBarButtonForegroundDisabled", Resource::Paint(Paint { source: Source::Argb(0x5c000000), opacity: 1.0 })),
+    ("AppBarButtonForegroundPointerOver", Resource::Paint(Paint { source: Source::Argb(0xe4000000), opacity: 1.0 })),
+    ("AppBarButtonForegroundPressed", Resource::Paint(Paint { source: Source::Argb(0x9e000000), opacity: 1.0 })),
+    ("AppBarButtonForegroundSubMenuOpened", Resource::Paint(Paint { source: Source::Argb(0xe4000000), opacity: 1.0 })),
+    ("AppBarButtonInnerBorderCompactMargin", Resource::Edges([2.0, 6.0, 2.0, 22.0])),
+    ("AppBarButtonInnerBorderMargin", Resource::Edges([2.0, 6.0, 2.0, 6.0])),
+    ("AppBarButtonInnerBorderOverflowMargin", Resource::Edges([4.0, 0.0, 4.0, 0.0])),
+    ("AppBarButtonKeyboardAcceleratorTextForeground", Resource::Paint(Paint { source: Source::Argb(0x9e000000), opacity: 1.0 })),
+    ("AppBarButtonKeyboardAcceleratorTextForegroundDisabled", Resource::Paint(Paint { source: Source::Argb(0x5c000000), opacity: 1.0 })),
+    ("AppBarButtonKeyboardAcceleratorTextForegroundPointerOver", Resource::Paint(Paint { source: Source::Argb(0x9e000000), opacity: 1.0 })),
+    ("AppBarButtonKeyboardAcceleratorTextForegroundPressed", Resource::Paint(Paint { source: Source::Argb(0x72000000), opacity: 1.0 })),
+    ("AppBarButtonKeyboardAcceleratorTextForegroundSubMenuOpened", Resource::Paint(Paint { source: Source::Argb(0x9e000000), opacity: 1.0 })),
+    ("AppBarButtonLabelFontSize", Resource::Number(12.0)),
+    ("AppBarButtonOverflowFlyoutGlyph", Resource::Text("\u{e974}")),
+    ("AppBarButtonOverflowTextLabelPadding", Resource::Edges([0.0, 5.0, 0.0, 8.0])),
+    ("AppBarButtonOverflowTextTouchMargin", Resource::Edges([0.0, 9.0, 0.0, 12.0])),
+    ("AppBarButtonSecondarySubItemChevronFontSize", Resource::Number(12.0)),
+    ("AppBarButtonSecondarySubItemChevronMargin", Resource::Edges([0.0, 0.0, 16.0, 0.0])),
+    ("AppBarButtonSubItemChevronFontSize", Resource::Number(8.0)),
+    ("AppBarButtonSubItemChevronForeground", Resource::Paint(Paint { source: Source::Argb(0x9e000000), opacity: 1.0 })),
+    ("AppBarButtonSubItemChevronForegroundDisabled", Resource::Paint(Paint { source: Source::Argb(0x5c000000), opacity: 1.0 })),
+    ("AppBarButtonSubItemChevronForegroundPointerOver", Resource::Paint(Paint { source: Source::Argb(0x9e000000), opacity: 1.0 })),
+    ("AppBarButtonSubItemChevronForegroundPressed", Resource::Paint(Paint { source: Source::Argb(0x72000000), opacity: 1.0 })),
+    ("AppBarButtonSubItemChevronForegroundSubMenuOpened", Resource::Paint(Paint { source: Source::Argb(0x9e000000), opacity: 1.0 })),
+    ("AppBarButtonSubItemChevronLabelOnRightMargin", Resource::Edges([-7.0, 20.0, 12.0, 0.0])),
+    ("AppBarButtonSubItemChevronMargin", Resource::Edges([-23.0, 20.0, 12.0, 0.0])),
+    ("AppBarButtonTextLabelMargin", Resource::Edges([2.0, 0.0, 2.0, 8.0])),
+    ("AppBarButtonTextLabelOnRightMargin", Resource::Edges([8.0, 16.0, 12.0, 10.0])),
+    ("AppBarEllipsisButtonInnerBorderMargin", Resource::Edges([2.0, 6.0, 6.0, 6.0])),
+    ("AppBarMoreButtonColumnMinWidth", Resource::Number(6.0)),
+    ("AppBarOverflowSeparatorHeight", Resource::Number(1.0)),
+    ("AppBarOverflowSeparatorMargin", Resource::Edges([0.0, 4.0, 0.0, 4.0])),
+    ("AppBarSeparatorCornerRadius", Resource::Number(0.5)),
+    ("AppBarSeparatorForeground", Resource::Paint(Paint { source: Source::Argb(0x0f000000), opacity: 1.0 })),
+    ("AppBarSeparatorMargin", Resource::Edges([2.0, 8.0, 2.0, 8.0])),
+    ("AppBarSeparatorWidth", Resource::Number(1.0)),
     ("AppBarThemeCompactHeight", Resource::Number(40.0)),
-    ("AppBarToggleButtonBackgroundChecked", Resource::Paint(Paint { source: Source::Accent(AccentShade::Base), opacity: 1.0 })),
-    ("AppBarToggleButtonBackgroundCheckedPointerOver", Resource::Paint(Paint { source: Source::Accent(AccentShade::Base), opacity: 1.0 })),
-    ("AppBarToggleButtonBackgroundCheckedPressed", Resource::Paint(Paint { source: Source::Accent(AccentShade::Base), opacity: 1.0 })),
-    ("AppBarToggleButtonBorderBrushChecked", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("AppBarThemeMinHeight", Resource::Number(64.0)),
+    ("AppBarToggleButtonBackground", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonBackgroundChecked", Resource::Paint(Paint { source: Source::Accent(AccentShade::Dark1), opacity: 1.0 })),
+    ("AppBarToggleButtonBackgroundCheckedDisabled", Resource::Paint(Paint { source: Source::Argb(0x37000000), opacity: 1.0 })),
+    ("AppBarToggleButtonBackgroundCheckedPointerOver", Resource::Paint(Paint { source: Source::Accent(AccentShade::Dark1), opacity: 0.9 })),
+    ("AppBarToggleButtonBackgroundCheckedPressed", Resource::Paint(Paint { source: Source::Accent(AccentShade::Dark1), opacity: 0.8 })),
+    ("AppBarToggleButtonBackgroundDisabled", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonBackgroundHighLightOverlay", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonBackgroundHighLightOverlayCheckedPointerOver", Resource::Paint(Paint { source: Source::Argb(0x09000000), opacity: 1.0 })),
+    ("AppBarToggleButtonBackgroundHighLightOverlayCheckedPressed", Resource::Paint(Paint { source: Source::Argb(0x06000000), opacity: 1.0 })),
+    ("AppBarToggleButtonBackgroundHighLightOverlayPointerOver", Resource::Paint(Paint { source: Source::Argb(0x09000000), opacity: 1.0 })),
+    ("AppBarToggleButtonBackgroundHighLightOverlayPressed", Resource::Paint(Paint { source: Source::Argb(0x06000000), opacity: 1.0 })),
+    ("AppBarToggleButtonBackgroundPointerOver", Resource::Paint(Paint { source: Source::Argb(0x09000000), opacity: 1.0 })),
+    ("AppBarToggleButtonBackgroundPressed", Resource::Paint(Paint { source: Source::Argb(0x06000000), opacity: 1.0 })),
+    ("AppBarToggleButtonBorderBrush", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonBorderBrushChecked", Resource::Gradient(Gradient { stops: &[(0.33, Paint { source: Source::Argb(0x66000000), opacity: 1.0 }), (1.0, Paint { source: Source::Argb(0x14ffffff), opacity: 1.0 })], flipped: true, extent: Some(3.0) })),
+    ("AppBarToggleButtonBorderBrushCheckedDisabled", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonBorderBrushCheckedPointerOver", Resource::Gradient(Gradient { stops: &[(0.33, Paint { source: Source::Argb(0x66000000), opacity: 1.0 }), (1.0, Paint { source: Source::Argb(0x14ffffff), opacity: 1.0 })], flipped: true, extent: Some(3.0) })),
     ("AppBarToggleButtonBorderBrushCheckedPressed", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
-    ("AppBarToggleButtonForegroundChecked", Resource::Paint(Paint { source: Source::Argb(0xff000000), opacity: 1.0 })),
-    ("AppBarToggleButtonForegroundCheckedPointerOver", Resource::Paint(Paint { source: Source::Argb(0xff000000), opacity: 1.0 })),
-    ("AppBarToggleButtonForegroundCheckedPressed", Resource::Paint(Paint { source: Source::Argb(0xff000000), opacity: 1.0 })),
+    ("AppBarToggleButtonBorderBrushDisabled", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonBorderBrushPointerOver", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonBorderBrushPressed", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonBorderThemeThickness", Resource::Edges([1.0, 1.0, 1.0, 1.0])),
+    ("AppBarToggleButtonCheckGlyphForeground", Resource::Paint(Paint { source: Source::Argb(0xe4000000), opacity: 1.0 })),
+    ("AppBarToggleButtonCheckGlyphForegroundChecked", Resource::Paint(Paint { source: Source::Argb(0xffffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonCheckGlyphForegroundCheckedDisabled", Resource::Paint(Paint { source: Source::Argb(0xffffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonCheckGlyphForegroundCheckedPointerOver", Resource::Paint(Paint { source: Source::Argb(0xffffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonCheckGlyphForegroundCheckedPressed", Resource::Paint(Paint { source: Source::Argb(0xb3ffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonCheckGlyphForegroundDisabled", Resource::Paint(Paint { source: Source::Argb(0x5c000000), opacity: 1.0 })),
+    ("AppBarToggleButtonCheckGlyphForegroundPointerOver", Resource::Paint(Paint { source: Source::Argb(0xe4000000), opacity: 1.0 })),
+    ("AppBarToggleButtonCheckGlyphForegroundPressed", Resource::Paint(Paint { source: Source::Argb(0x9e000000), opacity: 1.0 })),
+    ("AppBarToggleButtonCheckedBackgroundThemeBrush", Resource::Paint(Paint { source: Source::Argb(0xff000000), opacity: 1.0 })),
+    ("AppBarToggleButtonCheckedBorderThemeBrush", Resource::Paint(Paint { source: Source::Argb(0xff000000), opacity: 1.0 })),
+    ("AppBarToggleButtonCheckedDisabledBackgroundThemeBrush", Resource::Paint(Paint { source: Source::Argb(0x66000000), opacity: 1.0 })),
+    ("AppBarToggleButtonCheckedDisabledBorderThemeBrush", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonCheckedDisabledForegroundThemeBrush", Resource::Paint(Paint { source: Source::Argb(0xffffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonCheckedForegroundThemeBrush", Resource::Paint(Paint { source: Source::Argb(0xffffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonCheckedPointerOverBackgroundThemeBrush", Resource::Paint(Paint { source: Source::Argb(0x99000000), opacity: 1.0 })),
+    ("AppBarToggleButtonCheckedPointerOverBorderThemeBrush", Resource::Paint(Paint { source: Source::Argb(0x99000000), opacity: 1.0 })),
+    ("AppBarToggleButtonCheckedPressedBackgroundThemeBrush", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonCheckedPressedBorderThemeBrush", Resource::Paint(Paint { source: Source::Argb(0xff000000), opacity: 1.0 })),
+    ("AppBarToggleButtonCheckedPressedForegroundThemeBrush", Resource::Paint(Paint { source: Source::Argb(0xff000000), opacity: 1.0 })),
+    ("AppBarToggleButtonForeground", Resource::Paint(Paint { source: Source::Argb(0xe4000000), opacity: 1.0 })),
+    ("AppBarToggleButtonForegroundChecked", Resource::Paint(Paint { source: Source::Argb(0xffffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonForegroundCheckedDisabled", Resource::Paint(Paint { source: Source::Argb(0xffffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonForegroundCheckedPointerOver", Resource::Paint(Paint { source: Source::Argb(0xffffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonForegroundCheckedPressed", Resource::Paint(Paint { source: Source::Argb(0xb3ffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonForegroundDisabled", Resource::Paint(Paint { source: Source::Argb(0x5c000000), opacity: 1.0 })),
+    ("AppBarToggleButtonForegroundPointerOver", Resource::Paint(Paint { source: Source::Argb(0xe4000000), opacity: 1.0 })),
+    ("AppBarToggleButtonForegroundPressed", Resource::Paint(Paint { source: Source::Argb(0x9e000000), opacity: 1.0 })),
+    ("AppBarToggleButtonKeyboardAcceleratorTextForeground", Resource::Paint(Paint { source: Source::Argb(0x9e000000), opacity: 1.0 })),
+    ("AppBarToggleButtonKeyboardAcceleratorTextForegroundChecked", Resource::Paint(Paint { source: Source::Argb(0x9e000000), opacity: 1.0 })),
+    ("AppBarToggleButtonKeyboardAcceleratorTextForegroundCheckedDisabled", Resource::Paint(Paint { source: Source::Argb(0x5c000000), opacity: 1.0 })),
+    ("AppBarToggleButtonKeyboardAcceleratorTextForegroundCheckedPointerOver", Resource::Paint(Paint { source: Source::Argb(0x9e000000), opacity: 1.0 })),
+    ("AppBarToggleButtonKeyboardAcceleratorTextForegroundCheckedPressed", Resource::Paint(Paint { source: Source::Argb(0x72000000), opacity: 1.0 })),
+    ("AppBarToggleButtonKeyboardAcceleratorTextForegroundDisabled", Resource::Paint(Paint { source: Source::Argb(0x5c000000), opacity: 1.0 })),
+    ("AppBarToggleButtonKeyboardAcceleratorTextForegroundPointerOver", Resource::Paint(Paint { source: Source::Argb(0x9e000000), opacity: 1.0 })),
+    ("AppBarToggleButtonKeyboardAcceleratorTextForegroundPressed", Resource::Paint(Paint { source: Source::Argb(0x72000000), opacity: 1.0 })),
+    ("AppBarToggleButtonOverflowCheckMargin", Resource::Edges([12.0, 4.0, 12.0, 4.0])),
+    ("AppBarToggleButtonOverflowCheckTouchMargin", Resource::Edges([12.0, 10.0, 12.0, 10.0])),
+    ("AppBarToggleButtonOverflowLabelForegroundCheckedDisabled", Resource::Paint(Paint { source: Source::Argb(0x5c000000), opacity: 1.0 })),
+    ("AppBarToggleButtonOverflowLabelForegroundCheckedPointerOver", Resource::Paint(Paint { source: Source::Argb(0xe4000000), opacity: 1.0 })),
+    ("AppBarToggleButtonOverflowLabelForegroundCheckedPressed", Resource::Paint(Paint { source: Source::Argb(0x9e000000), opacity: 1.0 })),
+    ("AppBarToggleButtonOverflowLabelForegroundDisabled", Resource::Paint(Paint { source: Source::Argb(0x5c000000), opacity: 1.0 })),
+    ("AppBarToggleButtonOverflowLabelForegroundPointerOver", Resource::Paint(Paint { source: Source::Argb(0xe4000000), opacity: 1.0 })),
+    ("AppBarToggleButtonOverflowLabelForegroundPressed", Resource::Paint(Paint { source: Source::Argb(0x9e000000), opacity: 1.0 })),
+    ("AppBarToggleButtonOverflowTextLabelPadding", Resource::Edges([0.0, 5.0, 0.0, 8.0])),
+    ("AppBarToggleButtonOverflowTextTouchMargin", Resource::Edges([0.0, 9.0, 0.0, 12.0])),
+    ("AppBarToggleButtonPointerOverBackgroundThemeBrush", Resource::Paint(Paint { source: Source::Argb(0x3d000000), opacity: 1.0 })),
+    ("AppBarToggleButtonTextLabelMargin", Resource::Edges([2.0, 0.0, 2.0, 8.0])),
+    ("AppBarToggleButtonTextLabelOnRightMargin", Resource::Edges([8.0, 16.0, 12.0, 10.0])),
     ("ApplicationPageBackgroundThemeBrush", Resource::Paint(Paint { source: Source::Argb(0xfff3f3f3), opacity: 1.0 })),
+    ("BreadcrumbBarBackgroundBrush", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("BreadcrumbBarBorderBrush", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("BreadcrumbBarChevronFontSize", Resource::Number(12.0)),
+    ("BreadcrumbBarChevronLeftToRight", Resource::Text("\u{e974}")),
+    ("BreadcrumbBarChevronPadding", Resource::Edges([2.0, 0.0, 2.0, 0.0])),
+    ("BreadcrumbBarChevronRightToLeft", Resource::Text("\u{e973}")),
+    ("BreadcrumbBarCurrentDisabledForegroundBrush", Resource::Paint(Paint { source: Source::Argb(0x5c000000), opacity: 1.0 })),
+    ("BreadcrumbBarCurrentFocusForegroundBrush", Resource::Paint(Paint { source: Source::Argb(0xe4000000), opacity: 1.0 })),
+    ("BreadcrumbBarCurrentHoverForegroundBrush", Resource::Paint(Paint { source: Source::Argb(0x9e000000), opacity: 1.0 })),
+    ("BreadcrumbBarCurrentNormalForegroundBrush", Resource::Paint(Paint { source: Source::Argb(0xe4000000), opacity: 1.0 })),
+    ("BreadcrumbBarCurrentPressedForegroundBrush", Resource::Paint(Paint { source: Source::Argb(0x72000000), opacity: 1.0 })),
+    ("BreadcrumbBarDisabledForegroundBrush", Resource::Paint(Paint { source: Source::Argb(0x5c000000), opacity: 1.0 })),
+    ("BreadcrumbBarEllipsisDropDownItemBackground", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("BreadcrumbBarEllipsisDropDownItemBackgroundDisabled", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("BreadcrumbBarEllipsisDropDownItemBackgroundPointerOver", Resource::Paint(Paint { source: Source::Argb(0x09000000), opacity: 1.0 })),
+    ("BreadcrumbBarEllipsisDropDownItemBackgroundPressed", Resource::Paint(Paint { source: Source::Argb(0x06000000), opacity: 1.0 })),
+    ("BreadcrumbBarEllipsisDropDownItemForegroundDisabled", Resource::Paint(Paint { source: Source::Argb(0x5c000000), opacity: 1.0 })),
+    ("BreadcrumbBarEllipsisDropDownItemForegroundPointerOver", Resource::Paint(Paint { source: Source::Argb(0xe4000000), opacity: 1.0 })),
+    ("BreadcrumbBarEllipsisDropDownItemForegroundPressed", Resource::Paint(Paint { source: Source::Argb(0xe4000000), opacity: 1.0 })),
+    ("BreadcrumbBarEllipsisFlyoutPresenterBackground", Resource::Paint(Paint { source: Source::Argb(0xfff9f9f9), opacity: 1.0 })),
+    ("BreadcrumbBarEllipsisFlyoutPresenterBorderBrush", Resource::Paint(Paint { source: Source::Argb(0x0f000000), opacity: 1.0 })),
+    ("BreadcrumbBarEllipsisFlyoutPresenterBorderThemeThickness", Resource::Edges([1.0, 1.0, 1.0, 1.0])),
+    ("BreadcrumbBarFocusForegroundBrush", Resource::Paint(Paint { source: Source::Argb(0xe4000000), opacity: 1.0 })),
+    ("BreadcrumbBarForegroundBrush", Resource::Paint(Paint { source: Source::Argb(0xe4000000), opacity: 1.0 })),
+    ("BreadcrumbBarHoverForegroundBrush", Resource::Paint(Paint { source: Source::Argb(0x9e000000), opacity: 1.0 })),
+    ("BreadcrumbBarItemThemeFontSize", Resource::Number(14.0)),
+    ("BreadcrumbBarNormalForegroundBrush", Resource::Paint(Paint { source: Source::Argb(0xe4000000), opacity: 1.0 })),
+    ("BreadcrumbBarPressedForegroundBrush", Resource::Paint(Paint { source: Source::Argb(0x72000000), opacity: 1.0 })),
     ("ButtonBackground", Resource::Paint(Paint { source: Source::Argb(0xb3ffffff), opacity: 1.0 })),
     ("ButtonBackgroundDisabled", Resource::Paint(Paint { source: Source::Argb(0x4df9f9f9), opacity: 1.0 })),
     ("ButtonBackgroundPointerOver", Resource::Paint(Paint { source: Source::Argb(0x80f9f9f9), opacity: 1.0 })),
@@ -2261,6 +2696,27 @@ static LIGHT: &[(&str, Resource)] = &[
     ("ComboBoxSelectedPointerOverBackgroundThemeBrush", Resource::Paint(Paint { source: Source::Argb(0xff5f37be), opacity: 1.0 })),
     ("ComboBoxThemeMinWidth", Resource::Number(64.0)),
     ("ComboBoxTopHeaderMargin", Resource::Edges([0.0, 0.0, 0.0, 8.0])),
+    ("CommandBarBackground", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("CommandBarBackgroundOpen", Resource::Paint(Paint { source: Source::Argb(0xfff9f9f9), opacity: 1.0 })),
+    ("CommandBarBorderBrushOpen", Resource::Paint(Paint { source: Source::Argb(0xffebebeb), opacity: 1.0 })),
+    ("CommandBarBorderThicknessOpen", Resource::Edges([1.0, 1.0, 1.0, 1.0])),
+    ("CommandBarEllipsisIconForegroundDisabled", Resource::Paint(Paint { source: Source::Argb(0x5c000000), opacity: 1.0 })),
+    ("CommandBarForeground", Resource::Paint(Paint { source: Source::Argb(0xe4000000), opacity: 1.0 })),
+    ("CommandBarHighContrastBorder", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("CommandBarLightDismissOverlayBackground", Resource::Paint(Paint { source: Source::Argb(0x99ffffff), opacity: 1.0 })),
+    ("CommandBarOverflowMaxHeight", Resource::Number(198.0)),
+    ("CommandBarOverflowMaxWidth", Resource::Number(480.0)),
+    ("CommandBarOverflowMinWidth", Resource::Number(160.0)),
+    ("CommandBarOverflowPresenterBackground", Resource::Paint(Paint { source: Source::Argb(0xfff9f9f9), opacity: 1.0 })),
+    ("CommandBarOverflowPresenterBorderBrush", Resource::Paint(Paint { source: Source::Argb(0xff000000), opacity: 0.14 })),
+    ("CommandBarOverflowPresenterBorderDownPadding", Resource::Edges([0.0, 0.0, 0.0, 0.0])),
+    ("CommandBarOverflowPresenterBorderDownThickness", Resource::Edges([0.0, 0.0, 0.0, 1.0])),
+    ("CommandBarOverflowPresenterBorderPadding", Resource::Edges([0.0, 0.0, 0.0, 0.0])),
+    ("CommandBarOverflowPresenterBorderThickness", Resource::Edges([1.0, 1.0, 1.0, 1.0])),
+    ("CommandBarOverflowPresenterBorderUpPadding", Resource::Edges([0.0, 0.0, 0.0, 0.0])),
+    ("CommandBarOverflowPresenterBorderUpThickness", Resource::Edges([0.0, 1.0, 0.0, 0.0])),
+    ("CommandBarOverflowPresenterMargin", Resource::Edges([0.0, 4.0, 0.0, 4.0])),
+    ("CommandBarOverflowTouchMinWidth", Resource::Number(240.0)),
     ("ContentControlThemeFontFamily", Resource::Text("XamlAutoFontFamily")),
     ("ControlAltFillColorDisabled", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
     ("ControlAltFillColorDisabledBrush", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
@@ -2457,6 +2913,57 @@ static LIGHT: &[(&str, Resource)] = &[
     ("HyperlinkButtonForegroundDisabled", Resource::Paint(Paint { source: Source::Argb(0x5c000000), opacity: 1.0 })),
     ("HyperlinkButtonForegroundPointerOver", Resource::Paint(Paint { source: Source::Accent(AccentShade::Dark3), opacity: 1.0 })),
     ("HyperlinkButtonForegroundPressed", Resource::Paint(Paint { source: Source::Accent(AccentShade::Dark1), opacity: 1.0 })),
+    ("IconInfoBadgeFontIconMargin", Resource::Edges([4.0, 0.0, 4.0, 2.0])),
+    ("IconInfoBadgeIconMargin", Resource::Edges([4.0, 4.0, 4.0, 4.0])),
+    ("InfoBadgeBackground", Resource::Paint(Paint { source: Source::Accent(AccentShade::Dark1), opacity: 1.0 })),
+    ("InfoBadgeForeground", Resource::Paint(Paint { source: Source::Argb(0xffffffff), opacity: 1.0 })),
+    ("InfoBadgeIconHeight", Resource::Number(9.0)),
+    ("InfoBadgeIconWidth", Resource::Number(12.0)),
+    ("InfoBadgeMaxHeight", Resource::Number(16.0)),
+    ("InfoBadgeMinHeight", Resource::Number(4.0)),
+    ("InfoBadgeMinWidth", Resource::Number(4.0)),
+    ("InfoBadgePadding", Resource::Edges([0.0, 0.0, 0.0, 0.0])),
+    ("InfoBadgeValueFontSize", Resource::Number(11.0)),
+    ("InfoBarActionHorizontalOrientationMargin", Resource::Edges([16.0, 8.0, 0.0, 0.0])),
+    ("InfoBarActionVerticalOrientationMargin", Resource::Edges([0.0, 12.0, 0.0, 0.0])),
+    ("InfoBarBorderBrush", Resource::Paint(Paint { source: Source::Argb(0x0f000000), opacity: 1.0 })),
+    ("InfoBarBorderThickness", Resource::Edges([1.0, 1.0, 1.0, 1.0])),
+    ("InfoBarCloseButtonGlyphSize", Resource::Number(16.0)),
+    ("InfoBarCloseButtonSize", Resource::Number(38.0)),
+    ("InfoBarContentRootPadding", Resource::Edges([16.0, 0.0, 0.0, 0.0])),
+    ("InfoBarErrorIconGlyph", Resource::Text("\u{f13d}")),
+    ("InfoBarErrorSeverityBackgroundBrush", Resource::Paint(Paint { source: Source::Argb(0xfffde7e9), opacity: 1.0 })),
+    ("InfoBarErrorSeverityIconBackground", Resource::Paint(Paint { source: Source::Argb(0xffc42b1c), opacity: 1.0 })),
+    ("InfoBarErrorSeverityIconForeground", Resource::Paint(Paint { source: Source::Argb(0xffffffff), opacity: 1.0 })),
+    ("InfoBarHyperlinkButtonForeground", Resource::Paint(Paint { source: Source::Accent(AccentShade::Dark2), opacity: 1.0 })),
+    ("InfoBarHyperlinkButtonMargin", Resource::Edges([-12.0, 0.0, 0.0, 0.0])),
+    ("InfoBarIconBackgroundGlyph", Resource::Text("\u{f136}")),
+    ("InfoBarIconFontSize", Resource::Number(16.0)),
+    ("InfoBarIconMargin", Resource::Edges([0.0, 16.0, 14.0, 16.0])),
+    ("InfoBarInformationalIconGlyph", Resource::Text("\u{f13f}")),
+    ("InfoBarInformationalSeverityBackgroundBrush", Resource::Paint(Paint { source: Source::Argb(0x80f6f6f6), opacity: 1.0 })),
+    ("InfoBarInformationalSeverityIconBackground", Resource::Paint(Paint { source: Source::Accent(AccentShade::Base), opacity: 1.0 })),
+    ("InfoBarInformationalSeverityIconForeground", Resource::Paint(Paint { source: Source::Argb(0xffffffff), opacity: 1.0 })),
+    ("InfoBarMessageFontSize", Resource::Number(14.0)),
+    ("InfoBarMessageForeground", Resource::Paint(Paint { source: Source::Argb(0xe4000000), opacity: 1.0 })),
+    ("InfoBarMessageHorizontalOrientationMargin", Resource::Edges([12.0, 14.0, 0.0, 0.0])),
+    ("InfoBarMessageVerticalOrientationMargin", Resource::Edges([0.0, 4.0, 0.0, 0.0])),
+    ("InfoBarMinHeight", Resource::Number(48.0)),
+    ("InfoBarPanelHorizontalOrientationPadding", Resource::Edges([0.0, 0.0, 0.0, 0.0])),
+    ("InfoBarPanelMargin", Resource::Edges([0.0, 0.0, 16.0, 0.0])),
+    ("InfoBarPanelVerticalOrientationPadding", Resource::Edges([0.0, 14.0, 0.0, 18.0])),
+    ("InfoBarSuccessIconGlyph", Resource::Text("\u{f13e}")),
+    ("InfoBarSuccessSeverityBackgroundBrush", Resource::Paint(Paint { source: Source::Argb(0xffdff6dd), opacity: 1.0 })),
+    ("InfoBarSuccessSeverityIconBackground", Resource::Paint(Paint { source: Source::Argb(0xff0f7b0f), opacity: 1.0 })),
+    ("InfoBarSuccessSeverityIconForeground", Resource::Paint(Paint { source: Source::Argb(0xffffffff), opacity: 1.0 })),
+    ("InfoBarTitleFontSize", Resource::Number(14.0)),
+    ("InfoBarTitleForeground", Resource::Paint(Paint { source: Source::Argb(0xe4000000), opacity: 1.0 })),
+    ("InfoBarTitleHorizontalOrientationMargin", Resource::Edges([0.0, 14.0, 0.0, 0.0])),
+    ("InfoBarTitleVerticalOrientationMargin", Resource::Edges([0.0, 14.0, 0.0, 0.0])),
+    ("InfoBarWarningIconGlyph", Resource::Text("\u{f13c}")),
+    ("InfoBarWarningSeverityBackgroundBrush", Resource::Paint(Paint { source: Source::Argb(0xfffff4ce), opacity: 1.0 })),
+    ("InfoBarWarningSeverityIconBackground", Resource::Paint(Paint { source: Source::Argb(0xff9d5d00), opacity: 1.0 })),
+    ("InfoBarWarningSeverityIconForeground", Resource::Paint(Paint { source: Source::Argb(0xffffffff), opacity: 1.0 })),
     ("IsApplicationFocusVisualKindReveal", Resource::Text("False")),
     ("ItemContainerBackground", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
     ("ItemContainerBorderBrush", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
@@ -2741,10 +3248,76 @@ static LIGHT: &[(&str, Resource)] = &[
     ("PaneOverlayShadowDepth", Resource::Number(16.0)),
     ("PaneToggleButtonHeight", Resource::Number(36.0)),
     ("PaneToggleButtonWidth", Resource::Number(40.0)),
+    ("PersonPictureBadgeGridMargin", Resource::Edges([0.0, -4.0, -4.0, 0.0])),
+    ("PersonPictureEllipseBadgeFillThemeBrush", Resource::Paint(Paint { source: Source::Accent(AccentShade::Dark1), opacity: 1.0 })),
+    ("PersonPictureEllipseBadgeForegroundThemeBrush", Resource::Paint(Paint { source: Source::Argb(0xffffffff), opacity: 1.0 })),
+    ("PersonPictureEllipseBadgeImageSourceStrokeOpacity", Resource::Number(1.0)),
+    ("PersonPictureEllipseBadgeStrokeOpacity", Resource::Number(1.0)),
+    ("PersonPictureEllipseBadgeStrokeThemeBrush", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("PersonPictureEllipseBadgeStrokeThickness", Resource::Number(2.0)),
+    ("PersonPictureEllipseFillStrokeBrush", Resource::Paint(Paint { source: Source::Argb(0x0f000000), opacity: 1.0 })),
+    ("PersonPictureEllipseFillThemeBrush", Resource::Paint(Paint { source: Source::Argb(0x18000000), opacity: 1.0 })),
+    ("PersonPictureEllipseStrokeThickness", Resource::Number(1.0)),
+    ("PersonPictureForegroundThemeBrush", Resource::Paint(Paint { source: Source::Argb(0xe4000000), opacity: 1.0 })),
     ("PhoneFontFamilyNormal", Resource::Text("Segoe UI")),
     ("PhoneFontFamilySemiLight", Resource::Text("Segoe UI")),
+    ("PipsPagerButtonBorderThickness", Resource::Edges([1.0, 1.0, 1.0, 1.0])),
+    ("PipsPagerButtonHeight", Resource::Number(12.0)),
+    ("PipsPagerButtonWidth", Resource::Number(20.0)),
+    ("PipsPagerHorizontalOrientationButtonHeight", Resource::Number(24.0)),
+    ("PipsPagerHorizontalOrientationButtonWidth", Resource::Number(12.0)),
+    ("PipsPagerNavigationButtonBackground", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("PipsPagerNavigationButtonBackgroundDisabled", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("PipsPagerNavigationButtonBackgroundPointerOver", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("PipsPagerNavigationButtonBackgroundPressed", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("PipsPagerNavigationButtonBorderBrush", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("PipsPagerNavigationButtonBorderBrushDisabled", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("PipsPagerNavigationButtonBorderBrushPointerOver", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("PipsPagerNavigationButtonBorderBrushPressed", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("PipsPagerNavigationButtonBorderThickness", Resource::Edges([1.0, 1.0, 1.0, 1.0])),
+    ("PipsPagerNavigationButtonFontSize", Resource::Number(8.0)),
+    ("PipsPagerNavigationButtonForeground", Resource::Paint(Paint { source: Source::Argb(0x72000000), opacity: 1.0 })),
+    ("PipsPagerNavigationButtonForegroundDisabled", Resource::Paint(Paint { source: Source::Argb(0x51000000), opacity: 1.0 })),
+    ("PipsPagerNavigationButtonForegroundPointerOver", Resource::Paint(Paint { source: Source::Argb(0x9e000000), opacity: 1.0 })),
+    ("PipsPagerNavigationButtonForegroundPressed", Resource::Paint(Paint { source: Source::Argb(0x9e000000), opacity: 1.0 })),
+    ("PipsPagerNavigationButtonHeight", Resource::Number(24.0)),
+    ("PipsPagerNavigationButtonScalePressed", Resource::Number(0.875)),
+    ("PipsPagerNavigationButtonWidth", Resource::Number(24.0)),
+    ("PipsPagerNextPageButtonGlyph", Resource::Text("\u{eddc}")),
+    ("PipsPagerNormalGlyph", Resource::Text("\u{ea3b}")),
+    ("PipsPagerNormalGlyphFontSize", Resource::Text("4")),
+    ("PipsPagerPreviousPageButtonGlyph", Resource::Text("\u{eddb}")),
+    ("PipsPagerSelectedGlyph", Resource::Text("\u{ea3b}")),
+    ("PipsPagerSelectedGlyphFontSize", Resource::Text("6")),
+    ("PipsPagerSelectionIndicatorBackground", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("PipsPagerSelectionIndicatorBackgroundDisabled", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("PipsPagerSelectionIndicatorBackgroundPointerOver", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("PipsPagerSelectionIndicatorBackgroundPressed", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("PipsPagerSelectionIndicatorBackgroundSelected", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("PipsPagerSelectionIndicatorBorderBrush", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("PipsPagerSelectionIndicatorBorderBrushDisabled", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("PipsPagerSelectionIndicatorBorderBrushPointerOver", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("PipsPagerSelectionIndicatorBorderBrushPressed", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("PipsPagerSelectionIndicatorBorderBrushSelected", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("PipsPagerSelectionIndicatorForeground", Resource::Paint(Paint { source: Source::Argb(0x72000000), opacity: 1.0 })),
+    ("PipsPagerSelectionIndicatorForegroundDisabled", Resource::Paint(Paint { source: Source::Argb(0x51000000), opacity: 1.0 })),
+    ("PipsPagerSelectionIndicatorForegroundPointerOver", Resource::Paint(Paint { source: Source::Argb(0x9e000000), opacity: 1.0 })),
+    ("PipsPagerSelectionIndicatorForegroundPressed", Resource::Paint(Paint { source: Source::Argb(0x9e000000), opacity: 1.0 })),
+    ("PipsPagerSelectionIndicatorForegroundSelected", Resource::Paint(Paint { source: Source::Argb(0x72000000), opacity: 1.0 })),
+    ("PipsPagerVerticalOrientationButtonHeight", Resource::Number(12.0)),
+    ("PipsPagerVerticalOrientationButtonWidth", Resource::Number(24.0)),
     ("PivotHeaderItemFontFamily", Resource::Text("XamlAutoFontFamily")),
     ("PivotTitleFontFamily", Resource::Text("XamlAutoFontFamily")),
+    ("ProgressBarBackground", Resource::Paint(Paint { source: Source::Argb(0x72000000), opacity: 1.0 })),
+    ("ProgressBarBorderBrush", Resource::Paint(Paint { source: Source::Argb(0x0f000000), opacity: 1.0 })),
+    ("ProgressBarBorderThemeThickness", Resource::Edges([0.0, 0.0, 0.0, 0.0])),
+    ("ProgressBarCornerRadius", Resource::Radius([1.5, 1.5, 1.5, 1.5])),
+    ("ProgressBarErrorForegroundColor", Resource::Paint(Paint { source: Source::Argb(0xffc42b1c), opacity: 1.0 })),
+    ("ProgressBarForeground", Resource::Paint(Paint { source: Source::Accent(AccentShade::Dark1), opacity: 1.0 })),
+    ("ProgressBarMinHeight", Resource::Number(3.0)),
+    ("ProgressBarPausedForegroundColor", Resource::Paint(Paint { source: Source::Argb(0xff9d5d00), opacity: 1.0 })),
+    ("ProgressBarTrackCornerRadius", Resource::Radius([0.5, 0.5, 0.5, 0.5])),
+    ("ProgressBarTrackHeight", Resource::Number(1.0)),
     ("RadioButtonBackground", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
     ("RadioButtonBackgroundDisabled", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
     ("RadioButtonBackgroundPointerOver", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
@@ -2917,6 +3490,37 @@ static LIGHT: &[(&str, Resource)] = &[
     ("ScrollBarVerticalIncreaseMargin", Resource::Edges([0.0, 0.0, 0.0, 4.0])),
     ("ScrollBarVerticalThumbMinHeight", Resource::Number(30.0)),
     ("ScrollBarVerticalThumbMinWidth", Resource::Number(8.0)),
+    ("SelectorBarBackground", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("SelectorBarBorderThickness", Resource::Edges([1.0, 1.0, 1.0, 1.0])),
+    ("SelectorBarItemBackground", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("SelectorBarItemBackgroundDisabled", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("SelectorBarItemBackgroundPointerOver", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("SelectorBarItemBackgroundPressed", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("SelectorBarItemBackgroundSelected", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("SelectorBarItemBorderBrush", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("SelectorBarItemBorderBrushDisabled", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("SelectorBarItemBorderBrushPointerOver", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("SelectorBarItemBorderBrushPressed", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("SelectorBarItemBorderBrushSelected", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("SelectorBarItemBorderThickness", Resource::Edges([1.0, 1.0, 1.0, 1.0])),
+    ("SelectorBarItemDisabledPillFill", Resource::Paint(Paint { source: Source::Argb(0x37000000), opacity: 1.0 })),
+    ("SelectorBarItemFocusVisualMargin", Resource::Edges([-2.0, -2.0, -2.0, -2.0])),
+    ("SelectorBarItemForeground", Resource::Paint(Paint { source: Source::Argb(0xe4000000), opacity: 1.0 })),
+    ("SelectorBarItemForegroundDisabled", Resource::Paint(Paint { source: Source::Argb(0x5c000000), opacity: 1.0 })),
+    ("SelectorBarItemForegroundPointerOver", Resource::Paint(Paint { source: Source::Argb(0x9e000000), opacity: 1.0 })),
+    ("SelectorBarItemForegroundPressed", Resource::Paint(Paint { source: Source::Argb(0x72000000), opacity: 1.0 })),
+    ("SelectorBarItemForegroundSelected", Resource::Paint(Paint { source: Source::Argb(0xe4000000), opacity: 1.0 })),
+    ("SelectorBarItemIconScale", Resource::Number(0.8)),
+    ("SelectorBarItemIconVisualMargin", Resource::Edges([-2.0, 0.0, -2.0, 0.0])),
+    ("SelectorBarItemPadding", Resource::Edges([12.0, 10.0, 12.0, 7.0])),
+    ("SelectorBarItemPillFill", Resource::Paint(Paint { source: Source::Accent(AccentShade::Dark1), opacity: 1.0 })),
+    ("SelectorBarItemPillHeight", Resource::Number(3.0)),
+    ("SelectorBarItemPillWidth", Resource::Number(4.0)),
+    ("SelectorBarItemSelectionVisualMargin", Resource::Edges([0.0, 0.0, 0.0, 0.0])),
+    ("SelectorBarItemSpacing", Resource::Number(8.0)),
+    ("SelectorBarItemTextVisualMargin", Resource::Edges([0.0, 0.0, 0.0, 0.0])),
+    ("SelectorBarPadding", Resource::Edges([0.0, 4.0, 0.0, 4.0])),
+    ("SelectorBarSelectedInnerThickness", Resource::Edges([1.0, 1.0, 1.0, 1.0])),
     ("SliderBorderThemeBrush", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
     ("SliderBorderThemeThickness", Resource::Edges([0.0, 0.0, 0.0, 0.0])),
     ("SliderContainerBackground", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
@@ -3659,181 +4263,182 @@ static LIGHT: &[(&str, Resource)] = &[
     ("TreeViewItemSelectionIndicatorForegroundPointerOver", Resource::Paint(Paint { source: Source::Accent(AccentShade::Dark1), opacity: 1.0 })),
     ("TreeViewItemSelectionIndicatorForegroundPressed", Resource::Paint(Paint { source: Source::Accent(AccentShade::Dark1), opacity: 1.0 })),
     ("UseSystemFocusVisuals", Resource::Text("True")),
+    ("ValueInfoBadgeTextMargin", Resource::Edges([4.0, 0.0, 4.0, 2.0])),
 ];
 
 #[rustfmt::skip]
 static LIGHT_SLOTS: [u16; 4096] = [
-    65535, 65535, 65535, 65535, 186, 65535, 1119, 175, 65535, 600, 567, 1318, 1606, 929, 1373, 65535, 1027, 65535, 65535, 65535, 65535, 65535, 65535, 100,
-    818, 1360, 65535, 65535, 775, 741, 282, 463, 1128, 322, 65535, 1133, 65535, 65535, 65535, 670, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535,
-    1578, 1590, 65535, 1554, 64, 1196, 65535, 65535, 1271, 871, 65535, 718, 65535, 65535, 65535, 349, 65535, 1331, 1464, 1222, 65535, 65535, 65535, 65535,
-    65535, 65535, 65535, 65535, 65535, 65535, 321, 394, 384, 441, 812, 65535, 447, 65535, 958, 1178, 1268, 1535, 65535, 609, 918, 647, 571, 1441,
-    1522, 65535, 65535, 65535, 1403, 1209, 935, 65535, 65535, 65535, 65535, 65535, 1182, 1608, 91, 65535, 65535, 1402, 65535, 65535, 1521, 753, 65535, 65535,
-    546, 65535, 1037, 896, 1167, 575, 65535, 422, 65535, 111, 65535, 65535, 1045, 65535, 161, 572, 1009, 1385, 65535, 65535, 65535, 65535, 65535, 293,
-    65535, 65535, 65535, 1580, 65535, 65535, 65535, 65535, 36, 554, 1039, 341, 1510, 65535, 65535, 308, 65535, 65535, 797, 65535, 65535, 1660, 542, 822,
-    65535, 65535, 182, 819, 1485, 748, 1047, 1577, 1102, 1506, 72, 1691, 168, 1051, 1382, 65535, 65535, 1234, 65535, 1075, 151, 65535, 1060, 820,
-    772, 65535, 65535, 1259, 65535, 65535, 534, 65535, 65535, 65535, 65535, 248, 874, 65535, 65535, 65535, 808, 88, 1426, 676, 65535, 729, 1352, 1719,
-    65535, 65535, 357, 278, 891, 65535, 65535, 65535, 65535, 458, 1470, 65535, 449, 65535, 65535, 320, 453, 880, 1004, 65535, 1520, 65535, 65535, 605,
-    385, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1262, 65535, 65535, 65535, 65535, 65535, 65535, 1706, 65535, 65535, 65535, 263, 374, 65535, 65535,
-    65535, 65535, 65535, 65535, 65535, 65535, 120, 333, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1152, 65535, 665, 65535, 65535, 65535, 65535, 65535,
-    317, 1113, 1126, 464, 65535, 65535, 65535, 65535, 477, 902, 1505, 65535, 65535, 1324, 65535, 751, 904, 65535, 1552, 1582, 65535, 65535, 65535, 65535,
-    1057, 1069, 65535, 1458, 65535, 65535, 65535, 65535, 65535, 1109, 65535, 65535, 65535, 553, 65535, 65535, 65535, 65535, 1444, 1634, 272, 65535, 690, 65535,
-    65535, 450, 916, 1179, 1449, 65535, 65535, 1215, 65535, 65535, 65535, 298, 65535, 65535, 664, 1642, 65535, 65535, 65535, 842, 1414, 65535, 65535, 68,
-    65535, 1264, 920, 296, 117, 1386, 1275, 65535, 895, 519, 65535, 65535, 253, 1008, 254, 65535, 65535, 65535, 713, 836, 1350, 65535, 992, 220,
-    1353, 65535, 65535, 65535, 123, 606, 794, 908, 65535, 65535, 65535, 65535, 65535, 65535, 523, 1549, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535,
-    154, 65535, 65535, 136, 190, 287, 846, 792, 1267, 1496, 1711, 714, 390, 1379, 1071, 65535, 1002, 612, 1525, 65535, 65535, 65535, 65535, 451,
-    189, 493, 65535, 1251, 65535, 440, 1650, 472, 833, 1330, 65535, 65535, 65535, 216, 65535, 97, 1612, 65535, 243, 65535, 65535, 65535, 65535, 638,
-    65535, 65535, 65535, 65535, 639, 65535, 255, 866, 65535, 65535, 65535, 65535, 576, 153, 850, 65535, 41, 84, 545, 1147, 1395, 1585, 65535, 65535,
-    1653, 65535, 839, 65535, 65535, 65535, 65535, 1348, 65535, 65535, 65535, 65535, 1508, 65535, 65535, 65535, 65535, 65535, 130, 830, 1640, 65535, 65535, 65535,
-    424, 65535, 1598, 65535, 65535, 1457, 65535, 1637, 1428, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 981, 65535, 65535, 1454,
-    1718, 1194, 65535, 366, 556, 65535, 1674, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 945, 65535, 65535, 65535, 65535, 1620, 65535, 65535, 1072,
-    959, 913, 65535, 65535, 65535, 65535, 65535, 700, 933, 784, 1046, 65535, 65535, 439, 754, 1479, 201, 1500, 65535, 1151, 1135, 931, 1189, 65535,
-    65535, 65535, 65535, 942, 1199, 1137, 127, 78, 474, 1284, 1290, 1304, 1389, 1684, 65535, 225, 548, 626, 65535, 65535, 65535, 65535, 65535, 65535,
-    65535, 238, 65535, 65535, 62, 757, 1077, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1509, 196, 65535, 65535, 65535, 65535, 65535, 65535, 65535,
-    65535, 65535, 65535, 65535, 67, 65535, 65535, 883, 65535, 1175, 1584, 65535, 495, 795, 1158, 65535, 65535, 65535, 703, 65535, 65535, 65535, 65535, 65535,
-    65535, 65535, 1211, 65535, 442, 38, 1111, 1462, 875, 65535, 65535, 655, 65535, 976, 1361, 65535, 65535, 65535, 589, 65535, 65535, 529, 65535, 470,
-    65535, 1038, 65535, 65535, 1705, 65535, 1703, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1247, 65535, 65535, 877, 65535, 146,
-    65535, 65535, 65535, 65535, 302, 65535, 65535, 65535, 65535, 849, 1216, 1088, 1154, 1245, 65535, 65535, 65535, 325, 1364, 1081, 1433, 402, 1207, 65535,
-    65535, 636, 65535, 1084, 65535, 65535, 65535, 65535, 65535, 290, 1587, 65535, 1170, 716, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1597,
-    65535, 65535, 65535, 137, 378, 499, 1453, 1484, 65535, 286, 331, 478, 492, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535,
-    1396, 65535, 1272, 65535, 635, 1325, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1265, 65535, 98, 65535, 65535, 65535, 128, 70, 65535, 65535, 65535,
-    65535, 65535, 1390, 65535, 65535, 65535, 1236, 65535, 65535, 110, 65535, 65535, 962, 65535, 65535, 73, 65535, 65535, 65535, 65535, 65535, 1482, 65535, 1434,
-    65535, 65535, 65535, 724, 1486, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1709, 892, 65535, 65535, 459, 1366, 65535, 65535,
-    65535, 65535, 65535, 2, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 683, 1134, 65535, 65535, 65535, 501, 65535, 65535, 65535, 65535, 1106, 65535,
-    65535, 65535, 65535, 65535, 65535, 886, 114, 176, 323, 1717, 65535, 65535, 65535, 65535, 149, 65535, 179, 65535, 65535, 304, 65535, 65535, 1571, 65535,
-    65535, 65535, 65535, 65535, 65535, 65535, 65535, 803, 1698, 65535, 65535, 65535, 65535, 65535, 964, 65535, 65535, 65535, 147, 65535, 882, 65535, 65535, 65535,
-    65535, 65535, 65535, 126, 65535, 65535, 510, 65535, 926, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1274, 857, 65535, 65535, 65535,
-    65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 75, 65535, 224, 65535, 65535, 1093, 65535, 65535, 989, 65535, 65535, 1121, 65535,
-    270, 354, 1437, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1321, 65535, 65535, 65535, 65535, 65535, 907, 58, 1043, 1371, 1480, 37, 695, 1586,
-    65535, 65535, 65535, 712, 732, 1524, 1538, 65535, 1125, 65535, 65535, 20, 1278, 1511, 65535, 65535, 65535, 65535, 65535, 157, 443, 65535, 821, 483,
-    1042, 65535, 65535, 1017, 65535, 65535, 65535, 65535, 504, 985, 65535, 131, 65535, 65535, 452, 1122, 599, 479, 940, 1656, 65535, 1603, 1024, 65535,
-    65535, 65535, 65535, 65535, 65535, 65535, 65535, 172, 562, 619, 628, 1567, 785, 65535, 239, 65535, 65535, 65535, 250, 65535, 65535, 65535, 65535, 65535,
-    65535, 1127, 65535, 843, 1023, 65535, 404, 1513, 65535, 1, 1277, 65535, 65535, 65535, 905, 65535, 65535, 1589, 65535, 65535, 65535, 65535, 65535, 65535,
-    65535, 65535, 65535, 65535, 535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 526, 1206, 608, 65535, 65535, 762, 864, 473, 65535,
-    415, 1512, 65535, 391, 65535, 214, 532, 1099, 1569, 728, 1490, 65535, 141, 65535, 65535, 1644, 1720, 1466, 1374, 65535, 65535, 65535, 65535, 1310,
-    65535, 65535, 65535, 65535, 65535, 710, 1293, 1704, 1333, 65535, 65535, 65535, 65535, 344, 65535, 1079, 1110, 338, 65535, 65535, 1415, 537, 862, 965,
-    1309, 1092, 1478, 65535, 65535, 65535, 65535, 1419, 65535, 65535, 559, 65535, 226, 122, 65535, 65535, 1312, 65535, 65535, 65535, 1166, 924, 65535, 1623,
-    65535, 1489, 1162, 65535, 65535, 65535, 65535, 903, 528, 65535, 65535, 65535, 65535, 65535, 13, 687, 1427, 65535, 301, 411, 506, 334, 541, 632,
-    192, 1501, 1729, 454, 65535, 65535, 65535, 65535, 279, 653, 65535, 65535, 749, 560, 1622, 65535, 65535, 32, 313, 65535, 476, 65535, 77, 65535,
-    65535, 65535, 65535, 65535, 65535, 1536, 27, 438, 65535, 65535, 65535, 1223, 65535, 155, 65535, 65535, 65535, 588, 65535, 65535, 65535, 65535, 65535, 1435,
-    65535, 65535, 65535, 65535, 65535, 1560, 66, 65535, 65535, 65535, 65535, 336, 215, 65535, 65535, 954, 65535, 65535, 1563, 1022, 1473, 863, 872, 1073,
-    1103, 1527, 1543, 65535, 65535, 65535, 65535, 1572, 1030, 65535, 1107, 656, 65535, 150, 121, 1168, 1411, 65535, 65535, 65535, 65535, 39, 229, 1112,
-    1286, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1667, 652, 771, 1354, 210, 53, 17, 1394, 65535, 65535, 65535, 65535,
-    1041, 65535, 65535, 245, 361, 410, 667, 65535, 1123, 65535, 65535, 1693, 65535, 65535, 1118, 65535, 1136, 1279, 65535, 1225, 65535, 1058, 376, 65535,
-    65535, 65535, 1086, 65535, 65535, 65535, 65535, 552, 65535, 332, 143, 835, 549, 733, 972, 1192, 65535, 1504, 65535, 65535, 65535, 65535, 65535, 65535,
-    399, 467, 310, 65535, 65535, 65535, 65535, 65535, 65535, 193, 727, 778, 65535, 1276, 1599, 65535, 65535, 65535, 65535, 65535, 65535, 269, 65535, 65535,
-    65535, 65535, 65535, 340, 65535, 65535, 65535, 65535, 65535, 1327, 1665, 1461, 1628, 65535, 1412, 983, 65535, 1648, 65535, 129, 65535, 65535, 1356, 65535,
-    65535, 65535, 352, 369, 1105, 180, 1661, 65535, 65535, 18, 1416, 1647, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1456,
-    65535, 1015, 65535, 65535, 65535, 1187, 65535, 65535, 65535, 900, 65535, 65535, 858, 65535, 1065, 1242, 533, 1035, 65535, 65535, 65535, 946, 65535, 1716,
-    1326, 1026, 356, 932, 65535, 65535, 10, 71, 1499, 65535, 1049, 65535, 65535, 620, 1533, 706, 734, 65535, 65535, 1291, 1541, 65535, 65535, 1699,
-    65535, 65535, 65535, 427, 65535, 1663, 65535, 551, 461, 1346, 1217, 456, 969, 65535, 65535, 65535, 65535, 65535, 65535, 177, 1497, 1269, 208, 1224,
-    65535, 1530, 65535, 65535, 65535, 1388, 1702, 65535, 65535, 557, 1098, 1657, 65535, 1542, 65535, 65535, 1544, 699, 65535, 65535, 65535, 65535, 65535, 951,
-    869, 1547, 65535, 65535, 1641, 197, 65535, 65535, 1149, 1193, 65535, 65535, 218, 1143, 689, 1421, 1532, 1248, 295, 1700, 65535, 65535, 65535, 910,
-    65535, 65535, 1091, 330, 827, 855, 115, 347, 65535, 65535, 65535, 65535, 65535, 403, 65535, 65535, 65535, 65535, 65535, 804, 65535, 65535, 973, 417,
-    1409, 65535, 809, 65535, 65535, 825, 65535, 65535, 685, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1208, 65535, 65535, 65535, 1323, 1418, 65535, 65535,
-    1336, 1659, 251, 398, 879, 952, 1249, 1495, 507, 630, 1503, 65535, 1465, 65535, 1679, 65535, 508, 1579, 65535, 1299, 1159, 65535, 234, 65535,
-    65535, 65535, 65535, 1424, 65535, 22, 292, 993, 65535, 65535, 65535, 65535, 65535, 65535, 897, 8, 65535, 65535, 870, 65535, 1714, 65535, 65535, 65535,
-    578, 773, 893, 28, 658, 65535, 65535, 826, 1001, 684, 65535, 423, 65535, 1605, 65535, 65535, 65535, 912, 65535, 65535, 65535, 65535, 1012, 109,
-    446, 1518, 65535, 65535, 134, 328, 598, 468, 1397, 1594, 1155, 65535, 358, 65535, 65535, 86, 65535, 1157, 65535, 1174, 521, 65535, 241, 11,
-    65535, 781, 65535, 65535, 65535, 65535, 65535, 406, 65535, 65535, 65535, 65535, 65535, 94, 512, 1328, 998, 65535, 65535, 65535, 65535, 65535, 65535, 65535,
-    65535, 65535, 65535, 502, 65535, 65535, 65535, 604, 207, 1556, 65535, 65535, 191, 1171, 65535, 65535, 65535, 1237, 1592, 65535, 65535, 927, 1101, 669,
-    1701, 65535, 65535, 65535, 65535, 1713, 65535, 65535, 810, 65535, 65535, 65535, 65535, 65535, 65535, 1540, 65535, 65535, 65535, 65535, 65535, 184, 1212, 65535,
-    437, 65535, 65535, 1302, 65535, 65535, 65535, 1050, 65535, 987, 65535, 1564, 65535, 65535, 44, 65535, 65535, 590, 688, 65535, 761, 1337, 65535, 65535,
-    807, 65535, 65535, 104, 65535, 65535, 65535, 388, 1010, 522, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 783, 65535, 65535, 65535, 65535, 65535, 1406,
-    1104, 1487, 65535, 65535, 65535, 65535, 400, 65535, 1282, 1393, 65535, 1288, 65535, 65535, 65535, 65535, 65535, 56, 392, 1070, 1493, 65535, 65535, 65535,
-    65535, 61, 799, 1142, 817, 65535, 65535, 1226, 42, 65535, 1611, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 203, 938, 65535, 65535, 65535, 798,
-    65535, 65535, 65535, 178, 65535, 65535, 65535, 65535, 65535, 486, 1296, 1690, 65535, 1408, 1188, 350, 65535, 65535, 65535, 3, 569, 756, 1420, 65535,
-    65535, 65535, 429, 828, 1451, 65535, 65535, 65535, 65535, 1150, 65535, 65535, 65535, 65535, 65535, 65535, 261, 65535, 266, 65535, 65535, 65535, 65535, 618,
-    65535, 133, 65535, 65535, 65535, 160, 1287, 1658, 65535, 65535, 65535, 65535, 65535, 256, 405, 65535, 65535, 65535, 65535, 666, 65535, 65535, 65535, 65535,
-    181, 65535, 65535, 65535, 65535, 65535, 240, 1298, 65535, 135, 65535, 65535, 65535, 65535, 397, 65535, 65535, 65535, 65535, 789, 1422, 1455, 305, 1146,
-    386, 1097, 275, 1537, 65535, 65535, 65535, 906, 531, 65535, 65535, 65535, 65535, 65535, 1675, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1688, 65535,
-    65535, 65535, 65535, 898, 65535, 65535, 65535, 1006, 409, 480, 937, 943, 1252, 925, 1502, 1528, 83, 1314, 65535, 65535, 377, 1452, 174, 847,
-    1410, 851, 1463, 949, 1629, 65535, 436, 736, 1370, 65535, 65535, 211, 603, 914, 12, 1367, 1417, 65535, 65535, 324, 648, 262, 65535, 65535,
-    65535, 65535, 1430, 65535, 65535, 65535, 65535, 65535, 65535, 244, 944, 65535, 65535, 564, 65535, 65535, 65535, 65535, 65535, 1529, 65535, 209, 722, 65535,
-    65535, 65535, 65535, 65535, 273, 65535, 65535, 222, 768, 1347, 1429, 65535, 65535, 65535, 645, 65535, 65535, 30, 65535, 65535, 65535, 1239, 65535, 65535,
-    65535, 63, 65535, 65535, 412, 677, 80, 1358, 1474, 1007, 1163, 921, 1076, 1431, 634, 779, 65535, 65535, 65535, 1677, 65535, 65535, 65535, 65535,
-    1235, 1477, 65535, 65535, 1448, 737, 1214, 65535, 65535, 1233, 65535, 65535, 65535, 738, 65535, 1548, 1034, 65535, 300, 614, 1220, 65535, 65535, 65535,
-    65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 206, 65535, 1583, 65535, 1246, 65535, 65535, 65535, 65535, 65535, 704, 65535, 65535, 65535, 65535,
-    65535, 65535, 887, 139, 1483, 1676, 568, 1066, 65535, 853, 65535, 65535, 23, 746, 65535, 672, 1186, 1404, 65535, 65535, 693, 329, 65535, 1715,
-    1204, 642, 500, 65535, 65535, 345, 65535, 1432, 65535, 978, 65535, 65535, 65535, 65535, 65535, 311, 65535, 550, 65535, 65535, 65535, 1708, 212, 65535,
-    65535, 65535, 65535, 65535, 15, 65535, 649, 1335, 1553, 65535, 1253, 1445, 65535, 65535, 79, 511, 686, 1355, 1681, 65535, 65535, 1311, 65535, 65535,
-    95, 430, 65535, 65535, 801, 1476, 573, 65535, 65535, 1184, 793, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1515, 65535, 24, 1630, 1643, 65535,
-    1153, 65535, 170, 65535, 50, 116, 396, 953, 1067, 1141, 372, 1377, 1723, 65535, 65535, 65535, 65535, 957, 65535, 65535, 1507, 65535, 1120, 680,
-    65535, 776, 994, 1240, 1680, 65535, 1369, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 646, 65535, 65535, 1666, 1295, 543, 65535, 65535, 375, 65535,
-    65535, 65535, 65535, 65535, 65535, 1322, 382, 65535, 65535, 65535, 544, 1316, 1727, 65535, 65535, 65535, 65535, 65535, 455, 65535, 65535, 65535, 65535, 1210,
-    1031, 65535, 1446, 65535, 360, 1308, 65535, 65535, 65535, 65535, 65535, 623, 65535, 1602, 1618, 65535, 65535, 1725, 65535, 65535, 65535, 65535, 65535, 65535,
-    124, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 40, 1114, 65535, 65535, 1342, 1232, 65535, 1116, 47, 602, 1228,
-    1555, 1363, 481, 281, 1600, 1384, 65535, 159, 65535, 489, 65535, 65535, 65535, 65535, 65535, 1349, 65535, 65535, 65535, 65535, 1450, 65535, 65535, 65535,
-    65535, 739, 65535, 65535, 65535, 934, 1357, 65535, 1329, 587, 65535, 65535, 782, 65535, 911, 200, 65535, 65535, 1048, 65535, 65535, 260, 65535, 65535,
-    102, 759, 764, 1033, 831, 1481, 65535, 65535, 719, 988, 65535, 1494, 65535, 65535, 65535, 1025, 65535, 65535, 65535, 65535, 698, 65535, 755, 65535,
-    65535, 283, 1376, 490, 112, 1523, 65535, 65535, 65535, 65535, 65535, 806, 65535, 65535, 65535, 65535, 65535, 1387, 164, 592, 1197, 1689, 233, 621,
-    708, 1173, 65535, 627, 919, 65535, 65535, 65535, 65535, 65535, 25, 89, 65535, 65535, 65535, 65535, 786, 65535, 65535, 1021, 65535, 65535, 956, 65535,
-    1063, 65535, 65535, 838, 65535, 65535, 65535, 65535, 65535, 1696, 65535, 65535, 65535, 475, 444, 19, 65535, 65535, 1014, 1292, 982, 1614, 720, 65535,
-    65535, 65535, 1615, 65535, 1289, 364, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 743, 767, 346, 65535, 65535, 65535, 65535, 65535, 65535, 65535,
-    1124, 65535, 65535, 65535, 65535, 760, 65535, 1301, 586, 774, 1056, 1447, 65535, 65535, 416, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 691, 65535,
-    65535, 187, 65535, 65535, 517, 1258, 867, 1317, 1469, 955, 1303, 65535, 65535, 65535, 65535, 65535, 1313, 65535, 65535, 65535, 65535, 271, 65535, 65535,
-    930, 132, 326, 65535, 65535, 339, 1655, 1588, 276, 1345, 65535, 65535, 595, 65535, 65535, 990, 65535, 65535, 788, 418, 140, 1413, 65535, 65535,
-    65535, 513, 527, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 285, 433, 65535, 65535, 65535, 65535, 675, 65535, 65535, 65535, 99, 65535,
-    65535, 65535, 217, 1425, 65535, 65535, 65535, 1550, 65535, 65535, 65535, 1011, 65535, 65535, 65535, 1055, 231, 848, 65535, 65535, 65535, 65535, 65535, 65535,
-    986, 1244, 65535, 65535, 65535, 14, 65535, 65535, 1082, 520, 1368, 65535, 144, 259, 65535, 142, 1440, 419, 65535, 65535, 65535, 65535, 65535, 65535,
-    581, 65535, 65535, 65535, 65535, 195, 65535, 65535, 65535, 65535, 65535, 1096, 65535, 65535, 65535, 65535, 267, 65535, 1601, 65535, 65535, 65535, 65535, 650,
-    65535, 65535, 65535, 235, 145, 922, 26, 65535, 65535, 51, 113, 65535, 65535, 65535, 65535, 1294, 65535, 696, 1443, 65535, 65535, 65535, 65535, 65535,
-    65535, 65535, 460, 65535, 65535, 1195, 65535, 65535, 65535, 60, 65535, 673, 65535, 791, 65535, 65535, 613, 1176, 596, 1654, 395, 65535, 65535, 65535,
-    65535, 1492, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 601, 65535, 65535, 1534, 1645, 65535, 868, 65535, 65535, 1108, 1710, 65535, 65535, 65535, 65535,
-    1407, 65535, 1568, 65535, 637, 303, 381, 16, 745, 941, 1604, 65535, 65535, 65535, 65535, 1281, 65535, 1399, 65535, 65535, 373, 65535, 65535, 65535,
-    65535, 65535, 65535, 65535, 65535, 65535, 1061, 65535, 65535, 65535, 316, 890, 1256, 1392, 65535, 65535, 1254, 780, 163, 1471, 65535, 65535, 65535, 65535,
-    841, 1391, 65535, 65535, 343, 65535, 46, 65535, 65535, 840, 65535, 65535, 1334, 577, 65535, 9, 975, 65535, 237, 65535, 65535, 65535, 65535, 65535,
-    65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 55, 65535, 65535, 65535, 65535, 65535, 107, 65535, 65535, 1423, 1573, 65535, 65535, 65535, 65535,
-    65535, 65535, 65535, 65535, 65535, 65535, 401, 65535, 65535, 65535, 65535, 65535, 1626, 65535, 65535, 709, 65535, 984, 815, 876, 65535, 1593, 65535, 65535,
-    65535, 65535, 65535, 610, 65535, 65535, 65535, 65535, 65535, 1436, 65535, 65535, 57, 249, 1263, 1682, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535,
-    431, 65535, 221, 236, 65535, 65535, 65535, 65535, 1257, 65535, 65535, 81, 1181, 65535, 643, 832, 997, 65535, 65535, 65535, 660, 65535, 65535, 65535,
-    65535, 65535, 65535, 65535, 291, 692, 65535, 873, 65535, 811, 65535, 65535, 65535, 34, 536, 1315, 65535, 65535, 540, 787, 65535, 65535, 65535, 169,
-    103, 85, 65535, 65535, 800, 65535, 65535, 65535, 65535, 1607, 65535, 960, 65535, 65535, 65535, 65535, 65535, 448, 65535, 1213, 65535, 93, 65535, 65535,
-    65535, 1519, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 917, 65535, 65535, 999, 65535, 65535, 466, 679, 65535, 65535, 65535, 65535,
-    65535, 387, 979, 1130, 389, 65535, 1117, 65535, 65535, 65535, 65535, 65535, 65535, 1639, 65535, 977, 991, 1140, 76, 617, 1148, 1156, 1297, 65535,
-    1219, 65535, 65535, 711, 65535, 1619, 65535, 971, 65535, 183, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 497, 854, 65535, 48, 65535, 65535, 65535,
-    65535, 65535, 65535, 425, 1566, 408, 426, 1338, 65535, 65535, 885, 593, 65535, 65535, 65535, 1686, 367, 539, 65535, 1365, 52, 1561, 484, 65535,
-    1400, 413, 715, 65535, 65535, 65535, 65535, 1646, 1273, 65535, 65535, 65535, 947, 65535, 65535, 65535, 1638, 515, 961, 65535, 65535, 65535, 1627, 65535,
-    1053, 65535, 1089, 1498, 651, 96, 65535, 65535, 814, 65535, 769, 1090, 65535, 65535, 65535, 312, 65535, 65535, 65535, 65535, 65535, 1652, 1283, 65535,
-    1144, 65535, 1083, 65535, 69, 65535, 65535, 65535, 1203, 65535, 1488, 379, 1621, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535,
-    65535, 65535, 1516, 701, 65535, 54, 232, 1132, 420, 65535, 566, 1241, 1721, 1078, 1617, 65535, 65535, 65535, 657, 65535, 65535, 65535, 1712, 65535,
-    65535, 65535, 65535, 514, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 939, 289, 861, 265, 65535, 1726, 65535, 731, 65535, 65535, 65535, 974,
-    368, 1161, 1383, 29, 1261, 538, 1546, 65535, 65535, 1238, 65535, 65535, 659, 65535, 65535, 1344, 65535, 65535, 65535, 1190, 824, 65535, 188, 65535,
-    65535, 65535, 65535, 65535, 65535, 744, 65535, 65535, 1230, 65535, 65535, 65535, 65535, 65535, 65535, 1250, 65535, 288, 65535, 65535, 65535, 65535, 694, 274,
-    1062, 31, 579, 65535, 65535, 202, 65535, 65535, 1285, 65535, 65535, 498, 674, 65535, 65535, 65535, 65535, 284, 1372, 252, 1439, 65535, 65535, 65535,
-    65535, 307, 837, 65535, 65535, 65535, 105, 766, 633, 65535, 65535, 65535, 65535, 1558, 1339, 65535, 65535, 65535, 65535, 726, 65535, 319, 92, 65535,
-    65535, 65535, 65535, 65535, 65535, 496, 65535, 65535, 65535, 65535, 74, 1694, 65535, 65535, 1198, 1343, 65535, 631, 1191, 7, 723, 65535, 65535, 65535,
-    65535, 1362, 65535, 65535, 65535, 1319, 65535, 65535, 65535, 393, 65535, 565, 65535, 65535, 306, 852, 65535, 65535, 6, 1169, 1565, 65535, 844, 65535,
-    65535, 65535, 1472, 65535, 65535, 65535, 65535, 1631, 65535, 487, 465, 1401, 45, 1616, 742, 1064, 740, 1624, 1695, 65535, 65535, 65535, 65535, 65535,
-    65535, 65535, 1381, 65535, 1491, 65535, 65535, 1649, 65535, 65535, 65535, 1201, 65535, 65535, 65535, 65535, 485, 65535, 65535, 561, 1574, 1183, 65535, 65535,
-    65535, 1040, 65535, 65535, 65535, 1005, 65535, 65535, 1595, 1669, 65535, 65535, 65535, 65535, 65535, 948, 65535, 1052, 662, 227, 750, 65535, 65535, 101,
-    881, 583, 1531, 1243, 1670, 65535, 65535, 65535, 119, 407, 936, 65535, 65535, 65535, 65535, 65535, 65535, 1459, 1728, 65535, 65535, 445, 1671, 1139,
-    65535, 65535, 228, 65535, 1231, 65535, 65535, 65535, 1032, 1559, 65535, 65535, 65535, 928, 1185, 570, 1270, 1683, 65535, 65535, 65535, 1596, 65535, 65535,
-    65535, 342, 668, 65535, 65535, 199, 805, 1003, 65535, 1341, 65535, 594, 1632, 65535, 65535, 230, 607, 845, 138, 1160, 359, 563, 1205, 1570,
-    1636, 65535, 923, 702, 1526, 65535, 65535, 65535, 796, 82, 371, 1687, 65535, 899, 49, 457, 765, 1221, 752, 901, 65535, 65535, 802, 1707,
-    65535, 65535, 65535, 1359, 65535, 65535, 1131, 65535, 166, 242, 383, 65535, 219, 348, 65535, 555, 65535, 509, 65535, 213, 65535, 65535, 65535, 65535,
-    65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 246, 558, 1668, 65535, 65535, 1266, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 707,
-    65535, 156, 65535, 65535, 65535, 65535, 1722, 173, 1320, 1306, 65535, 1673, 1468, 65535, 65535, 106, 909, 697, 488, 158, 65535, 65535, 65535, 65535,
-    65535, 654, 915, 1044, 1200, 65535, 966, 681, 1300, 1609, 65535, 65535, 65535, 65535, 644, 1177, 1307, 65535, 65535, 65535, 65535, 1664, 65535, 622,
-    859, 894, 1610, 65535, 167, 65535, 471, 65535, 65535, 65535, 65535, 65535, 1115, 65535, 65535, 65535, 1172, 65535, 1651, 337, 65535, 967, 65535, 1551,
-    65535, 705, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 834, 65535, 264, 1018, 1625, 65535, 65535, 65535, 65535, 1576, 65535, 65535, 65535, 65535,
-    65535, 482, 65535, 1380, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 591, 790, 1591, 65535, 258, 65535, 223, 462, 1692, 678, 823, 65535, 65535,
-    65535, 65535, 65535, 1100, 65535, 1545, 65535, 65535, 65535, 518, 1229, 65535, 65535, 717, 257, 629, 1074, 65535, 65535, 1562, 363, 65535, 65535, 763,
-    65535, 65535, 641, 65535, 65535, 65535, 277, 661, 663, 65535, 65535, 65535, 995, 152, 65535, 1375, 65535, 1517, 65535, 65535, 65535, 335, 171, 1438,
-    65535, 65535, 65535, 65535, 503, 65535, 59, 65535, 65535, 0, 65535, 65535, 65535, 1460, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1635,
-    65535, 65535, 1405, 247, 65535, 65535, 65535, 65535, 355, 65535, 65535, 299, 524, 1218, 294, 185, 65535, 65535, 65535, 1059, 1442, 65535, 65535, 1202,
-    813, 90, 162, 1068, 816, 35, 1633, 65535, 65535, 165, 315, 65535, 65535, 65535, 65535, 65535, 280, 65535, 1036, 65535, 65535, 65535, 65535, 65535,
-    65535, 856, 353, 43, 370, 65535, 65535, 65535, 1054, 65535, 65535, 491, 65535, 65535, 421, 671, 65535, 65535, 65535, 682, 65535, 1138, 65535, 65535,
-    1029, 1164, 725, 65535, 1662, 365, 65535, 65535, 65535, 65535, 65535, 65535, 525, 730, 65535, 65535, 65535, 65535, 65535, 65535, 1085, 1475, 65535, 65535,
-    1678, 65535, 65535, 65535, 1467, 65535, 65535, 65535, 65535, 65535, 1227, 65535, 65535, 65535, 65535, 65535, 65535, 547, 829, 1013, 65535, 268, 1019, 65535,
-    747, 380, 615, 33, 1095, 1685, 65535, 65535, 432, 21, 1514, 616, 65535, 65535, 65535, 584, 65535, 494, 65535, 65535, 980, 65535, 585, 1581,
-    777, 65535, 1080, 65535, 65535, 414, 65535, 963, 65535, 65535, 65535, 1087, 65535, 65535, 574, 1000, 125, 889, 611, 860, 65535, 118, 65535, 625,
-    1672, 65535, 950, 65535, 65535, 65535, 770, 65535, 65535, 65535, 65535, 65535, 888, 65535, 1260, 65535, 1028, 65535, 1724, 65535, 362, 758, 65, 65535,
-    65535, 65535, 65535, 65535, 65535, 65535, 65535, 865, 65535, 1020, 309, 65535, 435, 65535, 721, 65535, 65535, 516, 65535, 4, 198, 1305, 1332, 65535,
-    65535, 65535, 65535, 65535, 968, 1165, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1697, 65535, 65535, 65535, 65535, 194, 65535, 65535,
-    505, 65535, 1398, 65535, 65535, 65535, 1340, 65535, 65535, 65535, 65535, 87, 469, 884, 1145, 65535, 1378, 205, 1351, 5, 65535, 351, 65535, 1016,
-    1129, 297, 65535, 65535, 878, 1557, 65535, 1255, 65535, 204, 597, 1575, 1094, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 640, 148, 970,
-    1280, 1613, 428, 434, 65535, 65535, 65535, 65535, 65535, 735, 65535, 65535, 65535, 65535, 108, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535,
-    65535, 580, 65535, 65535, 624, 530, 1539, 318, 314, 327, 582, 1180, 996, 65535, 65535, 65535,
+    65535, 65535, 65535, 65535, 317, 65535, 1419, 306, 65535, 803, 770, 1618, 1906, 1198, 1673, 65535, 1327, 65535, 65535, 65535, 65535, 65535, 65535, 45,
+    231, 1087, 1660, 65535, 978, 944, 413, 615, 1428, 453, 65535, 1433, 65535, 1056, 65535, 873, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535,
+    1878, 1890, 65535, 1854, 195, 1496, 65535, 65535, 1571, 1140, 65535, 921, 65535, 107, 65535, 501, 65535, 1631, 1764, 1522, 65535, 65535, 65535, 65535,
+    65535, 65535, 65535, 65535, 65535, 65535, 452, 546, 536, 593, 1026, 65535, 599, 65535, 145, 1227, 1478, 1568, 1835, 812, 712, 850, 774, 1187,
+    1280, 1741, 1822, 65535, 1703, 1509, 1204, 65535, 65535, 65535, 65535, 65535, 1482, 1908, 222, 65535, 1032, 1702, 173, 65535, 1821, 956, 65535, 65535,
+    749, 174, 46, 144, 1165, 778, 1337, 574, 1467, 242, 65535, 65535, 72, 1345, 292, 775, 1309, 1685, 65535, 65535, 65535, 65535, 65535, 424,
+    65535, 65535, 127, 1880, 65535, 65535, 65535, 65535, 36, 757, 1339, 152, 493, 1810, 65535, 439, 65535, 65535, 1000, 65535, 65535, 1960, 745, 1091,
+    1275, 65535, 313, 1088, 1785, 951, 1347, 1877, 1402, 1806, 203, 1991, 299, 1078, 1351, 1682, 65535, 1534, 65535, 1375, 282, 65535, 1360, 1089,
+    975, 65535, 65535, 1559, 65535, 711, 737, 65535, 723, 65535, 65535, 379, 1143, 65535, 65535, 65535, 1011, 219, 1726, 879, 65535, 99, 932, 1652,
+    2019, 65535, 509, 409, 1160, 65535, 65535, 65535, 65535, 610, 1770, 65535, 601, 65535, 65535, 451, 605, 1149, 1304, 65535, 1820, 65535, 65535, 808,
+    537, 65535, 65535, 65535, 65535, 65535, 109, 65535, 65535, 1562, 65535, 65535, 65535, 65535, 65535, 65535, 2006, 65535, 65535, 65535, 394, 526, 65535, 65535,
+    65535, 65535, 65535, 65535, 65535, 65535, 251, 485, 65535, 82, 65535, 65535, 65535, 65535, 65535, 65535, 1452, 65535, 868, 65535, 65535, 65535, 65535, 65535,
+    41, 448, 1413, 616, 1426, 65535, 65535, 65535, 629, 1171, 1805, 65535, 65535, 1624, 65535, 954, 1173, 65535, 1852, 1882, 65535, 65535, 65535, 65535,
+    1357, 1369, 65535, 1758, 1041, 65535, 65535, 65535, 1265, 1409, 65535, 65535, 65535, 756, 65535, 65535, 65535, 65535, 1744, 1934, 403, 65535, 114, 893,
+    65535, 602, 1185, 1479, 1749, 65535, 65535, 1515, 65535, 65535, 65535, 429, 65535, 65535, 867, 1942, 65535, 65535, 65535, 1111, 1714, 65535, 65535, 199,
+    65535, 1564, 1189, 427, 248, 1686, 1575, 65535, 1164, 671, 65535, 65535, 384, 1308, 385, 65535, 65535, 65535, 916, 1105, 1650, 65535, 1292, 351,
+    1653, 65535, 65535, 65535, 254, 809, 997, 1177, 65535, 65535, 65535, 65535, 65535, 65535, 675, 178, 1849, 65535, 65535, 1075, 65535, 165, 65535, 65535,
+    285, 65535, 65535, 63, 267, 321, 418, 995, 1115, 1039, 1567, 917, 542, 1679, 1371, 1796, 1302, 815, 1825, 1035, 2011, 153, 65535, 603,
+    320, 645, 65535, 1551, 65535, 592, 1950, 624, 1102, 1630, 65535, 65535, 65535, 347, 65535, 228, 1912, 65535, 374, 65535, 65535, 65535, 65535, 841,
+    65535, 65535, 65535, 65535, 842, 65535, 386, 1135, 65535, 65535, 65535, 65535, 779, 284, 1119, 65535, 48, 215, 748, 1447, 1695, 1885, 65535, 65535,
+    1953, 65535, 1108, 65535, 65535, 1083, 65535, 1648, 65535, 65535, 65535, 65535, 1808, 65535, 65535, 65535, 65535, 65535, 261, 1099, 1940, 65535, 1053, 65535,
+    576, 65535, 1898, 65535, 65535, 1757, 65535, 1937, 1728, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 81, 1250, 65535, 65535, 1754,
+    2018, 1494, 65535, 518, 759, 65535, 1974, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1214, 65535, 65535, 65535, 65535, 1920, 65535, 65535, 696,
+    1228, 466, 1182, 1372, 65535, 65535, 65535, 903, 1202, 987, 1346, 65535, 65535, 591, 957, 1779, 332, 162, 1800, 1451, 1435, 1200, 1489, 65535,
+    65535, 65535, 65535, 1211, 1499, 1437, 258, 209, 626, 1584, 1590, 1604, 1689, 1984, 65535, 356, 751, 829, 65535, 65535, 65535, 65535, 65535, 65535,
+    65535, 369, 1269, 65535, 193, 960, 1377, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1809, 327, 65535, 65535, 65535, 65535, 65535, 65535, 65535,
+    65535, 65535, 65535, 65535, 198, 65535, 726, 1152, 65535, 1475, 1884, 65535, 647, 998, 1458, 65535, 65535, 65535, 906, 65535, 65535, 65535, 65535, 65535,
+    65535, 1079, 1511, 65535, 594, 39, 1081, 1411, 96, 159, 1144, 858, 1762, 87, 1245, 1661, 65535, 65535, 792, 65535, 65535, 732, 65535, 622,
+    65535, 1338, 65535, 65535, 2005, 65535, 2003, 65535, 65535, 65535, 65535, 65535, 682, 65535, 65535, 65535, 65535, 65535, 1547, 65535, 65535, 1146, 65535, 277,
+    65535, 65535, 65535, 65535, 433, 65535, 1036, 463, 65535, 1118, 1516, 1388, 1454, 1545, 65535, 118, 65535, 456, 470, 1381, 1664, 554, 1507, 1733,
+    65535, 839, 65535, 1384, 65535, 65535, 65535, 65535, 65535, 421, 1029, 1887, 1470, 919, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1897,
+    65535, 65535, 65535, 268, 530, 651, 1753, 1784, 65535, 417, 462, 630, 644, 65535, 65535, 65535, 65535, 65535, 149, 65535, 65535, 65535, 65535, 65535,
+    1696, 65535, 1572, 65535, 838, 1625, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1565, 65535, 229, 65535, 65535, 65535, 259, 201, 65535, 65535, 65535,
+    65535, 65535, 1690, 76, 140, 65535, 1536, 65535, 65535, 241, 65535, 65535, 1231, 65535, 65535, 204, 65535, 65535, 65535, 65535, 65535, 1782, 65535, 1734,
+    65535, 65535, 65535, 927, 1786, 65535, 703, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 2009, 1161, 65535, 65535, 611, 1666, 65535, 65535,
+    65535, 65535, 65535, 2, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 886, 1434, 65535, 65535, 65535, 653, 65535, 65535, 65535, 65535, 1406, 65535,
+    65535, 65535, 65535, 65535, 65535, 1155, 245, 307, 454, 2017, 1287, 168, 65535, 65535, 280, 65535, 310, 65535, 65535, 435, 65535, 65535, 1871, 65535,
+    65535, 65535, 65535, 65535, 65535, 65535, 65535, 1006, 1998, 65535, 65535, 65535, 65535, 1059, 1233, 65535, 65535, 65535, 278, 65535, 1151, 65535, 65535, 65535,
+    1067, 65535, 65535, 257, 65535, 65535, 662, 65535, 1195, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1574, 1126, 65535, 65535, 65535,
+    65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 206, 65535, 143, 355, 65535, 1393, 65535, 65535, 1289, 65535, 473, 1421, 65535,
+    401, 506, 1737, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1621, 65535, 65535, 65535, 65535, 65535, 1176, 189, 1343, 1671, 1780, 37, 898, 1024,
+    1886, 65535, 65535, 915, 935, 1068, 1824, 1838, 1425, 718, 65535, 20, 1578, 1811, 65535, 65535, 65535, 65535, 65535, 288, 595, 65535, 1090, 635,
+    1342, 65535, 1028, 1317, 65535, 65535, 65535, 65535, 656, 1254, 1281, 262, 65535, 65535, 135, 604, 802, 184, 155, 631, 122, 1034, 1209, 1324,
+    1422, 1903, 1956, 1015, 65535, 65535, 65535, 303, 765, 822, 831, 1867, 988, 65535, 370, 65535, 151, 65535, 381, 65535, 116, 65535, 65535, 65535,
+    65535, 1427, 65535, 1112, 1323, 65535, 556, 1813, 65535, 1, 1577, 65535, 65535, 65535, 1174, 65535, 65535, 1889, 65535, 65535, 65535, 65535, 65535, 65535,
+    65535, 65535, 65535, 65535, 738, 65535, 180, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 678, 1506, 811, 65535, 65535, 965, 1133, 625, 65535,
+    567, 1812, 65535, 543, 65535, 345, 102, 735, 1399, 931, 1790, 1869, 272, 65535, 65535, 1944, 2020, 1766, 1674, 65535, 65535, 65535, 481, 1610,
+    65535, 65535, 65535, 65535, 65535, 913, 1593, 701, 1272, 1633, 2004, 65535, 65535, 496, 65535, 1379, 1410, 490, 65535, 65535, 1715, 740, 1131, 70,
+    1234, 1392, 1609, 1778, 65535, 65535, 65535, 1719, 1262, 65535, 762, 65535, 357, 253, 698, 65535, 1612, 65535, 65535, 65535, 483, 1193, 1466, 1923,
+    65535, 1789, 478, 1462, 65535, 65535, 65535, 1172, 731, 65535, 65535, 65535, 65535, 65535, 13, 890, 1727, 65535, 432, 563, 658, 486, 744, 835,
+    323, 1801, 2029, 606, 65535, 59, 65535, 65535, 410, 856, 65535, 65535, 952, 763, 1922, 65535, 65535, 32, 77, 444, 628, 65535, 208, 65535,
+    65535, 65535, 65535, 65535, 65535, 1836, 27, 590, 65535, 65535, 65535, 60, 1523, 286, 65535, 65535, 65535, 791, 65535, 1263, 65535, 65535, 65535, 1735,
+    65535, 65535, 65535, 65535, 65535, 1860, 197, 65535, 65535, 65535, 65535, 488, 346, 65535, 65535, 1223, 65535, 65535, 1863, 1322, 1773, 1132, 1141, 1373,
+    1403, 1827, 1843, 65535, 65535, 65535, 1267, 472, 1330, 1872, 1407, 125, 859, 281, 252, 1468, 1711, 65535, 65535, 65535, 170, 40, 360, 1412,
+    1586, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1967, 855, 974, 1654, 341, 132, 17, 1694, 65535, 65535, 65535, 65535,
+    1341, 65535, 65535, 376, 513, 562, 870, 1043, 1423, 65535, 65535, 1993, 65535, 141, 1418, 65535, 1436, 1579, 65535, 1525, 65535, 1358, 528, 65535,
+    65535, 65535, 1386, 65535, 65535, 65535, 65535, 755, 65535, 484, 274, 1104, 752, 936, 1241, 1492, 688, 479, 1804, 65535, 65535, 65535, 65535, 65535,
+    551, 619, 441, 65535, 65535, 65535, 65535, 65535, 65535, 324, 930, 981, 65535, 1576, 1899, 65535, 65535, 65535, 65535, 65535, 65535, 400, 65535, 65535,
+    65535, 65535, 65535, 492, 65535, 67, 65535, 65535, 65535, 1627, 1965, 1761, 1928, 65535, 1712, 1252, 65535, 1948, 65535, 260, 65535, 65535, 1656, 158,
+    65535, 65535, 504, 521, 1405, 311, 1961, 65535, 65535, 18, 1716, 1947, 65535, 65535, 65535, 65535, 1033, 164, 65535, 65535, 1271, 65535, 65535, 1756,
+    65535, 480, 1315, 65535, 65535, 1487, 65535, 65535, 65535, 1169, 65535, 65535, 1127, 65535, 1365, 1542, 736, 1335, 65535, 65535, 65535, 1215, 65535, 2016,
+    1626, 1326, 508, 1201, 121, 65535, 10, 202, 1045, 1799, 1349, 65535, 65535, 823, 1833, 909, 937, 65535, 65535, 1591, 53, 1841, 65535, 1999,
+    65535, 65535, 65535, 579, 65535, 92, 1963, 754, 613, 1646, 1517, 608, 1238, 65535, 65535, 65535, 65535, 65535, 65535, 44, 308, 1021, 339, 1524,
+    1569, 1797, 1830, 716, 65535, 1688, 2002, 65535, 65535, 760, 1398, 1957, 65535, 1842, 65535, 65535, 1844, 902, 65535, 65535, 65535, 65535, 65535, 1220,
+    1138, 1847, 65535, 65535, 1941, 328, 65535, 65535, 1449, 1493, 65535, 65535, 349, 1443, 892, 1721, 1832, 1548, 426, 2000, 65535, 65535, 65535, 1179,
+    65535, 65535, 1391, 461, 1096, 1124, 246, 499, 65535, 65535, 65535, 65535, 65535, 555, 65535, 65535, 65535, 65535, 65535, 1007, 47, 65535, 1242, 569,
+    1709, 65535, 1012, 469, 65535, 1094, 65535, 65535, 888, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1508, 65535, 65535, 685, 1623, 1718, 65535, 65535,
+    1636, 1959, 382, 474, 550, 1148, 1221, 1549, 659, 833, 1795, 1803, 1765, 65535, 1979, 65535, 660, 1879, 65535, 1599, 1459, 65535, 365, 65535,
+    1025, 65535, 65535, 1724, 65535, 22, 423, 54, 1030, 1293, 65535, 65535, 65535, 65535, 1166, 8, 65535, 65535, 1139, 183, 2014, 65535, 65535, 1282,
+    781, 976, 1162, 28, 861, 65535, 65535, 74, 172, 887, 1095, 575, 1055, 1301, 1905, 65535, 65535, 1181, 65535, 65535, 65535, 65535, 1312, 240,
+    598, 1818, 65535, 65535, 265, 459, 801, 620, 160, 683, 1455, 1697, 510, 1894, 65535, 217, 65535, 1457, 65535, 1474, 673, 65535, 372, 11,
+    65535, 984, 65535, 65535, 65535, 65535, 65535, 558, 65535, 65535, 65535, 65535, 65535, 225, 664, 1628, 1298, 1071, 65535, 65535, 65535, 65535, 65535, 65535,
+    65535, 65535, 65535, 654, 65535, 65535, 65535, 807, 338, 1856, 65535, 65535, 322, 1471, 65535, 1277, 65535, 55, 1537, 1054, 69, 1196, 1401, 872,
+    1892, 2001, 65535, 65535, 2030, 2013, 1050, 65535, 1013, 65535, 163, 65535, 65535, 65535, 65535, 1840, 65535, 65535, 62, 65535, 65535, 315, 1512, 65535,
+    589, 65535, 65535, 1602, 65535, 65535, 65535, 1350, 65535, 1256, 65535, 1864, 65535, 93, 51, 65535, 65535, 793, 891, 65535, 964, 1637, 65535, 65535,
+    1010, 65535, 65535, 235, 65535, 65535, 65535, 540, 1310, 674, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 986, 65535, 65535, 65535, 1061, 65535, 1706,
+    1404, 1787, 65535, 65535, 65535, 65535, 552, 65535, 1582, 1693, 1260, 1588, 65535, 65535, 65535, 1022, 65535, 187, 544, 1370, 1793, 65535, 65535, 65535,
+    65535, 192, 1002, 1442, 1086, 65535, 65535, 1526, 49, 65535, 1911, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 334, 1207, 1048, 65535, 65535, 1001,
+    65535, 65535, 65535, 309, 65535, 65535, 65535, 65535, 65535, 638, 1596, 1990, 65535, 1708, 1488, 502, 65535, 65535, 65535, 3, 772, 959, 1720, 65535,
+    65535, 65535, 581, 1097, 1751, 65535, 65535, 65535, 1019, 1450, 65535, 65535, 65535, 65535, 65535, 65535, 392, 65535, 397, 65535, 65535, 103, 1023, 821,
+    65535, 264, 65535, 65535, 65535, 291, 1587, 1958, 65535, 65535, 65535, 65535, 65535, 100, 387, 557, 65535, 65535, 65535, 869, 65535, 65535, 65535, 65535,
+    312, 702, 65535, 65535, 175, 65535, 371, 1598, 693, 266, 65535, 65535, 65535, 65535, 549, 65535, 65535, 65535, 468, 992, 1722, 1755, 89, 436,
+    538, 1397, 406, 1446, 1837, 65535, 65535, 1175, 734, 65535, 65535, 65535, 65535, 695, 684, 1975, 65535, 65535, 1286, 65535, 65535, 65535, 1988, 65535,
+    65535, 65535, 65535, 727, 1167, 65535, 65535, 1306, 561, 632, 1206, 1212, 1552, 1194, 1802, 1828, 214, 1614, 65535, 65535, 529, 699, 305, 1116,
+    1710, 477, 1120, 1218, 1752, 1763, 588, 939, 1058, 1670, 1929, 342, 806, 1183, 12, 1667, 1717, 65535, 65535, 455, 851, 393, 65535, 65535,
+    65535, 65535, 1730, 65535, 65535, 65535, 65535, 65535, 65535, 130, 375, 1213, 65535, 767, 65535, 65535, 65535, 65535, 65535, 1829, 65535, 340, 925, 1069,
+    65535, 65535, 65535, 65535, 404, 65535, 65535, 353, 971, 1647, 1729, 65535, 65535, 65535, 848, 65535, 106, 30, 65535, 65535, 65535, 1539, 65535, 65535,
+    65535, 194, 65535, 65535, 564, 880, 211, 1658, 1774, 1307, 1463, 1190, 1376, 57, 837, 982, 142, 1731, 65535, 1977, 65535, 65535, 65535, 1284,
+    1535, 1777, 65535, 65535, 1748, 715, 940, 1514, 65535, 1533, 65535, 65535, 65535, 941, 65535, 1848, 1334, 65535, 431, 817, 1520, 65535, 65535, 65535,
+    65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 337, 65535, 1883, 65535, 1546, 65535, 65535, 65535, 176, 65535, 907, 65535, 65535, 65535, 65535,
+    65535, 65535, 1156, 38, 270, 1783, 771, 1366, 1976, 1122, 65535, 65535, 23, 949, 65535, 875, 1486, 1704, 65535, 65535, 896, 460, 65535, 2015,
+    1504, 845, 652, 65535, 65535, 497, 724, 1732, 65535, 1247, 65535, 65535, 65535, 65535, 65535, 442, 65535, 753, 720, 65535, 65535, 2008, 343, 65535,
+    65535, 65535, 65535, 65535, 15, 65535, 852, 709, 1635, 1853, 1553, 1745, 65535, 65535, 210, 465, 663, 889, 123, 1655, 1981, 1611, 65535, 65535,
+    226, 582, 1077, 65535, 1004, 1776, 776, 65535, 65535, 1484, 996, 65535, 95, 65535, 65535, 65535, 65535, 65535, 1815, 65535, 24, 1930, 1943, 65535,
+    1453, 65535, 301, 65535, 104, 247, 548, 1222, 128, 1367, 524, 1441, 1677, 2023, 65535, 65535, 65535, 1226, 65535, 65535, 1807, 65535, 1420, 883,
+    65535, 979, 1294, 1540, 1980, 65535, 1669, 65535, 65535, 65535, 65535, 65535, 181, 65535, 849, 65535, 65535, 1966, 1595, 746, 65535, 65535, 527, 65535,
+    65535, 65535, 65535, 65535, 65535, 1622, 534, 65535, 65535, 65535, 747, 1616, 2027, 65535, 65535, 1047, 65535, 65535, 607, 65535, 65535, 65535, 65535, 1510,
+    1331, 65535, 1746, 65535, 512, 730, 1608, 1273, 65535, 65535, 65535, 66, 826, 1902, 1918, 65535, 65535, 2025, 65535, 65535, 697, 65535, 65535, 475,
+    255, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 58, 65535, 65535, 65535, 65535, 42, 1414, 65535, 65535, 1642, 1532, 65535, 1416, 90, 805, 1528,
+    52, 1663, 633, 412, 1855, 1684, 1900, 290, 65535, 641, 65535, 65535, 65535, 65535, 65535, 1649, 1049, 65535, 65535, 65535, 1750, 65535, 65535, 65535,
+    65535, 942, 65535, 65535, 65535, 1203, 1657, 65535, 1629, 790, 65535, 65535, 467, 985, 1180, 331, 65535, 65535, 78, 1348, 65535, 391, 65535, 65535,
+    233, 962, 967, 1333, 1100, 1781, 65535, 65535, 922, 1288, 65535, 1794, 65535, 65535, 65535, 1325, 65535, 65535, 65535, 65535, 901, 65535, 958, 65535,
+    65535, 414, 1676, 642, 243, 1823, 719, 65535, 65535, 65535, 65535, 721, 1009, 65535, 65535, 65535, 65535, 1687, 295, 795, 1497, 1989, 364, 824,
+    911, 1473, 65535, 830, 1188, 65535, 65535, 65535, 65535, 65535, 25, 220, 65535, 65535, 65535, 65535, 989, 65535, 65535, 1321, 65535, 65535, 1225, 65535,
+    1363, 65535, 65535, 1107, 65535, 65535, 65535, 65535, 65535, 1996, 65535, 65535, 65535, 627, 596, 19, 179, 65535, 1314, 1592, 1251, 1914, 923, 65535,
+    65535, 65535, 1915, 65535, 1589, 516, 686, 722, 65535, 65535, 65535, 65535, 65535, 65535, 946, 970, 498, 65535, 65535, 65535, 65535, 65535, 65535, 65535,
+    1424, 65535, 700, 1259, 65535, 963, 65535, 1601, 789, 977, 1356, 1747, 65535, 65535, 568, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 894, 1031,
+    65535, 318, 65535, 65535, 669, 105, 1136, 1558, 124, 1224, 1603, 1617, 1769, 1278, 112, 65535, 1613, 1051, 65535, 156, 65535, 402, 65535, 65535,
+    1199, 263, 457, 65535, 65535, 139, 491, 1888, 407, 1645, 1955, 65535, 798, 65535, 65535, 1290, 65535, 65535, 991, 570, 271, 136, 1713, 65535,
+    65535, 665, 679, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 185, 416, 585, 65535, 65535, 65535, 878, 65535, 65535, 65535, 83, 230,
+    65535, 65535, 108, 348, 1725, 65535, 65535, 1850, 65535, 1257, 692, 1311, 65535, 65535, 65535, 1355, 362, 1117, 65535, 65535, 65535, 65535, 65535, 65535,
+    1255, 1544, 65535, 65535, 65535, 14, 65535, 65535, 1382, 672, 1668, 65535, 80, 275, 390, 273, 1740, 571, 65535, 65535, 65535, 65535, 65535, 65535,
+    784, 65535, 65535, 65535, 65535, 326, 65535, 65535, 73, 65535, 65535, 1396, 65535, 65535, 65535, 65535, 398, 65535, 1901, 65535, 65535, 65535, 65535, 853,
+    1076, 126, 65535, 366, 276, 1191, 26, 65535, 681, 129, 244, 65535, 65535, 65535, 65535, 1594, 1042, 899, 1743, 65535, 65535, 65535, 65535, 65535,
+    65535, 65535, 612, 65535, 1060, 1495, 65535, 65535, 65535, 191, 65535, 876, 65535, 994, 65535, 65535, 816, 1476, 799, 1954, 547, 65535, 1072, 65535,
+    65535, 1792, 65535, 65535, 182, 65535, 65535, 65535, 65535, 804, 65535, 65535, 1834, 1945, 65535, 1137, 65535, 65535, 1408, 148, 2010, 65535, 65535, 65535,
+    1707, 65535, 1868, 146, 840, 434, 533, 16, 948, 1210, 1904, 65535, 65535, 117, 65535, 1581, 65535, 1699, 65535, 65535, 525, 65535, 65535, 65535,
+    65535, 65535, 65535, 65535, 65535, 65535, 1361, 65535, 65535, 65535, 447, 1082, 1159, 1057, 1556, 1692, 1554, 983, 294, 1771, 65535, 65535, 65535, 728,
+    1110, 1691, 65535, 65535, 495, 65535, 88, 65535, 65535, 1109, 65535, 65535, 1634, 780, 65535, 9, 1244, 65535, 368, 65535, 65535, 115, 65535, 65535,
+    65535, 65535, 65535, 65535, 65535, 690, 65535, 65535, 65535, 186, 65535, 65535, 65535, 65535, 65535, 238, 65535, 65535, 1723, 1873, 65535, 65535, 65535, 65535,
+    65535, 65535, 65535, 65535, 65535, 65535, 553, 65535, 65535, 65535, 65535, 65535, 1926, 65535, 65535, 912, 65535, 1253, 1074, 1145, 65535, 1893, 65535, 65535,
+    65535, 65535, 65535, 813, 1285, 65535, 1276, 65535, 65535, 1736, 65535, 65535, 188, 380, 1563, 687, 1982, 65535, 65535, 65535, 65535, 1044, 65535, 65535,
+    583, 65535, 352, 367, 65535, 65535, 65535, 65535, 1557, 65535, 65535, 212, 1481, 65535, 846, 1101, 1297, 65535, 65535, 65535, 863, 65535, 65535, 65535,
+    65535, 65535, 65535, 65535, 422, 895, 65535, 1142, 65535, 1014, 65535, 65535, 65535, 34, 739, 1615, 65535, 65535, 743, 990, 65535, 65535, 65535, 300,
+    234, 216, 482, 65535, 1003, 65535, 65535, 65535, 65535, 1907, 65535, 1229, 65535, 65535, 65535, 65535, 65535, 600, 65535, 1513, 1020, 224, 1080, 65535,
+    65535, 1819, 65535, 65535, 1065, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1186, 65535, 65535, 1299, 65535, 65535, 618, 882, 65535, 714, 65535, 65535,
+    65535, 539, 1248, 1430, 541, 65535, 1417, 65535, 1264, 65535, 65535, 65535, 65535, 1939, 65535, 1246, 1291, 1440, 207, 820, 1037, 1448, 1456, 1597,
+    1519, 65535, 65535, 134, 177, 914, 1919, 1240, 65535, 314, 1261, 1268, 65535, 65535, 65535, 65535, 65535, 649, 1123, 65535, 91, 65535, 65535, 65535,
+    65535, 65535, 65535, 577, 1866, 560, 578, 1638, 65535, 65535, 1154, 796, 65535, 65535, 65535, 1986, 519, 742, 65535, 1665, 131, 1861, 636, 713,
+    1700, 565, 918, 65535, 65535, 1046, 65535, 1946, 1573, 65535, 65535, 65535, 1216, 65535, 65535, 65535, 729, 667, 1230, 1938, 65535, 65535, 1927, 154,
+    1063, 1353, 1389, 1798, 854, 227, 708, 65535, 1073, 65535, 972, 1390, 65535, 65535, 65535, 443, 65535, 65535, 65535, 65535, 65535, 1952, 161, 1583,
+    1444, 86, 1383, 65535, 200, 65535, 65535, 65535, 1503, 65535, 1788, 531, 1921, 65535, 65535, 65535, 65535, 65535, 65535, 1279, 65535, 680, 65535, 65535,
+    65535, 65535, 471, 904, 1816, 157, 363, 1432, 572, 65535, 769, 1541, 2021, 1378, 1917, 65535, 65535, 65535, 860, 65535, 65535, 65535, 2012, 65535,
+    65535, 65535, 65535, 666, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1208, 119, 420, 396, 1130, 2026, 65535, 934, 65535, 65535, 65535, 1243,
+    520, 1461, 1683, 29, 1561, 741, 1283, 1846, 65535, 1538, 65535, 65535, 862, 65535, 65535, 1644, 167, 65535, 65535, 1490, 1093, 65535, 319, 65535,
+    65535, 65535, 65535, 65535, 65535, 64, 947, 65535, 1530, 65535, 65535, 65535, 65535, 65535, 65535, 1550, 65535, 419, 65535, 65535, 65535, 65535, 897, 405,
+    1362, 31, 782, 65535, 65535, 333, 65535, 65535, 1585, 65535, 65535, 650, 877, 65535, 65535, 65535, 65535, 415, 1672, 383, 171, 1739, 65535, 65535,
+    65535, 438, 1106, 65535, 65535, 65535, 236, 969, 836, 65535, 65535, 65535, 65535, 1858, 1639, 65535, 65535, 65535, 65535, 929, 1266, 450, 223, 65535,
+    65535, 65535, 65535, 65535, 65535, 648, 65535, 110, 65535, 65535, 205, 1994, 65535, 65535, 1498, 1643, 65535, 834, 1491, 7, 926, 65535, 717, 65535,
+    1066, 1662, 65535, 65535, 65535, 1619, 65535, 65535, 65535, 61, 545, 768, 65535, 65535, 437, 1121, 65535, 65535, 6, 1469, 1865, 65535, 1113, 65535,
+    65535, 65535, 1772, 65535, 65535, 65535, 65535, 1931, 65535, 639, 617, 1701, 85, 689, 945, 1364, 943, 1916, 1924, 1995, 65535, 56, 65535, 65535,
+    65535, 65535, 1681, 65535, 1791, 65535, 65535, 1949, 65535, 65535, 65535, 1501, 65535, 65535, 65535, 65535, 637, 65535, 65535, 764, 1874, 1483, 65535, 65535,
+    65535, 1340, 694, 65535, 65535, 1305, 65535, 65535, 1895, 1969, 65535, 65535, 65535, 65535, 65535, 1217, 65535, 1352, 865, 358, 953, 65535, 65535, 232,
+    1150, 786, 476, 1543, 1831, 1970, 65535, 65535, 250, 559, 1205, 65535, 65535, 65535, 65535, 65535, 65535, 1759, 1038, 2028, 65535, 597, 1971, 1439,
+    65535, 65535, 359, 65535, 1531, 65535, 65535, 65535, 1332, 1859, 65535, 65535, 65535, 1197, 1485, 773, 1570, 79, 1983, 65535, 65535, 1896, 65535, 65535,
+    98, 494, 871, 1270, 65535, 330, 1008, 1303, 65535, 1641, 65535, 797, 1932, 65535, 65535, 361, 810, 1114, 269, 1460, 511, 766, 1018, 1064,
+    1505, 1870, 1192, 905, 1826, 1936, 65535, 65535, 999, 213, 523, 1987, 65535, 1168, 101, 609, 968, 1521, 707, 955, 1170, 65535, 1005, 2007,
+    65535, 65535, 65535, 1659, 65535, 94, 1431, 65535, 297, 373, 535, 65535, 350, 500, 65535, 758, 65535, 661, 65535, 344, 65535, 65535, 65535, 65535,
+    65535, 1070, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 377, 761, 1968, 65535, 65535, 1566, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 137, 910,
+    65535, 287, 65535, 43, 65535, 65535, 2022, 304, 1620, 1606, 65535, 1973, 1768, 65535, 65535, 111, 237, 900, 640, 289, 1178, 65535, 65535, 65535,
+    65535, 857, 147, 1184, 1344, 1500, 1235, 884, 1600, 1909, 65535, 65535, 65535, 65535, 847, 1477, 1607, 150, 65535, 65535, 65535, 1964, 65535, 825,
+    1128, 1163, 1910, 65535, 298, 65535, 623, 65535, 65535, 65535, 65535, 65535, 1415, 65535, 65535, 65535, 1472, 65535, 1951, 489, 65535, 1236, 65535, 1851,
+    133, 908, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1103, 65535, 395, 1318, 138, 1925, 65535, 65535, 65535, 1876, 65535, 65535, 65535, 65535,
+    65535, 634, 65535, 1258, 1680, 1052, 65535, 705, 65535, 65535, 65535, 794, 993, 1891, 65535, 389, 65535, 354, 614, 1992, 881, 1092, 65535, 65535,
+    65535, 706, 71, 710, 1400, 1845, 65535, 65535, 65535, 670, 1529, 65535, 65535, 920, 388, 832, 1374, 65535, 65535, 1862, 515, 65535, 65535, 966,
+    65535, 65535, 844, 65535, 65535, 65535, 408, 864, 866, 65535, 65535, 65535, 1295, 283, 65535, 1675, 725, 1817, 65535, 65535, 65535, 487, 302, 1738,
+    65535, 65535, 65535, 65535, 655, 65535, 190, 65535, 65535, 0, 65535, 65535, 65535, 1760, 65535, 65535, 65535, 65535, 65535, 704, 65535, 65535, 65535, 1935,
+    65535, 1017, 1705, 378, 65535, 65535, 65535, 65535, 507, 65535, 65535, 430, 676, 1518, 425, 316, 65535, 65535, 65535, 1359, 1742, 97, 65535, 1502,
+    1027, 221, 293, 1368, 1085, 35, 1933, 65535, 65535, 65, 296, 446, 65535, 65535, 65535, 65535, 411, 65535, 1336, 65535, 65535, 1084, 65535, 65535,
+    65535, 1125, 505, 50, 522, 65535, 65535, 65535, 1354, 65535, 65535, 643, 65535, 65535, 573, 874, 65535, 65535, 65535, 885, 65535, 1438, 65535, 65535,
+    1329, 1464, 75, 928, 1962, 517, 65535, 65535, 65535, 65535, 65535, 65535, 68, 677, 933, 65535, 65535, 65535, 65535, 65535, 1385, 1775, 65535, 65535,
+    1978, 65535, 65535, 65535, 1767, 65535, 65535, 65535, 65535, 65535, 1527, 65535, 65535, 65535, 65535, 65535, 65535, 750, 1098, 1313, 65535, 399, 1319, 65535,
+    950, 532, 818, 33, 1395, 1985, 65535, 65535, 584, 21, 1814, 819, 65535, 65535, 65535, 787, 65535, 646, 65535, 65535, 1249, 65535, 788, 1881,
+    980, 65535, 1380, 65535, 65535, 566, 65535, 1232, 65535, 65535, 65535, 1387, 65535, 65535, 777, 1300, 256, 1158, 814, 1129, 65535, 249, 65535, 828,
+    1972, 65535, 1219, 464, 65535, 65535, 973, 65535, 65535, 65535, 65535, 65535, 1157, 65535, 1560, 65535, 1328, 65535, 2024, 65535, 514, 961, 196, 65535,
+    65535, 65535, 65535, 65535, 65535, 1062, 65535, 1134, 65535, 1320, 440, 65535, 587, 65535, 924, 65535, 65535, 668, 65535, 4, 329, 1605, 1632, 65535,
+    65535, 65535, 65535, 65535, 1237, 1465, 65535, 65535, 1040, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1997, 65535, 65535, 65535, 65535, 325, 65535, 65535,
+    657, 65535, 1698, 65535, 84, 65535, 1640, 65535, 65535, 65535, 65535, 218, 169, 621, 1153, 1445, 1678, 336, 1651, 5, 65535, 503, 1274, 1316,
+    1429, 428, 65535, 65535, 1147, 1857, 65535, 1555, 65535, 335, 800, 1875, 1394, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 843, 279, 1239,
+    1580, 1913, 580, 586, 65535, 65535, 65535, 113, 120, 938, 65535, 65535, 65535, 65535, 239, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535,
+    65535, 783, 1016, 65535, 691, 733, 827, 166, 445, 449, 458, 785, 1296, 1480, 1839, 65535,
 ];
 
 pub(super) fn high_contrast(key: &str) -> Option<Resource> {
@@ -3880,23 +4485,154 @@ static HIGH_CONTRAST: &[(&str, Resource)] = &[
     ("AppBarButtonBackgroundDisabled", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
     ("AppBarButtonBackgroundPointerOver", Resource::Paint(Paint { source: Source::System(SystemColor::Highlight), opacity: 1.0 })),
     ("AppBarButtonBackgroundPressed", Resource::Paint(Paint { source: Source::System(SystemColor::Highlight), opacity: 1.0 })),
+    ("AppBarButtonBackgroundSubMenuOpened", Resource::Paint(Paint { source: Source::System(SystemColor::Highlight), opacity: 1.0 })),
     ("AppBarButtonBorderBrush", Resource::Paint(Paint { source: Source::System(SystemColor::ButtonText), opacity: 1.0 })),
     ("AppBarButtonBorderBrushDisabled", Resource::Paint(Paint { source: Source::System(SystemColor::GrayText), opacity: 1.0 })),
+    ("AppBarButtonBorderBrushPointerOver", Resource::Paint(Paint { source: Source::System(SystemColor::Highlight), opacity: 1.0 })),
     ("AppBarButtonBorderBrushPressed", Resource::Paint(Paint { source: Source::System(SystemColor::Highlight), opacity: 1.0 })),
+    ("AppBarButtonBorderBrushSubMenuOpened", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("AppBarButtonContentViewboxCollapsedMargin", Resource::Edges([0.0, 16.0, 0.0, 2.0])),
+    ("AppBarButtonContentViewboxCompactMargin", Resource::Edges([0.0, 12.0, 0.0, 12.0])),
+    ("AppBarButtonContentViewboxMargin", Resource::Edges([12.0, 16.0, 0.0, 10.0])),
+    ("AppBarButtonFlyoutGlyph", Resource::Text("\u{e974}")),
     ("AppBarButtonForeground", Resource::Paint(Paint { source: Source::System(SystemColor::ButtonText), opacity: 1.0 })),
     ("AppBarButtonForegroundDisabled", Resource::Paint(Paint { source: Source::System(SystemColor::GrayText), opacity: 1.0 })),
     ("AppBarButtonForegroundPointerOver", Resource::Paint(Paint { source: Source::System(SystemColor::HighlightText), opacity: 1.0 })),
     ("AppBarButtonForegroundPressed", Resource::Paint(Paint { source: Source::System(SystemColor::HighlightText), opacity: 1.0 })),
+    ("AppBarButtonForegroundSubMenuOpened", Resource::Paint(Paint { source: Source::System(SystemColor::HighlightText), opacity: 1.0 })),
+    ("AppBarButtonInnerBorderCompactMargin", Resource::Edges([2.0, 6.0, 2.0, 22.0])),
+    ("AppBarButtonInnerBorderMargin", Resource::Edges([2.0, 6.0, 2.0, 6.0])),
+    ("AppBarButtonInnerBorderOverflowMargin", Resource::Edges([4.0, 0.0, 4.0, 0.0])),
+    ("AppBarButtonKeyboardAcceleratorTextForeground", Resource::Paint(Paint { source: Source::System(SystemColor::ButtonText), opacity: 1.0 })),
+    ("AppBarButtonKeyboardAcceleratorTextForegroundDisabled", Resource::Paint(Paint { source: Source::System(SystemColor::GrayText), opacity: 1.0 })),
+    ("AppBarButtonKeyboardAcceleratorTextForegroundPointerOver", Resource::Paint(Paint { source: Source::System(SystemColor::HighlightText), opacity: 1.0 })),
+    ("AppBarButtonKeyboardAcceleratorTextForegroundPressed", Resource::Paint(Paint { source: Source::System(SystemColor::HighlightText), opacity: 1.0 })),
+    ("AppBarButtonKeyboardAcceleratorTextForegroundSubMenuOpened", Resource::Paint(Paint { source: Source::System(SystemColor::HighlightText), opacity: 1.0 })),
+    ("AppBarButtonLabelFontSize", Resource::Number(12.0)),
+    ("AppBarButtonOverflowFlyoutGlyph", Resource::Text("\u{e974}")),
+    ("AppBarButtonOverflowTextLabelPadding", Resource::Edges([0.0, 5.0, 0.0, 8.0])),
+    ("AppBarButtonOverflowTextTouchMargin", Resource::Edges([0.0, 9.0, 0.0, 12.0])),
+    ("AppBarButtonSecondarySubItemChevronFontSize", Resource::Number(12.0)),
+    ("AppBarButtonSecondarySubItemChevronMargin", Resource::Edges([0.0, 0.0, 16.0, 0.0])),
+    ("AppBarButtonSubItemChevronFontSize", Resource::Number(8.0)),
+    ("AppBarButtonSubItemChevronForeground", Resource::Paint(Paint { source: Source::System(SystemColor::ButtonText), opacity: 1.0 })),
+    ("AppBarButtonSubItemChevronForegroundDisabled", Resource::Paint(Paint { source: Source::System(SystemColor::GrayText), opacity: 1.0 })),
+    ("AppBarButtonSubItemChevronForegroundPointerOver", Resource::Paint(Paint { source: Source::System(SystemColor::HighlightText), opacity: 1.0 })),
+    ("AppBarButtonSubItemChevronForegroundPressed", Resource::Paint(Paint { source: Source::System(SystemColor::HighlightText), opacity: 1.0 })),
+    ("AppBarButtonSubItemChevronForegroundSubMenuOpened", Resource::Paint(Paint { source: Source::System(SystemColor::HighlightText), opacity: 1.0 })),
+    ("AppBarButtonSubItemChevronLabelOnRightMargin", Resource::Edges([-7.0, 20.0, 12.0, 0.0])),
+    ("AppBarButtonSubItemChevronMargin", Resource::Edges([-23.0, 20.0, 12.0, 0.0])),
+    ("AppBarButtonTextLabelMargin", Resource::Edges([2.0, 0.0, 2.0, 8.0])),
+    ("AppBarButtonTextLabelOnRightMargin", Resource::Edges([8.0, 16.0, 12.0, 10.0])),
+    ("AppBarEllipsisButtonInnerBorderMargin", Resource::Edges([2.0, 6.0, 6.0, 6.0])),
+    ("AppBarMoreButtonColumnMinWidth", Resource::Number(6.0)),
+    ("AppBarOverflowSeparatorHeight", Resource::Number(1.0)),
+    ("AppBarOverflowSeparatorMargin", Resource::Edges([0.0, 4.0, 0.0, 4.0])),
+    ("AppBarSeparatorCornerRadius", Resource::Number(0.5)),
+    ("AppBarSeparatorForeground", Resource::Paint(Paint { source: Source::System(SystemColor::ButtonText), opacity: 1.0 })),
+    ("AppBarSeparatorMargin", Resource::Edges([2.0, 8.0, 2.0, 8.0])),
+    ("AppBarSeparatorWidth", Resource::Number(1.0)),
     ("AppBarThemeCompactHeight", Resource::Number(40.0)),
+    ("AppBarThemeMinHeight", Resource::Number(64.0)),
+    ("AppBarToggleButtonBackground", Resource::Paint(Paint { source: Source::System(SystemColor::ButtonFace), opacity: 1.0 })),
     ("AppBarToggleButtonBackgroundChecked", Resource::Paint(Paint { source: Source::System(SystemColor::Highlight), opacity: 1.0 })),
-    ("AppBarToggleButtonBackgroundCheckedPointerOver", Resource::Paint(Paint { source: Source::System(SystemColor::Highlight), opacity: 1.0 })),
-    ("AppBarToggleButtonBackgroundCheckedPressed", Resource::Paint(Paint { source: Source::System(SystemColor::Highlight), opacity: 1.0 })),
+    ("AppBarToggleButtonBackgroundCheckedDisabled", Resource::Paint(Paint { source: Source::System(SystemColor::GrayText), opacity: 1.0 })),
+    ("AppBarToggleButtonBackgroundCheckedPointerOver", Resource::Paint(Paint { source: Source::System(SystemColor::HighlightText), opacity: 1.0 })),
+    ("AppBarToggleButtonBackgroundCheckedPressed", Resource::Paint(Paint { source: Source::System(SystemColor::HighlightText), opacity: 1.0 })),
+    ("AppBarToggleButtonBackgroundDisabled", Resource::Paint(Paint { source: Source::System(SystemColor::Window), opacity: 1.0 })),
+    ("AppBarToggleButtonBackgroundHighLightOverlay", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonBackgroundHighLightOverlayCheckedPointerOver", Resource::Paint(Paint { source: Source::System(SystemColor::Highlight), opacity: 1.0 })),
+    ("AppBarToggleButtonBackgroundHighLightOverlayCheckedPressed", Resource::Paint(Paint { source: Source::System(SystemColor::Highlight), opacity: 1.0 })),
+    ("AppBarToggleButtonBackgroundHighLightOverlayPointerOver", Resource::Paint(Paint { source: Source::System(SystemColor::Highlight), opacity: 1.0 })),
+    ("AppBarToggleButtonBackgroundHighLightOverlayPressed", Resource::Paint(Paint { source: Source::System(SystemColor::Highlight), opacity: 1.0 })),
+    ("AppBarToggleButtonBackgroundPointerOver", Resource::Paint(Paint { source: Source::System(SystemColor::Highlight), opacity: 1.0 })),
+    ("AppBarToggleButtonBackgroundPressed", Resource::Paint(Paint { source: Source::System(SystemColor::Highlight), opacity: 1.0 })),
+    ("AppBarToggleButtonBorderBrush", Resource::Paint(Paint { source: Source::System(SystemColor::ButtonText), opacity: 1.0 })),
     ("AppBarToggleButtonBorderBrushChecked", Resource::Paint(Paint { source: Source::System(SystemColor::Highlight), opacity: 1.0 })),
+    ("AppBarToggleButtonBorderBrushCheckedDisabled", Resource::Paint(Paint { source: Source::System(SystemColor::GrayText), opacity: 1.0 })),
+    ("AppBarToggleButtonBorderBrushCheckedPointerOver", Resource::Paint(Paint { source: Source::System(SystemColor::Highlight), opacity: 1.0 })),
     ("AppBarToggleButtonBorderBrushCheckedPressed", Resource::Paint(Paint { source: Source::System(SystemColor::Highlight), opacity: 1.0 })),
+    ("AppBarToggleButtonBorderBrushDisabled", Resource::Paint(Paint { source: Source::System(SystemColor::GrayText), opacity: 1.0 })),
+    ("AppBarToggleButtonBorderBrushPointerOver", Resource::Paint(Paint { source: Source::System(SystemColor::ButtonText), opacity: 1.0 })),
+    ("AppBarToggleButtonBorderBrushPressed", Resource::Paint(Paint { source: Source::System(SystemColor::ButtonText), opacity: 1.0 })),
+    ("AppBarToggleButtonBorderThemeThickness", Resource::Edges([1.0, 1.0, 1.0, 1.0])),
+    ("AppBarToggleButtonCheckGlyphForeground", Resource::Paint(Paint { source: Source::System(SystemColor::ButtonText), opacity: 1.0 })),
+    ("AppBarToggleButtonCheckGlyphForegroundChecked", Resource::Paint(Paint { source: Source::System(SystemColor::HighlightText), opacity: 1.0 })),
+    ("AppBarToggleButtonCheckGlyphForegroundCheckedDisabled", Resource::Paint(Paint { source: Source::System(SystemColor::Window), opacity: 1.0 })),
+    ("AppBarToggleButtonCheckGlyphForegroundCheckedPointerOver", Resource::Paint(Paint { source: Source::System(SystemColor::Highlight), opacity: 1.0 })),
+    ("AppBarToggleButtonCheckGlyphForegroundCheckedPressed", Resource::Paint(Paint { source: Source::System(SystemColor::Highlight), opacity: 1.0 })),
+    ("AppBarToggleButtonCheckGlyphForegroundDisabled", Resource::Paint(Paint { source: Source::System(SystemColor::GrayText), opacity: 1.0 })),
+    ("AppBarToggleButtonCheckGlyphForegroundPointerOver", Resource::Paint(Paint { source: Source::System(SystemColor::HighlightText), opacity: 1.0 })),
+    ("AppBarToggleButtonCheckGlyphForegroundPressed", Resource::Paint(Paint { source: Source::System(SystemColor::HighlightText), opacity: 1.0 })),
+    ("AppBarToggleButtonCheckedBackgroundThemeBrush", Resource::Paint(Paint { source: Source::System(SystemColor::Highlight), opacity: 1.0 })),
+    ("AppBarToggleButtonCheckedBorderThemeBrush", Resource::Paint(Paint { source: Source::System(SystemColor::ButtonText), opacity: 1.0 })),
+    ("AppBarToggleButtonCheckedDisabledBackgroundThemeBrush", Resource::Paint(Paint { source: Source::System(SystemColor::GrayText), opacity: 1.0 })),
+    ("AppBarToggleButtonCheckedDisabledBorderThemeBrush", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("AppBarToggleButtonCheckedDisabledForegroundThemeBrush", Resource::Paint(Paint { source: Source::System(SystemColor::ButtonFace), opacity: 1.0 })),
+    ("AppBarToggleButtonCheckedForegroundThemeBrush", Resource::Paint(Paint { source: Source::System(SystemColor::HighlightText), opacity: 1.0 })),
+    ("AppBarToggleButtonCheckedPointerOverBackgroundThemeBrush", Resource::Paint(Paint { source: Source::System(SystemColor::Highlight), opacity: 1.0 })),
+    ("AppBarToggleButtonCheckedPointerOverBorderThemeBrush", Resource::Paint(Paint { source: Source::System(SystemColor::ButtonText), opacity: 1.0 })),
+    ("AppBarToggleButtonCheckedPressedBackgroundThemeBrush", Resource::Paint(Paint { source: Source::System(SystemColor::ButtonText), opacity: 1.0 })),
+    ("AppBarToggleButtonCheckedPressedBorderThemeBrush", Resource::Paint(Paint { source: Source::System(SystemColor::ButtonText), opacity: 1.0 })),
+    ("AppBarToggleButtonCheckedPressedForegroundThemeBrush", Resource::Paint(Paint { source: Source::System(SystemColor::ButtonFace), opacity: 1.0 })),
+    ("AppBarToggleButtonForeground", Resource::Paint(Paint { source: Source::System(SystemColor::ButtonText), opacity: 1.0 })),
     ("AppBarToggleButtonForegroundChecked", Resource::Paint(Paint { source: Source::System(SystemColor::HighlightText), opacity: 1.0 })),
-    ("AppBarToggleButtonForegroundCheckedPointerOver", Resource::Paint(Paint { source: Source::System(SystemColor::HighlightText), opacity: 1.0 })),
-    ("AppBarToggleButtonForegroundCheckedPressed", Resource::Paint(Paint { source: Source::System(SystemColor::HighlightText), opacity: 1.0 })),
+    ("AppBarToggleButtonForegroundCheckedDisabled", Resource::Paint(Paint { source: Source::System(SystemColor::Window), opacity: 1.0 })),
+    ("AppBarToggleButtonForegroundCheckedPointerOver", Resource::Paint(Paint { source: Source::System(SystemColor::Highlight), opacity: 1.0 })),
+    ("AppBarToggleButtonForegroundCheckedPressed", Resource::Paint(Paint { source: Source::System(SystemColor::Highlight), opacity: 1.0 })),
+    ("AppBarToggleButtonForegroundDisabled", Resource::Paint(Paint { source: Source::System(SystemColor::GrayText), opacity: 1.0 })),
+    ("AppBarToggleButtonForegroundPointerOver", Resource::Paint(Paint { source: Source::System(SystemColor::HighlightText), opacity: 1.0 })),
+    ("AppBarToggleButtonForegroundPressed", Resource::Paint(Paint { source: Source::System(SystemColor::HighlightText), opacity: 1.0 })),
+    ("AppBarToggleButtonKeyboardAcceleratorTextForeground", Resource::Paint(Paint { source: Source::System(SystemColor::ButtonText), opacity: 1.0 })),
+    ("AppBarToggleButtonKeyboardAcceleratorTextForegroundChecked", Resource::Paint(Paint { source: Source::System(SystemColor::ButtonText), opacity: 1.0 })),
+    ("AppBarToggleButtonKeyboardAcceleratorTextForegroundCheckedDisabled", Resource::Paint(Paint { source: Source::System(SystemColor::GrayText), opacity: 1.0 })),
+    ("AppBarToggleButtonKeyboardAcceleratorTextForegroundCheckedPointerOver", Resource::Paint(Paint { source: Source::System(SystemColor::HighlightText), opacity: 1.0 })),
+    ("AppBarToggleButtonKeyboardAcceleratorTextForegroundCheckedPressed", Resource::Paint(Paint { source: Source::System(SystemColor::HighlightText), opacity: 1.0 })),
+    ("AppBarToggleButtonKeyboardAcceleratorTextForegroundDisabled", Resource::Paint(Paint { source: Source::System(SystemColor::GrayText), opacity: 1.0 })),
+    ("AppBarToggleButtonKeyboardAcceleratorTextForegroundPointerOver", Resource::Paint(Paint { source: Source::System(SystemColor::HighlightText), opacity: 1.0 })),
+    ("AppBarToggleButtonKeyboardAcceleratorTextForegroundPressed", Resource::Paint(Paint { source: Source::System(SystemColor::HighlightText), opacity: 1.0 })),
+    ("AppBarToggleButtonOverflowCheckMargin", Resource::Edges([12.0, 4.0, 12.0, 4.0])),
+    ("AppBarToggleButtonOverflowCheckTouchMargin", Resource::Edges([12.0, 10.0, 12.0, 10.0])),
+    ("AppBarToggleButtonOverflowLabelForegroundCheckedDisabled", Resource::Paint(Paint { source: Source::System(SystemColor::GrayText), opacity: 1.0 })),
+    ("AppBarToggleButtonOverflowLabelForegroundCheckedPointerOver", Resource::Paint(Paint { source: Source::System(SystemColor::HighlightText), opacity: 1.0 })),
+    ("AppBarToggleButtonOverflowLabelForegroundCheckedPressed", Resource::Paint(Paint { source: Source::System(SystemColor::HighlightText), opacity: 1.0 })),
+    ("AppBarToggleButtonOverflowLabelForegroundDisabled", Resource::Paint(Paint { source: Source::System(SystemColor::GrayText), opacity: 1.0 })),
+    ("AppBarToggleButtonOverflowLabelForegroundPointerOver", Resource::Paint(Paint { source: Source::System(SystemColor::HighlightText), opacity: 1.0 })),
+    ("AppBarToggleButtonOverflowLabelForegroundPressed", Resource::Paint(Paint { source: Source::System(SystemColor::HighlightText), opacity: 1.0 })),
+    ("AppBarToggleButtonOverflowTextLabelPadding", Resource::Edges([0.0, 5.0, 0.0, 8.0])),
+    ("AppBarToggleButtonOverflowTextTouchMargin", Resource::Edges([0.0, 9.0, 0.0, 12.0])),
+    ("AppBarToggleButtonPointerOverBackgroundThemeBrush", Resource::Paint(Paint { source: Source::System(SystemColor::Highlight), opacity: 1.0 })),
+    ("AppBarToggleButtonTextLabelMargin", Resource::Edges([2.0, 0.0, 2.0, 8.0])),
+    ("AppBarToggleButtonTextLabelOnRightMargin", Resource::Edges([8.0, 16.0, 12.0, 10.0])),
     ("ApplicationPageBackgroundThemeBrush", Resource::Paint(Paint { source: Source::System(SystemColor::Window), opacity: 1.0 })),
+    ("BreadcrumbBarBackgroundBrush", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("BreadcrumbBarBorderBrush", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("BreadcrumbBarChevronFontSize", Resource::Number(12.0)),
+    ("BreadcrumbBarChevronLeftToRight", Resource::Text("\u{e974}")),
+    ("BreadcrumbBarChevronPadding", Resource::Edges([2.0, 0.0, 2.0, 0.0])),
+    ("BreadcrumbBarChevronRightToLeft", Resource::Text("\u{e973}")),
+    ("BreadcrumbBarCurrentDisabledForegroundBrush", Resource::Paint(Paint { source: Source::System(SystemColor::GrayText), opacity: 1.0 })),
+    ("BreadcrumbBarCurrentFocusForegroundBrush", Resource::Paint(Paint { source: Source::System(SystemColor::Highlight), opacity: 1.0 })),
+    ("BreadcrumbBarCurrentHoverForegroundBrush", Resource::Paint(Paint { source: Source::System(SystemColor::Highlight), opacity: 1.0 })),
+    ("BreadcrumbBarCurrentNormalForegroundBrush", Resource::Paint(Paint { source: Source::System(SystemColor::ButtonText), opacity: 1.0 })),
+    ("BreadcrumbBarCurrentPressedForegroundBrush", Resource::Paint(Paint { source: Source::System(SystemColor::Highlight), opacity: 1.0 })),
+    ("BreadcrumbBarDisabledForegroundBrush", Resource::Paint(Paint { source: Source::System(SystemColor::GrayText), opacity: 1.0 })),
+    ("BreadcrumbBarEllipsisDropDownItemBackground", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("BreadcrumbBarEllipsisDropDownItemBackgroundDisabled", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("BreadcrumbBarEllipsisDropDownItemBackgroundPointerOver", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("BreadcrumbBarEllipsisDropDownItemBackgroundPressed", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("BreadcrumbBarEllipsisDropDownItemForegroundDisabled", Resource::Paint(Paint { source: Source::System(SystemColor::GrayText), opacity: 1.0 })),
+    ("BreadcrumbBarEllipsisDropDownItemForegroundPointerOver", Resource::Paint(Paint { source: Source::System(SystemColor::Highlight), opacity: 1.0 })),
+    ("BreadcrumbBarEllipsisDropDownItemForegroundPressed", Resource::Paint(Paint { source: Source::System(SystemColor::Highlight), opacity: 1.0 })),
+    ("BreadcrumbBarEllipsisFlyoutPresenterBackground", Resource::Paint(Paint { source: Source::System(SystemColor::Window), opacity: 1.0 })),
+    ("BreadcrumbBarEllipsisFlyoutPresenterBorderBrush", Resource::Paint(Paint { source: Source::System(SystemColor::WindowText), opacity: 1.0 })),
+    ("BreadcrumbBarEllipsisFlyoutPresenterBorderThemeThickness", Resource::Edges([2.0, 2.0, 2.0, 2.0])),
+    ("BreadcrumbBarFocusForegroundBrush", Resource::Paint(Paint { source: Source::System(SystemColor::Highlight), opacity: 1.0 })),
+    ("BreadcrumbBarForegroundBrush", Resource::Paint(Paint { source: Source::System(SystemColor::ButtonText), opacity: 1.0 })),
+    ("BreadcrumbBarHoverForegroundBrush", Resource::Paint(Paint { source: Source::System(SystemColor::Highlight), opacity: 1.0 })),
+    ("BreadcrumbBarItemThemeFontSize", Resource::Number(14.0)),
+    ("BreadcrumbBarNormalForegroundBrush", Resource::Paint(Paint { source: Source::System(SystemColor::ButtonText), opacity: 1.0 })),
+    ("BreadcrumbBarPressedForegroundBrush", Resource::Paint(Paint { source: Source::System(SystemColor::Highlight), opacity: 1.0 })),
     ("ButtonBackground", Resource::Paint(Paint { source: Source::System(SystemColor::ButtonFace), opacity: 1.0 })),
     ("ButtonBackgroundDisabled", Resource::Paint(Paint { source: Source::System(SystemColor::ButtonFace), opacity: 1.0 })),
     ("ButtonBackgroundPointerOver", Resource::Paint(Paint { source: Source::System(SystemColor::HighlightText), opacity: 1.0 })),
@@ -4174,6 +4910,27 @@ static HIGH_CONTRAST: &[(&str, Resource)] = &[
     ("ComboBoxSelectedPointerOverBackgroundThemeBrush", Resource::Paint(Paint { source: Source::System(SystemColor::Highlight), opacity: 1.0 })),
     ("ComboBoxThemeMinWidth", Resource::Number(64.0)),
     ("ComboBoxTopHeaderMargin", Resource::Edges([0.0, 0.0, 0.0, 8.0])),
+    ("CommandBarBackground", Resource::Paint(Paint { source: Source::System(SystemColor::ButtonFace), opacity: 1.0 })),
+    ("CommandBarBackgroundOpen", Resource::Paint(Paint { source: Source::System(SystemColor::ButtonFace), opacity: 1.0 })),
+    ("CommandBarBorderBrushOpen", Resource::Paint(Paint { source: Source::System(SystemColor::ButtonText), opacity: 1.0 })),
+    ("CommandBarBorderThicknessOpen", Resource::Edges([0.0, 0.0, 0.0, 0.0])),
+    ("CommandBarEllipsisIconForegroundDisabled", Resource::Paint(Paint { source: Source::System(SystemColor::GrayText), opacity: 1.0 })),
+    ("CommandBarForeground", Resource::Paint(Paint { source: Source::System(SystemColor::ButtonText), opacity: 1.0 })),
+    ("CommandBarHighContrastBorder", Resource::Paint(Paint { source: Source::System(SystemColor::ButtonText), opacity: 1.0 })),
+    ("CommandBarLightDismissOverlayBackground", Resource::Paint(Paint { source: Source::System(SystemColor::Window), opacity: 0.6 })),
+    ("CommandBarOverflowMaxHeight", Resource::Number(198.0)),
+    ("CommandBarOverflowMaxWidth", Resource::Number(480.0)),
+    ("CommandBarOverflowMinWidth", Resource::Number(160.0)),
+    ("CommandBarOverflowPresenterBackground", Resource::Paint(Paint { source: Source::System(SystemColor::ButtonFace), opacity: 1.0 })),
+    ("CommandBarOverflowPresenterBorderBrush", Resource::Paint(Paint { source: Source::System(SystemColor::WindowText), opacity: 1.0 })),
+    ("CommandBarOverflowPresenterBorderDownPadding", Resource::Edges([0.0, 0.0, 0.0, 0.0])),
+    ("CommandBarOverflowPresenterBorderDownThickness", Resource::Edges([0.0, 0.0, 0.0, 1.0])),
+    ("CommandBarOverflowPresenterBorderPadding", Resource::Edges([0.0, 0.0, 0.0, 0.0])),
+    ("CommandBarOverflowPresenterBorderThickness", Resource::Edges([1.0, 1.0, 1.0, 1.0])),
+    ("CommandBarOverflowPresenterBorderUpPadding", Resource::Edges([0.0, 0.0, 0.0, 0.0])),
+    ("CommandBarOverflowPresenterBorderUpThickness", Resource::Edges([0.0, 1.0, 0.0, 0.0])),
+    ("CommandBarOverflowPresenterMargin", Resource::Edges([0.0, 4.0, 0.0, 4.0])),
+    ("CommandBarOverflowTouchMinWidth", Resource::Number(240.0)),
     ("ContentControlThemeFontFamily", Resource::Text("XamlAutoFontFamily")),
     ("ControlAltFillColorDisabled", Resource::Paint(Paint { source: Source::System(SystemColor::ButtonFace), opacity: 1.0 })),
     ("ControlAltFillColorDisabledBrush", Resource::Paint(Paint { source: Source::System(SystemColor::ButtonFace), opacity: 1.0 })),
@@ -4370,6 +5127,57 @@ static HIGH_CONTRAST: &[(&str, Resource)] = &[
     ("HyperlinkButtonForegroundDisabled", Resource::Paint(Paint { source: Source::System(SystemColor::GrayText), opacity: 1.0 })),
     ("HyperlinkButtonForegroundPointerOver", Resource::Paint(Paint { source: Source::System(SystemColor::WindowText), opacity: 1.0 })),
     ("HyperlinkButtonForegroundPressed", Resource::Paint(Paint { source: Source::System(SystemColor::Highlight), opacity: 1.0 })),
+    ("IconInfoBadgeFontIconMargin", Resource::Edges([4.0, 0.0, 4.0, 2.0])),
+    ("IconInfoBadgeIconMargin", Resource::Edges([4.0, 4.0, 4.0, 4.0])),
+    ("InfoBadgeBackground", Resource::Paint(Paint { source: Source::System(SystemColor::Highlight), opacity: 1.0 })),
+    ("InfoBadgeForeground", Resource::Paint(Paint { source: Source::System(SystemColor::HighlightText), opacity: 1.0 })),
+    ("InfoBadgeIconHeight", Resource::Number(9.0)),
+    ("InfoBadgeIconWidth", Resource::Number(12.0)),
+    ("InfoBadgeMaxHeight", Resource::Number(16.0)),
+    ("InfoBadgeMinHeight", Resource::Number(4.0)),
+    ("InfoBadgeMinWidth", Resource::Number(4.0)),
+    ("InfoBadgePadding", Resource::Edges([0.0, 0.0, 0.0, 0.0])),
+    ("InfoBadgeValueFontSize", Resource::Number(11.0)),
+    ("InfoBarActionHorizontalOrientationMargin", Resource::Edges([16.0, 8.0, 0.0, 0.0])),
+    ("InfoBarActionVerticalOrientationMargin", Resource::Edges([0.0, 12.0, 0.0, 0.0])),
+    ("InfoBarBorderBrush", Resource::Paint(Paint { source: Source::System(SystemColor::WindowText), opacity: 1.0 })),
+    ("InfoBarBorderThickness", Resource::Edges([2.0, 2.0, 2.0, 2.0])),
+    ("InfoBarCloseButtonGlyphSize", Resource::Number(16.0)),
+    ("InfoBarCloseButtonSize", Resource::Number(38.0)),
+    ("InfoBarContentRootPadding", Resource::Edges([16.0, 0.0, 0.0, 0.0])),
+    ("InfoBarErrorIconGlyph", Resource::Text("\u{f13d}")),
+    ("InfoBarErrorSeverityBackgroundBrush", Resource::Paint(Paint { source: Source::System(SystemColor::Window), opacity: 1.0 })),
+    ("InfoBarErrorSeverityIconBackground", Resource::Paint(Paint { source: Source::System(SystemColor::Highlight), opacity: 1.0 })),
+    ("InfoBarErrorSeverityIconForeground", Resource::Paint(Paint { source: Source::System(SystemColor::HighlightText), opacity: 1.0 })),
+    ("InfoBarHyperlinkButtonForeground", Resource::Paint(Paint { source: Source::System(SystemColor::Hotlight), opacity: 1.0 })),
+    ("InfoBarHyperlinkButtonMargin", Resource::Edges([-12.0, 0.0, 0.0, 0.0])),
+    ("InfoBarIconBackgroundGlyph", Resource::Text("\u{f136}")),
+    ("InfoBarIconFontSize", Resource::Number(16.0)),
+    ("InfoBarIconMargin", Resource::Edges([0.0, 16.0, 14.0, 16.0])),
+    ("InfoBarInformationalIconGlyph", Resource::Text("\u{f13f}")),
+    ("InfoBarInformationalSeverityBackgroundBrush", Resource::Paint(Paint { source: Source::System(SystemColor::Window), opacity: 1.0 })),
+    ("InfoBarInformationalSeverityIconBackground", Resource::Paint(Paint { source: Source::System(SystemColor::Highlight), opacity: 1.0 })),
+    ("InfoBarInformationalSeverityIconForeground", Resource::Paint(Paint { source: Source::System(SystemColor::HighlightText), opacity: 1.0 })),
+    ("InfoBarMessageFontSize", Resource::Number(14.0)),
+    ("InfoBarMessageForeground", Resource::Paint(Paint { source: Source::System(SystemColor::WindowText), opacity: 1.0 })),
+    ("InfoBarMessageHorizontalOrientationMargin", Resource::Edges([12.0, 14.0, 0.0, 0.0])),
+    ("InfoBarMessageVerticalOrientationMargin", Resource::Edges([0.0, 4.0, 0.0, 0.0])),
+    ("InfoBarMinHeight", Resource::Number(48.0)),
+    ("InfoBarPanelHorizontalOrientationPadding", Resource::Edges([0.0, 0.0, 0.0, 0.0])),
+    ("InfoBarPanelMargin", Resource::Edges([0.0, 0.0, 16.0, 0.0])),
+    ("InfoBarPanelVerticalOrientationPadding", Resource::Edges([0.0, 14.0, 0.0, 18.0])),
+    ("InfoBarSuccessIconGlyph", Resource::Text("\u{f13e}")),
+    ("InfoBarSuccessSeverityBackgroundBrush", Resource::Paint(Paint { source: Source::System(SystemColor::Window), opacity: 1.0 })),
+    ("InfoBarSuccessSeverityIconBackground", Resource::Paint(Paint { source: Source::System(SystemColor::Highlight), opacity: 1.0 })),
+    ("InfoBarSuccessSeverityIconForeground", Resource::Paint(Paint { source: Source::System(SystemColor::HighlightText), opacity: 1.0 })),
+    ("InfoBarTitleFontSize", Resource::Number(14.0)),
+    ("InfoBarTitleForeground", Resource::Paint(Paint { source: Source::System(SystemColor::WindowText), opacity: 1.0 })),
+    ("InfoBarTitleHorizontalOrientationMargin", Resource::Edges([0.0, 14.0, 0.0, 0.0])),
+    ("InfoBarTitleVerticalOrientationMargin", Resource::Edges([0.0, 14.0, 0.0, 0.0])),
+    ("InfoBarWarningIconGlyph", Resource::Text("\u{f13c}")),
+    ("InfoBarWarningSeverityBackgroundBrush", Resource::Paint(Paint { source: Source::System(SystemColor::Window), opacity: 1.0 })),
+    ("InfoBarWarningSeverityIconBackground", Resource::Paint(Paint { source: Source::System(SystemColor::Highlight), opacity: 1.0 })),
+    ("InfoBarWarningSeverityIconForeground", Resource::Paint(Paint { source: Source::System(SystemColor::HighlightText), opacity: 1.0 })),
     ("IsApplicationFocusVisualKindReveal", Resource::Text("False")),
     ("ItemContainerBackground", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
     ("ItemContainerBorderBrush", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
@@ -4654,10 +5462,76 @@ static HIGH_CONTRAST: &[(&str, Resource)] = &[
     ("PaneOverlayShadowDepth", Resource::Number(16.0)),
     ("PaneToggleButtonHeight", Resource::Number(36.0)),
     ("PaneToggleButtonWidth", Resource::Number(40.0)),
+    ("PersonPictureBadgeGridMargin", Resource::Edges([0.0, -4.0, -4.0, 0.0])),
+    ("PersonPictureEllipseBadgeFillThemeBrush", Resource::Paint(Paint { source: Source::System(SystemColor::ButtonFace), opacity: 1.0 })),
+    ("PersonPictureEllipseBadgeForegroundThemeBrush", Resource::Paint(Paint { source: Source::System(SystemColor::ButtonText), opacity: 1.0 })),
+    ("PersonPictureEllipseBadgeImageSourceStrokeOpacity", Resource::Number(1.0)),
+    ("PersonPictureEllipseBadgeStrokeOpacity", Resource::Number(1.0)),
+    ("PersonPictureEllipseBadgeStrokeThemeBrush", Resource::Paint(Paint { source: Source::System(SystemColor::ButtonText), opacity: 1.0 })),
+    ("PersonPictureEllipseBadgeStrokeThickness", Resource::Number(2.0)),
+    ("PersonPictureEllipseFillStrokeBrush", Resource::Paint(Paint { source: Source::System(SystemColor::WindowText), opacity: 1.0 })),
+    ("PersonPictureEllipseFillThemeBrush", Resource::Paint(Paint { source: Source::System(SystemColor::HighlightText), opacity: 1.0 })),
+    ("PersonPictureEllipseStrokeThickness", Resource::Number(1.0)),
+    ("PersonPictureForegroundThemeBrush", Resource::Paint(Paint { source: Source::System(SystemColor::ButtonText), opacity: 1.0 })),
     ("PhoneFontFamilyNormal", Resource::Text("Segoe UI")),
     ("PhoneFontFamilySemiLight", Resource::Text("Segoe UI")),
+    ("PipsPagerButtonBorderThickness", Resource::Edges([1.0, 1.0, 1.0, 1.0])),
+    ("PipsPagerButtonHeight", Resource::Number(12.0)),
+    ("PipsPagerButtonWidth", Resource::Number(20.0)),
+    ("PipsPagerHorizontalOrientationButtonHeight", Resource::Number(24.0)),
+    ("PipsPagerHorizontalOrientationButtonWidth", Resource::Number(12.0)),
+    ("PipsPagerNavigationButtonBackground", Resource::Paint(Paint { source: Source::System(SystemColor::ButtonFace), opacity: 1.0 })),
+    ("PipsPagerNavigationButtonBackgroundDisabled", Resource::Paint(Paint { source: Source::System(SystemColor::ButtonFace), opacity: 1.0 })),
+    ("PipsPagerNavigationButtonBackgroundPointerOver", Resource::Paint(Paint { source: Source::System(SystemColor::ButtonFace), opacity: 1.0 })),
+    ("PipsPagerNavigationButtonBackgroundPressed", Resource::Paint(Paint { source: Source::System(SystemColor::ButtonFace), opacity: 1.0 })),
+    ("PipsPagerNavigationButtonBorderBrush", Resource::Paint(Paint { source: Source::System(SystemColor::ButtonFace), opacity: 1.0 })),
+    ("PipsPagerNavigationButtonBorderBrushDisabled", Resource::Paint(Paint { source: Source::System(SystemColor::ButtonFace), opacity: 1.0 })),
+    ("PipsPagerNavigationButtonBorderBrushPointerOver", Resource::Paint(Paint { source: Source::System(SystemColor::Highlight), opacity: 1.0 })),
+    ("PipsPagerNavigationButtonBorderBrushPressed", Resource::Paint(Paint { source: Source::System(SystemColor::Highlight), opacity: 1.0 })),
+    ("PipsPagerNavigationButtonBorderThickness", Resource::Edges([1.0, 1.0, 1.0, 1.0])),
+    ("PipsPagerNavigationButtonFontSize", Resource::Number(8.0)),
+    ("PipsPagerNavigationButtonForeground", Resource::Paint(Paint { source: Source::System(SystemColor::ButtonText), opacity: 1.0 })),
+    ("PipsPagerNavigationButtonForegroundDisabled", Resource::Paint(Paint { source: Source::System(SystemColor::GrayText), opacity: 1.0 })),
+    ("PipsPagerNavigationButtonForegroundPointerOver", Resource::Paint(Paint { source: Source::System(SystemColor::Highlight), opacity: 1.0 })),
+    ("PipsPagerNavigationButtonForegroundPressed", Resource::Paint(Paint { source: Source::System(SystemColor::Highlight), opacity: 1.0 })),
+    ("PipsPagerNavigationButtonHeight", Resource::Number(24.0)),
+    ("PipsPagerNavigationButtonScalePressed", Resource::Number(0.875)),
+    ("PipsPagerNavigationButtonWidth", Resource::Number(24.0)),
+    ("PipsPagerNextPageButtonGlyph", Resource::Text("\u{eddc}")),
+    ("PipsPagerNormalGlyph", Resource::Text("\u{ea3b}")),
+    ("PipsPagerNormalGlyphFontSize", Resource::Text("4")),
+    ("PipsPagerPreviousPageButtonGlyph", Resource::Text("\u{eddb}")),
+    ("PipsPagerSelectedGlyph", Resource::Text("\u{ea3b}")),
+    ("PipsPagerSelectedGlyphFontSize", Resource::Text("6")),
+    ("PipsPagerSelectionIndicatorBackground", Resource::Paint(Paint { source: Source::System(SystemColor::ButtonFace), opacity: 1.0 })),
+    ("PipsPagerSelectionIndicatorBackgroundDisabled", Resource::Paint(Paint { source: Source::System(SystemColor::ButtonFace), opacity: 1.0 })),
+    ("PipsPagerSelectionIndicatorBackgroundPointerOver", Resource::Paint(Paint { source: Source::System(SystemColor::Highlight), opacity: 1.0 })),
+    ("PipsPagerSelectionIndicatorBackgroundPressed", Resource::Paint(Paint { source: Source::System(SystemColor::Highlight), opacity: 1.0 })),
+    ("PipsPagerSelectionIndicatorBackgroundSelected", Resource::Paint(Paint { source: Source::System(SystemColor::Highlight), opacity: 1.0 })),
+    ("PipsPagerSelectionIndicatorBorderBrush", Resource::Paint(Paint { source: Source::System(SystemColor::ButtonFace), opacity: 1.0 })),
+    ("PipsPagerSelectionIndicatorBorderBrushDisabled", Resource::Paint(Paint { source: Source::System(SystemColor::ButtonFace), opacity: 1.0 })),
+    ("PipsPagerSelectionIndicatorBorderBrushPointerOver", Resource::Paint(Paint { source: Source::System(SystemColor::Highlight), opacity: 1.0 })),
+    ("PipsPagerSelectionIndicatorBorderBrushPressed", Resource::Paint(Paint { source: Source::System(SystemColor::Highlight), opacity: 1.0 })),
+    ("PipsPagerSelectionIndicatorBorderBrushSelected", Resource::Paint(Paint { source: Source::System(SystemColor::Highlight), opacity: 1.0 })),
+    ("PipsPagerSelectionIndicatorForeground", Resource::Paint(Paint { source: Source::System(SystemColor::ButtonText), opacity: 1.0 })),
+    ("PipsPagerSelectionIndicatorForegroundDisabled", Resource::Paint(Paint { source: Source::System(SystemColor::GrayText), opacity: 1.0 })),
+    ("PipsPagerSelectionIndicatorForegroundPointerOver", Resource::Paint(Paint { source: Source::System(SystemColor::HighlightText), opacity: 1.0 })),
+    ("PipsPagerSelectionIndicatorForegroundPressed", Resource::Paint(Paint { source: Source::System(SystemColor::HighlightText), opacity: 1.0 })),
+    ("PipsPagerSelectionIndicatorForegroundSelected", Resource::Paint(Paint { source: Source::System(SystemColor::HighlightText), opacity: 1.0 })),
+    ("PipsPagerVerticalOrientationButtonHeight", Resource::Number(12.0)),
+    ("PipsPagerVerticalOrientationButtonWidth", Resource::Number(24.0)),
     ("PivotHeaderItemFontFamily", Resource::Text("XamlAutoFontFamily")),
     ("PivotTitleFontFamily", Resource::Text("XamlAutoFontFamily")),
+    ("ProgressBarBackground", Resource::Paint(Paint { source: Source::System(SystemColor::Window), opacity: 1.0 })),
+    ("ProgressBarBorderBrush", Resource::Paint(Paint { source: Source::System(SystemColor::WindowText), opacity: 1.0 })),
+    ("ProgressBarBorderThemeThickness", Resource::Edges([1.0, 1.0, 1.0, 1.0])),
+    ("ProgressBarCornerRadius", Resource::Radius([1.5, 1.5, 1.5, 1.5])),
+    ("ProgressBarErrorForegroundColor", Resource::Paint(Paint { source: Source::System(SystemColor::Hotlight), opacity: 1.0 })),
+    ("ProgressBarForeground", Resource::Paint(Paint { source: Source::System(SystemColor::Highlight), opacity: 1.0 })),
+    ("ProgressBarMinHeight", Resource::Number(3.0)),
+    ("ProgressBarPausedForegroundColor", Resource::Paint(Paint { source: Source::System(SystemColor::WindowText), opacity: 1.0 })),
+    ("ProgressBarTrackCornerRadius", Resource::Radius([0.5, 0.5, 0.5, 0.5])),
+    ("ProgressBarTrackHeight", Resource::Number(1.0)),
     ("RadioButtonBackground", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
     ("RadioButtonBackgroundDisabled", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
     ("RadioButtonBackgroundPointerOver", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
@@ -4830,6 +5704,37 @@ static HIGH_CONTRAST: &[(&str, Resource)] = &[
     ("ScrollBarVerticalIncreaseMargin", Resource::Edges([0.0, 0.0, 0.0, 4.0])),
     ("ScrollBarVerticalThumbMinHeight", Resource::Number(30.0)),
     ("ScrollBarVerticalThumbMinWidth", Resource::Number(8.0)),
+    ("SelectorBarBackground", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("SelectorBarBorderThickness", Resource::Edges([1.0, 1.0, 1.0, 1.0])),
+    ("SelectorBarItemBackground", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("SelectorBarItemBackgroundDisabled", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("SelectorBarItemBackgroundPointerOver", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("SelectorBarItemBackgroundPressed", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("SelectorBarItemBackgroundSelected", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("SelectorBarItemBorderBrush", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("SelectorBarItemBorderBrushDisabled", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("SelectorBarItemBorderBrushPointerOver", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("SelectorBarItemBorderBrushPressed", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("SelectorBarItemBorderBrushSelected", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
+    ("SelectorBarItemBorderThickness", Resource::Edges([1.0, 1.0, 1.0, 1.0])),
+    ("SelectorBarItemDisabledPillFill", Resource::Paint(Paint { source: Source::System(SystemColor::Window), opacity: 1.0 })),
+    ("SelectorBarItemFocusVisualMargin", Resource::Edges([-2.0, -2.0, -2.0, -2.0])),
+    ("SelectorBarItemForeground", Resource::Paint(Paint { source: Source::System(SystemColor::ButtonText), opacity: 1.0 })),
+    ("SelectorBarItemForegroundDisabled", Resource::Paint(Paint { source: Source::System(SystemColor::GrayText), opacity: 1.0 })),
+    ("SelectorBarItemForegroundPointerOver", Resource::Paint(Paint { source: Source::System(SystemColor::GrayText), opacity: 1.0 })),
+    ("SelectorBarItemForegroundPressed", Resource::Paint(Paint { source: Source::System(SystemColor::GrayText), opacity: 1.0 })),
+    ("SelectorBarItemForegroundSelected", Resource::Paint(Paint { source: Source::System(SystemColor::ButtonText), opacity: 1.0 })),
+    ("SelectorBarItemIconScale", Resource::Number(0.8)),
+    ("SelectorBarItemIconVisualMargin", Resource::Edges([-2.0, 0.0, -2.0, 0.0])),
+    ("SelectorBarItemPadding", Resource::Edges([12.0, 10.0, 12.0, 7.0])),
+    ("SelectorBarItemPillFill", Resource::Paint(Paint { source: Source::System(SystemColor::Highlight), opacity: 1.0 })),
+    ("SelectorBarItemPillHeight", Resource::Number(3.0)),
+    ("SelectorBarItemPillWidth", Resource::Number(4.0)),
+    ("SelectorBarItemSelectionVisualMargin", Resource::Edges([0.0, 0.0, 0.0, 0.0])),
+    ("SelectorBarItemSpacing", Resource::Number(8.0)),
+    ("SelectorBarItemTextVisualMargin", Resource::Edges([0.0, 0.0, 0.0, 0.0])),
+    ("SelectorBarPadding", Resource::Edges([0.0, 4.0, 0.0, 4.0])),
+    ("SelectorBarSelectedInnerThickness", Resource::Edges([1.0, 1.0, 1.0, 1.0])),
     ("SliderBorderThemeBrush", Resource::Paint(Paint { source: Source::System(SystemColor::ButtonText), opacity: 1.0 })),
     ("SliderBorderThemeThickness", Resource::Edges([1.0, 1.0, 1.0, 1.0])),
     ("SliderContainerBackground", Resource::Paint(Paint { source: Source::Argb(0x00ffffff), opacity: 1.0 })),
@@ -5570,181 +6475,182 @@ static HIGH_CONTRAST: &[(&str, Resource)] = &[
     ("TreeViewItemSelectionIndicatorForegroundPointerOver", Resource::Paint(Paint { source: Source::System(SystemColor::ButtonText), opacity: 1.0 })),
     ("TreeViewItemSelectionIndicatorForegroundPressed", Resource::Paint(Paint { source: Source::System(SystemColor::ButtonText), opacity: 1.0 })),
     ("UseSystemFocusVisuals", Resource::Text("True")),
+    ("ValueInfoBadgeTextMargin", Resource::Edges([4.0, 0.0, 4.0, 2.0])),
 ];
 
 #[rustfmt::skip]
 static HIGH_CONTRAST_SLOTS: [u16; 4096] = [
-    65535, 65535, 65535, 65535, 186, 65535, 1118, 175, 65535, 600, 567, 1317, 1604, 929, 1372, 65535, 1027, 65535, 65535, 65535, 65535, 65535, 65535, 100,
-    818, 1359, 65535, 65535, 775, 741, 282, 463, 1127, 322, 65535, 1132, 65535, 65535, 65535, 670, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535,
-    1576, 1588, 65535, 1552, 64, 1195, 65535, 65535, 1270, 871, 65535, 718, 65535, 65535, 65535, 349, 65535, 1330, 1462, 1221, 65535, 65535, 65535, 65535,
-    65535, 65535, 65535, 65535, 65535, 65535, 321, 394, 384, 441, 812, 65535, 447, 65535, 958, 1177, 1267, 1533, 65535, 609, 918, 647, 571, 1439,
-    1520, 65535, 65535, 65535, 1402, 1208, 935, 65535, 65535, 65535, 65535, 65535, 1181, 1606, 91, 65535, 65535, 1401, 65535, 65535, 1519, 753, 65535, 65535,
-    546, 65535, 1037, 896, 1166, 575, 65535, 422, 65535, 111, 65535, 65535, 1045, 65535, 161, 572, 1009, 1384, 65535, 65535, 65535, 65535, 65535, 293,
-    65535, 65535, 65535, 1578, 65535, 65535, 65535, 65535, 36, 554, 1039, 341, 1508, 65535, 65535, 308, 65535, 65535, 797, 65535, 65535, 1658, 542, 822,
-    65535, 65535, 182, 819, 1483, 748, 1047, 1575, 1101, 1504, 72, 1689, 168, 1051, 1381, 65535, 65535, 1233, 65535, 1074, 151, 65535, 1060, 820,
-    772, 65535, 65535, 1258, 65535, 65535, 534, 65535, 65535, 65535, 65535, 248, 874, 65535, 65535, 65535, 808, 88, 1425, 676, 65535, 729, 1351, 1717,
-    65535, 65535, 357, 278, 891, 65535, 65535, 65535, 65535, 458, 1468, 65535, 449, 65535, 65535, 320, 453, 880, 1004, 65535, 1518, 65535, 65535, 605,
-    385, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1261, 65535, 65535, 65535, 65535, 65535, 65535, 1704, 65535, 65535, 65535, 263, 374, 65535, 65535,
-    65535, 65535, 65535, 65535, 65535, 65535, 120, 333, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1151, 65535, 665, 65535, 65535, 65535, 65535, 65535,
-    317, 1112, 1125, 464, 65535, 65535, 65535, 65535, 477, 902, 1503, 65535, 65535, 1323, 65535, 751, 904, 65535, 1550, 1580, 65535, 65535, 65535, 65535,
-    1057, 1068, 65535, 1456, 65535, 65535, 65535, 65535, 65535, 1108, 65535, 65535, 65535, 553, 65535, 65535, 65535, 65535, 1442, 1632, 272, 65535, 690, 65535,
-    65535, 450, 916, 1178, 1447, 65535, 65535, 1214, 65535, 65535, 65535, 298, 65535, 65535, 664, 1640, 65535, 65535, 65535, 842, 1413, 65535, 65535, 68,
-    65535, 1263, 920, 296, 117, 1385, 1274, 65535, 895, 519, 65535, 65535, 253, 1008, 254, 65535, 65535, 65535, 713, 836, 1349, 65535, 992, 220,
-    1352, 65535, 65535, 65535, 123, 606, 794, 908, 65535, 65535, 65535, 65535, 65535, 65535, 523, 1547, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535,
-    154, 65535, 65535, 136, 190, 287, 846, 792, 1266, 1494, 1709, 714, 390, 1378, 1070, 65535, 1002, 612, 1523, 65535, 65535, 65535, 65535, 451,
-    189, 493, 65535, 1250, 65535, 440, 1648, 472, 833, 1329, 65535, 65535, 65535, 216, 65535, 97, 1610, 65535, 243, 65535, 65535, 65535, 65535, 638,
-    65535, 65535, 65535, 65535, 639, 65535, 255, 866, 65535, 65535, 65535, 65535, 576, 153, 850, 65535, 41, 84, 545, 1146, 1394, 1583, 65535, 65535,
-    1651, 65535, 839, 65535, 65535, 65535, 65535, 1347, 65535, 65535, 65535, 65535, 1506, 65535, 65535, 65535, 65535, 65535, 130, 830, 1638, 65535, 65535, 65535,
-    424, 65535, 1596, 65535, 65535, 1455, 65535, 1635, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 981, 65535, 65535, 1452,
-    1716, 1193, 65535, 366, 556, 65535, 1672, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 945, 65535, 65535, 65535, 65535, 1618, 65535, 65535, 1071,
-    959, 913, 65535, 65535, 65535, 65535, 65535, 700, 933, 784, 1046, 65535, 65535, 439, 754, 1477, 201, 1498, 65535, 1150, 1134, 931, 1188, 65535,
-    65535, 65535, 65535, 942, 1198, 1136, 127, 78, 474, 1283, 1289, 1303, 1388, 1682, 65535, 225, 548, 626, 65535, 65535, 65535, 65535, 65535, 65535,
-    65535, 238, 65535, 65535, 62, 757, 1076, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1507, 196, 65535, 65535, 65535, 65535, 65535, 65535, 65535,
-    65535, 65535, 65535, 65535, 67, 65535, 65535, 883, 65535, 1174, 1582, 65535, 495, 795, 1157, 65535, 65535, 65535, 703, 65535, 65535, 65535, 65535, 65535,
-    65535, 65535, 1210, 65535, 442, 38, 1110, 1460, 875, 65535, 65535, 655, 65535, 976, 1360, 65535, 65535, 65535, 589, 65535, 65535, 529, 65535, 470,
-    65535, 1038, 65535, 65535, 1703, 65535, 1701, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1246, 65535, 65535, 877, 65535, 146,
-    65535, 65535, 65535, 65535, 302, 65535, 65535, 65535, 65535, 849, 1215, 1087, 1153, 1244, 65535, 65535, 65535, 325, 1363, 1080, 1431, 402, 1206, 65535,
-    65535, 636, 65535, 1083, 65535, 65535, 65535, 65535, 65535, 290, 1585, 65535, 1169, 716, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1595,
-    65535, 65535, 65535, 137, 378, 499, 1451, 1482, 65535, 286, 331, 478, 492, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535,
-    1395, 65535, 1271, 65535, 635, 1324, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1264, 65535, 98, 65535, 65535, 65535, 128, 70, 65535, 65535, 65535,
-    65535, 65535, 1389, 65535, 65535, 65535, 1235, 65535, 65535, 110, 65535, 65535, 962, 65535, 65535, 73, 65535, 65535, 65535, 65535, 65535, 1480, 65535, 1432,
-    65535, 65535, 65535, 724, 1484, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1707, 892, 65535, 65535, 459, 1365, 65535, 65535,
-    65535, 65535, 65535, 2, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 683, 1133, 65535, 65535, 65535, 501, 65535, 65535, 65535, 65535, 1105, 65535,
-    65535, 65535, 65535, 65535, 65535, 886, 114, 176, 323, 1715, 65535, 65535, 65535, 65535, 149, 65535, 179, 65535, 65535, 304, 65535, 65535, 1569, 65535,
-    65535, 65535, 65535, 65535, 65535, 65535, 65535, 803, 1696, 65535, 65535, 65535, 65535, 65535, 964, 65535, 65535, 65535, 147, 65535, 882, 65535, 65535, 65535,
-    65535, 65535, 65535, 126, 65535, 65535, 510, 65535, 926, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1273, 857, 65535, 65535, 65535,
-    65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 75, 65535, 224, 65535, 65535, 1092, 65535, 65535, 989, 65535, 65535, 1120, 65535,
-    270, 354, 1435, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1320, 65535, 65535, 65535, 65535, 65535, 907, 58, 1043, 1370, 1478, 37, 695, 1584,
-    65535, 65535, 65535, 712, 732, 1522, 1536, 65535, 1124, 65535, 65535, 20, 1277, 1509, 65535, 65535, 65535, 65535, 65535, 157, 443, 65535, 821, 483,
-    1042, 65535, 65535, 1017, 65535, 65535, 65535, 65535, 504, 985, 65535, 131, 65535, 65535, 452, 1121, 599, 479, 940, 1654, 65535, 1601, 1024, 65535,
-    65535, 65535, 65535, 65535, 65535, 65535, 65535, 172, 562, 619, 628, 1565, 785, 65535, 239, 65535, 65535, 65535, 250, 65535, 65535, 65535, 65535, 65535,
-    65535, 1126, 65535, 843, 1023, 65535, 404, 1511, 65535, 1, 1276, 65535, 65535, 65535, 905, 65535, 65535, 1587, 65535, 65535, 65535, 65535, 65535, 65535,
-    65535, 65535, 65535, 65535, 535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 526, 1205, 608, 65535, 65535, 762, 864, 473, 65535,
-    415, 1510, 65535, 391, 65535, 214, 532, 1098, 1567, 728, 1488, 65535, 141, 65535, 65535, 1642, 1718, 1464, 1373, 65535, 65535, 65535, 65535, 1309,
-    65535, 65535, 65535, 65535, 65535, 710, 1292, 1702, 1332, 65535, 65535, 65535, 65535, 344, 65535, 1078, 1109, 338, 65535, 65535, 1414, 537, 862, 965,
-    1308, 1091, 1476, 65535, 65535, 65535, 65535, 1418, 65535, 65535, 559, 65535, 226, 122, 65535, 65535, 1311, 65535, 65535, 65535, 1165, 924, 65535, 1621,
-    65535, 1487, 1161, 65535, 65535, 65535, 65535, 903, 528, 65535, 65535, 65535, 65535, 65535, 13, 687, 1426, 65535, 301, 411, 506, 334, 541, 632,
-    192, 1499, 1727, 454, 65535, 65535, 65535, 65535, 279, 653, 65535, 65535, 749, 560, 1620, 65535, 65535, 32, 313, 65535, 476, 65535, 77, 65535,
-    65535, 65535, 65535, 65535, 65535, 1534, 27, 438, 65535, 65535, 65535, 1222, 65535, 155, 65535, 65535, 65535, 588, 65535, 65535, 65535, 65535, 65535, 1433,
-    65535, 65535, 65535, 65535, 65535, 1558, 66, 65535, 65535, 65535, 65535, 336, 215, 65535, 65535, 954, 65535, 65535, 1561, 1022, 1471, 863, 872, 1072,
-    1102, 1525, 1541, 65535, 65535, 65535, 65535, 1570, 1030, 65535, 1106, 656, 65535, 150, 121, 1167, 1410, 65535, 65535, 65535, 65535, 39, 229, 1111,
-    1285, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1665, 652, 771, 1353, 210, 53, 17, 1393, 65535, 65535, 65535, 65535,
-    1041, 65535, 65535, 245, 361, 410, 667, 65535, 1122, 65535, 65535, 1691, 65535, 65535, 1117, 65535, 1135, 1278, 65535, 1224, 65535, 1058, 376, 65535,
-    65535, 65535, 1085, 65535, 65535, 65535, 65535, 552, 65535, 332, 143, 835, 549, 733, 972, 1191, 65535, 1502, 65535, 65535, 65535, 65535, 65535, 65535,
-    399, 467, 310, 65535, 65535, 65535, 65535, 65535, 65535, 193, 727, 778, 65535, 1275, 1597, 65535, 65535, 65535, 65535, 65535, 65535, 269, 65535, 65535,
-    65535, 65535, 65535, 340, 65535, 65535, 65535, 65535, 65535, 1326, 1663, 1459, 1626, 65535, 1411, 983, 65535, 1646, 65535, 129, 65535, 65535, 1355, 65535,
-    65535, 65535, 352, 369, 1104, 180, 1659, 65535, 65535, 18, 1415, 1645, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1454,
-    65535, 1015, 65535, 65535, 65535, 1186, 65535, 65535, 65535, 900, 65535, 65535, 858, 65535, 1065, 1241, 533, 1035, 65535, 65535, 65535, 946, 65535, 1714,
-    1325, 1026, 356, 932, 65535, 65535, 10, 71, 1497, 65535, 1049, 65535, 65535, 620, 1531, 706, 734, 65535, 65535, 1290, 1539, 65535, 65535, 1697,
-    65535, 65535, 65535, 427, 65535, 1661, 65535, 551, 461, 1345, 1216, 456, 969, 65535, 65535, 65535, 65535, 65535, 65535, 177, 1495, 1268, 208, 1223,
-    65535, 1528, 65535, 65535, 65535, 1387, 1700, 65535, 65535, 557, 1097, 1655, 65535, 1540, 65535, 65535, 1542, 699, 65535, 65535, 65535, 65535, 65535, 951,
-    869, 1545, 65535, 65535, 1639, 197, 65535, 65535, 1148, 1192, 65535, 65535, 218, 1142, 689, 1420, 1530, 1247, 295, 1698, 65535, 65535, 65535, 910,
-    65535, 65535, 1090, 330, 827, 855, 115, 347, 65535, 65535, 65535, 65535, 65535, 403, 65535, 65535, 65535, 65535, 65535, 804, 65535, 65535, 973, 417,
-    1408, 65535, 809, 65535, 65535, 825, 65535, 65535, 685, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1207, 65535, 65535, 65535, 1322, 1417, 65535, 65535,
-    1335, 1657, 251, 398, 879, 952, 1248, 1493, 507, 630, 1501, 65535, 1463, 65535, 1677, 65535, 508, 1577, 65535, 1298, 1158, 65535, 234, 65535,
-    65535, 65535, 65535, 1423, 65535, 22, 292, 993, 65535, 65535, 65535, 65535, 65535, 65535, 897, 8, 65535, 65535, 870, 65535, 1712, 65535, 65535, 65535,
-    578, 773, 893, 28, 658, 65535, 65535, 826, 1001, 684, 65535, 423, 65535, 1603, 65535, 65535, 65535, 912, 65535, 65535, 65535, 65535, 1012, 109,
-    446, 1516, 65535, 65535, 134, 328, 598, 468, 1396, 1592, 1154, 65535, 358, 65535, 65535, 86, 65535, 1156, 65535, 1173, 521, 65535, 241, 11,
-    65535, 781, 65535, 65535, 65535, 65535, 65535, 406, 65535, 65535, 65535, 65535, 65535, 94, 512, 1327, 998, 65535, 65535, 65535, 65535, 65535, 65535, 65535,
-    65535, 65535, 65535, 502, 65535, 65535, 65535, 604, 207, 1554, 65535, 65535, 191, 1170, 65535, 65535, 65535, 1236, 1590, 65535, 65535, 927, 1100, 669,
-    1699, 65535, 65535, 65535, 65535, 1711, 65535, 65535, 810, 65535, 65535, 65535, 65535, 65535, 65535, 1538, 65535, 65535, 65535, 65535, 65535, 184, 1211, 65535,
-    437, 65535, 65535, 1301, 65535, 65535, 65535, 1050, 65535, 987, 65535, 1562, 65535, 65535, 44, 65535, 65535, 590, 688, 65535, 761, 1336, 65535, 65535,
-    807, 65535, 65535, 104, 65535, 65535, 65535, 388, 1010, 522, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 783, 65535, 65535, 65535, 65535, 65535, 1405,
-    1103, 1485, 65535, 65535, 65535, 65535, 400, 65535, 1281, 1392, 65535, 1287, 65535, 65535, 65535, 65535, 65535, 56, 392, 1069, 1491, 65535, 65535, 65535,
-    65535, 61, 799, 1141, 817, 65535, 65535, 1225, 42, 65535, 1609, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 203, 938, 65535, 65535, 65535, 798,
-    65535, 65535, 65535, 178, 65535, 65535, 65535, 65535, 65535, 486, 1295, 1688, 65535, 1407, 1187, 350, 65535, 65535, 65535, 3, 569, 756, 1419, 65535,
-    65535, 65535, 429, 828, 1449, 65535, 65535, 65535, 65535, 1149, 65535, 65535, 65535, 65535, 65535, 65535, 261, 65535, 266, 65535, 65535, 65535, 65535, 618,
-    65535, 133, 65535, 65535, 65535, 160, 1286, 1656, 65535, 65535, 65535, 65535, 65535, 256, 405, 65535, 65535, 65535, 65535, 666, 65535, 65535, 65535, 65535,
-    181, 65535, 65535, 65535, 65535, 65535, 240, 1297, 65535, 135, 65535, 65535, 65535, 65535, 397, 65535, 65535, 65535, 65535, 789, 1421, 1453, 305, 1145,
-    386, 1096, 275, 1535, 65535, 65535, 65535, 906, 531, 65535, 65535, 65535, 65535, 65535, 1673, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1686, 65535,
-    65535, 65535, 65535, 898, 65535, 65535, 65535, 1006, 409, 480, 937, 943, 1251, 925, 1500, 1526, 83, 1313, 65535, 65535, 377, 1450, 174, 847,
-    1409, 851, 1461, 949, 1627, 65535, 436, 736, 1369, 65535, 65535, 211, 603, 914, 12, 1366, 1416, 65535, 65535, 324, 648, 262, 65535, 65535,
-    65535, 65535, 1428, 65535, 65535, 65535, 65535, 65535, 65535, 244, 944, 65535, 65535, 564, 65535, 65535, 65535, 65535, 65535, 1527, 65535, 209, 722, 65535,
-    65535, 65535, 65535, 65535, 273, 65535, 65535, 222, 768, 1346, 1427, 65535, 65535, 65535, 645, 65535, 65535, 30, 65535, 65535, 65535, 1238, 65535, 65535,
-    65535, 63, 65535, 65535, 412, 677, 80, 1357, 1472, 1007, 1162, 921, 1075, 1429, 634, 779, 65535, 65535, 65535, 1675, 65535, 65535, 65535, 65535,
-    1234, 1475, 65535, 65535, 1446, 737, 1213, 65535, 65535, 1232, 65535, 65535, 65535, 738, 65535, 1546, 1034, 65535, 300, 614, 1219, 65535, 65535, 65535,
-    65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 206, 65535, 1581, 65535, 1245, 65535, 65535, 65535, 65535, 65535, 704, 65535, 65535, 65535, 65535,
-    65535, 65535, 887, 139, 1481, 1674, 568, 65535, 65535, 853, 65535, 65535, 23, 746, 65535, 672, 1185, 1403, 65535, 65535, 693, 329, 65535, 1713,
-    1203, 642, 500, 65535, 65535, 345, 65535, 1430, 65535, 978, 65535, 65535, 65535, 65535, 65535, 311, 65535, 550, 65535, 65535, 65535, 1706, 212, 65535,
-    65535, 65535, 65535, 65535, 15, 65535, 649, 1334, 1551, 65535, 1252, 1443, 65535, 65535, 79, 511, 686, 1354, 1679, 65535, 65535, 1310, 65535, 65535,
-    95, 430, 65535, 65535, 801, 1474, 573, 65535, 65535, 1183, 793, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1513, 65535, 24, 1628, 1641, 65535,
-    1152, 65535, 170, 65535, 50, 116, 396, 953, 1066, 1140, 372, 1376, 1721, 65535, 65535, 65535, 65535, 957, 65535, 65535, 1505, 65535, 1119, 680,
-    65535, 776, 994, 1239, 1678, 65535, 1368, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 646, 65535, 65535, 1664, 1294, 543, 65535, 65535, 375, 65535,
-    65535, 65535, 65535, 65535, 65535, 1321, 382, 65535, 65535, 65535, 544, 1315, 1725, 65535, 65535, 65535, 65535, 65535, 455, 65535, 65535, 65535, 65535, 1209,
-    1031, 65535, 1444, 65535, 360, 1307, 65535, 65535, 65535, 65535, 65535, 623, 65535, 1600, 1616, 65535, 65535, 1723, 65535, 65535, 65535, 65535, 65535, 65535,
-    124, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 40, 1113, 65535, 65535, 1341, 1231, 65535, 1115, 47, 602, 1227,
-    1553, 1362, 481, 281, 1598, 1383, 65535, 159, 65535, 489, 65535, 65535, 65535, 65535, 65535, 1348, 65535, 65535, 65535, 65535, 1448, 65535, 65535, 65535,
-    65535, 739, 65535, 65535, 65535, 934, 1356, 65535, 1328, 587, 65535, 65535, 782, 65535, 911, 200, 65535, 65535, 1048, 65535, 65535, 260, 65535, 65535,
-    102, 759, 764, 1033, 831, 1479, 65535, 65535, 719, 988, 65535, 1492, 65535, 65535, 65535, 1025, 65535, 65535, 65535, 65535, 698, 65535, 755, 65535,
-    65535, 283, 1375, 490, 112, 1521, 65535, 65535, 65535, 65535, 65535, 806, 65535, 65535, 65535, 65535, 65535, 1386, 164, 592, 1196, 1687, 233, 621,
-    708, 1172, 65535, 627, 919, 65535, 65535, 65535, 65535, 65535, 25, 89, 65535, 65535, 65535, 65535, 786, 65535, 65535, 1021, 65535, 65535, 956, 65535,
-    1063, 65535, 65535, 838, 65535, 65535, 65535, 65535, 65535, 1694, 65535, 65535, 65535, 475, 444, 19, 65535, 65535, 1014, 1291, 982, 1612, 720, 65535,
-    65535, 65535, 1613, 65535, 1288, 364, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 743, 767, 346, 65535, 65535, 65535, 65535, 65535, 65535, 65535,
-    1123, 65535, 65535, 65535, 65535, 760, 65535, 1300, 586, 774, 1056, 1445, 65535, 65535, 416, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 691, 65535,
-    65535, 187, 65535, 65535, 517, 1257, 867, 1316, 1467, 955, 1302, 65535, 65535, 65535, 65535, 65535, 1312, 65535, 65535, 65535, 65535, 271, 65535, 65535,
-    930, 132, 326, 65535, 65535, 339, 1653, 1586, 276, 1344, 65535, 65535, 595, 65535, 65535, 990, 65535, 65535, 788, 418, 140, 1412, 65535, 65535,
-    65535, 513, 527, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 285, 433, 65535, 65535, 65535, 65535, 675, 65535, 65535, 65535, 99, 65535,
-    65535, 65535, 217, 1424, 65535, 65535, 65535, 1548, 65535, 65535, 65535, 1011, 65535, 65535, 65535, 1055, 231, 848, 65535, 65535, 65535, 65535, 65535, 65535,
-    986, 1243, 65535, 65535, 65535, 14, 65535, 65535, 1081, 520, 1367, 65535, 144, 259, 65535, 142, 1438, 419, 65535, 65535, 65535, 65535, 65535, 65535,
-    581, 65535, 65535, 65535, 65535, 195, 65535, 65535, 65535, 65535, 65535, 1095, 65535, 65535, 65535, 65535, 267, 65535, 1599, 65535, 65535, 65535, 65535, 650,
-    65535, 65535, 65535, 235, 145, 922, 26, 65535, 65535, 51, 113, 65535, 65535, 65535, 65535, 1293, 65535, 696, 1441, 65535, 65535, 65535, 65535, 65535,
-    65535, 65535, 460, 65535, 65535, 1194, 65535, 65535, 65535, 60, 65535, 673, 65535, 791, 65535, 65535, 613, 1175, 596, 1652, 395, 65535, 65535, 65535,
-    65535, 1490, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 601, 65535, 65535, 1532, 1643, 65535, 868, 65535, 65535, 1107, 1708, 65535, 65535, 65535, 65535,
-    1406, 65535, 1566, 65535, 637, 303, 381, 16, 745, 941, 1602, 65535, 65535, 65535, 65535, 1280, 65535, 1398, 65535, 65535, 373, 65535, 65535, 65535,
-    65535, 65535, 65535, 65535, 65535, 65535, 1061, 65535, 65535, 65535, 316, 890, 1255, 1391, 65535, 65535, 1253, 780, 163, 1469, 65535, 65535, 65535, 65535,
-    841, 1390, 65535, 65535, 343, 65535, 46, 65535, 65535, 840, 65535, 65535, 1333, 577, 65535, 9, 975, 65535, 237, 65535, 65535, 65535, 65535, 65535,
-    65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 55, 65535, 65535, 65535, 65535, 65535, 107, 65535, 65535, 1422, 1571, 65535, 65535, 65535, 65535,
-    65535, 65535, 65535, 65535, 65535, 65535, 401, 65535, 65535, 65535, 65535, 65535, 1624, 65535, 65535, 709, 65535, 984, 815, 876, 65535, 1591, 65535, 65535,
-    65535, 65535, 65535, 610, 65535, 65535, 65535, 65535, 65535, 1434, 65535, 65535, 57, 249, 1262, 1680, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535,
-    431, 65535, 221, 236, 65535, 65535, 65535, 65535, 1256, 65535, 65535, 81, 1180, 65535, 643, 832, 997, 65535, 65535, 65535, 660, 65535, 65535, 65535,
-    65535, 65535, 65535, 65535, 291, 692, 65535, 873, 65535, 811, 65535, 65535, 65535, 34, 536, 1314, 65535, 65535, 540, 787, 65535, 65535, 65535, 169,
-    103, 85, 65535, 65535, 800, 65535, 65535, 65535, 65535, 1605, 65535, 960, 65535, 65535, 65535, 65535, 65535, 448, 65535, 1212, 65535, 93, 65535, 65535,
-    65535, 1517, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 917, 65535, 65535, 999, 65535, 65535, 466, 679, 65535, 65535, 65535, 65535,
-    65535, 387, 979, 1129, 389, 65535, 1116, 65535, 65535, 65535, 65535, 65535, 65535, 1637, 65535, 977, 991, 1139, 76, 617, 1147, 1155, 1296, 65535,
-    1218, 65535, 65535, 711, 65535, 1617, 65535, 971, 65535, 183, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 497, 854, 65535, 48, 65535, 65535, 65535,
-    65535, 65535, 65535, 425, 1564, 408, 426, 1337, 65535, 65535, 885, 593, 65535, 65535, 65535, 1684, 367, 539, 65535, 1364, 52, 1559, 484, 65535,
-    1399, 413, 715, 65535, 65535, 65535, 65535, 1644, 1272, 65535, 65535, 65535, 947, 65535, 65535, 65535, 1636, 515, 961, 65535, 65535, 65535, 1625, 65535,
-    1053, 65535, 1088, 1496, 651, 96, 65535, 65535, 814, 65535, 769, 1089, 65535, 65535, 65535, 312, 65535, 65535, 65535, 65535, 65535, 1650, 1282, 65535,
-    1143, 65535, 1082, 65535, 69, 65535, 65535, 65535, 1202, 65535, 1486, 379, 1619, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535,
-    65535, 65535, 1514, 701, 65535, 54, 232, 1131, 420, 65535, 566, 1240, 1719, 1077, 1615, 65535, 65535, 65535, 657, 65535, 65535, 65535, 1710, 65535,
-    65535, 65535, 65535, 514, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 939, 289, 861, 265, 65535, 1724, 65535, 731, 65535, 65535, 65535, 974,
-    368, 1160, 1382, 29, 1260, 538, 1544, 65535, 65535, 1237, 65535, 65535, 659, 65535, 65535, 1343, 65535, 65535, 65535, 1189, 824, 65535, 188, 65535,
-    65535, 65535, 65535, 65535, 65535, 744, 65535, 65535, 1229, 65535, 65535, 65535, 65535, 65535, 65535, 1249, 65535, 288, 65535, 65535, 65535, 65535, 694, 274,
-    1062, 31, 579, 65535, 65535, 202, 65535, 65535, 1284, 65535, 65535, 498, 674, 65535, 65535, 65535, 65535, 284, 1371, 252, 1437, 65535, 65535, 65535,
-    65535, 307, 837, 65535, 65535, 65535, 105, 766, 633, 65535, 65535, 65535, 65535, 1556, 1338, 65535, 65535, 65535, 65535, 726, 65535, 319, 92, 65535,
-    65535, 65535, 65535, 65535, 65535, 496, 65535, 65535, 65535, 65535, 74, 1692, 65535, 65535, 1197, 1342, 65535, 631, 1190, 7, 723, 65535, 65535, 65535,
-    65535, 1361, 65535, 65535, 65535, 1318, 65535, 65535, 65535, 393, 65535, 565, 65535, 65535, 306, 852, 65535, 65535, 6, 1168, 1563, 65535, 844, 65535,
-    65535, 65535, 1470, 65535, 65535, 65535, 65535, 1629, 65535, 487, 465, 1400, 45, 1614, 742, 1064, 740, 1622, 1693, 65535, 65535, 65535, 65535, 65535,
-    65535, 65535, 1380, 65535, 1489, 65535, 65535, 1647, 65535, 65535, 65535, 1200, 65535, 65535, 65535, 65535, 485, 65535, 65535, 561, 1572, 1182, 65535, 65535,
-    65535, 1040, 65535, 65535, 65535, 1005, 65535, 65535, 1593, 1667, 65535, 65535, 65535, 65535, 65535, 948, 65535, 1052, 662, 227, 750, 65535, 65535, 101,
-    881, 583, 1529, 1242, 1668, 65535, 65535, 65535, 119, 407, 936, 65535, 65535, 65535, 65535, 65535, 65535, 1457, 1726, 65535, 65535, 445, 1669, 1138,
-    65535, 65535, 228, 65535, 1230, 65535, 65535, 65535, 1032, 1557, 65535, 65535, 65535, 928, 1184, 570, 1269, 1681, 65535, 65535, 65535, 1594, 65535, 65535,
-    65535, 342, 668, 65535, 65535, 199, 805, 1003, 65535, 1340, 65535, 594, 1630, 65535, 65535, 230, 607, 845, 138, 1159, 359, 563, 1204, 1568,
-    1634, 65535, 923, 702, 1524, 65535, 65535, 65535, 796, 82, 371, 1685, 65535, 899, 49, 457, 765, 1220, 752, 901, 65535, 65535, 802, 1705,
-    65535, 65535, 65535, 1358, 65535, 65535, 1130, 65535, 166, 242, 383, 65535, 219, 348, 65535, 555, 65535, 509, 65535, 213, 65535, 65535, 65535, 65535,
-    65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 246, 558, 1666, 65535, 65535, 1265, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 707,
-    65535, 156, 65535, 65535, 65535, 65535, 1720, 173, 1319, 1305, 65535, 1671, 1466, 65535, 65535, 106, 909, 697, 488, 158, 65535, 65535, 65535, 65535,
-    65535, 654, 915, 1044, 1199, 65535, 966, 681, 1299, 1607, 65535, 65535, 65535, 65535, 644, 1176, 1306, 65535, 65535, 65535, 65535, 1662, 65535, 622,
-    859, 894, 1608, 65535, 167, 65535, 471, 65535, 65535, 65535, 65535, 65535, 1114, 65535, 65535, 65535, 1171, 65535, 1649, 337, 65535, 967, 65535, 1549,
-    65535, 705, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 834, 65535, 264, 1018, 1623, 65535, 65535, 65535, 65535, 1574, 65535, 65535, 65535, 65535,
-    65535, 482, 65535, 1379, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 591, 790, 1589, 65535, 258, 65535, 223, 462, 1690, 678, 823, 65535, 65535,
-    65535, 65535, 65535, 1099, 65535, 1543, 65535, 65535, 65535, 518, 1228, 65535, 65535, 717, 257, 629, 1073, 65535, 65535, 1560, 363, 65535, 65535, 763,
-    65535, 65535, 641, 65535, 65535, 65535, 277, 661, 663, 65535, 65535, 65535, 995, 152, 65535, 1374, 65535, 1515, 65535, 65535, 65535, 335, 171, 1436,
-    65535, 65535, 65535, 65535, 503, 65535, 59, 65535, 65535, 0, 65535, 65535, 65535, 1458, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1633,
-    65535, 65535, 1404, 247, 65535, 65535, 65535, 65535, 355, 65535, 65535, 299, 524, 1217, 294, 185, 65535, 65535, 65535, 1059, 1440, 65535, 65535, 1201,
-    813, 90, 162, 1067, 816, 35, 1631, 65535, 65535, 165, 315, 65535, 65535, 65535, 65535, 65535, 280, 65535, 1036, 65535, 65535, 65535, 65535, 65535,
-    65535, 856, 353, 43, 370, 65535, 65535, 65535, 1054, 65535, 65535, 491, 65535, 65535, 421, 671, 65535, 65535, 65535, 682, 65535, 1137, 65535, 65535,
-    1029, 1163, 725, 65535, 1660, 365, 65535, 65535, 65535, 65535, 65535, 65535, 525, 730, 65535, 65535, 65535, 65535, 65535, 65535, 1084, 1473, 65535, 65535,
-    1676, 65535, 65535, 65535, 1465, 65535, 65535, 65535, 65535, 65535, 1226, 65535, 65535, 65535, 65535, 65535, 65535, 547, 829, 1013, 65535, 268, 1019, 65535,
-    747, 380, 615, 33, 1094, 1683, 65535, 65535, 432, 21, 1512, 616, 65535, 65535, 65535, 584, 65535, 494, 65535, 65535, 980, 65535, 585, 1579,
-    777, 65535, 1079, 65535, 65535, 414, 65535, 963, 65535, 65535, 65535, 1086, 65535, 65535, 574, 1000, 125, 889, 611, 860, 65535, 118, 65535, 625,
-    1670, 65535, 950, 65535, 65535, 65535, 770, 65535, 65535, 65535, 65535, 65535, 888, 65535, 1259, 65535, 1028, 65535, 1722, 65535, 362, 758, 65, 65535,
-    65535, 65535, 65535, 65535, 65535, 65535, 65535, 865, 65535, 1020, 309, 65535, 435, 65535, 721, 65535, 65535, 516, 65535, 4, 198, 1304, 1331, 65535,
-    65535, 65535, 65535, 65535, 968, 1164, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1695, 65535, 65535, 65535, 65535, 194, 65535, 65535,
-    505, 65535, 1397, 65535, 65535, 65535, 1339, 65535, 65535, 65535, 65535, 87, 469, 884, 1144, 65535, 1377, 205, 1350, 5, 65535, 351, 65535, 1016,
-    1128, 297, 65535, 65535, 878, 1555, 65535, 1254, 65535, 204, 597, 1573, 1093, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 640, 148, 970,
-    1279, 1611, 428, 434, 65535, 65535, 65535, 65535, 65535, 735, 65535, 65535, 65535, 65535, 108, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535,
-    65535, 580, 65535, 65535, 624, 530, 1537, 318, 314, 327, 582, 1179, 996, 65535, 65535, 65535,
+    65535, 65535, 65535, 65535, 317, 65535, 1418, 306, 65535, 803, 770, 1617, 1904, 1198, 1672, 65535, 1327, 65535, 65535, 65535, 65535, 65535, 65535, 45,
+    231, 1087, 1659, 65535, 978, 944, 413, 615, 1427, 453, 65535, 1432, 65535, 1056, 65535, 873, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535,
+    1876, 1888, 65535, 1852, 195, 1495, 65535, 65535, 1570, 1140, 65535, 921, 65535, 107, 65535, 501, 65535, 1630, 1762, 1521, 65535, 65535, 65535, 65535,
+    65535, 65535, 65535, 65535, 65535, 65535, 452, 546, 536, 593, 1026, 65535, 599, 65535, 145, 1227, 1477, 1567, 1833, 812, 712, 850, 774, 1187,
+    1280, 1739, 1820, 65535, 1702, 1508, 1204, 65535, 65535, 65535, 65535, 65535, 1481, 1906, 222, 65535, 1032, 1701, 173, 65535, 1819, 956, 65535, 65535,
+    749, 174, 46, 144, 1165, 778, 1337, 574, 1466, 242, 65535, 65535, 72, 1345, 292, 775, 1309, 1684, 65535, 65535, 65535, 65535, 65535, 424,
+    65535, 65535, 127, 1878, 65535, 65535, 65535, 65535, 36, 757, 1339, 152, 493, 1808, 65535, 439, 65535, 65535, 1000, 65535, 65535, 1958, 745, 1091,
+    1275, 65535, 313, 1088, 1783, 951, 1347, 1875, 1401, 1804, 203, 1989, 299, 1078, 1351, 1681, 65535, 1533, 65535, 1374, 282, 65535, 1360, 1089,
+    975, 65535, 65535, 1558, 65535, 711, 737, 65535, 723, 65535, 65535, 379, 1143, 65535, 65535, 65535, 1011, 219, 1725, 879, 65535, 99, 932, 1651,
+    2017, 65535, 509, 409, 1160, 65535, 65535, 65535, 65535, 610, 1768, 65535, 601, 65535, 65535, 451, 605, 1149, 1304, 65535, 1818, 65535, 65535, 808,
+    537, 65535, 65535, 65535, 65535, 65535, 109, 65535, 65535, 1561, 65535, 65535, 65535, 65535, 65535, 65535, 2004, 65535, 65535, 65535, 394, 526, 65535, 65535,
+    65535, 65535, 65535, 65535, 65535, 65535, 251, 485, 65535, 82, 65535, 65535, 65535, 65535, 65535, 65535, 1451, 65535, 868, 65535, 65535, 65535, 65535, 65535,
+    41, 448, 1412, 616, 1425, 65535, 65535, 65535, 629, 1171, 1803, 65535, 65535, 1623, 65535, 954, 1173, 65535, 1850, 1880, 65535, 65535, 65535, 65535,
+    1357, 1368, 65535, 1756, 1041, 65535, 65535, 65535, 1265, 1408, 65535, 65535, 65535, 756, 65535, 65535, 65535, 65535, 1742, 1932, 403, 65535, 114, 893,
+    65535, 602, 1185, 1478, 1747, 65535, 65535, 1514, 65535, 65535, 65535, 429, 65535, 65535, 867, 1940, 65535, 65535, 65535, 1111, 1713, 65535, 65535, 199,
+    65535, 1563, 1189, 427, 248, 1685, 1574, 65535, 1164, 671, 65535, 65535, 384, 1308, 385, 65535, 65535, 65535, 916, 1105, 1649, 65535, 1292, 351,
+    1652, 65535, 65535, 65535, 254, 809, 997, 1177, 65535, 65535, 65535, 65535, 65535, 65535, 675, 178, 1847, 65535, 65535, 1075, 65535, 165, 65535, 65535,
+    285, 65535, 65535, 63, 267, 321, 418, 995, 1115, 1039, 1566, 917, 542, 1678, 1370, 1794, 1302, 815, 1823, 1035, 2009, 153, 65535, 603,
+    320, 645, 65535, 1550, 65535, 592, 1948, 624, 1102, 1629, 65535, 65535, 65535, 347, 65535, 228, 1910, 65535, 374, 65535, 65535, 65535, 65535, 841,
+    65535, 65535, 65535, 65535, 842, 65535, 386, 1135, 65535, 65535, 65535, 65535, 779, 284, 1119, 65535, 48, 215, 748, 1446, 1694, 1883, 65535, 65535,
+    1951, 65535, 1108, 65535, 65535, 1083, 65535, 1647, 65535, 65535, 65535, 65535, 1806, 65535, 65535, 65535, 65535, 65535, 261, 1099, 1938, 65535, 1053, 65535,
+    576, 65535, 1896, 65535, 65535, 1755, 65535, 1935, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 81, 1250, 65535, 65535, 1752,
+    2016, 1493, 65535, 518, 759, 65535, 1972, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1214, 65535, 65535, 65535, 65535, 1918, 65535, 65535, 696,
+    1228, 466, 1182, 1371, 65535, 65535, 65535, 903, 1202, 987, 1346, 65535, 65535, 591, 957, 1777, 332, 162, 1798, 1450, 1434, 1200, 1488, 65535,
+    65535, 65535, 65535, 1211, 1498, 1436, 258, 209, 626, 1583, 1589, 1603, 1688, 1982, 65535, 356, 751, 829, 65535, 65535, 65535, 65535, 65535, 65535,
+    65535, 369, 1269, 65535, 193, 960, 1376, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1807, 327, 65535, 65535, 65535, 65535, 65535, 65535, 65535,
+    65535, 65535, 65535, 65535, 198, 65535, 726, 1152, 65535, 1474, 1882, 65535, 647, 998, 1457, 65535, 65535, 65535, 906, 65535, 65535, 65535, 65535, 65535,
+    65535, 1079, 1510, 65535, 594, 39, 1081, 1410, 96, 159, 1144, 858, 1760, 87, 1245, 1660, 65535, 65535, 792, 65535, 65535, 732, 65535, 622,
+    65535, 1338, 65535, 65535, 2003, 65535, 2001, 65535, 65535, 65535, 65535, 65535, 682, 65535, 65535, 65535, 65535, 65535, 1546, 65535, 65535, 1146, 65535, 277,
+    65535, 65535, 65535, 65535, 433, 65535, 1036, 463, 65535, 1118, 1515, 1387, 1453, 1544, 65535, 118, 65535, 456, 470, 1380, 1663, 554, 1506, 1731,
+    65535, 839, 65535, 1383, 65535, 65535, 65535, 65535, 65535, 421, 1029, 1885, 1469, 919, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1895,
+    65535, 65535, 65535, 268, 530, 651, 1751, 1782, 65535, 417, 462, 630, 644, 65535, 65535, 65535, 65535, 65535, 149, 65535, 65535, 65535, 65535, 65535,
+    1695, 65535, 1571, 65535, 838, 1624, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1564, 65535, 229, 65535, 65535, 65535, 259, 201, 65535, 65535, 65535,
+    65535, 65535, 1689, 76, 140, 65535, 1535, 65535, 65535, 241, 65535, 65535, 1231, 65535, 65535, 204, 65535, 65535, 65535, 65535, 65535, 1780, 65535, 1732,
+    65535, 65535, 65535, 927, 1784, 65535, 703, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 2007, 1161, 65535, 65535, 611, 1665, 65535, 65535,
+    65535, 65535, 65535, 2, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 886, 1433, 65535, 65535, 65535, 653, 65535, 65535, 65535, 65535, 1405, 65535,
+    65535, 65535, 65535, 65535, 65535, 1155, 245, 307, 454, 2015, 1287, 168, 65535, 65535, 280, 65535, 310, 65535, 65535, 435, 65535, 65535, 1869, 65535,
+    65535, 65535, 65535, 65535, 65535, 65535, 65535, 1006, 1996, 65535, 65535, 65535, 65535, 1059, 1233, 65535, 65535, 65535, 278, 65535, 1151, 65535, 65535, 65535,
+    1067, 65535, 65535, 257, 65535, 65535, 662, 65535, 1195, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1573, 1126, 65535, 65535, 65535,
+    65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 206, 65535, 143, 355, 65535, 1392, 65535, 65535, 1289, 65535, 473, 1420, 65535,
+    401, 506, 1735, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1620, 65535, 65535, 65535, 65535, 65535, 1176, 189, 1343, 1670, 1778, 37, 898, 1024,
+    1884, 65535, 65535, 915, 935, 1068, 1822, 1836, 1424, 718, 65535, 20, 1577, 1809, 65535, 65535, 65535, 65535, 65535, 288, 595, 65535, 1090, 635,
+    1342, 65535, 1028, 1317, 65535, 65535, 65535, 65535, 656, 1254, 1281, 262, 65535, 65535, 135, 604, 802, 184, 155, 631, 122, 1034, 1209, 1324,
+    1421, 1901, 1954, 1015, 65535, 65535, 65535, 303, 765, 822, 831, 1865, 988, 65535, 370, 65535, 151, 65535, 381, 65535, 116, 65535, 65535, 65535,
+    65535, 1426, 65535, 1112, 1323, 65535, 556, 1811, 65535, 1, 1576, 65535, 65535, 65535, 1174, 65535, 65535, 1887, 65535, 65535, 65535, 65535, 65535, 65535,
+    65535, 65535, 65535, 65535, 738, 65535, 180, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 678, 1505, 811, 65535, 65535, 965, 1133, 625, 65535,
+    567, 1810, 65535, 543, 65535, 345, 102, 735, 1398, 931, 1788, 1867, 272, 65535, 65535, 1942, 2018, 1764, 1673, 65535, 65535, 65535, 481, 1609,
+    65535, 65535, 65535, 65535, 65535, 913, 1592, 701, 1272, 1632, 2002, 65535, 65535, 496, 65535, 1378, 1409, 490, 65535, 65535, 1714, 740, 1131, 70,
+    1234, 1391, 1608, 1776, 65535, 65535, 65535, 1718, 1262, 65535, 762, 65535, 357, 253, 698, 65535, 1611, 65535, 65535, 65535, 483, 1193, 1465, 1921,
+    65535, 1787, 478, 1461, 65535, 65535, 65535, 1172, 731, 65535, 65535, 65535, 65535, 65535, 13, 890, 1726, 65535, 432, 563, 658, 486, 744, 835,
+    323, 1799, 2027, 606, 65535, 59, 65535, 65535, 410, 856, 65535, 65535, 952, 763, 1920, 65535, 65535, 32, 77, 444, 628, 65535, 208, 65535,
+    65535, 65535, 65535, 65535, 65535, 1834, 27, 590, 65535, 65535, 65535, 60, 1522, 286, 65535, 65535, 65535, 791, 65535, 1263, 65535, 65535, 65535, 1733,
+    65535, 65535, 65535, 65535, 65535, 1858, 197, 65535, 65535, 65535, 65535, 488, 346, 65535, 65535, 1223, 65535, 65535, 1861, 1322, 1771, 1132, 1141, 1372,
+    1402, 1825, 1841, 65535, 65535, 65535, 1267, 472, 1330, 1870, 1406, 125, 859, 281, 252, 1467, 1710, 65535, 65535, 65535, 170, 40, 360, 1411,
+    1585, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1965, 855, 974, 1653, 341, 132, 17, 1693, 65535, 65535, 65535, 65535,
+    1341, 65535, 65535, 376, 513, 562, 870, 1043, 1422, 65535, 65535, 1991, 65535, 141, 1417, 65535, 1435, 1578, 65535, 1524, 65535, 1358, 528, 65535,
+    65535, 65535, 1385, 65535, 65535, 65535, 65535, 755, 65535, 484, 274, 1104, 752, 936, 1241, 1491, 688, 479, 1802, 65535, 65535, 65535, 65535, 65535,
+    551, 619, 441, 65535, 65535, 65535, 65535, 65535, 65535, 324, 930, 981, 65535, 1575, 1897, 65535, 65535, 65535, 65535, 65535, 65535, 400, 65535, 65535,
+    65535, 65535, 65535, 492, 65535, 67, 65535, 65535, 65535, 1626, 1963, 1759, 1926, 65535, 1711, 1252, 65535, 1946, 65535, 260, 65535, 65535, 1655, 158,
+    65535, 65535, 504, 521, 1404, 311, 1959, 65535, 65535, 18, 1715, 1945, 65535, 65535, 65535, 65535, 1033, 164, 65535, 65535, 1271, 65535, 65535, 1754,
+    65535, 480, 1315, 65535, 65535, 1486, 65535, 65535, 65535, 1169, 65535, 65535, 1127, 65535, 1365, 1541, 736, 1335, 65535, 65535, 65535, 1215, 65535, 2014,
+    1625, 1326, 508, 1201, 121, 65535, 10, 202, 1045, 1797, 1349, 65535, 65535, 823, 1831, 909, 937, 65535, 65535, 1590, 53, 1839, 65535, 1997,
+    65535, 65535, 65535, 579, 65535, 92, 1961, 754, 613, 1645, 1516, 608, 1238, 65535, 65535, 65535, 65535, 65535, 65535, 44, 308, 1021, 339, 1523,
+    1568, 1795, 1828, 716, 65535, 1687, 2000, 65535, 65535, 760, 1397, 1955, 65535, 1840, 65535, 65535, 1842, 902, 65535, 65535, 65535, 65535, 65535, 1220,
+    1138, 1845, 65535, 65535, 1939, 328, 65535, 65535, 1448, 1492, 65535, 65535, 349, 1442, 892, 1720, 1830, 1547, 426, 1998, 65535, 65535, 65535, 1179,
+    65535, 65535, 1390, 461, 1096, 1124, 246, 499, 65535, 65535, 65535, 65535, 65535, 555, 65535, 65535, 65535, 65535, 65535, 1007, 47, 65535, 1242, 569,
+    1708, 65535, 1012, 469, 65535, 1094, 65535, 65535, 888, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1507, 65535, 65535, 685, 1622, 1717, 65535, 65535,
+    1635, 1957, 382, 474, 550, 1148, 1221, 1548, 659, 833, 1793, 1801, 1763, 65535, 1977, 65535, 660, 1877, 65535, 1598, 1458, 65535, 365, 65535,
+    1025, 65535, 65535, 1723, 65535, 22, 423, 54, 1030, 1293, 65535, 65535, 65535, 65535, 1166, 8, 65535, 65535, 1139, 183, 2012, 65535, 65535, 1282,
+    781, 976, 1162, 28, 861, 65535, 65535, 74, 172, 887, 1095, 575, 1055, 1301, 1903, 65535, 65535, 1181, 65535, 65535, 65535, 65535, 1312, 240,
+    598, 1816, 65535, 65535, 265, 459, 801, 620, 160, 683, 1454, 1696, 510, 1892, 65535, 217, 65535, 1456, 65535, 1473, 673, 65535, 372, 11,
+    65535, 984, 65535, 65535, 65535, 65535, 65535, 558, 65535, 65535, 65535, 65535, 65535, 225, 664, 1627, 1298, 1071, 65535, 65535, 65535, 65535, 65535, 65535,
+    65535, 65535, 65535, 654, 65535, 65535, 65535, 807, 338, 1854, 65535, 65535, 322, 1470, 65535, 1277, 65535, 55, 1536, 1054, 69, 1196, 1400, 872,
+    1890, 1999, 65535, 65535, 2028, 2011, 1050, 65535, 1013, 65535, 163, 65535, 65535, 65535, 65535, 1838, 65535, 65535, 62, 65535, 65535, 315, 1511, 65535,
+    589, 65535, 65535, 1601, 65535, 65535, 65535, 1350, 65535, 1256, 65535, 1862, 65535, 93, 51, 65535, 65535, 793, 891, 65535, 964, 1636, 65535, 65535,
+    1010, 65535, 65535, 235, 65535, 65535, 65535, 540, 1310, 674, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 986, 65535, 65535, 65535, 1061, 65535, 1705,
+    1403, 1785, 65535, 65535, 65535, 65535, 552, 65535, 1581, 1692, 1260, 1587, 65535, 65535, 65535, 1022, 65535, 187, 544, 1369, 1791, 65535, 65535, 65535,
+    65535, 192, 1002, 1441, 1086, 65535, 65535, 1525, 49, 65535, 1909, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 334, 1207, 1048, 65535, 65535, 1001,
+    65535, 65535, 65535, 309, 65535, 65535, 65535, 65535, 65535, 638, 1595, 1988, 65535, 1707, 1487, 502, 65535, 65535, 65535, 3, 772, 959, 1719, 65535,
+    65535, 65535, 581, 1097, 1749, 65535, 65535, 65535, 1019, 1449, 65535, 65535, 65535, 65535, 65535, 65535, 392, 65535, 397, 65535, 65535, 103, 1023, 821,
+    65535, 264, 65535, 65535, 65535, 291, 1586, 1956, 65535, 65535, 65535, 65535, 65535, 100, 387, 557, 65535, 65535, 65535, 869, 65535, 65535, 65535, 65535,
+    312, 702, 65535, 65535, 175, 65535, 371, 1597, 693, 266, 65535, 65535, 65535, 65535, 549, 65535, 65535, 65535, 468, 992, 1721, 1753, 89, 436,
+    538, 1396, 406, 1445, 1835, 65535, 65535, 1175, 734, 65535, 65535, 65535, 65535, 695, 684, 1973, 65535, 65535, 1286, 65535, 65535, 65535, 1986, 65535,
+    65535, 65535, 65535, 727, 1167, 65535, 65535, 1306, 561, 632, 1206, 1212, 1551, 1194, 1800, 1826, 214, 1613, 65535, 65535, 529, 699, 305, 1116,
+    1709, 477, 1120, 1218, 1750, 1761, 588, 939, 1058, 1669, 1927, 342, 806, 1183, 12, 1666, 1716, 65535, 65535, 455, 851, 393, 65535, 65535,
+    65535, 65535, 1728, 65535, 65535, 65535, 65535, 65535, 65535, 130, 375, 1213, 65535, 767, 65535, 65535, 65535, 65535, 65535, 1827, 65535, 340, 925, 1069,
+    65535, 65535, 65535, 65535, 404, 65535, 65535, 353, 971, 1646, 1727, 65535, 65535, 65535, 848, 65535, 106, 30, 65535, 65535, 65535, 1538, 65535, 65535,
+    65535, 194, 65535, 65535, 564, 880, 211, 1657, 1772, 1307, 1462, 1190, 1375, 57, 837, 982, 142, 1729, 65535, 1975, 65535, 65535, 65535, 1284,
+    1534, 1775, 65535, 65535, 1746, 715, 940, 1513, 65535, 1532, 65535, 65535, 65535, 941, 65535, 1846, 1334, 65535, 431, 817, 1519, 65535, 65535, 65535,
+    65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 337, 65535, 1881, 65535, 1545, 65535, 65535, 65535, 176, 65535, 907, 65535, 65535, 65535, 65535,
+    65535, 65535, 1156, 38, 270, 1781, 771, 1974, 65535, 1122, 65535, 65535, 23, 949, 65535, 875, 1485, 1703, 65535, 65535, 896, 460, 65535, 2013,
+    1503, 845, 652, 65535, 65535, 497, 724, 1730, 65535, 1247, 65535, 65535, 65535, 65535, 65535, 442, 65535, 753, 720, 65535, 65535, 2006, 343, 65535,
+    65535, 65535, 65535, 65535, 15, 65535, 852, 709, 1634, 1851, 1552, 1743, 65535, 65535, 210, 465, 663, 889, 123, 1654, 1979, 1610, 65535, 65535,
+    226, 582, 1077, 65535, 1004, 1774, 776, 65535, 65535, 1483, 996, 65535, 95, 65535, 65535, 65535, 65535, 65535, 1813, 65535, 24, 1928, 1941, 65535,
+    1452, 65535, 301, 65535, 104, 247, 548, 1222, 128, 1366, 524, 1440, 1676, 2021, 65535, 65535, 65535, 1226, 65535, 65535, 1805, 65535, 1419, 883,
+    65535, 979, 1294, 1539, 1978, 65535, 1668, 65535, 65535, 65535, 65535, 65535, 181, 65535, 849, 65535, 65535, 1964, 1594, 746, 65535, 65535, 527, 65535,
+    65535, 65535, 65535, 65535, 65535, 1621, 534, 65535, 65535, 65535, 747, 1615, 2025, 65535, 65535, 1047, 65535, 65535, 607, 65535, 65535, 65535, 65535, 1509,
+    1331, 65535, 1744, 65535, 512, 730, 1607, 1273, 65535, 65535, 65535, 66, 826, 1900, 1916, 65535, 65535, 2023, 65535, 65535, 697, 65535, 65535, 475,
+    255, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 58, 65535, 65535, 65535, 65535, 42, 1413, 65535, 65535, 1641, 1531, 65535, 1415, 90, 805, 1527,
+    52, 1662, 633, 412, 1853, 1683, 1898, 290, 65535, 641, 65535, 65535, 65535, 65535, 65535, 1648, 1049, 65535, 65535, 65535, 1748, 65535, 65535, 65535,
+    65535, 942, 65535, 65535, 65535, 1203, 1656, 65535, 1628, 790, 65535, 65535, 467, 985, 1180, 331, 65535, 65535, 78, 1348, 65535, 391, 65535, 65535,
+    233, 962, 967, 1333, 1100, 1779, 65535, 65535, 922, 1288, 65535, 1792, 65535, 65535, 65535, 1325, 65535, 65535, 65535, 65535, 901, 65535, 958, 65535,
+    65535, 414, 1675, 642, 243, 1821, 719, 65535, 65535, 65535, 65535, 721, 1009, 65535, 65535, 65535, 65535, 1686, 295, 795, 1496, 1987, 364, 824,
+    911, 1472, 65535, 830, 1188, 65535, 65535, 65535, 65535, 65535, 25, 220, 65535, 65535, 65535, 65535, 989, 65535, 65535, 1321, 65535, 65535, 1225, 65535,
+    1363, 65535, 65535, 1107, 65535, 65535, 65535, 65535, 65535, 1994, 65535, 65535, 65535, 627, 596, 19, 179, 65535, 1314, 1591, 1251, 1912, 923, 65535,
+    65535, 65535, 1913, 65535, 1588, 516, 686, 722, 65535, 65535, 65535, 65535, 65535, 65535, 946, 970, 498, 65535, 65535, 65535, 65535, 65535, 65535, 65535,
+    1423, 65535, 700, 1259, 65535, 963, 65535, 1600, 789, 977, 1356, 1745, 65535, 65535, 568, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 894, 1031,
+    65535, 318, 65535, 65535, 669, 105, 1136, 1557, 124, 1224, 1602, 1616, 1767, 1278, 112, 65535, 1612, 1051, 65535, 156, 65535, 402, 65535, 65535,
+    1199, 263, 457, 65535, 65535, 139, 491, 1886, 407, 1644, 1953, 65535, 798, 65535, 65535, 1290, 65535, 65535, 991, 570, 271, 136, 1712, 65535,
+    65535, 665, 679, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 185, 416, 585, 65535, 65535, 65535, 878, 65535, 65535, 65535, 83, 230,
+    65535, 65535, 108, 348, 1724, 65535, 65535, 1848, 65535, 1257, 692, 1311, 65535, 65535, 65535, 1355, 362, 1117, 65535, 65535, 65535, 65535, 65535, 65535,
+    1255, 1543, 65535, 65535, 65535, 14, 65535, 65535, 1381, 672, 1667, 65535, 80, 275, 390, 273, 1738, 571, 65535, 65535, 65535, 65535, 65535, 65535,
+    784, 65535, 65535, 65535, 65535, 326, 65535, 65535, 73, 65535, 65535, 1395, 65535, 65535, 65535, 65535, 398, 65535, 1899, 65535, 65535, 65535, 65535, 853,
+    1076, 126, 65535, 366, 276, 1191, 26, 65535, 681, 129, 244, 65535, 65535, 65535, 65535, 1593, 1042, 899, 1741, 65535, 65535, 65535, 65535, 65535,
+    65535, 65535, 612, 65535, 1060, 1494, 65535, 65535, 65535, 191, 65535, 876, 65535, 994, 65535, 65535, 816, 1475, 799, 1952, 547, 65535, 1072, 65535,
+    65535, 1790, 65535, 65535, 182, 65535, 65535, 65535, 65535, 804, 65535, 65535, 1832, 1943, 65535, 1137, 65535, 65535, 1407, 148, 2008, 65535, 65535, 65535,
+    1706, 65535, 1866, 146, 840, 434, 533, 16, 948, 1210, 1902, 65535, 65535, 117, 65535, 1580, 65535, 1698, 65535, 65535, 525, 65535, 65535, 65535,
+    65535, 65535, 65535, 65535, 65535, 65535, 1361, 65535, 65535, 65535, 447, 1082, 1159, 1057, 1555, 1691, 1553, 983, 294, 1769, 65535, 65535, 65535, 728,
+    1110, 1690, 65535, 65535, 495, 65535, 88, 65535, 65535, 1109, 65535, 65535, 1633, 780, 65535, 9, 1244, 65535, 368, 65535, 65535, 115, 65535, 65535,
+    65535, 65535, 65535, 65535, 65535, 690, 65535, 65535, 65535, 186, 65535, 65535, 65535, 65535, 65535, 238, 65535, 65535, 1722, 1871, 65535, 65535, 65535, 65535,
+    65535, 65535, 65535, 65535, 65535, 65535, 553, 65535, 65535, 65535, 65535, 65535, 1924, 65535, 65535, 912, 65535, 1253, 1074, 1145, 65535, 1891, 65535, 65535,
+    65535, 65535, 65535, 813, 1285, 65535, 1276, 65535, 65535, 1734, 65535, 65535, 188, 380, 1562, 687, 1980, 65535, 65535, 65535, 65535, 1044, 65535, 65535,
+    583, 65535, 352, 367, 65535, 65535, 65535, 65535, 1556, 65535, 65535, 212, 1480, 65535, 846, 1101, 1297, 65535, 65535, 65535, 863, 65535, 65535, 65535,
+    65535, 65535, 65535, 65535, 422, 895, 65535, 1142, 65535, 1014, 65535, 65535, 65535, 34, 739, 1614, 65535, 65535, 743, 990, 65535, 65535, 65535, 300,
+    234, 216, 482, 65535, 1003, 65535, 65535, 65535, 65535, 1905, 65535, 1229, 65535, 65535, 65535, 65535, 65535, 600, 65535, 1512, 1020, 224, 1080, 65535,
+    65535, 1817, 65535, 65535, 1065, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1186, 65535, 65535, 1299, 65535, 65535, 618, 882, 65535, 714, 65535, 65535,
+    65535, 539, 1248, 1429, 541, 65535, 1416, 65535, 1264, 65535, 65535, 65535, 65535, 1937, 65535, 1246, 1291, 1439, 207, 820, 1037, 1447, 1455, 1596,
+    1518, 65535, 65535, 134, 177, 914, 1917, 1240, 65535, 314, 1261, 1268, 65535, 65535, 65535, 65535, 65535, 649, 1123, 65535, 91, 65535, 65535, 65535,
+    65535, 65535, 65535, 577, 1864, 560, 578, 1637, 65535, 65535, 1154, 796, 65535, 65535, 65535, 1984, 519, 742, 65535, 1664, 131, 1859, 636, 713,
+    1699, 565, 918, 65535, 65535, 1046, 65535, 1944, 1572, 65535, 65535, 65535, 1216, 65535, 65535, 65535, 729, 667, 1230, 1936, 65535, 65535, 1925, 154,
+    1063, 1353, 1388, 1796, 854, 227, 708, 65535, 1073, 65535, 972, 1389, 65535, 65535, 65535, 443, 65535, 65535, 65535, 65535, 65535, 1950, 161, 1582,
+    1443, 86, 1382, 65535, 200, 65535, 65535, 65535, 1502, 65535, 1786, 531, 1919, 65535, 65535, 65535, 65535, 65535, 65535, 1279, 65535, 680, 65535, 65535,
+    65535, 65535, 471, 904, 1814, 157, 363, 1431, 572, 65535, 769, 1540, 2019, 1377, 1915, 65535, 65535, 65535, 860, 65535, 65535, 65535, 2010, 65535,
+    65535, 65535, 65535, 666, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1208, 119, 420, 396, 1130, 2024, 65535, 934, 65535, 65535, 65535, 1243,
+    520, 1460, 1682, 29, 1560, 741, 1283, 1844, 65535, 1537, 65535, 65535, 862, 65535, 65535, 1643, 167, 65535, 65535, 1489, 1093, 65535, 319, 65535,
+    65535, 65535, 65535, 65535, 65535, 64, 947, 65535, 1529, 65535, 65535, 65535, 65535, 65535, 65535, 1549, 65535, 419, 65535, 65535, 65535, 65535, 897, 405,
+    1362, 31, 782, 65535, 65535, 333, 65535, 65535, 1584, 65535, 65535, 650, 877, 65535, 65535, 65535, 65535, 415, 1671, 383, 171, 1737, 65535, 65535,
+    65535, 438, 1106, 65535, 65535, 65535, 236, 969, 836, 65535, 65535, 65535, 65535, 1856, 1638, 65535, 65535, 65535, 65535, 929, 1266, 450, 223, 65535,
+    65535, 65535, 65535, 65535, 65535, 648, 65535, 110, 65535, 65535, 205, 1992, 65535, 65535, 1497, 1642, 65535, 834, 1490, 7, 926, 65535, 717, 65535,
+    1066, 1661, 65535, 65535, 65535, 1618, 65535, 65535, 65535, 61, 545, 768, 65535, 65535, 437, 1121, 65535, 65535, 6, 1468, 1863, 65535, 1113, 65535,
+    65535, 65535, 1770, 65535, 65535, 65535, 65535, 1929, 65535, 639, 617, 1700, 85, 689, 945, 1364, 943, 1914, 1922, 1993, 65535, 56, 65535, 65535,
+    65535, 65535, 1680, 65535, 1789, 65535, 65535, 1947, 65535, 65535, 65535, 1500, 65535, 65535, 65535, 65535, 637, 65535, 65535, 764, 1872, 1482, 65535, 65535,
+    65535, 1340, 694, 65535, 65535, 1305, 65535, 65535, 1893, 1967, 65535, 65535, 65535, 65535, 65535, 1217, 65535, 1352, 865, 358, 953, 65535, 65535, 232,
+    1150, 786, 476, 1542, 1829, 1968, 65535, 65535, 250, 559, 1205, 65535, 65535, 65535, 65535, 65535, 65535, 1757, 1038, 2026, 65535, 597, 1969, 1438,
+    65535, 65535, 359, 65535, 1530, 65535, 65535, 65535, 1332, 1857, 65535, 65535, 65535, 1197, 1484, 773, 1569, 79, 1981, 65535, 65535, 1894, 65535, 65535,
+    98, 494, 871, 1270, 65535, 330, 1008, 1303, 65535, 1640, 65535, 797, 1930, 65535, 65535, 361, 810, 1114, 269, 1459, 511, 766, 1018, 1064,
+    1504, 1868, 1192, 905, 1824, 1934, 65535, 65535, 999, 213, 523, 1985, 65535, 1168, 101, 609, 968, 1520, 707, 955, 1170, 65535, 1005, 2005,
+    65535, 65535, 65535, 1658, 65535, 94, 1430, 65535, 297, 373, 535, 65535, 350, 500, 65535, 758, 65535, 661, 65535, 344, 65535, 65535, 65535, 65535,
+    65535, 1070, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 377, 761, 1966, 65535, 65535, 1565, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 137, 910,
+    65535, 287, 65535, 43, 65535, 65535, 2020, 304, 1619, 1605, 65535, 1971, 1766, 65535, 65535, 111, 237, 900, 640, 289, 1178, 65535, 65535, 65535,
+    65535, 857, 147, 1184, 1344, 1499, 1235, 884, 1599, 1907, 65535, 65535, 65535, 65535, 847, 1476, 1606, 150, 65535, 65535, 65535, 1962, 65535, 825,
+    1128, 1163, 1908, 65535, 298, 65535, 623, 65535, 65535, 65535, 65535, 65535, 1414, 65535, 65535, 65535, 1471, 65535, 1949, 489, 65535, 1236, 65535, 1849,
+    133, 908, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1103, 65535, 395, 1318, 138, 1923, 65535, 65535, 65535, 1874, 65535, 65535, 65535, 65535,
+    65535, 634, 65535, 1258, 1679, 1052, 65535, 705, 65535, 65535, 65535, 794, 993, 1889, 65535, 389, 65535, 354, 614, 1990, 881, 1092, 65535, 65535,
+    65535, 706, 71, 710, 1399, 1843, 65535, 65535, 65535, 670, 1528, 65535, 65535, 920, 388, 832, 1373, 65535, 65535, 1860, 515, 65535, 65535, 966,
+    65535, 65535, 844, 65535, 65535, 65535, 408, 864, 866, 65535, 65535, 65535, 1295, 283, 65535, 1674, 725, 1815, 65535, 65535, 65535, 487, 302, 1736,
+    65535, 65535, 65535, 65535, 655, 65535, 190, 65535, 65535, 0, 65535, 65535, 65535, 1758, 65535, 65535, 65535, 65535, 65535, 704, 65535, 65535, 65535, 1933,
+    65535, 1017, 1704, 378, 65535, 65535, 65535, 65535, 507, 65535, 65535, 430, 676, 1517, 425, 316, 65535, 65535, 65535, 1359, 1740, 97, 65535, 1501,
+    1027, 221, 293, 1367, 1085, 35, 1931, 65535, 65535, 65, 296, 446, 65535, 65535, 65535, 65535, 411, 65535, 1336, 65535, 65535, 1084, 65535, 65535,
+    65535, 1125, 505, 50, 522, 65535, 65535, 65535, 1354, 65535, 65535, 643, 65535, 65535, 573, 874, 65535, 65535, 65535, 885, 65535, 1437, 65535, 65535,
+    1329, 1463, 75, 928, 1960, 517, 65535, 65535, 65535, 65535, 65535, 65535, 68, 677, 933, 65535, 65535, 65535, 65535, 65535, 1384, 1773, 65535, 65535,
+    1976, 65535, 65535, 65535, 1765, 65535, 65535, 65535, 65535, 65535, 1526, 65535, 65535, 65535, 65535, 65535, 65535, 750, 1098, 1313, 65535, 399, 1319, 65535,
+    950, 532, 818, 33, 1394, 1983, 65535, 65535, 584, 21, 1812, 819, 65535, 65535, 65535, 787, 65535, 646, 65535, 65535, 1249, 65535, 788, 1879,
+    980, 65535, 1379, 65535, 65535, 566, 65535, 1232, 65535, 65535, 65535, 1386, 65535, 65535, 777, 1300, 256, 1158, 814, 1129, 65535, 249, 65535, 828,
+    1970, 65535, 1219, 464, 65535, 65535, 973, 65535, 65535, 65535, 65535, 65535, 1157, 65535, 1559, 65535, 1328, 65535, 2022, 65535, 514, 961, 196, 65535,
+    65535, 65535, 65535, 65535, 65535, 1062, 65535, 1134, 65535, 1320, 440, 65535, 587, 65535, 924, 65535, 65535, 668, 65535, 4, 329, 1604, 1631, 65535,
+    65535, 65535, 65535, 65535, 1237, 1464, 65535, 65535, 1040, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 1995, 65535, 65535, 65535, 65535, 325, 65535, 65535,
+    657, 65535, 1697, 65535, 84, 65535, 1639, 65535, 65535, 65535, 65535, 218, 169, 621, 1153, 1444, 1677, 336, 1650, 5, 65535, 503, 1274, 1316,
+    1428, 428, 65535, 65535, 1147, 1855, 65535, 1554, 65535, 335, 800, 1873, 1393, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 843, 279, 1239,
+    1579, 1911, 580, 586, 65535, 65535, 65535, 113, 120, 938, 65535, 65535, 65535, 65535, 239, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535,
+    65535, 783, 1016, 65535, 691, 733, 827, 166, 445, 449, 458, 785, 1296, 1479, 1837, 65535,
 ];
 
 fn find(table: &[(&str, Resource)], slots: &[u16], key: &str) -> Option<Resource> {
@@ -5815,31 +6721,261 @@ pub mod keys {
     pub const APP_BAR_BUTTON_BACKGROUND_DISABLED: &str = "AppBarButtonBackgroundDisabled";
     pub const APP_BAR_BUTTON_BACKGROUND_POINTER_OVER: &str = "AppBarButtonBackgroundPointerOver";
     pub const APP_BAR_BUTTON_BACKGROUND_PRESSED: &str = "AppBarButtonBackgroundPressed";
+    pub const APP_BAR_BUTTON_BACKGROUND_SUB_MENU_OPENED: &str =
+        "AppBarButtonBackgroundSubMenuOpened";
     pub const APP_BAR_BUTTON_BORDER_BRUSH: &str = "AppBarButtonBorderBrush";
     pub const APP_BAR_BUTTON_BORDER_BRUSH_DISABLED: &str = "AppBarButtonBorderBrushDisabled";
+    pub const APP_BAR_BUTTON_BORDER_BRUSH_POINTER_OVER: &str = "AppBarButtonBorderBrushPointerOver";
     pub const APP_BAR_BUTTON_BORDER_BRUSH_PRESSED: &str = "AppBarButtonBorderBrushPressed";
+    pub const APP_BAR_BUTTON_BORDER_BRUSH_SUB_MENU_OPENED: &str =
+        "AppBarButtonBorderBrushSubMenuOpened";
+    pub const APP_BAR_BUTTON_CONTENT_VIEWBOX_COLLAPSED_MARGIN: &str =
+        "AppBarButtonContentViewboxCollapsedMargin";
+    pub const APP_BAR_BUTTON_CONTENT_VIEWBOX_COMPACT_MARGIN: &str =
+        "AppBarButtonContentViewboxCompactMargin";
+    pub const APP_BAR_BUTTON_CONTENT_VIEWBOX_MARGIN: &str = "AppBarButtonContentViewboxMargin";
+    pub const APP_BAR_BUTTON_FLYOUT_GLYPH: &str = "AppBarButtonFlyoutGlyph";
     pub const APP_BAR_BUTTON_FOREGROUND: &str = "AppBarButtonForeground";
     pub const APP_BAR_BUTTON_FOREGROUND_DISABLED: &str = "AppBarButtonForegroundDisabled";
     pub const APP_BAR_BUTTON_FOREGROUND_POINTER_OVER: &str = "AppBarButtonForegroundPointerOver";
     pub const APP_BAR_BUTTON_FOREGROUND_PRESSED: &str = "AppBarButtonForegroundPressed";
+    pub const APP_BAR_BUTTON_FOREGROUND_SUB_MENU_OPENED: &str =
+        "AppBarButtonForegroundSubMenuOpened";
+    pub const APP_BAR_BUTTON_INNER_BORDER_COMPACT_MARGIN: &str =
+        "AppBarButtonInnerBorderCompactMargin";
+    pub const APP_BAR_BUTTON_INNER_BORDER_MARGIN: &str = "AppBarButtonInnerBorderMargin";
+    pub const APP_BAR_BUTTON_INNER_BORDER_OVERFLOW_MARGIN: &str =
+        "AppBarButtonInnerBorderOverflowMargin";
+    pub const APP_BAR_BUTTON_KEYBOARD_ACCELERATOR_TEXT_FOREGROUND: &str =
+        "AppBarButtonKeyboardAcceleratorTextForeground";
+    pub const APP_BAR_BUTTON_KEYBOARD_ACCELERATOR_TEXT_FOREGROUND_DISABLED: &str =
+        "AppBarButtonKeyboardAcceleratorTextForegroundDisabled";
+    pub const APP_BAR_BUTTON_KEYBOARD_ACCELERATOR_TEXT_FOREGROUND_POINTER_OVER: &str =
+        "AppBarButtonKeyboardAcceleratorTextForegroundPointerOver";
+    pub const APP_BAR_BUTTON_KEYBOARD_ACCELERATOR_TEXT_FOREGROUND_PRESSED: &str =
+        "AppBarButtonKeyboardAcceleratorTextForegroundPressed";
+    pub const APP_BAR_BUTTON_KEYBOARD_ACCELERATOR_TEXT_FOREGROUND_SUB_MENU_OPENED: &str =
+        "AppBarButtonKeyboardAcceleratorTextForegroundSubMenuOpened";
+    pub const APP_BAR_BUTTON_LABEL_FONT_SIZE: &str = "AppBarButtonLabelFontSize";
+    pub const APP_BAR_BUTTON_OVERFLOW_FLYOUT_GLYPH: &str = "AppBarButtonOverflowFlyoutGlyph";
+    pub const APP_BAR_BUTTON_OVERFLOW_TEXT_LABEL_PADDING: &str =
+        "AppBarButtonOverflowTextLabelPadding";
+    pub const APP_BAR_BUTTON_OVERFLOW_TEXT_TOUCH_MARGIN: &str =
+        "AppBarButtonOverflowTextTouchMargin";
+    pub const APP_BAR_BUTTON_SECONDARY_SUB_ITEM_CHEVRON_FONT_SIZE: &str =
+        "AppBarButtonSecondarySubItemChevronFontSize";
+    pub const APP_BAR_BUTTON_SECONDARY_SUB_ITEM_CHEVRON_MARGIN: &str =
+        "AppBarButtonSecondarySubItemChevronMargin";
+    pub const APP_BAR_BUTTON_SUB_ITEM_CHEVRON_FONT_SIZE: &str =
+        "AppBarButtonSubItemChevronFontSize";
+    pub const APP_BAR_BUTTON_SUB_ITEM_CHEVRON_FOREGROUND: &str =
+        "AppBarButtonSubItemChevronForeground";
+    pub const APP_BAR_BUTTON_SUB_ITEM_CHEVRON_FOREGROUND_DISABLED: &str =
+        "AppBarButtonSubItemChevronForegroundDisabled";
+    pub const APP_BAR_BUTTON_SUB_ITEM_CHEVRON_FOREGROUND_POINTER_OVER: &str =
+        "AppBarButtonSubItemChevronForegroundPointerOver";
+    pub const APP_BAR_BUTTON_SUB_ITEM_CHEVRON_FOREGROUND_PRESSED: &str =
+        "AppBarButtonSubItemChevronForegroundPressed";
+    pub const APP_BAR_BUTTON_SUB_ITEM_CHEVRON_FOREGROUND_SUB_MENU_OPENED: &str =
+        "AppBarButtonSubItemChevronForegroundSubMenuOpened";
+    pub const APP_BAR_BUTTON_SUB_ITEM_CHEVRON_LABEL_ON_RIGHT_MARGIN: &str =
+        "AppBarButtonSubItemChevronLabelOnRightMargin";
+    pub const APP_BAR_BUTTON_SUB_ITEM_CHEVRON_MARGIN: &str = "AppBarButtonSubItemChevronMargin";
+    pub const APP_BAR_BUTTON_TEXT_LABEL_MARGIN: &str = "AppBarButtonTextLabelMargin";
+    pub const APP_BAR_BUTTON_TEXT_LABEL_ON_RIGHT_MARGIN: &str =
+        "AppBarButtonTextLabelOnRightMargin";
+    pub const APP_BAR_ELLIPSIS_BUTTON_INNER_BORDER_MARGIN: &str =
+        "AppBarEllipsisButtonInnerBorderMargin";
+    pub const APP_BAR_MORE_BUTTON_COLUMN_MIN_WIDTH: &str = "AppBarMoreButtonColumnMinWidth";
+    pub const APP_BAR_OVERFLOW_SEPARATOR_HEIGHT: &str = "AppBarOverflowSeparatorHeight";
+    pub const APP_BAR_OVERFLOW_SEPARATOR_MARGIN: &str = "AppBarOverflowSeparatorMargin";
+    pub const APP_BAR_SEPARATOR_CORNER_RADIUS: &str = "AppBarSeparatorCornerRadius";
+    pub const APP_BAR_SEPARATOR_FOREGROUND: &str = "AppBarSeparatorForeground";
+    pub const APP_BAR_SEPARATOR_MARGIN: &str = "AppBarSeparatorMargin";
+    pub const APP_BAR_SEPARATOR_WIDTH: &str = "AppBarSeparatorWidth";
     pub const APP_BAR_THEME_COMPACT_HEIGHT: &str = "AppBarThemeCompactHeight";
+    pub const APP_BAR_THEME_MIN_HEIGHT: &str = "AppBarThemeMinHeight";
+    pub const APP_BAR_TOGGLE_BUTTON_BACKGROUND: &str = "AppBarToggleButtonBackground";
     pub const APP_BAR_TOGGLE_BUTTON_BACKGROUND_CHECKED: &str =
         "AppBarToggleButtonBackgroundChecked";
+    pub const APP_BAR_TOGGLE_BUTTON_BACKGROUND_CHECKED_DISABLED: &str =
+        "AppBarToggleButtonBackgroundCheckedDisabled";
     pub const APP_BAR_TOGGLE_BUTTON_BACKGROUND_CHECKED_POINTER_OVER: &str =
         "AppBarToggleButtonBackgroundCheckedPointerOver";
     pub const APP_BAR_TOGGLE_BUTTON_BACKGROUND_CHECKED_PRESSED: &str =
         "AppBarToggleButtonBackgroundCheckedPressed";
+    pub const APP_BAR_TOGGLE_BUTTON_BACKGROUND_DISABLED: &str =
+        "AppBarToggleButtonBackgroundDisabled";
+    pub const APP_BAR_TOGGLE_BUTTON_BACKGROUND_HIGH_LIGHT_OVERLAY: &str =
+        "AppBarToggleButtonBackgroundHighLightOverlay";
+    pub const APP_BAR_TOGGLE_BUTTON_BACKGROUND_HIGH_LIGHT_OVERLAY_CHECKED_POINTER_OVER: &str =
+        "AppBarToggleButtonBackgroundHighLightOverlayCheckedPointerOver";
+    pub const APP_BAR_TOGGLE_BUTTON_BACKGROUND_HIGH_LIGHT_OVERLAY_CHECKED_PRESSED: &str =
+        "AppBarToggleButtonBackgroundHighLightOverlayCheckedPressed";
+    pub const APP_BAR_TOGGLE_BUTTON_BACKGROUND_HIGH_LIGHT_OVERLAY_POINTER_OVER: &str =
+        "AppBarToggleButtonBackgroundHighLightOverlayPointerOver";
+    pub const APP_BAR_TOGGLE_BUTTON_BACKGROUND_HIGH_LIGHT_OVERLAY_PRESSED: &str =
+        "AppBarToggleButtonBackgroundHighLightOverlayPressed";
+    pub const APP_BAR_TOGGLE_BUTTON_BACKGROUND_POINTER_OVER: &str =
+        "AppBarToggleButtonBackgroundPointerOver";
+    pub const APP_BAR_TOGGLE_BUTTON_BACKGROUND_PRESSED: &str =
+        "AppBarToggleButtonBackgroundPressed";
+    pub const APP_BAR_TOGGLE_BUTTON_BORDER_BRUSH: &str = "AppBarToggleButtonBorderBrush";
     pub const APP_BAR_TOGGLE_BUTTON_BORDER_BRUSH_CHECKED: &str =
         "AppBarToggleButtonBorderBrushChecked";
+    pub const APP_BAR_TOGGLE_BUTTON_BORDER_BRUSH_CHECKED_DISABLED: &str =
+        "AppBarToggleButtonBorderBrushCheckedDisabled";
+    pub const APP_BAR_TOGGLE_BUTTON_BORDER_BRUSH_CHECKED_POINTER_OVER: &str =
+        "AppBarToggleButtonBorderBrushCheckedPointerOver";
     pub const APP_BAR_TOGGLE_BUTTON_BORDER_BRUSH_CHECKED_PRESSED: &str =
         "AppBarToggleButtonBorderBrushCheckedPressed";
+    pub const APP_BAR_TOGGLE_BUTTON_BORDER_BRUSH_DISABLED: &str =
+        "AppBarToggleButtonBorderBrushDisabled";
+    pub const APP_BAR_TOGGLE_BUTTON_BORDER_BRUSH_POINTER_OVER: &str =
+        "AppBarToggleButtonBorderBrushPointerOver";
+    pub const APP_BAR_TOGGLE_BUTTON_BORDER_BRUSH_PRESSED: &str =
+        "AppBarToggleButtonBorderBrushPressed";
+    pub const APP_BAR_TOGGLE_BUTTON_BORDER_THEME_THICKNESS: &str =
+        "AppBarToggleButtonBorderThemeThickness";
+    pub const APP_BAR_TOGGLE_BUTTON_CHECK_GLYPH_FOREGROUND: &str =
+        "AppBarToggleButtonCheckGlyphForeground";
+    pub const APP_BAR_TOGGLE_BUTTON_CHECK_GLYPH_FOREGROUND_CHECKED: &str =
+        "AppBarToggleButtonCheckGlyphForegroundChecked";
+    pub const APP_BAR_TOGGLE_BUTTON_CHECK_GLYPH_FOREGROUND_CHECKED_DISABLED: &str =
+        "AppBarToggleButtonCheckGlyphForegroundCheckedDisabled";
+    pub const APP_BAR_TOGGLE_BUTTON_CHECK_GLYPH_FOREGROUND_CHECKED_POINTER_OVER: &str =
+        "AppBarToggleButtonCheckGlyphForegroundCheckedPointerOver";
+    pub const APP_BAR_TOGGLE_BUTTON_CHECK_GLYPH_FOREGROUND_CHECKED_PRESSED: &str =
+        "AppBarToggleButtonCheckGlyphForegroundCheckedPressed";
+    pub const APP_BAR_TOGGLE_BUTTON_CHECK_GLYPH_FOREGROUND_DISABLED: &str =
+        "AppBarToggleButtonCheckGlyphForegroundDisabled";
+    pub const APP_BAR_TOGGLE_BUTTON_CHECK_GLYPH_FOREGROUND_POINTER_OVER: &str =
+        "AppBarToggleButtonCheckGlyphForegroundPointerOver";
+    pub const APP_BAR_TOGGLE_BUTTON_CHECK_GLYPH_FOREGROUND_PRESSED: &str =
+        "AppBarToggleButtonCheckGlyphForegroundPressed";
+    pub const APP_BAR_TOGGLE_BUTTON_CHECKED_BACKGROUND_THEME_BRUSH: &str =
+        "AppBarToggleButtonCheckedBackgroundThemeBrush";
+    pub const APP_BAR_TOGGLE_BUTTON_CHECKED_BORDER_THEME_BRUSH: &str =
+        "AppBarToggleButtonCheckedBorderThemeBrush";
+    pub const APP_BAR_TOGGLE_BUTTON_CHECKED_DISABLED_BACKGROUND_THEME_BRUSH: &str =
+        "AppBarToggleButtonCheckedDisabledBackgroundThemeBrush";
+    pub const APP_BAR_TOGGLE_BUTTON_CHECKED_DISABLED_BORDER_THEME_BRUSH: &str =
+        "AppBarToggleButtonCheckedDisabledBorderThemeBrush";
+    pub const APP_BAR_TOGGLE_BUTTON_CHECKED_DISABLED_FOREGROUND_THEME_BRUSH: &str =
+        "AppBarToggleButtonCheckedDisabledForegroundThemeBrush";
+    pub const APP_BAR_TOGGLE_BUTTON_CHECKED_FOREGROUND_THEME_BRUSH: &str =
+        "AppBarToggleButtonCheckedForegroundThemeBrush";
+    pub const APP_BAR_TOGGLE_BUTTON_CHECKED_POINTER_OVER_BACKGROUND_THEME_BRUSH: &str =
+        "AppBarToggleButtonCheckedPointerOverBackgroundThemeBrush";
+    pub const APP_BAR_TOGGLE_BUTTON_CHECKED_POINTER_OVER_BORDER_THEME_BRUSH: &str =
+        "AppBarToggleButtonCheckedPointerOverBorderThemeBrush";
+    pub const APP_BAR_TOGGLE_BUTTON_CHECKED_PRESSED_BACKGROUND_THEME_BRUSH: &str =
+        "AppBarToggleButtonCheckedPressedBackgroundThemeBrush";
+    pub const APP_BAR_TOGGLE_BUTTON_CHECKED_PRESSED_BORDER_THEME_BRUSH: &str =
+        "AppBarToggleButtonCheckedPressedBorderThemeBrush";
+    pub const APP_BAR_TOGGLE_BUTTON_CHECKED_PRESSED_FOREGROUND_THEME_BRUSH: &str =
+        "AppBarToggleButtonCheckedPressedForegroundThemeBrush";
+    pub const APP_BAR_TOGGLE_BUTTON_FOREGROUND: &str = "AppBarToggleButtonForeground";
     pub const APP_BAR_TOGGLE_BUTTON_FOREGROUND_CHECKED: &str =
         "AppBarToggleButtonForegroundChecked";
+    pub const APP_BAR_TOGGLE_BUTTON_FOREGROUND_CHECKED_DISABLED: &str =
+        "AppBarToggleButtonForegroundCheckedDisabled";
     pub const APP_BAR_TOGGLE_BUTTON_FOREGROUND_CHECKED_POINTER_OVER: &str =
         "AppBarToggleButtonForegroundCheckedPointerOver";
     pub const APP_BAR_TOGGLE_BUTTON_FOREGROUND_CHECKED_PRESSED: &str =
         "AppBarToggleButtonForegroundCheckedPressed";
+    pub const APP_BAR_TOGGLE_BUTTON_FOREGROUND_DISABLED: &str =
+        "AppBarToggleButtonForegroundDisabled";
+    pub const APP_BAR_TOGGLE_BUTTON_FOREGROUND_POINTER_OVER: &str =
+        "AppBarToggleButtonForegroundPointerOver";
+    pub const APP_BAR_TOGGLE_BUTTON_FOREGROUND_PRESSED: &str =
+        "AppBarToggleButtonForegroundPressed";
+    pub const APP_BAR_TOGGLE_BUTTON_KEYBOARD_ACCELERATOR_TEXT_FOREGROUND: &str =
+        "AppBarToggleButtonKeyboardAcceleratorTextForeground";
+    pub const APP_BAR_TOGGLE_BUTTON_KEYBOARD_ACCELERATOR_TEXT_FOREGROUND_CHECKED: &str =
+        "AppBarToggleButtonKeyboardAcceleratorTextForegroundChecked";
+    pub const APP_BAR_TOGGLE_BUTTON_KEYBOARD_ACCELERATOR_TEXT_FOREGROUND_CHECKED_DISABLED: &str =
+        "AppBarToggleButtonKeyboardAcceleratorTextForegroundCheckedDisabled";
+    pub const APP_BAR_TOGGLE_BUTTON_KEYBOARD_ACCELERATOR_TEXT_FOREGROUND_CHECKED_POINTER_OVER:
+        &str = "AppBarToggleButtonKeyboardAcceleratorTextForegroundCheckedPointerOver";
+    pub const APP_BAR_TOGGLE_BUTTON_KEYBOARD_ACCELERATOR_TEXT_FOREGROUND_CHECKED_PRESSED: &str =
+        "AppBarToggleButtonKeyboardAcceleratorTextForegroundCheckedPressed";
+    pub const APP_BAR_TOGGLE_BUTTON_KEYBOARD_ACCELERATOR_TEXT_FOREGROUND_DISABLED: &str =
+        "AppBarToggleButtonKeyboardAcceleratorTextForegroundDisabled";
+    pub const APP_BAR_TOGGLE_BUTTON_KEYBOARD_ACCELERATOR_TEXT_FOREGROUND_POINTER_OVER: &str =
+        "AppBarToggleButtonKeyboardAcceleratorTextForegroundPointerOver";
+    pub const APP_BAR_TOGGLE_BUTTON_KEYBOARD_ACCELERATOR_TEXT_FOREGROUND_PRESSED: &str =
+        "AppBarToggleButtonKeyboardAcceleratorTextForegroundPressed";
+    pub const APP_BAR_TOGGLE_BUTTON_OVERFLOW_CHECK_MARGIN: &str =
+        "AppBarToggleButtonOverflowCheckMargin";
+    pub const APP_BAR_TOGGLE_BUTTON_OVERFLOW_CHECK_TOUCH_MARGIN: &str =
+        "AppBarToggleButtonOverflowCheckTouchMargin";
+    pub const APP_BAR_TOGGLE_BUTTON_OVERFLOW_LABEL_FOREGROUND_CHECKED_DISABLED: &str =
+        "AppBarToggleButtonOverflowLabelForegroundCheckedDisabled";
+    pub const APP_BAR_TOGGLE_BUTTON_OVERFLOW_LABEL_FOREGROUND_CHECKED_POINTER_OVER: &str =
+        "AppBarToggleButtonOverflowLabelForegroundCheckedPointerOver";
+    pub const APP_BAR_TOGGLE_BUTTON_OVERFLOW_LABEL_FOREGROUND_CHECKED_PRESSED: &str =
+        "AppBarToggleButtonOverflowLabelForegroundCheckedPressed";
+    pub const APP_BAR_TOGGLE_BUTTON_OVERFLOW_LABEL_FOREGROUND_DISABLED: &str =
+        "AppBarToggleButtonOverflowLabelForegroundDisabled";
+    pub const APP_BAR_TOGGLE_BUTTON_OVERFLOW_LABEL_FOREGROUND_POINTER_OVER: &str =
+        "AppBarToggleButtonOverflowLabelForegroundPointerOver";
+    pub const APP_BAR_TOGGLE_BUTTON_OVERFLOW_LABEL_FOREGROUND_PRESSED: &str =
+        "AppBarToggleButtonOverflowLabelForegroundPressed";
+    pub const APP_BAR_TOGGLE_BUTTON_OVERFLOW_TEXT_LABEL_PADDING: &str =
+        "AppBarToggleButtonOverflowTextLabelPadding";
+    pub const APP_BAR_TOGGLE_BUTTON_OVERFLOW_TEXT_TOUCH_MARGIN: &str =
+        "AppBarToggleButtonOverflowTextTouchMargin";
+    pub const APP_BAR_TOGGLE_BUTTON_POINTER_OVER_BACKGROUND_THEME_BRUSH: &str =
+        "AppBarToggleButtonPointerOverBackgroundThemeBrush";
+    pub const APP_BAR_TOGGLE_BUTTON_TEXT_LABEL_MARGIN: &str = "AppBarToggleButtonTextLabelMargin";
+    pub const APP_BAR_TOGGLE_BUTTON_TEXT_LABEL_ON_RIGHT_MARGIN: &str =
+        "AppBarToggleButtonTextLabelOnRightMargin";
     pub const APPLICATION_PAGE_BACKGROUND_THEME_BRUSH: &str = "ApplicationPageBackgroundThemeBrush";
+    pub const BREADCRUMB_BAR_BACKGROUND_BRUSH: &str = "BreadcrumbBarBackgroundBrush";
+    pub const BREADCRUMB_BAR_BORDER_BRUSH: &str = "BreadcrumbBarBorderBrush";
+    pub const BREADCRUMB_BAR_CHEVRON_FONT_SIZE: &str = "BreadcrumbBarChevronFontSize";
+    pub const BREADCRUMB_BAR_CHEVRON_LEFT_TO_RIGHT: &str = "BreadcrumbBarChevronLeftToRight";
+    pub const BREADCRUMB_BAR_CHEVRON_PADDING: &str = "BreadcrumbBarChevronPadding";
+    pub const BREADCRUMB_BAR_CHEVRON_RIGHT_TO_LEFT: &str = "BreadcrumbBarChevronRightToLeft";
+    pub const BREADCRUMB_BAR_CURRENT_DISABLED_FOREGROUND_BRUSH: &str =
+        "BreadcrumbBarCurrentDisabledForegroundBrush";
+    pub const BREADCRUMB_BAR_CURRENT_FOCUS_FOREGROUND_BRUSH: &str =
+        "BreadcrumbBarCurrentFocusForegroundBrush";
+    pub const BREADCRUMB_BAR_CURRENT_HOVER_FOREGROUND_BRUSH: &str =
+        "BreadcrumbBarCurrentHoverForegroundBrush";
+    pub const BREADCRUMB_BAR_CURRENT_NORMAL_FOREGROUND_BRUSH: &str =
+        "BreadcrumbBarCurrentNormalForegroundBrush";
+    pub const BREADCRUMB_BAR_CURRENT_PRESSED_FOREGROUND_BRUSH: &str =
+        "BreadcrumbBarCurrentPressedForegroundBrush";
+    pub const BREADCRUMB_BAR_DISABLED_FOREGROUND_BRUSH: &str =
+        "BreadcrumbBarDisabledForegroundBrush";
+    pub const BREADCRUMB_BAR_ELLIPSIS_DROP_DOWN_ITEM_BACKGROUND: &str =
+        "BreadcrumbBarEllipsisDropDownItemBackground";
+    pub const BREADCRUMB_BAR_ELLIPSIS_DROP_DOWN_ITEM_BACKGROUND_DISABLED: &str =
+        "BreadcrumbBarEllipsisDropDownItemBackgroundDisabled";
+    pub const BREADCRUMB_BAR_ELLIPSIS_DROP_DOWN_ITEM_BACKGROUND_POINTER_OVER: &str =
+        "BreadcrumbBarEllipsisDropDownItemBackgroundPointerOver";
+    pub const BREADCRUMB_BAR_ELLIPSIS_DROP_DOWN_ITEM_BACKGROUND_PRESSED: &str =
+        "BreadcrumbBarEllipsisDropDownItemBackgroundPressed";
+    pub const BREADCRUMB_BAR_ELLIPSIS_DROP_DOWN_ITEM_FOREGROUND_DISABLED: &str =
+        "BreadcrumbBarEllipsisDropDownItemForegroundDisabled";
+    pub const BREADCRUMB_BAR_ELLIPSIS_DROP_DOWN_ITEM_FOREGROUND_POINTER_OVER: &str =
+        "BreadcrumbBarEllipsisDropDownItemForegroundPointerOver";
+    pub const BREADCRUMB_BAR_ELLIPSIS_DROP_DOWN_ITEM_FOREGROUND_PRESSED: &str =
+        "BreadcrumbBarEllipsisDropDownItemForegroundPressed";
+    pub const BREADCRUMB_BAR_ELLIPSIS_FLYOUT_PRESENTER_BACKGROUND: &str =
+        "BreadcrumbBarEllipsisFlyoutPresenterBackground";
+    pub const BREADCRUMB_BAR_ELLIPSIS_FLYOUT_PRESENTER_BORDER_BRUSH: &str =
+        "BreadcrumbBarEllipsisFlyoutPresenterBorderBrush";
+    pub const BREADCRUMB_BAR_ELLIPSIS_FLYOUT_PRESENTER_BORDER_THEME_THICKNESS: &str =
+        "BreadcrumbBarEllipsisFlyoutPresenterBorderThemeThickness";
+    pub const BREADCRUMB_BAR_FOCUS_FOREGROUND_BRUSH: &str = "BreadcrumbBarFocusForegroundBrush";
+    pub const BREADCRUMB_BAR_FOREGROUND_BRUSH: &str = "BreadcrumbBarForegroundBrush";
+    pub const BREADCRUMB_BAR_HOVER_FOREGROUND_BRUSH: &str = "BreadcrumbBarHoverForegroundBrush";
+    pub const BREADCRUMB_BAR_ITEM_THEME_FONT_SIZE: &str = "BreadcrumbBarItemThemeFontSize";
+    pub const BREADCRUMB_BAR_NORMAL_FOREGROUND_BRUSH: &str = "BreadcrumbBarNormalForegroundBrush";
+    pub const BREADCRUMB_BAR_PRESSED_FOREGROUND_BRUSH: &str = "BreadcrumbBarPressedForegroundBrush";
     pub const BUTTON_BACKGROUND: &str = "ButtonBackground";
     pub const BUTTON_BACKGROUND_DISABLED: &str = "ButtonBackgroundDisabled";
     pub const BUTTON_BACKGROUND_POINTER_OVER: &str = "ButtonBackgroundPointerOver";
@@ -6249,6 +7385,37 @@ pub mod keys {
         "ComboBoxSelectedPointerOverBackgroundThemeBrush";
     pub const COMBO_BOX_THEME_MIN_WIDTH: &str = "ComboBoxThemeMinWidth";
     pub const COMBO_BOX_TOP_HEADER_MARGIN: &str = "ComboBoxTopHeaderMargin";
+    pub const COMMAND_BAR_BACKGROUND: &str = "CommandBarBackground";
+    pub const COMMAND_BAR_BACKGROUND_OPEN: &str = "CommandBarBackgroundOpen";
+    pub const COMMAND_BAR_BORDER_BRUSH_OPEN: &str = "CommandBarBorderBrushOpen";
+    pub const COMMAND_BAR_BORDER_THICKNESS_OPEN: &str = "CommandBarBorderThicknessOpen";
+    pub const COMMAND_BAR_ELLIPSIS_ICON_FOREGROUND_DISABLED: &str =
+        "CommandBarEllipsisIconForegroundDisabled";
+    pub const COMMAND_BAR_FOREGROUND: &str = "CommandBarForeground";
+    pub const COMMAND_BAR_HIGH_CONTRAST_BORDER: &str = "CommandBarHighContrastBorder";
+    pub const COMMAND_BAR_LIGHT_DISMISS_OVERLAY_BACKGROUND: &str =
+        "CommandBarLightDismissOverlayBackground";
+    pub const COMMAND_BAR_OVERFLOW_MAX_HEIGHT: &str = "CommandBarOverflowMaxHeight";
+    pub const COMMAND_BAR_OVERFLOW_MAX_WIDTH: &str = "CommandBarOverflowMaxWidth";
+    pub const COMMAND_BAR_OVERFLOW_MIN_WIDTH: &str = "CommandBarOverflowMinWidth";
+    pub const COMMAND_BAR_OVERFLOW_PRESENTER_BACKGROUND: &str =
+        "CommandBarOverflowPresenterBackground";
+    pub const COMMAND_BAR_OVERFLOW_PRESENTER_BORDER_BRUSH: &str =
+        "CommandBarOverflowPresenterBorderBrush";
+    pub const COMMAND_BAR_OVERFLOW_PRESENTER_BORDER_DOWN_PADDING: &str =
+        "CommandBarOverflowPresenterBorderDownPadding";
+    pub const COMMAND_BAR_OVERFLOW_PRESENTER_BORDER_DOWN_THICKNESS: &str =
+        "CommandBarOverflowPresenterBorderDownThickness";
+    pub const COMMAND_BAR_OVERFLOW_PRESENTER_BORDER_PADDING: &str =
+        "CommandBarOverflowPresenterBorderPadding";
+    pub const COMMAND_BAR_OVERFLOW_PRESENTER_BORDER_THICKNESS: &str =
+        "CommandBarOverflowPresenterBorderThickness";
+    pub const COMMAND_BAR_OVERFLOW_PRESENTER_BORDER_UP_PADDING: &str =
+        "CommandBarOverflowPresenterBorderUpPadding";
+    pub const COMMAND_BAR_OVERFLOW_PRESENTER_BORDER_UP_THICKNESS: &str =
+        "CommandBarOverflowPresenterBorderUpThickness";
+    pub const COMMAND_BAR_OVERFLOW_PRESENTER_MARGIN: &str = "CommandBarOverflowPresenterMargin";
+    pub const COMMAND_BAR_OVERFLOW_TOUCH_MIN_WIDTH: &str = "CommandBarOverflowTouchMinWidth";
     pub const CONTENT_CONTROL_THEME_FONT_FAMILY: &str = "ContentControlThemeFontFamily";
     pub const CONTROL_ALT_FILL_COLOR_DISABLED: &str = "ControlAltFillColorDisabled";
     pub const CONTROL_ALT_FILL_COLOR_DISABLED_BRUSH: &str = "ControlAltFillColorDisabledBrush";
@@ -6502,6 +7669,75 @@ pub mod keys {
     pub const HYPERLINK_BUTTON_FOREGROUND_POINTER_OVER: &str =
         "HyperlinkButtonForegroundPointerOver";
     pub const HYPERLINK_BUTTON_FOREGROUND_PRESSED: &str = "HyperlinkButtonForegroundPressed";
+    pub const ICON_INFO_BADGE_FONT_ICON_MARGIN: &str = "IconInfoBadgeFontIconMargin";
+    pub const ICON_INFO_BADGE_ICON_MARGIN: &str = "IconInfoBadgeIconMargin";
+    pub const INFO_BADGE_BACKGROUND: &str = "InfoBadgeBackground";
+    pub const INFO_BADGE_FOREGROUND: &str = "InfoBadgeForeground";
+    pub const INFO_BADGE_ICON_HEIGHT: &str = "InfoBadgeIconHeight";
+    pub const INFO_BADGE_ICON_WIDTH: &str = "InfoBadgeIconWidth";
+    pub const INFO_BADGE_MAX_HEIGHT: &str = "InfoBadgeMaxHeight";
+    pub const INFO_BADGE_MIN_HEIGHT: &str = "InfoBadgeMinHeight";
+    pub const INFO_BADGE_MIN_WIDTH: &str = "InfoBadgeMinWidth";
+    pub const INFO_BADGE_PADDING: &str = "InfoBadgePadding";
+    pub const INFO_BADGE_VALUE_FONT_SIZE: &str = "InfoBadgeValueFontSize";
+    pub const INFO_BAR_ACTION_HORIZONTAL_ORIENTATION_MARGIN: &str =
+        "InfoBarActionHorizontalOrientationMargin";
+    pub const INFO_BAR_ACTION_VERTICAL_ORIENTATION_MARGIN: &str =
+        "InfoBarActionVerticalOrientationMargin";
+    pub const INFO_BAR_BORDER_BRUSH: &str = "InfoBarBorderBrush";
+    pub const INFO_BAR_BORDER_THICKNESS: &str = "InfoBarBorderThickness";
+    pub const INFO_BAR_CLOSE_BUTTON_GLYPH_SIZE: &str = "InfoBarCloseButtonGlyphSize";
+    pub const INFO_BAR_CLOSE_BUTTON_SIZE: &str = "InfoBarCloseButtonSize";
+    pub const INFO_BAR_CONTENT_ROOT_PADDING: &str = "InfoBarContentRootPadding";
+    pub const INFO_BAR_ERROR_ICON_GLYPH: &str = "InfoBarErrorIconGlyph";
+    pub const INFO_BAR_ERROR_SEVERITY_BACKGROUND_BRUSH: &str =
+        "InfoBarErrorSeverityBackgroundBrush";
+    pub const INFO_BAR_ERROR_SEVERITY_ICON_BACKGROUND: &str = "InfoBarErrorSeverityIconBackground";
+    pub const INFO_BAR_ERROR_SEVERITY_ICON_FOREGROUND: &str = "InfoBarErrorSeverityIconForeground";
+    pub const INFO_BAR_HYPERLINK_BUTTON_FOREGROUND: &str = "InfoBarHyperlinkButtonForeground";
+    pub const INFO_BAR_HYPERLINK_BUTTON_MARGIN: &str = "InfoBarHyperlinkButtonMargin";
+    pub const INFO_BAR_ICON_BACKGROUND_GLYPH: &str = "InfoBarIconBackgroundGlyph";
+    pub const INFO_BAR_ICON_FONT_SIZE: &str = "InfoBarIconFontSize";
+    pub const INFO_BAR_ICON_MARGIN: &str = "InfoBarIconMargin";
+    pub const INFO_BAR_INFORMATIONAL_ICON_GLYPH: &str = "InfoBarInformationalIconGlyph";
+    pub const INFO_BAR_INFORMATIONAL_SEVERITY_BACKGROUND_BRUSH: &str =
+        "InfoBarInformationalSeverityBackgroundBrush";
+    pub const INFO_BAR_INFORMATIONAL_SEVERITY_ICON_BACKGROUND: &str =
+        "InfoBarInformationalSeverityIconBackground";
+    pub const INFO_BAR_INFORMATIONAL_SEVERITY_ICON_FOREGROUND: &str =
+        "InfoBarInformationalSeverityIconForeground";
+    pub const INFO_BAR_MESSAGE_FONT_SIZE: &str = "InfoBarMessageFontSize";
+    pub const INFO_BAR_MESSAGE_FOREGROUND: &str = "InfoBarMessageForeground";
+    pub const INFO_BAR_MESSAGE_HORIZONTAL_ORIENTATION_MARGIN: &str =
+        "InfoBarMessageHorizontalOrientationMargin";
+    pub const INFO_BAR_MESSAGE_VERTICAL_ORIENTATION_MARGIN: &str =
+        "InfoBarMessageVerticalOrientationMargin";
+    pub const INFO_BAR_MIN_HEIGHT: &str = "InfoBarMinHeight";
+    pub const INFO_BAR_PANEL_HORIZONTAL_ORIENTATION_PADDING: &str =
+        "InfoBarPanelHorizontalOrientationPadding";
+    pub const INFO_BAR_PANEL_MARGIN: &str = "InfoBarPanelMargin";
+    pub const INFO_BAR_PANEL_VERTICAL_ORIENTATION_PADDING: &str =
+        "InfoBarPanelVerticalOrientationPadding";
+    pub const INFO_BAR_SUCCESS_ICON_GLYPH: &str = "InfoBarSuccessIconGlyph";
+    pub const INFO_BAR_SUCCESS_SEVERITY_BACKGROUND_BRUSH: &str =
+        "InfoBarSuccessSeverityBackgroundBrush";
+    pub const INFO_BAR_SUCCESS_SEVERITY_ICON_BACKGROUND: &str =
+        "InfoBarSuccessSeverityIconBackground";
+    pub const INFO_BAR_SUCCESS_SEVERITY_ICON_FOREGROUND: &str =
+        "InfoBarSuccessSeverityIconForeground";
+    pub const INFO_BAR_TITLE_FONT_SIZE: &str = "InfoBarTitleFontSize";
+    pub const INFO_BAR_TITLE_FOREGROUND: &str = "InfoBarTitleForeground";
+    pub const INFO_BAR_TITLE_HORIZONTAL_ORIENTATION_MARGIN: &str =
+        "InfoBarTitleHorizontalOrientationMargin";
+    pub const INFO_BAR_TITLE_VERTICAL_ORIENTATION_MARGIN: &str =
+        "InfoBarTitleVerticalOrientationMargin";
+    pub const INFO_BAR_WARNING_ICON_GLYPH: &str = "InfoBarWarningIconGlyph";
+    pub const INFO_BAR_WARNING_SEVERITY_BACKGROUND_BRUSH: &str =
+        "InfoBarWarningSeverityBackgroundBrush";
+    pub const INFO_BAR_WARNING_SEVERITY_ICON_BACKGROUND: &str =
+        "InfoBarWarningSeverityIconBackground";
+    pub const INFO_BAR_WARNING_SEVERITY_ICON_FOREGROUND: &str =
+        "InfoBarWarningSeverityIconForeground";
     pub const IS_APPLICATION_FOCUS_VISUAL_KIND_REVEAL: &str = "IsApplicationFocusVisualKindReveal";
     pub const ITEM_CONTAINER_BACKGROUND: &str = "ItemContainerBackground";
     pub const ITEM_CONTAINER_BORDER_BRUSH: &str = "ItemContainerBorderBrush";
@@ -6949,10 +8185,114 @@ pub mod keys {
     pub const PANE_OVERLAY_SHADOW_DEPTH: &str = "PaneOverlayShadowDepth";
     pub const PANE_TOGGLE_BUTTON_HEIGHT: &str = "PaneToggleButtonHeight";
     pub const PANE_TOGGLE_BUTTON_WIDTH: &str = "PaneToggleButtonWidth";
+    pub const PERSON_PICTURE_BADGE_GRID_MARGIN: &str = "PersonPictureBadgeGridMargin";
+    pub const PERSON_PICTURE_ELLIPSE_BADGE_FILL_THEME_BRUSH: &str =
+        "PersonPictureEllipseBadgeFillThemeBrush";
+    pub const PERSON_PICTURE_ELLIPSE_BADGE_FOREGROUND_THEME_BRUSH: &str =
+        "PersonPictureEllipseBadgeForegroundThemeBrush";
+    pub const PERSON_PICTURE_ELLIPSE_BADGE_IMAGE_SOURCE_STROKE_OPACITY: &str =
+        "PersonPictureEllipseBadgeImageSourceStrokeOpacity";
+    pub const PERSON_PICTURE_ELLIPSE_BADGE_STROKE_OPACITY: &str =
+        "PersonPictureEllipseBadgeStrokeOpacity";
+    pub const PERSON_PICTURE_ELLIPSE_BADGE_STROKE_THEME_BRUSH: &str =
+        "PersonPictureEllipseBadgeStrokeThemeBrush";
+    pub const PERSON_PICTURE_ELLIPSE_BADGE_STROKE_THICKNESS: &str =
+        "PersonPictureEllipseBadgeStrokeThickness";
+    pub const PERSON_PICTURE_ELLIPSE_FILL_STROKE_BRUSH: &str =
+        "PersonPictureEllipseFillStrokeBrush";
+    pub const PERSON_PICTURE_ELLIPSE_FILL_THEME_BRUSH: &str = "PersonPictureEllipseFillThemeBrush";
+    pub const PERSON_PICTURE_ELLIPSE_STROKE_THICKNESS: &str = "PersonPictureEllipseStrokeThickness";
+    pub const PERSON_PICTURE_FOREGROUND_THEME_BRUSH: &str = "PersonPictureForegroundThemeBrush";
     pub const PHONE_FONT_FAMILY_NORMAL: &str = "PhoneFontFamilyNormal";
     pub const PHONE_FONT_FAMILY_SEMI_LIGHT: &str = "PhoneFontFamilySemiLight";
+    pub const PIPS_PAGER_BUTTON_BORDER_THICKNESS: &str = "PipsPagerButtonBorderThickness";
+    pub const PIPS_PAGER_BUTTON_HEIGHT: &str = "PipsPagerButtonHeight";
+    pub const PIPS_PAGER_BUTTON_WIDTH: &str = "PipsPagerButtonWidth";
+    pub const PIPS_PAGER_HORIZONTAL_ORIENTATION_BUTTON_HEIGHT: &str =
+        "PipsPagerHorizontalOrientationButtonHeight";
+    pub const PIPS_PAGER_HORIZONTAL_ORIENTATION_BUTTON_WIDTH: &str =
+        "PipsPagerHorizontalOrientationButtonWidth";
+    pub const PIPS_PAGER_NAVIGATION_BUTTON_BACKGROUND: &str = "PipsPagerNavigationButtonBackground";
+    pub const PIPS_PAGER_NAVIGATION_BUTTON_BACKGROUND_DISABLED: &str =
+        "PipsPagerNavigationButtonBackgroundDisabled";
+    pub const PIPS_PAGER_NAVIGATION_BUTTON_BACKGROUND_POINTER_OVER: &str =
+        "PipsPagerNavigationButtonBackgroundPointerOver";
+    pub const PIPS_PAGER_NAVIGATION_BUTTON_BACKGROUND_PRESSED: &str =
+        "PipsPagerNavigationButtonBackgroundPressed";
+    pub const PIPS_PAGER_NAVIGATION_BUTTON_BORDER_BRUSH: &str =
+        "PipsPagerNavigationButtonBorderBrush";
+    pub const PIPS_PAGER_NAVIGATION_BUTTON_BORDER_BRUSH_DISABLED: &str =
+        "PipsPagerNavigationButtonBorderBrushDisabled";
+    pub const PIPS_PAGER_NAVIGATION_BUTTON_BORDER_BRUSH_POINTER_OVER: &str =
+        "PipsPagerNavigationButtonBorderBrushPointerOver";
+    pub const PIPS_PAGER_NAVIGATION_BUTTON_BORDER_BRUSH_PRESSED: &str =
+        "PipsPagerNavigationButtonBorderBrushPressed";
+    pub const PIPS_PAGER_NAVIGATION_BUTTON_BORDER_THICKNESS: &str =
+        "PipsPagerNavigationButtonBorderThickness";
+    pub const PIPS_PAGER_NAVIGATION_BUTTON_FONT_SIZE: &str = "PipsPagerNavigationButtonFontSize";
+    pub const PIPS_PAGER_NAVIGATION_BUTTON_FOREGROUND: &str = "PipsPagerNavigationButtonForeground";
+    pub const PIPS_PAGER_NAVIGATION_BUTTON_FOREGROUND_DISABLED: &str =
+        "PipsPagerNavigationButtonForegroundDisabled";
+    pub const PIPS_PAGER_NAVIGATION_BUTTON_FOREGROUND_POINTER_OVER: &str =
+        "PipsPagerNavigationButtonForegroundPointerOver";
+    pub const PIPS_PAGER_NAVIGATION_BUTTON_FOREGROUND_PRESSED: &str =
+        "PipsPagerNavigationButtonForegroundPressed";
+    pub const PIPS_PAGER_NAVIGATION_BUTTON_HEIGHT: &str = "PipsPagerNavigationButtonHeight";
+    pub const PIPS_PAGER_NAVIGATION_BUTTON_SCALE_PRESSED: &str =
+        "PipsPagerNavigationButtonScalePressed";
+    pub const PIPS_PAGER_NAVIGATION_BUTTON_WIDTH: &str = "PipsPagerNavigationButtonWidth";
+    pub const PIPS_PAGER_NEXT_PAGE_BUTTON_GLYPH: &str = "PipsPagerNextPageButtonGlyph";
+    pub const PIPS_PAGER_NORMAL_GLYPH: &str = "PipsPagerNormalGlyph";
+    pub const PIPS_PAGER_NORMAL_GLYPH_FONT_SIZE: &str = "PipsPagerNormalGlyphFontSize";
+    pub const PIPS_PAGER_PREVIOUS_PAGE_BUTTON_GLYPH: &str = "PipsPagerPreviousPageButtonGlyph";
+    pub const PIPS_PAGER_SELECTED_GLYPH: &str = "PipsPagerSelectedGlyph";
+    pub const PIPS_PAGER_SELECTED_GLYPH_FONT_SIZE: &str = "PipsPagerSelectedGlyphFontSize";
+    pub const PIPS_PAGER_SELECTION_INDICATOR_BACKGROUND: &str =
+        "PipsPagerSelectionIndicatorBackground";
+    pub const PIPS_PAGER_SELECTION_INDICATOR_BACKGROUND_DISABLED: &str =
+        "PipsPagerSelectionIndicatorBackgroundDisabled";
+    pub const PIPS_PAGER_SELECTION_INDICATOR_BACKGROUND_POINTER_OVER: &str =
+        "PipsPagerSelectionIndicatorBackgroundPointerOver";
+    pub const PIPS_PAGER_SELECTION_INDICATOR_BACKGROUND_PRESSED: &str =
+        "PipsPagerSelectionIndicatorBackgroundPressed";
+    pub const PIPS_PAGER_SELECTION_INDICATOR_BACKGROUND_SELECTED: &str =
+        "PipsPagerSelectionIndicatorBackgroundSelected";
+    pub const PIPS_PAGER_SELECTION_INDICATOR_BORDER_BRUSH: &str =
+        "PipsPagerSelectionIndicatorBorderBrush";
+    pub const PIPS_PAGER_SELECTION_INDICATOR_BORDER_BRUSH_DISABLED: &str =
+        "PipsPagerSelectionIndicatorBorderBrushDisabled";
+    pub const PIPS_PAGER_SELECTION_INDICATOR_BORDER_BRUSH_POINTER_OVER: &str =
+        "PipsPagerSelectionIndicatorBorderBrushPointerOver";
+    pub const PIPS_PAGER_SELECTION_INDICATOR_BORDER_BRUSH_PRESSED: &str =
+        "PipsPagerSelectionIndicatorBorderBrushPressed";
+    pub const PIPS_PAGER_SELECTION_INDICATOR_BORDER_BRUSH_SELECTED: &str =
+        "PipsPagerSelectionIndicatorBorderBrushSelected";
+    pub const PIPS_PAGER_SELECTION_INDICATOR_FOREGROUND: &str =
+        "PipsPagerSelectionIndicatorForeground";
+    pub const PIPS_PAGER_SELECTION_INDICATOR_FOREGROUND_DISABLED: &str =
+        "PipsPagerSelectionIndicatorForegroundDisabled";
+    pub const PIPS_PAGER_SELECTION_INDICATOR_FOREGROUND_POINTER_OVER: &str =
+        "PipsPagerSelectionIndicatorForegroundPointerOver";
+    pub const PIPS_PAGER_SELECTION_INDICATOR_FOREGROUND_PRESSED: &str =
+        "PipsPagerSelectionIndicatorForegroundPressed";
+    pub const PIPS_PAGER_SELECTION_INDICATOR_FOREGROUND_SELECTED: &str =
+        "PipsPagerSelectionIndicatorForegroundSelected";
+    pub const PIPS_PAGER_VERTICAL_ORIENTATION_BUTTON_HEIGHT: &str =
+        "PipsPagerVerticalOrientationButtonHeight";
+    pub const PIPS_PAGER_VERTICAL_ORIENTATION_BUTTON_WIDTH: &str =
+        "PipsPagerVerticalOrientationButtonWidth";
     pub const PIVOT_HEADER_ITEM_FONT_FAMILY: &str = "PivotHeaderItemFontFamily";
     pub const PIVOT_TITLE_FONT_FAMILY: &str = "PivotTitleFontFamily";
+    pub const PROGRESS_BAR_BACKGROUND: &str = "ProgressBarBackground";
+    pub const PROGRESS_BAR_BORDER_BRUSH: &str = "ProgressBarBorderBrush";
+    pub const PROGRESS_BAR_BORDER_THEME_THICKNESS: &str = "ProgressBarBorderThemeThickness";
+    pub const PROGRESS_BAR_CORNER_RADIUS: &str = "ProgressBarCornerRadius";
+    pub const PROGRESS_BAR_ERROR_FOREGROUND_COLOR: &str = "ProgressBarErrorForegroundColor";
+    pub const PROGRESS_BAR_FOREGROUND: &str = "ProgressBarForeground";
+    pub const PROGRESS_BAR_MIN_HEIGHT: &str = "ProgressBarMinHeight";
+    pub const PROGRESS_BAR_PAUSED_FOREGROUND_COLOR: &str = "ProgressBarPausedForegroundColor";
+    pub const PROGRESS_BAR_TRACK_CORNER_RADIUS: &str = "ProgressBarTrackCornerRadius";
+    pub const PROGRESS_BAR_TRACK_HEIGHT: &str = "ProgressBarTrackHeight";
     pub const RADIO_BUTTON_BACKGROUND: &str = "RadioButtonBackground";
     pub const RADIO_BUTTON_BACKGROUND_DISABLED: &str = "RadioButtonBackgroundDisabled";
     pub const RADIO_BUTTON_BACKGROUND_POINTER_OVER: &str = "RadioButtonBackgroundPointerOver";
@@ -7187,6 +8527,41 @@ pub mod keys {
     pub const SCROLL_BAR_VERTICAL_INCREASE_MARGIN: &str = "ScrollBarVerticalIncreaseMargin";
     pub const SCROLL_BAR_VERTICAL_THUMB_MIN_HEIGHT: &str = "ScrollBarVerticalThumbMinHeight";
     pub const SCROLL_BAR_VERTICAL_THUMB_MIN_WIDTH: &str = "ScrollBarVerticalThumbMinWidth";
+    pub const SELECTOR_BAR_BACKGROUND: &str = "SelectorBarBackground";
+    pub const SELECTOR_BAR_BORDER_THICKNESS: &str = "SelectorBarBorderThickness";
+    pub const SELECTOR_BAR_ITEM_BACKGROUND: &str = "SelectorBarItemBackground";
+    pub const SELECTOR_BAR_ITEM_BACKGROUND_DISABLED: &str = "SelectorBarItemBackgroundDisabled";
+    pub const SELECTOR_BAR_ITEM_BACKGROUND_POINTER_OVER: &str =
+        "SelectorBarItemBackgroundPointerOver";
+    pub const SELECTOR_BAR_ITEM_BACKGROUND_PRESSED: &str = "SelectorBarItemBackgroundPressed";
+    pub const SELECTOR_BAR_ITEM_BACKGROUND_SELECTED: &str = "SelectorBarItemBackgroundSelected";
+    pub const SELECTOR_BAR_ITEM_BORDER_BRUSH: &str = "SelectorBarItemBorderBrush";
+    pub const SELECTOR_BAR_ITEM_BORDER_BRUSH_DISABLED: &str = "SelectorBarItemBorderBrushDisabled";
+    pub const SELECTOR_BAR_ITEM_BORDER_BRUSH_POINTER_OVER: &str =
+        "SelectorBarItemBorderBrushPointerOver";
+    pub const SELECTOR_BAR_ITEM_BORDER_BRUSH_PRESSED: &str = "SelectorBarItemBorderBrushPressed";
+    pub const SELECTOR_BAR_ITEM_BORDER_BRUSH_SELECTED: &str = "SelectorBarItemBorderBrushSelected";
+    pub const SELECTOR_BAR_ITEM_BORDER_THICKNESS: &str = "SelectorBarItemBorderThickness";
+    pub const SELECTOR_BAR_ITEM_DISABLED_PILL_FILL: &str = "SelectorBarItemDisabledPillFill";
+    pub const SELECTOR_BAR_ITEM_FOCUS_VISUAL_MARGIN: &str = "SelectorBarItemFocusVisualMargin";
+    pub const SELECTOR_BAR_ITEM_FOREGROUND: &str = "SelectorBarItemForeground";
+    pub const SELECTOR_BAR_ITEM_FOREGROUND_DISABLED: &str = "SelectorBarItemForegroundDisabled";
+    pub const SELECTOR_BAR_ITEM_FOREGROUND_POINTER_OVER: &str =
+        "SelectorBarItemForegroundPointerOver";
+    pub const SELECTOR_BAR_ITEM_FOREGROUND_PRESSED: &str = "SelectorBarItemForegroundPressed";
+    pub const SELECTOR_BAR_ITEM_FOREGROUND_SELECTED: &str = "SelectorBarItemForegroundSelected";
+    pub const SELECTOR_BAR_ITEM_ICON_SCALE: &str = "SelectorBarItemIconScale";
+    pub const SELECTOR_BAR_ITEM_ICON_VISUAL_MARGIN: &str = "SelectorBarItemIconVisualMargin";
+    pub const SELECTOR_BAR_ITEM_PADDING: &str = "SelectorBarItemPadding";
+    pub const SELECTOR_BAR_ITEM_PILL_FILL: &str = "SelectorBarItemPillFill";
+    pub const SELECTOR_BAR_ITEM_PILL_HEIGHT: &str = "SelectorBarItemPillHeight";
+    pub const SELECTOR_BAR_ITEM_PILL_WIDTH: &str = "SelectorBarItemPillWidth";
+    pub const SELECTOR_BAR_ITEM_SELECTION_VISUAL_MARGIN: &str =
+        "SelectorBarItemSelectionVisualMargin";
+    pub const SELECTOR_BAR_ITEM_SPACING: &str = "SelectorBarItemSpacing";
+    pub const SELECTOR_BAR_ITEM_TEXT_VISUAL_MARGIN: &str = "SelectorBarItemTextVisualMargin";
+    pub const SELECTOR_BAR_PADDING: &str = "SelectorBarPadding";
+    pub const SELECTOR_BAR_SELECTED_INNER_THICKNESS: &str = "SelectorBarSelectedInnerThickness";
     pub const SLIDER_BORDER_THEME_BRUSH: &str = "SliderBorderThemeBrush";
     pub const SLIDER_BORDER_THEME_THICKNESS: &str = "SliderBorderThemeThickness";
     pub const SLIDER_CONTAINER_BACKGROUND: &str = "SliderContainerBackground";
@@ -8296,4 +9671,5 @@ pub mod keys {
     pub const TREE_VIEW_ITEM_SELECTION_INDICATOR_FOREGROUND_PRESSED: &str =
         "TreeViewItemSelectionIndicatorForegroundPressed";
     pub const USE_SYSTEM_FOCUS_VISUALS: &str = "UseSystemFocusVisuals";
+    pub const VALUE_INFO_BADGE_TEXT_MARGIN: &str = "ValueInfoBadgeTextMargin";
 }

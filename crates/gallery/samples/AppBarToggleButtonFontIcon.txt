@@ -1,0 +1,17 @@
+--- header
+An AppBarToggleButton with a font icon.
+--- xaml
+<AppBarToggleButton Label="FontIcon" Click="AppBarButton_Click">
+    <AppBarToggleButton.Icon>
+        <FontIcon FontFamily="Candara" Glyph="&#x03A3;"/>
+    </AppBarToggleButton.Icon>
+</AppBarToggleButton>
+--- rust
+AppBarToggleButton::new("AppBarToggleButton3")
+    .label("FontIcon")
+    .content(div().font_family("Candara").text_size(px(20.)).child("\u{3A3}"))
+    .checked(self.font_on)
+    .on_click(cx.listener(|this, on: &bool, _, cx| {
+        this.font_on = *on;
+        cx.notify();
+    }))

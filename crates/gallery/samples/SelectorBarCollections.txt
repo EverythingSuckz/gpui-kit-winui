@@ -1,0 +1,26 @@
+--- header
+SelectorBar Displaying Different Collections Using ItemsView
+--- xaml
+<SelectorBar x:Name="SelectorBar3" SelectionChanged="SelectorBar3_SelectionChanged" >
+    <SelectorBarItem x:Name="SelectorBarItemPink" Text="Pink" IsSelected="True" />
+    <SelectorBarItem x:Name="SelectorBarItemPlum" Text="Plum" />
+    <SelectorBarItem x:Name="SelectorBarItemPowderBlue" Text="PowderBlue" />
+</SelectorBar>
+
+<ItemsView x:Name="ItemsView3" ItemTemplate="{StaticResource ColorsTemplate}">
+    <ItemsView.Layout>
+        <UniformGridLayout />
+    </ItemsView.Layout>
+</ItemsView>
+--- rust
+SelectorBar::new("SelectorBarCollections")
+    .items(["Pink", "Plum", "PowderBlue"].map(SelectorBarItem::new))
+    .selected_index(Some(self.collection))
+    .on_change(cx.listener(|this, index: &usize, _, cx| {
+        this.collection = *index;
+        cx.notify();
+    }));
+let (color, n) = COLLECTIONS[self.collection];
+ItemsView::new("SelectorBarCollectionsItems")
+    .layout(ItemsLayout::UniformGrid { min_row_spacing: 0., min_column_spacing: 0., max_columns: None })
+    .items((0..n).map(|_| div().w(px(112.)).h(px(82.)).m(px(4.)).bg(color)))

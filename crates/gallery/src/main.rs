@@ -7,8 +7,11 @@ mod control_images;
 mod highlight;
 mod home;
 mod more_pages;
+mod pages;
 mod pull_to_refresh_page;
 mod repeater_page;
+mod reposition;
+use reposition::Reposition;
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -30,7 +33,7 @@ use gpui_kit_winui::{
 const FONTS: [&str; 5] = ["Arial", "Comic Sans MS", "Courier New", "Segoe UI", "Times New Roman"];
 const COLOURS: [&str; 4] = ["Blue", "Green", "Red", "Yellow"];
 const CHOICES: [&str; 3] = ["Green", "Yellow", "White"];
-const BUILT: [&str; 30] = [
+const BUILT: [&str; 40] = [
     "Button",
     "DropDownButton",
     "HyperlinkButton",
@@ -61,6 +64,16 @@ const BUILT: [&str; 30] = [
     "ScrollViewer",
     "NavigationView",
     "TitleBar",
+    "InfoBadge",
+    "InfoBar",
+    "ProgressBar",
+    "PersonPicture",
+    "PipsPager",
+    "BreadcrumbBar",
+    "SelectorBar",
+    "AppBarButton",
+    "AppBarToggleButton",
+    "AppBarSeparator",
 ];
 const SWATCHES: [(&str, u32); 8] = [
     ("Red", 0xff0000),
@@ -423,6 +436,14 @@ struct Gallery {
     /// The window is under 641 wide, WinUI Gallery's NarrowLayout: 16px margins.
     phone: bool,
     more: more_pages::State,
+    info_badge: pages::info_badge::State,
+    info_bar: pages::info_bar::State,
+    progress_bar: pages::progress_bar::State,
+    person_picture: pages::person_picture::State,
+    pips_pager: pages::pips_pager::State,
+    breadcrumb_bar: pages::breadcrumb_bar::State,
+    selector_bar: pages::selector_bar::State,
+    app_bar_button: pages::app_bar_button::State,
     grid_basic_sel: Vec<usize>,
     grid_basic_click: Option<usize>,
     grid_spacing: [Entity<NumberBoxState>; 3],
@@ -511,6 +532,11 @@ struct Gallery {
     xaml_tab: HashMap<&'static str, bool>,
     /// When each sample's code was last shown, for its drop-in.
     code_shown: HashMap<&'static str, web_time::Instant>,
+    /// Where each sample sat last frame, for the page's reposition transition,
+    /// and the page content's top they are measured from.
+    places: std::cell::RefCell<HashMap<&'static str, reposition::Places>>,
+    places_page: std::cell::RefCell<SharedString>,
+    page_origin: std::rc::Rc<std::cell::Cell<f32>>,
     button_disabled: bool,
     button_output: Option<SharedString>,
     button2_output: Option<SharedString>,
@@ -819,7 +845,7 @@ impl Gallery {
             .child(self.page(window, cx));
         let nav = NavigationView::new("nav")
             .menu_items(menu)
-            .footer_items([NavItem::item("Settings", "Settings").icon("\u{e713}")])
+            .footer_items([NavItem::settings("Settings", "Settings")])
             .selected(Some(self.page.clone()))
             .pane_open(self.pane_open)
             .on_pane_change({
@@ -949,6 +975,16 @@ impl Gallery {
             "ScrollViewer" => self.scroll_viewer_samples(cx),
             "NavigationView" => self.navigation_view_samples(cx),
             "TitleBar" => self.title_bar_samples(cx),
+            "InfoBadge" => self.info_badge_samples(cx),
+            "InfoBar" => self.info_bar_samples(cx),
+            "ProgressBar" => self.progress_bar_samples(cx),
+            "PersonPicture" => self.person_picture_samples(cx),
+            "PipsPager" => self.pips_pager_samples(cx),
+            "BreadcrumbBar" => self.breadcrumb_bar_samples(cx),
+            "SelectorBar" => self.selector_bar_samples(window, cx),
+            "AppBarButton" => self.app_bar_button_samples(cx),
+            "AppBarToggleButton" => self.app_bar_toggle_button_samples(cx),
+            "AppBarSeparator" => self.app_bar_separator_samples(cx),
             "Settings" => self.settings(cx),
             "All" => self.all_controls(cx),
             other if home::section_title(other).is_some() => self.section_page(other, cx),
@@ -964,8 +1000,16 @@ impl Gallery {
             .child(
                 ScrollViewer::new(SharedString::from(format!("page-{id}"))).flex_1().min_h_0().child(
                     div()
+                        .relative()
                         .flex()
                         .flex_col()
+                        // first, so the samples measure their place from this frame's top
+                        .child({
+                            let origin = self.page_origin.clone();
+                            gpui_kit::canvas(move |bounds, _, _| origin.set(bounds.origin.y.as_f32()), |_, _, _, _| {})
+                                .absolute()
+                                .inset_0()
+                        })
                         .px(self.gutter())
                         .pb(self.gutter())
                         .when(!description.is_empty(), |this| {
@@ -997,15 +1041,19 @@ impl Gallery {
         let phone = self.phone;
         // a phone has no room for the drop-down labels: icons, named by tooltips
         let labelled = |b: Button, label: &'static str, phone: bool| if phone { b.tooltip(label) } else { b.label(label) };
+        // SettingsPage centres its header and cards in a 1064 column
+        let centred = self.page == "Settings";
         div()
             .flex_none()
             .mt(px(if self.phone { 12. } else { 24. }))
             .mx(self.gutter())
+            .when(centred, |d| d.flex().flex_col().items_center())
             .child(
                 div()
                     .flex()
                     .items_end()
                     .gap(px(4.))
+                    .when(centred, |d| d.w_full().max_w(px(1064.)))
                     .child(div().text_size(px(28.)).line_height(px(36.)).font_weight(FontWeight::SEMIBOLD).child(title))
                     .when(is_control, |d| {
                         d.child(
@@ -1213,7 +1261,7 @@ impl Gallery {
                     ),
             );
 
-        div()
+        let card = div()
             .flex()
             .flex_col()
             .mt(px(16.))
@@ -1270,8 +1318,14 @@ impl Gallery {
                         }
                     })),
             )
-            .child(source)
-            .into_any_element()
+            .child(source);
+        // a sample's place is kept per page: a revisited page starts where it is
+        if *self.places_page.borrow() != self.page {
+            self.places.borrow_mut().clear();
+            *self.places_page.borrow_mut() = self.page.clone();
+        }
+        let place = self.places.borrow_mut().entry(key).or_default().clone();
+        Reposition::new(SharedString::from(format!("{key}-place")), place, self.page_origin.clone(), card).into_any_element()
     }
 
     fn button_samples(&mut self, cx: &mut Context<Self>) -> Vec<AnyElement> {
@@ -3664,7 +3718,9 @@ impl Gallery {
             div()
                 .flex()
                 .flex_col()
+                .w_full()
                 .max_w(px(1064.))
+                .mx_auto()
                 .gap(px(4.))
                 .pb(px(36.))
                 .child(header("Appearance & behavior"))
@@ -3810,6 +3866,14 @@ fn main() {
                     narrow: false,
                     phone: false,
                     more,
+                    info_badge: pages::info_badge::State::new(window, cx),
+                    info_bar: Default::default(),
+                    progress_bar: Default::default(),
+                    person_picture: Default::default(),
+                    pips_pager: Default::default(),
+                    breadcrumb_bar: Default::default(),
+                    selector_bar: Default::default(),
+                    app_bar_button: Default::default(),
                 page: url_page::initial().unwrap_or_else(|| "Home".into()).into(),
                 history: Vec::new(),
                 pane_open: true,
@@ -3826,6 +3890,9 @@ fn main() {
                 search,
                 xaml_tab: HashMap::new(),
                 code_shown: HashMap::new(),
+                places: Default::default(),
+                places_page: Default::default(),
+                page_origin: Default::default(),
                 button_disabled: false,
                 button_output: None,
                 button2_output: None,

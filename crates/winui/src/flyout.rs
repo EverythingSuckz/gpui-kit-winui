@@ -419,7 +419,8 @@ fn popup(
         Some(at) => anchor.position(at),
         None => anchor,
     };
-    Some(deferred(anchor.child(clip)).with_priority(1).into_any_element())
+    // popups are their own HWNDs in WinUI: above the NavigationView pane (priority 2)
+    Some(deferred(anchor.child(clip)).with_priority(3).into_any_element())
 }
 
 struct Surface {

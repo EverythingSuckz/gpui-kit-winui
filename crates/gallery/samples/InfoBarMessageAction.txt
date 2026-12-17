@@ -1,0 +1,15 @@
+--- header
+A closable InfoBar with a long or short message and various buttons
+--- xaml
+<InfoBar 
+    IsOpen="$(IsOpen)"
+    Title="Title"
+    Message="$(DisplayMessage)" >
+    $(DisplayButton)
+</InfoBar>
+--- rust
+InfoBar::new("message")
+    .title("Title")
+    .message("A long essential app message for your users to be informed of, acknowledge, or take action on.")
+    .action(Button::new("action").label("Action"))
+    .open(self.open)

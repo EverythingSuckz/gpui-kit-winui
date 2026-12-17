@@ -1,0 +1,6 @@
+--- header
+A determinate progress bar.
+--- xaml
+<ProgressBar Width="130" Value="$(DeterminateProgressValue)" />
+--- rust
+ProgressBar::new("progress-bar").value(value).w(px(130.))

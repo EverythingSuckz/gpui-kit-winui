@@ -498,7 +498,7 @@ impl RenderOnce for ComboBox {
                             .child(div().absolute().left_0().top(px(content_top)).w_full().h(px(full_h)).child(clip)),
                     ),
                 )
-                .with_priority(1),
+                .with_priority(3),
             )
         });
 

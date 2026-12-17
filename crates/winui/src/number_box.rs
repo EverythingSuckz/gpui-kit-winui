@@ -317,7 +317,11 @@ fn spin_look(button: RepeatButton) -> RepeatButton {
             .override_part(state, part, "BorderBrush", Override::Resource(border.into()))
             .override_part(state, part, "Foreground", Override::Resource(fg.into()));
     }
+    // a spin button at the range's end keeps RepeatButton's disabled look; the style maps only its border
     button
+        .override_part(Some("Disabled"), part, "Background", Override::Resource(keys::REPEAT_BUTTON_BACKGROUND_DISABLED.into()))
+        .override_part(Some("Disabled"), part, "BorderBrush", Override::Resource(keys::TEXT_CONTROL_BUTTON_BORDER_BRUSH.into()))
+        .override_part(Some("Disabled"), part, "Foreground", Override::Resource(keys::REPEAT_BUTTON_FOREGROUND_DISABLED.into()))
 }
 
 impl RenderOnce for NumberBox {
@@ -342,9 +346,15 @@ impl RenderOnce for NumberBox {
             .text_color(indicator_fg)
             .child(POPUP_INDICATOR);
 
+        // NumberBox::UpdateSpinButtonEnabled: without wrapping, up stops at Maximum and down at Minimum
+        let at_limit = {
+            let s = state.read(cx);
+            move |by: f64| !s.value.is_nan() && if by > 0. { s.value >= s.max } else { s.value <= s.min }
+        };
         let spin = |name: &'static str, glyph: &'static str, by: f64| {
             let state = state.clone();
             spin_look(RepeatButton::new(name))
+                .disabled(at_limit(by))
                 .w(px(SPIN))
                 .h(px(SPIN))
                 .child(div().font_family(symbols.clone()).text_size(px(16.)).line_height(px(16.)).child(glyph))
@@ -356,6 +366,7 @@ impl RenderOnce for NumberBox {
             let state = state.clone();
             let refocus = input.focus_handle(cx);
             spin_look(RepeatButton::new(name))
+                .disabled(at_limit(by))
                 .w(px(INLINE_W))
                 .h_full()
                 .child(div().font_family(symbols.clone()).text_size(px(12.)).line_height(px(12.)).child(glyph))
@@ -365,7 +376,10 @@ impl RenderOnce for NumberBox {
                 })
         };
         let inline_buttons = inline.then(|| {
+            // the buttons sit over the text box, whose I-beam would otherwise show through
             div()
+                .id("winui-number-box-inline-spin")
+                .cursor_default()
                 .absolute()
                 .bottom_0()
                 .right_0()

@@ -1,0 +1,13 @@
+--- header
+An AppBarToggleButton with a symbol icon.
+--- xaml
+<AppBarToggleButton Icon="Shuffle" Label="SymbolIcon" Click="AppBarButton_Click"/>
+--- rust
+AppBarToggleButton::new("AppBarToggleButton1")
+    .label("SymbolIcon")
+    .icon("\u{E8B1}")
+    .checked(self.shuffle)
+    .on_click(cx.listener(|this, on: &bool, _, cx| {
+        this.shuffle = *on;
+        cx.notify();
+    }))

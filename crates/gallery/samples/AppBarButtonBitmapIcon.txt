@@ -1,0 +1,16 @@
+--- header
+An AppBarButton with a bitmap icon.
+--- xaml
+<AppBarButton Label="BitmapIcon" Click="AppBarButton_Click">
+    <AppBarButton.Icon>
+        <BitmapIcon UriSource="ms-appx:///Assets/SampleMedia/Slices2.png"/>
+    </AppBarButton.Icon>
+</AppBarButton>
+--- rust
+AppBarButton::new("AppBarButton2")
+    .label("BitmapIcon")
+    .content(img(slices).size(px(20.)))
+    .on_click(cx.listener(|this, _, _, cx| {
+        this.clicked = "Button2";
+        cx.notify();
+    }))

@@ -105,7 +105,7 @@ Generated from the gallery with `cargo run -p xtask -- progress`. "Not supported
 | Viewbox | TODO |
 
 </details>
-<details><summary><b>Media</b> &nbsp;0 / 3</summary>
+<details><summary><b>Media</b> &nbsp;1 / 3</summary>
 
 | Control | Status |
 |---|---|
@@ -116,18 +116,18 @@ Generated from the gallery with `cargo run -p xtask -- progress`. "Not supported
 | InkCanvas / InkToolbar | Not supported by gpui |
 | MapControl | Not supported by gpui |
 | MediaPlayerElement | Not supported by gpui |
-| PersonPicture | TODO |
+| PersonPicture | ✅ Done |
 | Sound | Not supported by gpui |
 | WebView2 | Not supported by gpui |
 
 </details>
-<details><summary><b>Menus & toolbars</b> &nbsp;1 / 10</summary>
+<details><summary><b>Menus & toolbars</b> &nbsp;4 / 10</summary>
 
 | Control | Status |
 |---|---|
-| AppBarButton | TODO |
-| AppBarSeparator | TODO |
-| AppBarToggleButton | TODO |
+| AppBarButton | ✅ Done |
+| AppBarSeparator | ✅ Done |
+| AppBarToggleButton | ✅ Done |
 | CommandBar | TODO |
 | CommandBarFlyout | TODO |
 | MenuBar | TODO |
@@ -151,23 +151,23 @@ Generated from the gallery with `cargo run -p xtask -- progress`. "Not supported
 | ParallaxView | Not supported by gpui |
 
 </details>
-<details><summary><b>Navigation</b> &nbsp;1 / 5</summary>
+<details><summary><b>Navigation</b> &nbsp;3 / 5</summary>
 
 | Control | Status |
 |---|---|
-| BreadcrumbBar | TODO |
+| BreadcrumbBar | ✅ Done |
 | NavigationView | ✅ Done |
 | Pivot | TODO |
-| SelectorBar | TODO |
+| SelectorBar | ✅ Done |
 | TabView | TODO |
 
 </details>
-<details><summary><b>Scrolling</b> &nbsp;1 / 6</summary>
+<details><summary><b>Scrolling</b> &nbsp;2 / 6</summary>
 
 | Control | Status |
 |---|---|
 | AnnotatedScrollBar | TODO |
-| PipsPager | TODO |
+| PipsPager | ✅ Done |
 | PagerControl | TODO |
 | ScrollView | TODO |
 | ScrollViewer | ✅ Done |
@@ -183,13 +183,13 @@ Generated from the gallery with `cargo run -p xtask -- progress`. "Not supported
 | JumpList | Not supported by gpui |
 
 </details>
-<details><summary><b>Status & info</b> &nbsp;1 / 5</summary>
+<details><summary><b>Status & info</b> &nbsp;4 / 5</summary>
 
 | Control | Status |
 |---|---|
-| InfoBadge | TODO |
-| InfoBar | TODO |
-| ProgressBar | TODO |
+| InfoBadge | ✅ Done |
+| InfoBar | ✅ Done |
+| ProgressBar | ✅ Done |
 | ProgressRing | ✅ Done |
 | ToolTip | TODO |
 
@@ -285,4 +285,4 @@ On Windows, `scripts/cargo.ps1 <args>` runs cargo inside the MSVC environment.
 
 MIT or Apache-2.0, at your option.
 
-WinUI's theme resources ([microsoft-ui-xaml](https://github.com/microsoft/microsoft-ui-xaml)), the gallery's XAML samples, control images and media ([WinUI Gallery](https://github.com/microsoft/WinUI-Gallery)) and the progress chart's icons ([Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons)) are © Microsoft, used under the MIT license; see [`crates/winui/LICENSE-microsoft-ui-xaml`](crates/winui/LICENSE-microsoft-ui-xaml), [`crates/gallery/LICENSE-WinUI-Gallery`](crates/gallery/LICENSE-WinUI-Gallery) and [`crates/xtask/icons/LICENSE`](crates/xtask/icons/LICENSE). The browser build of the gallery draws text with [Selawik](https://github.com/microsoft/Selawik) and code with [Cascadia Mono](https://github.com/microsoft/cascadia-code) (both SIL OFL 1.1), and icons with a font built from Fluent UI System Icons (MIT); their licences sit next to them in [`crates/winui/assets/web`](crates/winui/assets/web) and [`crates/gallery/assets/web`](crates/gallery/assets/web). Not affiliated with Microsoft.
+WinUI's theme resources ([microsoft-ui-xaml](https://github.com/microsoft/microsoft-ui-xaml)), the gallery's XAML samples, control images and media ([WinUI Gallery](https://github.com/microsoft/WinUI-Gallery)) and the progress chart's icons ([Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons)) are © Microsoft, used under the MIT license; see [`crates/winui/LICENSE-microsoft-ui-xaml`](crates/winui/LICENSE-microsoft-ui-xaml), [`crates/gallery/LICENSE-WinUI-Gallery`](crates/gallery/LICENSE-WinUI-Gallery) and [`crates/xtask/icons/LICENSE`](crates/xtask/icons/LICENSE). The browser build of the gallery draws text with [Selawik](https://github.com/microsoft/Selawik) and code with [Cascadia Mono](https://github.com/microsoft/cascadia-code) (both SIL OFL 1.1), and icons with a font built from Fluent UI System Icons (MIT); their licences sit next to them in [`crates/winui/assets/web`](crates/winui/assets/web) and [`crates/gallery/assets/web`](crates/gallery/assets/web). The PersonPicture sample's photo comes from [Microsoft Learn](https://github.com/MicrosoftDocs/windows-dev-docs) (CC BY 4.0). Not affiliated with Microsoft.

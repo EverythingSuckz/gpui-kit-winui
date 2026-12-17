@@ -1,0 +1,22 @@
+--- header
+SelectorBar with Frame Slide Transitions
+--- xaml
+<SelectorBar x:Name="SelectorBar2" SelectionChanged="SelectorBar2_SelectionChanged">
+    <SelectorBarItem x:Name="SelectorBarItemPage1" Text="Page1" IsSelected="True" />
+    <SelectorBarItem x:Name="SelectorBarItemPage2" Text="Page2" />
+    <SelectorBarItem x:Name="SelectorBarItemPage3" Text="Page3" />
+    <SelectorBarItem x:Name="SelectorBarItemPage4" Text="Page4" />
+    <SelectorBarItem x:Name="SelectorBarItemPage5" Text="Page5" />
+</SelectorBar>
+
+<Frame x:Name="ContentFrame" IsNavigationStackEnabled="False" />
+--- rust
+// the frame is swapped for its page, without WinUI's slide transition
+SelectorBar::new("SelectorBarFrame")
+    .items((1..=5).map(|n| SelectorBarItem::new(format!("Page{n}"))))
+    .selected_index(Some(self.page))
+    .on_change(cx.listener(|this, index: &usize, _, cx| {
+        this.page = *index;
+        cx.notify();
+    }))
+body(format!("Sample Page {}", self.page + 1))

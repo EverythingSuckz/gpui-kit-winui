@@ -65,6 +65,7 @@ impl Ease {
 }
 
 /// A value moving from `from` to `to`, shaped by `ease`.
+#[derive(Clone, Copy)]
 pub struct ScalarTrack {
     pub from: f32,
     pub to: f32,
@@ -306,35 +307,6 @@ impl Chrome {
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn colours_move_toward_a_new_target_and_settle() {
-        let mut s = VisualState::default();
-        let t0 = Instant::now();
-        let a = gpui_kit::hsla(0., 0., 0., 1.);
-        let b = gpui_kit::hsla(0., 0., 1., 1.);
-        assert_eq!(s.color("bg", a, 100, t0), a);
-        let mid = s.color("bg", b, 100, t0 + Duration::from_millis(1));
-        assert!(mid.l < 0.1, "starts from the old colour");
-        let half = s.color("bg", b, 100, t0 + Duration::from_millis(51));
-        assert!((half.l - 0.5).abs() < 0.1);
-        assert!(s.animating(t0 + Duration::from_millis(51)));
-        assert_eq!(s.color("bg", b, 100, t0 + Duration::from_millis(200)), b);
-        assert!(!s.animating(t0 + Duration::from_millis(200)));
-    }
-
-    #[test]
-    fn cubic_bezier_matches_its_endpoints_and_shape() {
-        assert!(cubic_bezier(0.55, 0., 0., 1., 0.).abs() < 1e-3);
-        assert!((cubic_bezier(0.55, 0., 0., 1., 1.) - 1.).abs() < 1e-3);
-        assert!(cubic_bezier(0.55, 0., 0., 1., 0.25) < 0.25);
-        assert!(cubic_bezier(0.55, 0., 0., 1., 0.75) > 0.9);
-    }
-}
-
 /// The ChevronDown glyph (E70D) drawn as a path so it can turn: 0 points
 /// down, 1 points up (E70E). The AnimatedIcon chevrons of Expander and
 /// NavigationViewItem flip this way between their Off and On states.
@@ -368,4 +340,173 @@ pub fn chevron(turn: f32, size: gpui_kit::Pixels, color: Hsla) -> impl IntoEleme
     )
     .flex_none()
     .size(size)
+}
+
+enum Gear {
+    M(f32, f32),
+    L(f32, f32),
+    C(f32, f32, f32, f32, f32, f32),
+    Z,
+}
+
+// AnimatedSettingsVisualSource's gear (four nested rings: teeth, cutout, hub,
+// hole), centred, in 1/16 em; Lottie draws the curves as control, control, end
+use Gear::{C, L, M, Z};
+#[allow(clippy::approx_constant)]
+const GEAR: &[Gear] = &[
+    M(-6.979, -2.258),
+    C(-6.66, -3.243, -6.136, -4.147, -5.443, -4.914),
+    C(-5.326, -5.044, -5.142, -5.09, -4.978, -5.031),
+    L(-3.323, -4.44),
+    C(-2.874, -4.28, -2.38, -4.513, -2.22, -4.962),
+    C(-2.204, -5.006, -2.192, -5.051, -2.184, -5.097),
+    L(-1.869, -6.828),
+    C(-1.838, -7., -1.705, -7.137, -1.534, -7.173),
+    C(-1.033, -7.28, -0.52, -7.333, 0., -7.333),
+    C(0.52, -7.333, 1.033, -7.279, 1.533, -7.173),
+    C(1.704, -7.137, 1.836, -7., 1.867, -6.828),
+    L(2.183, -5.097),
+    C(2.269, -4.628, 2.718, -4.318, 3.187, -4.403),
+    C(3.233, -4.411, 3.278, -4.424, 3.322, -4.44),
+    L(4.977, -5.031),
+    C(5.141, -5.09, 5.326, -5.044, 5.443, -4.914),
+    C(6.136, -4.147, 6.66, -3.243, 6.979, -2.258),
+    C(7.033, -2.092, 6.98, -1.909, 6.847, -1.796),
+    L(5.506, -0.658),
+    C(5.143, -0.35, 5.099, 0.196, 5.407, 0.559),
+    C(5.437, 0.595, 5.47, 0.628, 5.506, 0.658),
+    L(6.847, 1.797),
+    C(6.98, 1.91, 7.033, 2.092, 6.979, 2.258),
+    C(6.66, 3.243, 6.136, 4.148, 5.443, 4.915),
+    C(5.326, 5.045, 5.141, 5.091, 4.977, 5.032),
+    L(3.322, 4.44),
+    C(2.873, 4.28, 2.38, 4.513, 2.22, 4.962),
+    C(2.204, 5.006, 2.191, 5.052, 2.183, 5.098),
+    L(1.867, 6.829),
+    C(1.836, 7.001, 1.704, 7.137, 1.533, 7.173),
+    C(1.033, 7.279, 0.52, 7.334, 0., 7.334),
+    C(-0.52, 7.334, -1.033, 7.28, -1.534, 7.173),
+    C(-1.705, 7.137, -1.838, 7., -1.869, 6.828),
+    L(-2.184, 5.098),
+    C(-2.269, 4.629, -2.718, 4.318, -3.187, 4.404),
+    C(-3.233, 4.412, -3.279, 4.424, -3.323, 4.44),
+    L(-4.978, 5.032),
+    C(-5.142, 5.091, -5.326, 5.045, -5.443, 4.915),
+    C(-6.136, 4.148, -6.66, 3.243, -6.979, 2.258),
+    C(-7.033, 2.092, -6.981, 1.91, -6.848, 1.797),
+    L(-5.507, 0.658),
+    C(-5.144, 0.35, -5.099, -0.195, -5.407, -0.558),
+    C(-5.437, -0.594, -5.471, -0.628, -5.507, -0.658),
+    L(-6.848, -1.796),
+    C(-6.981, -1.909, -7.033, -2.092, -6.979, -2.258),
+    Z,
+    M(-6.064, -2.263),
+    L(-4.948, -1.315),
+    C(-4.877, -1.254, -4.811, -1.188, -4.75, -1.117),
+    C(-4.133, -0.391, -4.222, 0.698, -4.948, 1.315),
+    L(-6.064, 2.263),
+    C(-5.812, 2.938, -5.449, 3.565, -4.99, 4.12),
+    L(-3.613, 3.628),
+    C(-3.525, 3.596, -3.434, 3.572, -3.342, 3.555),
+    C(-2.404, 3.384, -1.506, 4.005, -1.335, 4.943),
+    L(-1.073, 6.382),
+    C(-0.721, 6.441, -0.362, 6.471, 0., 6.471),
+    C(0.362, 6.471, 0.72, 6.441, 1.072, 6.382),
+    L(1.335, 4.943),
+    C(1.352, 4.851, 1.375, 4.76, 1.407, 4.672),
+    C(1.728, 3.775, 2.715, 3.307, 3.613, 3.628),
+    L(4.99, 4.12),
+    C(5.448, 3.565, 5.812, 2.938, 6.064, 2.263),
+    L(4.948, 1.315),
+    C(4.877, 1.254, 4.81, 1.188, 4.749, 1.117),
+    C(4.132, 0.391, 4.222, -0.698, 4.948, -1.315),
+    L(6.064, -2.263),
+    C(5.812, -2.938, 5.448, -3.565, 4.99, -4.12),
+    L(3.613, -3.627),
+    C(3.525, -3.595, 3.434, -3.572, 3.342, -3.555),
+    C(2.405, -3.384, 1.506, -4.005, 1.335, -4.942),
+    L(1.072, -6.382),
+    C(0.72, -6.441, 0.362, -6.471, 0., -6.471),
+    C(-0.362, -6.471, -0.721, -6.441, -1.073, -6.382),
+    L(-1.335, -4.943),
+    C(-1.352, -4.851, -1.376, -4.759, -1.408, -4.671),
+    C(-1.729, -3.774, -2.716, -3.306, -3.613, -3.627),
+    L(-4.99, -4.12),
+    C(-5.449, -3.565, -5.812, -2.938, -6.064, -2.263),
+    Z,
+    M(-2.157, 0.),
+    C(-2.157, -1.191, -1.191, -2.157, 0., -2.157),
+    C(1.191, -2.157, 2.157, -1.191, 2.157, 0.),
+    C(2.157, 1.191, 1.191, 2.157, 0., 2.157),
+    C(-1.191, 2.157, -2.157, 1.191, -2.157, 0.),
+    Z,
+    M(-1.294, 0.),
+    C(-1.294, 0.715, -0.715, 1.294, 0., 1.294),
+    C(0.715, 1.294, 1.294, 0.715, 1.294, 0.),
+    C(1.294, -0.715, 0.715, -1.294, 0., -1.294),
+    C(-0.715, -1.294, -1.294, -0.715, -1.294, 0.),
+    Z,
+];
+
+/// The settings gear of WinUI's AnimatedSettingsVisualSource, turned
+/// `degrees` clockwise about its centre.
+pub fn settings_gear(degrees: f32, size: gpui_kit::Pixels, color: Hsla) -> impl IntoElement {
+    let em = size.as_f32();
+    gpui_kit::canvas(
+        |_, _, _| {},
+        move |bounds, _, window, _| {
+            let (sin, cos) = degrees.to_radians().sin_cos();
+            let at = |x: f32, y: f32| {
+                let scale = em / 16.;
+                bounds.origin
+                    + gpui_kit::point(
+                        gpui_kit::px(em / 2. + (x * cos - y * sin) * scale),
+                        gpui_kit::px(em / 2. + (x * sin + y * cos) * scale),
+                    )
+            };
+            let mut path = gpui_kit::PathBuilder::fill();
+            for op in GEAR {
+                match *op {
+                    M(x, y) => path.move_to(at(x, y)),
+                    L(x, y) => path.line_to(at(x, y)),
+                    C(ax, ay, bx, by, x, y) => path.cubic_bezier_to(at(x, y), at(ax, ay), at(bx, by)),
+                    Z => path.close(),
+                }
+            }
+            if let Ok(path) = path.build() {
+                window.paint_path(path, color);
+            }
+        },
+    )
+    .flex_none()
+    .size(size)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn colours_move_toward_a_new_target_and_settle() {
+        let mut s = VisualState::default();
+        let t0 = Instant::now();
+        let a = gpui_kit::hsla(0., 0., 0., 1.);
+        let b = gpui_kit::hsla(0., 0., 1., 1.);
+        assert_eq!(s.color("bg", a, 100, t0), a);
+        let mid = s.color("bg", b, 100, t0 + Duration::from_millis(1));
+        assert!(mid.l < 0.1, "starts from the old colour");
+        let half = s.color("bg", b, 100, t0 + Duration::from_millis(51));
+        assert!((half.l - 0.5).abs() < 0.1);
+        assert!(s.animating(t0 + Duration::from_millis(51)));
+        assert_eq!(s.color("bg", b, 100, t0 + Duration::from_millis(200)), b);
+        assert!(!s.animating(t0 + Duration::from_millis(200)));
+    }
+
+    #[test]
+    fn cubic_bezier_matches_its_endpoints_and_shape() {
+        assert!(cubic_bezier(0.55, 0., 0., 1., 0.).abs() < 1e-3);
+        assert!((cubic_bezier(0.55, 0., 0., 1., 1.) - 1.).abs() < 1e-3);
+        assert!(cubic_bezier(0.55, 0., 0., 1., 0.25) < 0.25);
+        assert!(cubic_bezier(0.55, 0., 0., 1., 0.75) > 0.9);
+    }
 }

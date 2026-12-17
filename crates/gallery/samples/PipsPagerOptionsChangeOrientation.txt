@@ -1,0 +1,20 @@
+--- header
+PipsPager with options to change its orientation, button visibility, and wrap mode.
+--- xaml
+<PipsPager
+    Orientation="$(Orientation)"
+    PreviousButtonVisibility="$(PrevButton)"
+    NextButtonVisibility="$(NextButton)"
+    WrapMode="$(WrapMode)" />
+--- rust
+PipsPager::new("pips-options")
+    .number_of_pages(10)
+    .selected_index(self.pips_pager.selected2)
+    .max_visible_pips(5)
+    .previous_button_visibility(prev_visibility)
+    .next_button_visibility(next_visibility)
+    .wrap_mode(wrap_mode)
+    .on_change(cx.listener(|this, index: &usize, _, cx| {
+        this.pips_pager.selected2 = *index;
+        cx.notify();
+    }))

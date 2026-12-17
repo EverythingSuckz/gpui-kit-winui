@@ -293,7 +293,7 @@ impl Gallery {
             cx,
         );
         let note = body(
-            "Not ported yet: cascading MenuFlyoutSubItem, ToggleMenuFlyoutItem, RadioMenuFlyoutItem, keyboard accelerator text and AppBarButton.",
+            "Not ported yet: cascading MenuFlyoutSubItem, ToggleMenuFlyoutItem, RadioMenuFlyoutItem, keyboard accelerator text and the AppBarButton sample.",
         )
         .mt(px(12.))
         .text_color(cx.winui().color(keys::TEXT_FILL_COLOR_SECONDARY))

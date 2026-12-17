@@ -1,0 +1,30 @@
+--- header
+Placing an InfoBadge Inside Another Control
+--- xaml
+<Button Padding="0" Width="200" Height="60" ToolTipService.ToolTip="Refresh required"
+        HorizontalAlignment="Center" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+    <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Width="Auto" Height="Auto">
+        <SymbolIcon Symbol="Sync" HorizontalAlignment="Center"/>
+        <InfoBadge Background="#C42B1C" HorizontalAlignment="Right" VerticalAlignment="Top">
+            <InfoBadge.IconSource>
+                <FontIconSource FontFamily="{StaticResource SymbolThemeFontFamily}" Glyph="&#xF13C;" />
+            </InfoBadge.IconSource>
+        </InfoBadge>
+    </Grid>
+</Button>
+--- rust
+Button::new("refresh")
+    .w(px(200.))
+    .h(px(60.))
+    .p(px(0.))
+    .tooltip("Refresh required")
+    .child(
+        div()
+            .relative()
+            .size_full()
+            .flex()
+            .items_center()
+            .justify_center()
+            .child(div().font_family(symbol_font).text_size(px(16.)).child("\u{e895}"))
+            .child(InfoBadge::new().background(rgb(0xc42b1c)).icon("\u{f13c}").absolute().top_0().right_0()),
+    )

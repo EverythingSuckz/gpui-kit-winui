@@ -1,0 +1,43 @@
+--- header
+PipsPager integrated with a FlipView
+--- xaml
+<StackPanel>
+    <FlipView x:Name="Gallery" MaxWidth="400" Height="270" ItemsSource="{x:Bind Pictures}">
+        <FlipView.ItemTemplate>
+            <DataTemplate x:DataType="x:String">
+                <Image Source="{x:Bind Mode=OneTime}" />
+            </DataTemplate>
+        </FlipView.ItemTemplate>
+    </FlipView>
+    <PipsPager x:Name="FlipViewPipsPager"
+        HorizontalAlignment="Center"
+        Margin="0, 12, 0, 0"
+        NumberOfPages="{x:Bind Pictures.Count}"
+        SelectedPageIndex="{x:Bind Path=Gallery.SelectedIndex, Mode=TwoWay}" />
+</StackPanel>
+--- rust
+let photos = scenery().iter().map(|image| img(image.clone()).size_full().object_fit(ObjectFit::Contain));
+div()
+    .flex()
+    .flex_col()
+    .child(
+        FlipView::new("pips-flip")
+            .items(photos)
+            .on_selection_change(cx.listener(|this, index: &usize, _, cx| {
+                this.pips_pager.selected = *index;
+                cx.notify();
+            }))
+            .w_full()
+            .max_w(px(400.))
+            .h(px(270.)),
+    )
+    .child(
+        PipsPager::new("pips-flip-pager")
+            .number_of_pages(photos_len)
+            .selected_index(self.pips_pager.selected)
+            .on_change(cx.listener(|this, index: &usize, _, cx| {
+                this.pips_pager.selected = *index;
+                cx.notify();
+            }))
+            .mt(px(12.)),
+    )

@@ -6,7 +6,10 @@
 //        controls/dev/NavigationView/NavigationView_themeresources.xaml,
 //        controls/dev/TitleBar/TitleBar_themeresources.xaml,
 //        controls/dev/SplitButton/SplitButton{,_themeresources}.xaml, controls/dev/RatingControl/RatingControl{,_themeresources}.xaml,
-//        controls/dev/ColorPicker/{ColorPicker,ColorPicker_themeresources,ColorSpectrum}.xaml, LICENSE (MIT)
+//        controls/dev/ColorPicker/{ColorPicker,ColorPicker_themeresources,ColorSpectrum}.xaml,
+//        controls/dev/{InfoBadge,InfoBar,ProgressBar,PersonPicture,PipsPager}/<Name>{,_themeresources}.xaml,
+//        controls/dev/Breadcrumb/BreadcrumbBar{,_themeresources}.xaml, controls/dev/SelectorBar/SelectorBar{,_themeresources}.xaml,
+//        controls/dev/CommonStyles/{CommandBar,AppBarButton,AppBarToggleButton,AppBarSeparator}_themeresources.xaml, LICENSE (MIT)
 #![allow(unused_imports)]
 
 use super::Value::*;

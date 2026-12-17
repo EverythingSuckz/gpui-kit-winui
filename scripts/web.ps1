@@ -21,7 +21,7 @@ wasm-bindgen $wasm --target web --no-typescript --out-dir (Join-Path $out 'wasm'
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
 if (Get-Command wasm-opt -ErrorAction SilentlyContinue) {
     $bg = Join-Path $out 'wasm/gallery_bg.wasm'
-    # strip = true drops the target_features section, so name what rustc emits
+    # the features rustc emits, named in case the target_features section is gone
     wasm-opt $bg -O2 --enable-bulk-memory --enable-nontrapping-float-to-int --enable-sign-ext `
         --enable-mutable-globals --enable-reference-types --enable-multivalue -o $bg
     if ($LASTEXITCODE) { exit $LASTEXITCODE }

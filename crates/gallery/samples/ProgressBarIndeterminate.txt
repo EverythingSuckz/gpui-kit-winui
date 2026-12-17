@@ -1,0 +1,6 @@
+--- header
+An indeterminate progress bar.
+--- xaml
+<ProgressBar Width="130" IsIndeterminate="True" ShowPaused="$(ShowPaused)" ShowError="$(ShowError)" />
+--- rust
+ProgressBar::new("progress-bar").indeterminate(true).show_paused(paused).show_error(error).w(px(130.))

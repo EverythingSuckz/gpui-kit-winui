@@ -1,0 +1,16 @@
+--- header
+An AppBarButton with a font icon.
+--- xaml
+<AppBarButton Label="FontIcon" Click="AppBarButton_Click">
+    <AppBarButton.Icon>
+        <FontIcon FontFamily="Candara" Glyph="&#x03A3;"/>
+    </AppBarButton.Icon>
+</AppBarButton>
+--- rust
+AppBarButton::new("AppBarButton3")
+    .label("FontIcon")
+    .content(div().font_family("Candara").text_size(px(20.)).child("\u{3A3}"))
+    .on_click(cx.listener(|this, _, _, cx| {
+        this.clicked = "Button3";
+        cx.notify();
+    }))

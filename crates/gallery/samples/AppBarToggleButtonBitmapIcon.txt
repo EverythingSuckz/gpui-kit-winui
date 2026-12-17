@@ -1,0 +1,17 @@
+--- header
+An AppBarToggleButton with a bitmap icon.
+--- xaml
+<AppBarToggleButton Label="BitmapIcon" Click="AppBarButton_Click">
+    <AppBarToggleButton.Icon>
+        <BitmapIcon UriSource="ms-appx:///Assets/SampleMedia/Slices2.png"/>
+    </AppBarToggleButton.Icon>
+</AppBarToggleButton>
+--- rust
+AppBarToggleButton::new("AppBarToggleButton2")
+    .label("BitmapIcon")
+    .content(img(slices).size(px(20.)))
+    .checked(self.bitmap_on)
+    .on_click(cx.listener(|this, on: &bool, _, cx| {
+        this.bitmap_on = *on;
+        cx.notify();
+    }))
