@@ -135,7 +135,9 @@ impl RenderOnce for InfoBadge {
                 .pr(right)
                 .pb(bottom)
                 .font_family(t.font_family.clone())
-                .child(div().text_size(px(size)).line_height(px(size)).child(self.value.to_string()));
+                // the line centres in the full content box: a text box's own width is rounded up
+                // to a whole pixel, which would sit the digits left of centre
+                .child(div().flex_1().text_center().text_size(px(size)).line_height(px(size)).child(self.value.to_string()));
         } else if let Some(glyph) = self.icon {
             // InfoBadge::OnDisplayKindPropertiesChanged: a SymbolIconSource takes IconInfoBadgeIconMargin,
             // a FontIconSource IconInfoBadgeFontIconMargin; the Attention and Informational icon styles

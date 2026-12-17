@@ -117,6 +117,7 @@ impl Gallery {
                 &[("Style", name.to_string())],
             ),
             div()
+                .w_full()
                 .flex()
                 .items_center()
                 .justify_center()
@@ -152,7 +153,7 @@ impl Gallery {
         let dynamic = self.example(
             "info-badge-dynamic-value",
             sample(include_str!("../../samples/InfoBadgeDynamicValue.txt"), &[]),
-            div().flex().justify_center().child(InfoBadge::new().value(value)),
+            div().w_full().flex().justify_center().child(InfoBadge::new().value(value)),
             None,
             Some(
                 NumberBox::new("info-badge-value", &self.info_badge.value)

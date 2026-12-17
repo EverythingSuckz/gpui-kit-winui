@@ -8,6 +8,7 @@ Different InfoBadge Styles
 </StackPanel>
 --- rust
 div()
+    .w_full()
     .flex()
     .items_center()
     .justify_center()

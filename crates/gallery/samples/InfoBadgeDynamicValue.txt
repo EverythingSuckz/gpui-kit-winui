@@ -6,6 +6,7 @@ InfoBadge with Dynamic Value
     SpinButtonPlacementMode="Inline" ValueChanged="ValueNumberBox_ValueChanged" />
 --- rust
 div()
+    .w_full()
     .flex()
     .justify_center()
     .child(InfoBadge::new().value(self.value))

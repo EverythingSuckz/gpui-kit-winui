@@ -250,8 +250,9 @@ struct NavState {
     pane_inline: bool,
     shown: Option<SharedString>,
     anim: Option<IndicatorAnim>,
-    // window y of each row's indicator, and the row's depth
-    tops: HashMap<SharedString, (f32, usize)>,
+    // each row's indicator y within its list (so a scroll moves it with the
+    // rows), the row's depth, and the list (0 menu, 1 footer)
+    tops: HashMap<SharedString, (f32, usize, usize)>,
     // children folding open (to 1) or shut (to 0)
     fold: HashMap<SharedString, ScalarTrack>,
     pane_top: f32,
@@ -267,7 +268,7 @@ struct NavState {
 
 enum IndicatorAnim {
     // items at the same depth, menu or footer: one indicator stretches across the pane
-    Stretch { from: f32, to: f32, depth: usize, start: Instant, duration: Duration },
+    Stretch { from: (f32, usize), to: (f32, usize), depth: usize, start: Instant, duration: Duration },
     Scale { prev: SharedString, next: SharedString, next_below: bool, start: Instant, duration: Duration },
 }
 
@@ -413,13 +414,13 @@ impl RenderOnce for NavigationView {
                 let duration = Duration::from_millis(indicator_ms as u64);
                 s.anim = match (&s.shown, &target) {
                     (Some(old), Some(new)) if indicator_ms > 0 => match (s.tops.get(old), s.tops.get(new)) {
-                        (Some(&(a, da)), Some(&(b, db))) if da == db => {
-                            Some(IndicatorAnim::Stretch { from: a, to: b, depth: da, start: now, duration })
+                        (Some(&(a, da, la)), Some(&(b, db, lb))) if da == db => {
+                            Some(IndicatorAnim::Stretch { from: (a, la), to: (b, lb), depth: da, start: now, duration })
                         }
-                        (Some(&(a, _)), Some(&(b, _))) => Some(IndicatorAnim::Scale {
+                        (Some(&(a, _, la)), Some(&(b, _, lb))) => Some(IndicatorAnim::Scale {
                             prev: old.clone(),
                             next: new.clone(),
-                            next_below: b > a,
+                            next_below: (lb, b) > (la, a),
                             start: now,
                             duration,
                         }),
@@ -439,7 +440,15 @@ impl RenderOnce for NavigationView {
                 window.request_animation_frame();
                 match anim {
                     IndicatorAnim::Stretch { from, to, depth, .. } => {
-                        stretch = Slide { from: *from, to: *to, t: anim.t(now) }.frame(dim).map(|f| (*depth, f));
+                        // within one list it is drawn in that list's coordinates; across
+                        // menu and footer, in the pane's, from where the lists sit now
+                        let (from, to, list) = if from.1 == to.1 {
+                            (from.0, to.0, Some(from.1))
+                        } else {
+                            let origin = state.read(cx).list_origin;
+                            (from.0 + origin[from.1] - pane_top, to.0 + origin[to.1] - pane_top, None)
+                        };
+                        stretch = Slide { from, to, t: anim.t(now) }.frame(dim).map(|f| (*depth, f, list));
                         RowIndicator::Hidden
                     }
                     IndicatorAnim::Scale { prev, next, next_below, .. } => RowIndicator::Scale {
@@ -476,16 +485,20 @@ impl RenderOnce for NavigationView {
         let ind_r = theme.number(keys::NAVIGATION_VIEW_SELECTION_INDICATOR_RADIUS);
         let ind_c = theme.color(keys::NAVIGATION_VIEW_SELECTION_INDICATOR_FOREGROUND);
         let [_, pane_pad_t, _, pane_pad_b] = theme.edges(keys::NAVIGATION_VIEW_PANE_CONTENT_GRID_MARGIN);
-        let stretch = stretch.map(|(depth, (top, height))| {
+        let stretch_bar = |depth: usize, top: f32, height: f32| {
             div()
                 .absolute()
                 .left(margin_l + px(depth as f32 * INDENT))
-                .top(px(top - pane_top))
+                .top(px(top))
                 .w(px(ind_w))
                 .h(px(height))
                 .rounded(px(ind_r))
                 .bg(ind_c)
-        });
+        };
+        let in_list = |index: usize| {
+            stretch.and_then(|(depth, (top, height), list)| (list == Some(index)).then(|| stretch_bar(depth, top, height)))
+        };
+        let stretch = stretch.and_then(|(depth, (top, height), list)| list.is_none().then(|| stretch_bar(depth, top, height)));
         let pane_probe = {
             let state = state.clone();
             canvas(
@@ -527,6 +540,7 @@ impl RenderOnce for NavigationView {
                 .flex_col()
                 .child(measure)
                 .children(render_items(items, 0, index, &ctx, window, cx))
+                .children(in_list(index))
         };
 
         let menu = list(0, &self.menu, window, cx);
@@ -1037,10 +1051,11 @@ fn render_row(
                     return;
                 }
                 let s = state.read(cx);
-                let top = bounds.origin.y.as_f32() + (bounds.size.height.as_f32() - ind_h) / 2.;
-                if s.tops.get(&id) != Some(&(top, depth)) || (has_children && s.rows.get(&id) != Some(&bounds)) {
+                // the list's probe paints first, so its origin is this frame's
+                let top = bounds.origin.y.as_f32() + (bounds.size.height.as_f32() - ind_h) / 2. - s.list_origin[list];
+                if s.tops.get(&id) != Some(&(top, depth, list)) || (has_children && s.rows.get(&id) != Some(&bounds)) {
                     state.update(cx, |s, _| {
-                        s.tops.insert(id.clone(), (top, depth));
+                        s.tops.insert(id.clone(), (top, depth, list));
                         if has_children {
                             s.rows.insert(id, bounds);
                         }
