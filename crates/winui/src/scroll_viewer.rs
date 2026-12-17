@@ -539,8 +539,9 @@ impl RenderOnce for ScrollViewer {
                 .opacity(indicator)
                 .on_hover(move |hovered, window, cx| {
                     let now = Instant::now();
+                    let hovered = *hovered && !window.last_input_was_touch();
                     hover_state.update(cx, |s, _| {
-                        if *hovered {
+                        if hovered {
                             s.bar_hovered = Some(now);
                         } else {
                             s.bar_hovered = None;

@@ -195,9 +195,11 @@ pub fn track_pointer<E: StatefulInteractiveElement>(element: E, state: &Entity<V
     let up = state.clone();
     let up_out = state.clone();
     element
-        .on_hover(move |hovered, _, cx| {
+        .on_hover(move |hovered, window, cx| {
+            // a touch moves gpui's pointer but never leaves: no PointerOver for touch, as in WinUI
+            let hovered = *hovered && !window.last_input_was_touch();
             hover.update(cx, |s, cx| {
-                s.hovered = *hovered;
+                s.hovered = hovered;
                 cx.notify();
             })
         })

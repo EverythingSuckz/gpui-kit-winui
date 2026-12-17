@@ -246,8 +246,9 @@ impl RenderOnce for FlipView {
                 let hold = div()
                     .id(ElementId::NamedChild(std::sync::Arc::new(self.id.clone()), format!("{name}-hold").into()))
                     .on_hover(move |hovered, window, cx| {
+                        let hovered = *hovered && !window.last_input_was_touch();
                         hover_state.update(cx, |s, _| {
-                            s.on_button = *hovered;
+                            s.on_button = hovered;
                             if !hovered {
                                 s.buttons_until = Some(Instant::now() + BUTTONS_SHOW);
                             }

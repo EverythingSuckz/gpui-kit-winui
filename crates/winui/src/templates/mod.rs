@@ -400,6 +400,7 @@ impl<'a> Look<'a> {
                 _ => None,
             },
             Some(Err(Resolved::Literal(text))) => parse_edges(text),
+            Some(Err(Resolved::Override(Override::Text(text)))) => parse_edges(&text),
             _ => None,
         };
         raw.unwrap_or([0.; 4]).map(px)

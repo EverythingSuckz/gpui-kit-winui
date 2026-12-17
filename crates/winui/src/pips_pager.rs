@@ -444,9 +444,10 @@ impl RenderOnce for PipsPager {
             .when_some(next_nav, |r, b| r.child(b))
             .on_hover({
                 let state = state.clone();
-                move |over, _, cx| {
+                move |over, window, cx| {
+                    let over = *over && !window.last_input_was_touch();
                     state.update(cx, |s, cx| {
-                        s.hovered = *over;
+                        s.hovered = over;
                         cx.notify();
                     });
                 }

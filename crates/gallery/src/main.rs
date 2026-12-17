@@ -791,7 +791,12 @@ impl Gallery {
             .relative()
             .w_full()
             .max_w(px(580.))
-            .child(TextBox::new(&self.search).w_full())
+            // AutoSuggestBox: the query button sits inside the text box's right padding
+            .child(
+                TextBox::new(&self.search)
+                    .override_part(None, gpui_kit_winui::templates::CONTROL, "Padding", Override::Text("10,5,32,6".into()))
+                    .w_full(),
+            )
             .child(
                 div()
                     .absolute()
