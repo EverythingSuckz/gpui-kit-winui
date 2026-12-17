@@ -321,7 +321,9 @@ impl RenderOnce for NavigationView {
                 s.pane = None;
                 s.pane_open = None;
             });
-            if last_mode.is_some() {
+            // a first render in Compact or Minimal starts closed too, as WinUI
+            // closes the pane when it loads in an overlay mode
+            if last_mode.is_some() || overlay {
                 pane_open = !overlay;
                 if pane_open != self.pane_open {
                     notify_pane(pane_open, window, cx);

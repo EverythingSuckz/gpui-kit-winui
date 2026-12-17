@@ -2,11 +2,12 @@
 //! rows of Windows 11 Settings and of WinUI Gallery's settings page.
 
 use std::rc::Rc;
+use std::sync::Arc;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, App, ClickEvent, ElementId, InteractiveElement as _, IntoElement, ParentElement, RenderOnce, SharedString,
-    StatefulInteractiveElement as _, Styled, Window, div, px,
+    AnyElement, App, Bounds, ClickEvent, ElementId, InteractiveElement as _, IntoElement, ParentElement, Pixels, RenderOnce,
+    SharedString, StatefulInteractiveElement as _, Styled, Window, canvas, div, px,
 };
 
 use crate::ActiveWinUiTheme as _;
@@ -24,6 +25,9 @@ const DESCRIPTION_SIZE: f32 = 12.;
 const ACTION_ICON_SIZE: f32 = 13.;
 const ACTION_ICON_MARGIN: f32 = 14.;
 const VERTICAL_SPACING: f32 = 8.;
+// SettingsCardWrapThreshold / SettingsCardWrapNoIconThreshold
+const WRAP_THRESHOLD: f32 = 476.;
+const WRAP_NO_ICON_THRESHOLD: f32 = 286.;
 const EXPANDER_HEADER_PADDING: [f32; 4] = [16., 16., 4., 16.];
 const ITEM_MIN_HEIGHT: f32 = 52.;
 const ITEM_PADDING: [f32; 4] = [58., 8., 44., 8.];
@@ -143,6 +147,7 @@ impl RenderOnce for SettingsCard {
         let visual = VisualState::of(&self.id, window, cx);
         let state = visual.read(cx).common(self.disabled);
         let state = if clickable || state == CommonState::Disabled { state } else { CommonState::Normal };
+        let width = window.use_keyed_state(ElementId::NamedChild(Arc::new(self.id.clone()), "winui-settings-width".into()), cx, |_, _| 0f32);
         let t = cx.winui();
         let symbol = t.symbol_font();
         // the pointer-over border is ControlElevationBorderBrush, a gradient; drawn flat
@@ -177,8 +182,27 @@ impl RenderOnce for SettingsCard {
             Kind::ExpanderItem => ITEM_MIN_HEIGHT,
         };
 
-        let has_icon = self.icon.is_some();
-        let icon = self.icon.map(|icon| {
+        // the toolkit's RightWrapped states: a narrow card puts its content under
+        // the header, and a narrower one drops the icon too; read from last frame
+        let w = *width.read(cx);
+        let has_content = !self.content.is_empty();
+        let wrap = has_content && !self.content_below && w > 0. && w < WRAP_THRESHOLD;
+        let no_icon = wrap && w < WRAP_NO_ICON_THRESHOLD;
+        let probe = canvas(
+            move |bounds: Bounds<Pixels>, window, cx| {
+                let now = bounds.size.width.as_f32();
+                if *width.read(cx) != now {
+                    width.update(cx, |w, _| *w = now);
+                    window.refresh();
+                }
+            },
+            |_, _, _, _| {},
+        )
+        .absolute()
+        .size_full();
+
+        let has_icon = self.icon.is_some() && !no_icon;
+        let icon = self.icon.filter(|_| !no_icon).map(|icon| {
             div()
                 .flex_none()
                 .size(px(ICON_SIZE))
@@ -199,12 +223,11 @@ impl RenderOnce for SettingsCard {
             .flex_col()
             .flex_1()
             .min_w_0()
-            .mr(px(HEADER_MARGIN))
+            .mr(px(if wrap { 0. } else { HEADER_MARGIN }))
             .when_some(self.header, |d, h| d.child(div().text_size(px(14.)).line_height(px(20.)).child(h)))
             .when_some(self.description, |d, h| {
                 d.child(div().text_size(px(DESCRIPTION_SIZE)).line_height(px(16.)).text_color(description_fg).child(h))
             });
-        let has_content = !self.content.is_empty();
         let content = div().flex().items_center().children(self.content);
         let action = clickable.then(|| {
             div()
@@ -218,6 +241,7 @@ impl RenderOnce for SettingsCard {
         let below = self.content_below && has_content;
         let (beside, under) = match (has_content, below) {
             (false, _) => (None, None),
+            (true, false) if wrap => (None, Some(content.justify_start())),
             (true, false) => (Some(content.flex_none().justify_end()), None),
             (true, true) => (None, Some(content.flex_col().items_start())),
         };
@@ -231,6 +255,7 @@ impl RenderOnce for SettingsCard {
 
         let root = div()
             .id(self.id)
+            .relative()
             .flex()
             .flex_col()
             .justify_center()
@@ -240,6 +265,7 @@ impl RenderOnce for SettingsCard {
             .pr(px(pr))
             .pb(px(pb))
             .text_color(t.color(fg))
+            .child(probe)
             .child(row)
             .when_some(under, |d, content| {
                 let indent = if has_icon { ICON_MARGIN.0 + ICON_SIZE + ICON_MARGIN.1 } else { 0. };

@@ -420,6 +420,8 @@ fn sample(src: &str, subs: &[(&str, String)]) -> Sample {
 struct Gallery {
     /// The window is under 740 wide: sample options go below the sample.
     narrow: bool,
+    /// The window is under 641 wide, WinUI Gallery's NarrowLayout: 16px margins.
+    phone: bool,
     more: more_pages::State,
     grid_basic_sel: Vec<usize>,
     grid_basic_click: Option<usize>,
@@ -711,6 +713,7 @@ impl Gallery {
     fn render_inner(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         // ControlExample's PhoneLayout (AdaptiveTrigger MinWindowWidth 740)
         self.narrow = window.viewport_size().width < px(740.);
+        self.phone = window.viewport_size().width < px(641.);
         let this = cx.entity().downgrade();
         let t = cx.winui();
         let text = t.color(keys::TEXT_FILL_COLOR_PRIMARY);
@@ -795,7 +798,9 @@ impl Gallery {
                 }
             }) }
             .on_pane_toggle(act(&this, |g| g.pane_open = !g.pane_open))
-            .content(search);
+            .content(search)
+            // the placeholder and the search glyph
+            .content_min_width(px(240.));
 
         if self.entered.0 != self.page {
             self.entered = (self.page.clone(), web_time::Instant::now(), std::mem::take(&mut self.going_back));
@@ -961,8 +966,8 @@ impl Gallery {
                     div()
                         .flex()
                         .flex_col()
-                        .px(px(36.))
-                        .pb(px(36.))
+                        .px(self.gutter())
+                        .pb(self.gutter())
                         .when(!description.is_empty(), |this| {
                             this.child(body(description).max_w(px(1064.)).mt(px(4.)).mr(px(24.)))
                         })
@@ -970,6 +975,10 @@ impl Gallery {
                 ),
             )
             .into_any_element()
+    }
+
+    fn gutter(&self) -> Pixels {
+        px(if self.phone { 16. } else { 36. })
     }
 
     /// WinUI-Gallery's PageHeader: title with an API-details button, then
@@ -985,10 +994,13 @@ impl Gallery {
         let this = cx.entity().downgrade();
         let favourite = self.favourites.contains(&self.page);
         let page = self.page.clone();
+        let phone = self.phone;
+        // a phone has no room for the drop-down labels: icons, named by tooltips
+        let labelled = |b: Button, label: &'static str, phone: bool| if phone { b.tooltip(label) } else { b.label(label) };
         div()
             .flex_none()
-            .mt(px(24.))
-            .mx(px(36.))
+            .mt(px(if self.phone { 12. } else { 24. }))
+            .mx(self.gutter())
             .child(
                 div()
                     .flex()
@@ -1019,9 +1031,9 @@ impl Gallery {
                                 .flex()
                                 .flex_1()
                                 .gap(px(4.))
-                                .child(Button::new("docs").icon("\u{e8a5}").label("Documentation").drop_down().flyout(docs_menu(&page)))
+                                .child(labelled(Button::new("docs").icon("\u{e8a5}"), "Documentation", phone).drop_down().flyout(docs_menu(&page)))
                                 .when(home::is_built(&page), |d| {
-                                    d.child(Button::new("source").icon("\u{e943}").label("Source").drop_down().flyout(source_menu(&page)))
+                                    d.child(labelled(Button::new("source").icon("\u{e943}"), "Source", phone).drop_down().flyout(source_menu(&page)))
                                 }),
                         )
                         .child(
@@ -3796,6 +3808,7 @@ fn main() {
                 let more = more_pages::State::new(window, cx);
                 Gallery {
                     narrow: false,
+                    phone: false,
                     more,
                 page: url_page::initial().unwrap_or_else(|| "Home".into()).into(),
                 history: Vec::new(),

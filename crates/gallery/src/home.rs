@@ -94,9 +94,9 @@ fn cached(key: &'static str, format: ImageFormat, bytes: &'static [u8]) -> Arc<I
     cache.entry(key).or_insert_with(|| Arc::new(Image::from_bytes(format, bytes.to_vec()))).clone()
 }
 
-/// WinUI Gallery's GalleryHeaderImage (MIT), re-encoded smaller.
+/// WinUI Gallery's GalleryHeaderImage (MIT) as WebP: a JPEG loses the transparent corner.
 fn header_photo() -> Arc<Image> {
-    cached("header", ImageFormat::Jpeg, include_bytes!("../assets/GalleryHeaderImage.jpg"))
+    cached("header", ImageFormat::Webp, include_bytes!("../assets/GalleryHeaderImage.webp"))
 }
 
 /// A header tile's picture: WinUI Gallery's where it has one, our own drawings for the rest.
@@ -291,7 +291,7 @@ impl Gallery {
                 div()
                     .absolute()
                     .top(px(44.))
-                    .left(px(36.))
+                    .left(self.gutter())
                     .child(body(format!("gpui-kit-winui {}", env!("CARGO_PKG_VERSION"))).text_size(px(18.)).line_height(px(24.)))
                     .child(
                         div()
@@ -304,7 +304,7 @@ impl Gallery {
             )
             .child(
                 div().absolute().left_0().right_0().bottom(px(24.)).child(self.links_scroller(
-                    div().flex().gap(px(12.)).px(px(36.)).children(LINKS.into_iter().enumerate().map(|(i, l)| link(i, l))),
+                    div().flex().gap(px(12.)).px(self.gutter()).children(LINKS.into_iter().enumerate().map(|(i, l)| link(i, l))),
                     window,
                     cx,
                 )),
@@ -383,7 +383,7 @@ impl Gallery {
                     .flex_col()
                     .child(hero)
                     .child(tabs)
-                    .child(div().flex().flex_col().px(px(36.)).pb(px(36.)).child(picked_section).child(built_section)),
+                    .child(div().flex().flex_col().px(self.gutter()).pb(self.gutter()).child(picked_section).child(built_section)),
             );
         div().size_full().flex().flex_col().child(page).into_any_element()
     }
@@ -421,6 +421,7 @@ impl Gallery {
         let accent_text = t.color(keys::ACCENT_TEXT_FILL_COLOR_PRIMARY_BRUSH);
         let symbol = t.symbol_font();
         let this = cx.entity().downgrade();
+        let phone = self.phone;
         div()
             .flex()
             .flex_wrap()
@@ -445,7 +446,7 @@ impl Gallery {
                     .id(SharedString::from(format!("card-{id}")))
                     .flex()
                     .items_center()
-                    .w(px(360.))
+                    .map(|d| if phone { d.w_full() } else { d.w(px(360.)) })
                     .h(px(90.))
                     .px(px(16.))
                     .gap(px(16.))
@@ -502,6 +503,7 @@ impl Gallery {
         let chip_fill = t.color(keys::CONTROL_FILL_COLOR_DEFAULT);
         let chip_stroke = t.color(keys::CONTROL_STROKE_COLOR_DEFAULT);
         let chip_hover = t.color(keys::CONTROL_FILL_COLOR_SECONDARY);
+        let phone = self.phone;
         let pct = ported * 100 / total.max(1);
         let impossible = items().filter(|i| more_pages::unsupported(i.id).is_some()).count();
         let this = cx.entity().downgrade();
@@ -516,8 +518,10 @@ impl Gallery {
                 .child(div().absolute().top_0().left_0().h(px(3.)).w(relative(fraction)).rounded(px(1.5)).bg(accent))
         };
 
+        // on a phone the button wraps below the ring and the summary
         let header = div()
             .flex()
+            .when(phone, |d| d.flex_wrap())
             .items_center()
             .gap(px(20.))
             .pb(px(20.))
@@ -544,7 +548,7 @@ impl Gallery {
                     .flex()
                     .flex_col()
                     .flex_1()
-                    .min_w_0()
+                    .min_w(px(if phone { 180. } else { 0. }))
                     .gap(px(2.))
                     .child(div().text_size(px(20.)).line_height(px(28.)).font_weight(FontWeight::SEMIBOLD).child(format!("{ported} of {total} controls ported")))
                     .child(
@@ -589,7 +593,8 @@ impl Gallery {
             });
             div()
                 .flex()
-                .gap(px(24.))
+                .when(phone, |d| d.flex_col())
+                .gap(px(if phone { 12. } else { 24. }))
                 .py(px(16.))
                 .border_t_1()
                 .border_color(divider)
@@ -598,7 +603,7 @@ impl Gallery {
                         .flex()
                         .flex_col()
                         .flex_none()
-                        .w(px(200.))
+                        .map(|d| if phone { d.w_full() } else { d.w(px(200.)) })
                         .gap(px(8.))
                         .child(
                             div()
@@ -617,7 +622,9 @@ impl Gallery {
         let legend = |dot: gpui_kit::Div, text: &'static str| div().flex().items_center().gap(px(6.)).child(dot).child(text);
         let legend = div()
             .flex()
-            .gap(px(20.))
+            .flex_wrap()
+            .gap_x(px(20.))
+            .gap_y(px(8.))
             .pt(px(16.))
             .border_t_1()
             .border_color(divider)
@@ -630,7 +637,7 @@ impl Gallery {
         div()
             .flex()
             .flex_col()
-            .p(px(24.))
+            .p(px(if phone { 16. } else { 24. }))
             .rounded(px(8.))
             .bg(t.color(keys::CARD_BACKGROUND_FILL_COLOR_DEFAULT))
             .border_1()

@@ -3,8 +3,9 @@ use web_time::Instant;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, App, ElementId, InteractiveElement as _, IntoElement, ParentElement, RenderOnce, SharedString,
-    StatefulInteractiveElement as _, Styled, TitlebarOptions, Window, WindowControlArea, div, hsla, px, rgb,
+    AnyElement, App, Bounds, ElementId, InteractiveElement as _, IntoElement, ParentElement, Pixels, RenderOnce,
+    SharedString, StatefulInteractiveElement as _, Styled, TitlebarOptions, Window, WindowControlArea, canvas, div, hsla,
+    px, rgb,
 };
 
 use crate::ActiveWinUiTheme as _;
@@ -42,6 +43,17 @@ pub struct TitleBar {
     compact: bool,
     right_header: Option<AnyElement>,
     embedded: bool,
+    content_min_width: Option<Pixels>,
+}
+
+/// Widths from the last frame, for WinUI's Compact state (title hidden when
+/// the content no longer fits).
+#[derive(Default)]
+struct Squeeze {
+    bar: f32,
+    slot: f32,
+    /// The bar width the content needs beside the title; it comes back there.
+    threshold: Option<f32>,
 }
 
 impl TitleBar {
@@ -57,6 +69,7 @@ impl TitleBar {
             compact: false,
             right_header: None,
             embedded: false,
+            content_min_width: None,
         }
     }
 
@@ -77,6 +90,15 @@ impl TitleBar {
     /// buttons here already do).
     pub fn content(mut self, content: impl IntoElement) -> Self {
         self.content = Some(content.into_any_element());
+        self
+    }
+
+    /// The width the content needs. When the space beside the title gets
+    /// narrower, the title and subtitle hide and the content moves left, as
+    /// WinUI's TitleBar does once its content no longer fits (WinUI measures
+    /// the content; gpui can't, so it is given here).
+    pub fn content_min_width(mut self, width: Pixels) -> Self {
+        self.content_min_width = Some(width);
         self
     }
 
@@ -144,6 +166,37 @@ impl RenderOnce for TitleBar {
             caption_button("winui-caption-close", "\u{e8bb}", WindowControlArea::Close, window, cx),
         ]);
 
+        let squeeze = window.use_keyed_state("winui-titlebar-squeeze", cx, |_, _| Squeeze::default());
+        if let Some(min) = self.content_min_width {
+            let s = squeeze.read(cx);
+            let threshold = match s.threshold {
+                // the bar width at which the content would fit beside the title
+                None if s.slot > 0. && s.slot < min.as_f32() => Some(s.bar + min.as_f32() - s.slot),
+                Some(t) if s.bar >= t => None,
+                kept => kept,
+            };
+            if threshold != s.threshold {
+                squeeze.update(cx, |s, _| s.threshold = threshold);
+            }
+        }
+        let squeezed = self.content_min_width.is_some() && squeeze.read(cx).threshold.is_some();
+        let probe = |slot: bool| {
+            let squeeze = squeeze.clone();
+            canvas(
+                move |bounds: Bounds<Pixels>, window, cx| {
+                    let w = bounds.size.width.as_f32();
+                    let s = squeeze.read(cx);
+                    if (if slot { s.slot } else { s.bar }) != w {
+                        squeeze.update(cx, |s, _| if slot { s.slot = w } else { s.bar = w });
+                        window.refresh();
+                    }
+                },
+                |_, _, _, _| {},
+            )
+            .absolute()
+            .size_full()
+        };
+
         let theme = cx.winui();
         let fg = if active {
             theme.color(keys::TEXT_FILL_COLOR_PRIMARY)
@@ -163,25 +216,29 @@ impl RenderOnce for TitleBar {
             .flex_none()
             .items_center()
             .w_full()
+            .relative()
             .h(px(if self.compact { COMPACT_HEIGHT } else { EXPANDED_HEIGHT }))
             .pl(px(LEFT_PADDING))
+            .when(self.content_min_width.is_some(), |d| d.child(probe(false)))
             .children(back)
             .children(toggle)
             .child(div().flex_none().w(px(LEFT_HEADER_PADDING)))
             .children(self.icon.map(|icon| {
                 div().flex_none().flex().items_center().max_w(px(16.)).max_h(px(16.)).mr(px(16.)).child(icon)
             }))
-            .child(
-                div()
-                    .flex_none()
-                    .mr(px(8.))
-                    .text_size(px(12.))
-                    .line_height(px(16.))
-                    .text_color(fg)
-                    .whitespace_nowrap()
-                    .child(self.title),
-            )
-            .children(self.subtitle.map(|s| {
+            .when(!squeezed, |d| {
+                d.child(
+                    div()
+                        .flex_none()
+                        .mr(px(8.))
+                        .text_size(px(12.))
+                        .line_height(px(16.))
+                        .text_color(fg)
+                        .whitespace_nowrap()
+                        .child(self.title),
+                )
+            })
+            .children(self.subtitle.filter(|_| !squeezed).map(|s| {
                 div()
                     .flex_none()
                     .mr(px(16.))
@@ -193,12 +250,15 @@ impl RenderOnce for TitleBar {
             }))
             .child(
                 div()
+                    .relative()
                     .flex_1()
                     .min_w_0()
                     .h_full()
                     .flex()
                     .items_center()
-                    .justify_center()
+                    // TitleBarCompactContentHorizontalAlignment / Margin
+                    .map(|d| if squeezed { d.justify_start().pr(px(16.)) } else { d.justify_center() })
+                    .when(self.content_min_width.is_some(), |d| d.child(probe(true)))
                     .children(self.content),
             )
             .child(div().flex_none().w(px(MIN_DRAG_WIDTH)).h_full())
