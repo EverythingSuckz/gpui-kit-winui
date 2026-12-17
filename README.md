@@ -251,7 +251,7 @@ Generated from the gallery with `cargo run -p xtask -- progress`. "Not supported
 ```toml
 [dependencies]
 gpui-kit = "1"
-gpui-kit-winui = "0.1"
+gpui-kit-winui = "0.3"
 ```
 
 ```rust
