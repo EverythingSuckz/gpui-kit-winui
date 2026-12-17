@@ -143,11 +143,12 @@ fn tokens() -> Dicts {
     for (xaml, name) in THEMES {
         let mut keys: BTreeSet<&String> = dicts.global.keys().collect();
         keys.extend(dicts.themes.get(*xaml).map(|t| t.keys()).into_iter().flatten());
-        writeln!(out, "pub(super) fn {name}(key: &str) -> Option<Resource> {{\n    Some(match key {{").unwrap();
+        let table = name.to_uppercase();
+        let mut entries = Vec::new();
         for key in keys {
             match resolve_key(&dicts, xaml, key, 0) {
                 Some(value) => {
-                    writeln!(out, "        {key:?} => {},", emit(&value)).unwrap();
+                    entries.push(format!("    ({key:?}, {}),", emit(&value)));
                     all_keys.insert(key.clone());
                 }
                 None => {
@@ -158,8 +159,43 @@ fn tokens() -> Dicts {
                 }
             }
         }
-        writeln!(out, "        _ => return None,\n    }})\n}}\n").unwrap();
+        // open addressing, laid out here so a lookup is one hash and usually one compare
+        let names: Vec<&str> = entries.iter().map(|e| e.split('"').nth(1).unwrap()).collect();
+        let mut slots = vec![u16::MAX; (names.len() * 2).next_power_of_two()];
+        let mask = slots.len() - 1;
+        for (i, key) in names.iter().enumerate() {
+            let mut at = fnv1a(key) as usize & mask;
+            while slots[at] != u16::MAX {
+                at = (at + 1) & mask;
+            }
+            slots[at] = i as u16;
+        }
+        writeln!(out, "pub(super) fn {name}(key: &str) -> Option<Resource> {{\n    find({table}, &{table}_SLOTS, key)\n}}\n").unwrap();
+        writeln!(out, "#[rustfmt::skip]\nstatic {table}: &[(&str, Resource)] = &[\n{}\n];\n", entries.join("\n")).unwrap();
+        let rows: Vec<String> = slots.chunks(24).map(|c| format!("    {},", c.iter().map(|s| s.to_string()).collect::<Vec<_>>().join(", "))).collect();
+        writeln!(out, "#[rustfmt::skip]\nstatic {table}_SLOTS: [u16; {}] = [\n{}\n];\n", slots.len(), rows.join("\n")).unwrap();
     }
+    writeln!(
+        out,
+        "fn find(table: &[(&str, Resource)], slots: &[u16], key: &str) -> Option<Resource> {{
+    let mask = slots.len() - 1;
+    let mut at = fnv1a(key) as usize & mask;
+    loop {{
+        let (k, value) = table.get(slots[at] as usize)?;
+        if *k == key {{
+            return Some(*value);
+        }}
+        at = (at + 1) & mask;
+    }}
+}}
+
+// must match the xtask's fnv1a, which laid out the slots
+fn fnv1a(key: &str) -> u64 {{
+    key.bytes().fold(0xcbf2_9ce4_8422_2325, |h, b| (h ^ b as u64).wrapping_mul(0x0100_0000_01b3))
+}}
+"
+    )
+    .unwrap();
 
     writeln!(out, "/// Resource keys, named as in WinUI.\npub mod keys {{").unwrap();
     for key in &all_keys {
@@ -396,6 +432,11 @@ fn emit_paint(src: &Src, opacity: f32) -> String {
         Src::System(name) => format!("Source::System(SystemColor::{name})"),
     };
     format!("Paint {{ source: {src}, opacity: {opacity:?} }}")
+}
+
+// the generated tokens' slot hash; generated.rs has a copy
+fn fnv1a(key: &str) -> u64 {
+    key.bytes().fold(0xcbf2_9ce4_8422_2325, |h, b| (h ^ b as u64).wrapping_mul(0x0100_0000_01b3))
 }
 
 fn emit(value: &Value) -> String {
