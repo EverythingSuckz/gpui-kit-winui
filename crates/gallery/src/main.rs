@@ -23,7 +23,7 @@ use gpui_kit::{
     ObjectFit, Pixels, ScrollHandle, point, px, rgb, size,
 };
 use gpui_kit_winui::{
-    ActiveWinUiTheme as _, Button, ButtonVariants as _, Checkbox, ColorPicker, ColorPickerState, ColorSpectrumShape, ComboBox,
+    ActiveWinUiTheme as _, AutoSuggestBox, TextChangeReason, Button, ButtonVariants as _, Checkbox, ColorPicker, ColorPickerState, ColorSpectrumShape, ComboBox,
     Expander, FlipView, SettingsCard, SettingsExpander, WinUiTheme, Flyout, FlyoutHandle, FlyoutPlacement, GridView, ItemsLayout, ItemsView, ListView, MenuFlyout, MenuFlyoutItem, NavItem, NavigationView, NumberBox,
     NumberBoxChanged, NumberBoxState, ProgressRing, RadioButton, RatingControl, RepeatButton, ScrollViewer, Slider,
     SelectionMode, SliderState, SplitButton, TextBox, ThemeVariant, TreeDrop, TreeView, TreeViewNode, TickPlacement, TitleBar, ToggleButton, ToggleSplitButton, ToggleSwitch,
@@ -528,6 +528,10 @@ struct Gallery {
     /// The Home page shows favourites rather than recent pages.
     home_favourites: bool,
     search: Entity<InputState>,
+    /// Page ids matching the search text, in WinUI Gallery's order.
+    search_hits: Vec<&'static str>,
+    /// The results page's filter, for the query it was picked on.
+    search_filter: Option<(SharedString, SharedString)>,
     /// Samples showing their XAML rather than their Rust.
     xaml_tab: HashMap<&'static str, bool>,
     /// When each sample's code was last shown, for its drop-in.
@@ -592,8 +596,8 @@ mod url_page {
     #[cfg(target_family = "wasm")]
     pub fn initial() -> Option<String> {
         let hash = web_sys::window()?.location().hash().ok()?;
-        let page = hash.trim_start_matches('#');
-        (!page.is_empty()).then(|| page.to_string())
+        let page = js_sys::decode_uri_component(hash.trim_start_matches('#')).ok()?.as_string()?;
+        (!page.is_empty()).then_some(page)
     }
 
     #[cfg(not(target_family = "wasm"))]
@@ -744,8 +748,6 @@ impl Gallery {
         let t = cx.winui();
         let text = t.color(keys::TEXT_FILL_COLOR_PRIMARY);
         let font = t.font_family.clone();
-        let symbol = t.symbol_font();
-        let secondary = t.color(keys::TEXT_FILL_COLOR_SECONDARY);
 
         let mut menu = vec![
             NavItem::item("Home", "Home").icon("\u{e80f}"),
@@ -786,30 +788,44 @@ impl Gallery {
             NavItem::item(g.id, g.title).icon(g.glyph).children(g.items.iter().map(|i| NavItem::item(i.id, i.title)))
         }));
 
-        let search = div()
-            .occlude()
-            .relative()
-            .w_full()
-            .max_w(px(580.))
-            // AutoSuggestBox: the query button sits inside the text box's right padding
-            .child(
-                TextBox::new(&self.search)
-                    .override_part(None, gpui_kit_winui::templates::CONTROL, "Padding", Override::Text("10,5,32,6".into()))
-                    .w_full(),
-            )
-            .child(
-                div()
-                    .absolute()
-                    .top_0()
-                    .bottom_0()
-                    .right(px(12.))
-                    .flex()
-                    .items_center()
-                    .font_family(symbol)
-                    .text_size(px(12.))
-                    .text_color(secondary)
-                    .child("\u{e721}"),
-            );
+        let suggestions: Vec<SharedString> = match self.search_hits.is_empty() {
+            true => vec!["No results found".into()],
+            false => self.search_hits.iter().filter_map(|id| home::item(id)).map(|i| i.title.into()).collect(),
+        };
+        let search = div().occlude().w_full().max_w(px(580.)).child(
+            AutoSuggestBox::new("controls-search", &self.search)
+                .query_icon("\u{e721}")
+                .suggestions(suggestions)
+                .on_text_changed({
+                    let this = this.clone();
+                    move |text, reason, _, cx| {
+                        if reason == TextChangeReason::UserInput {
+                            let hits = home::search(text);
+                            this.update(cx, |g, cx| {
+                                g.search_hits = hits;
+                                cx.notify();
+                            })
+                            .ok();
+                        }
+                    }
+                })
+                .on_query_submitted({
+                    let this = this.clone();
+                    move |q, _, cx| {
+                        this.update(cx, |g, cx| {
+                            match q.chosen.and_then(|i| g.search_hits.get(i)) {
+                                Some(id) => g.navigate((*id).into(), cx),
+                                // the "No results found" row
+                                None if q.chosen.is_some() => {}
+                                None if !q.query.is_empty() => g.navigate(format!("{}{}", home::SEARCH_PAGE, q.query).into(), cx),
+                                None => {}
+                            }
+                        })
+                        .ok();
+                    }
+                })
+                .w_full(),
+        );
 
         let can_go_back = !self.history.is_empty();
         let title_bar = TitleBar::new("gpui-kit-winui Gallery")
@@ -935,6 +951,9 @@ impl Gallery {
         let id = self.page.clone();
         if id.as_ref() == "Home" {
             return self.home(window, cx);
+        }
+        if let Some(query) = id.strip_prefix(home::SEARCH_PAGE) {
+            return self.search_page(query, cx);
         }
         let item = home::item(&id);
         let (title, description): (SharedString, SharedString) = match item {
@@ -3893,6 +3912,8 @@ fn main() {
                 transition: PageTransition::Entrance,
                 home_favourites: false,
                 search,
+                search_hits: Vec::new(),
+                search_filter: None,
                 xaml_tab: HashMap::new(),
                 code_shown: HashMap::new(),
                 places: Default::default(),

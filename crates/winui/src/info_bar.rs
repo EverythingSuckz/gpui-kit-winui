@@ -70,6 +70,9 @@ pub struct InfoBar {
     closable: bool,
     action: Option<AnyElement>,
     on_close: Option<ClickHandler>,
+    icon: Option<SharedString>,
+    foreground: Option<Hsla>,
+    content: Vec<AnyElement>,
 }
 
 impl InfoBar {
@@ -84,6 +87,9 @@ impl InfoBar {
             closable: true,
             action: None,
             on_close: None,
+            icon: None,
+            foreground: None,
+            content: Vec::new(),
         }
     }
 
@@ -126,11 +132,30 @@ impl InfoBar {
         self
     }
 
+    /// `IconSource`: a Segoe Fluent Icons glyph in place of the severity icon.
+    pub fn icon(mut self, glyph: impl Into<SharedString>) -> Self {
+        self.icon = Some(glyph.into());
+        self
+    }
+
+    /// `Foreground`: the title's and message's colour.
+    pub fn foreground(mut self, color: impl Into<Hsla>) -> Self {
+        self.foreground = Some(color.into());
+        self
+    }
+
     /// Runs when the close button is pressed. The InfoBar doesn't close
     /// itself: set `open` to false in the handler.
     pub fn on_close(mut self, handler: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
         self.on_close = Some(Rc::new(handler));
         self
+    }
+}
+
+/// `Content`: children go below the title and message, after the icon.
+impl ParentElement for InfoBar {
+    fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>) {
+        self.content.extend(elements)
     }
 }
 
@@ -274,7 +299,7 @@ impl RenderOnce for InfoBar {
         .absolute()
         .size_full();
 
-        let title_fg = primary;
+        let title_fg = self.foreground.unwrap_or(primary);
         let title = has_title.then(|| {
             div()
                 .flex_none()
@@ -289,7 +314,7 @@ impl RenderOnce for InfoBar {
                 .flex_none()
                 .text_size(px(TEXT_SIZE))
                 .line_height(px(LINE_HEIGHT))
-                .text_color(primary)
+                .text_color(title_fg)
                 .child(self.message.clone())
         });
         let action = self.action.map(|action| {
@@ -346,13 +371,15 @@ impl RenderOnce for InfoBar {
                     .text_size(px(icon_size))
                     .line_height(px(icon_size))
             };
-            div().flex_none().pt(px(icon_top)).pr(px(icon_right)).pb(px(icon_bottom)).child(
-                div()
-                    .relative()
-                    .size(px(icon_size))
+            let icon = div().relative().size(px(icon_size));
+            // a user icon has no background circle
+            let icon = match self.icon.clone() {
+                Some(user) => icon.child(layer().text_color(icon_background).child(user)),
+                None => icon
                     .child(layer().text_color(icon_background).child(ICON_BACKGROUND_GLYPH))
                     .child(layer().text_color(inverse).child(glyph)),
-            )
+            };
+            div().flex_none().pt(px(icon_top)).pr(px(icon_right)).pb(px(icon_bottom)).child(icon)
         });
 
         let on_close = self.on_close;
@@ -373,13 +400,14 @@ impl RenderOnce for InfoBar {
             div().flex_none().p(px(CLOSE_BUTTON_MARGIN)).child(button)
         });
 
+        let content_left = pad_left + if self.icon_visible { icon_size + icon_right } else { 0. };
+        let content = (!self.content.is_empty()).then(|| div().pl(px(content_left)).children(self.content));
         div()
             .flex()
-            .flex_row()
+            .flex_col()
             .relative()
             .w_full()
             .min_h(px(min_height))
-            .pl(px(pad_left))
             .rounded(radius)
             .bg(bg)
             .border_t(border_width)
@@ -387,9 +415,8 @@ impl RenderOnce for InfoBar {
             .border_b(border_width)
             .border_l(border_width)
             .border_color(border)
-            .children(icon)
-            .child(panel)
-            .children(close)
+            .child(div().flex().flex_row().min_h(px(min_height)).pl(px(pad_left)).children(icon).child(panel).children(close))
+            .children(content)
             .into_any_element()
     }
 }

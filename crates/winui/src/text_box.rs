@@ -25,6 +25,7 @@ const CONTENT: &str = "ContentElement";
 pub struct TextBox {
     state: Field,
     trailing: Option<AnyElement>,
+    square_bottom: bool,
     header: Option<SharedString>,
     disabled: bool,
     style_name: &'static str,
@@ -65,6 +66,7 @@ impl TextBox {
         Self {
             state,
             trailing: None,
+            square_bottom: false,
             header: None,
             disabled: false,
             style_name: styles::DEFAULT_TEXT_BOX_STYLE,
@@ -92,6 +94,12 @@ impl TextBox {
     /// Content after the text, inside the border (NumberBox's indicator).
     pub(crate) fn trailing(mut self, element: impl IntoElement) -> Self {
         self.trailing = Some(element.into_any_element());
+        self
+    }
+
+    /// Square bottom corners, where an AutoSuggestBox's list hangs below.
+    pub(crate) fn square_bottom(mut self, square: bool) -> Self {
+        self.square_bottom = square;
         self
     }
 
@@ -149,6 +157,7 @@ impl RenderOnce for TextBox {
         let font_size = look.px(CONTROL, "FontSize");
         let font = look.theme.font_family.clone();
         let disabled = self.disabled;
+        let square_bottom = self.square_bottom;
 
         let now = Instant::now();
         let ms = motion_ms(template.transition(BORDER, "Background").unwrap_or(0), cx);
@@ -199,8 +208,9 @@ impl RenderOnce for TextBox {
             .pr(pad_r + border_r)
             .pb(pad_b + border_b)
             .rounded(radius)
+            .when(square_bottom, |d| d.rounded_b(px(0.)))
             .cursor_text()
-            .children(chrome.layers())
+            .children(chrome.layers().into_iter().map(|l| if square_bottom { l.rounded_b(px(0.)) } else { l }))
             .child(div().relative().flex_1().child(editor))
             .children(self.trailing)
             .when(!disabled, |d| {

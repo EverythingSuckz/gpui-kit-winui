@@ -7,7 +7,11 @@ use gpui_kit::{
     AnyElement, Context, FontWeight, Window, point, Image, ImageFormat, IntoElement, ParentElement, SharedString, Styled, div, img,
     linear_color_stop, linear_gradient, prelude::*, px, relative,
 };
-use gpui_kit_winui::{ActiveWinUiTheme as _, Button, ButtonVariants as _, ProgressRing, ScrollBarVisibility, ScrollViewer, tokens::keys, tool_tip};
+use gpui_kit_winui::templates::{CONTROL, Override};
+use gpui_kit_winui::{
+    ActiveWinUiTheme as _, Button, ButtonVariants as _, InfoBar, NavItem, NavigationView, PaneDisplayMode, ProgressRing, ScrollBarVisibility, ScrollViewer,
+    tokens::keys, tool_tip,
+};
 
 use crate::{BUILT, Gallery, body, catalog, control_images::control_image, logo, more_pages};
 
@@ -76,6 +80,21 @@ fn items() -> impl Iterator<Item = &'static catalog::Item> {
 
 pub(crate) fn item(id: &str) -> Option<&'static catalog::Item> {
     items().find(|i| i.id == id)
+}
+
+/// Page id prefix of a search results page (`Search:list`).
+pub(crate) const SEARCH_PAGE: &str = "Search:";
+
+/// WinUI Gallery's search (`OnControlsSearchBoxTextChanged`): every
+/// space-separated token must be in the title; titles starting with the whole
+/// text come first, then by title.
+pub(crate) fn search(text: &str) -> Vec<&'static str> {
+    let lower = text.to_lowercase();
+    let tokens: Vec<&str> = lower.split(' ').collect();
+    let mut hits: Vec<&'static catalog::Item> =
+        items().filter(|i| tokens.iter().all(|t| i.title.to_lowercase().contains(t))).collect();
+    hits.sort_by_key(|i| (!i.title.to_lowercase().starts_with(&lower), i.title.to_lowercase()));
+    hits.into_iter().map(|i| i.id).collect()
 }
 
 pub(crate) fn is_built(id: &str) -> bool {
@@ -645,6 +664,104 @@ impl Gallery {
             .child(header)
             .children(groups)
             .child(legend)
+            .into_any_element()
+    }
+
+    /// SearchResultsPage: a top NavigationView filtering the matches by section,
+    /// or the no-results panel in the middle of the page.
+    pub(crate) fn search_page(&mut self, query: &str, cx: &mut Context<Self>) -> AnyElement {
+        let hits = search(query);
+        let t = cx.winui();
+        let this = cx.entity().downgrade();
+        if hits.is_empty() {
+            let art = if t.is_dark() {
+                cached("no-results-dark", ImageFormat::Webp, include_bytes!("../assets/NoResults.dark.webp"))
+            } else {
+                cached("no-results-light", ImageFormat::Webp, include_bytes!("../assets/NoResults.light.webp"))
+            };
+            let accent = t.color(keys::ACCENT_TEXT_FILL_COLOR_PRIMARY_BRUSH);
+            let primary = t.color(keys::TEXT_FILL_COLOR_PRIMARY);
+            let tips = ["Search by sample name, for example, Button.", "Search by concept, for example, Data binding.", "Search by keyword, for example, Animation."];
+            let all = Button::new("search-all")
+                .accent()
+                .override_part(None, CONTROL, "Padding", Override::Text("15,9,15,10".into()))
+                .override_part(None, CONTROL, "CornerRadius", Override::Number(20.))
+                .child(div().font_family(t.symbol_font()).text_size(px(14.)).line_height(px(14.)).child("\u{f0e2}"))
+                .child("View all samples")
+                .on_click(move |_, _, cx| {
+                    this.update(cx, |g, cx| g.navigate("All".into(), cx)).ok();
+                });
+            return ScrollViewer::new("search-no-results")
+                .size_full()
+                .child(
+                    div().min_h_full().flex().flex_col().justify_center().px(px(16.)).child(
+                        div()
+                            .flex()
+                            .flex_col()
+                            .items_center()
+                            .gap(px(12.))
+                            .child(img(art).h(px(160.)).w(px(160. * 400. / 401.)))
+                            .child(
+                                div()
+                                    .when(self.phone, |d| d.mt(px(14.)).ml(px(14.)))
+                                    .text_size(px(28.))
+                                    .line_height(px(36.))
+                                    .font_weight(FontWeight::SEMIBOLD)
+                                    .text_center()
+                                    .child(format!("No results found for \"{query}\"")),
+                            )
+                            .child(body("Try a different search term or browse the samples below.").text_center().max_w(px(500.)))
+                            .child(
+                                div().w_full().max_w(px(500.)).child(
+                                    InfoBar::new("search-tips")
+                                        .title("Search tips")
+                                        .icon("\u{ea80}")
+                                        .foreground(accent)
+                                        .closable(false)
+                                        // RichTextBlock Margin="0,-16,16,16"
+                                        .child(div().mt(px(-16.)).mr(px(16.)).mb(px(16.)).text_color(primary).children(tips.map(|tip| body(format!("\u{2022} {tip}"))))),
+                                ),
+                            )
+                            .child(div().mt(px(12.)).child(all)),
+                    ),
+                )
+                .into_any_element();
+        }
+
+        let mut filters: Vec<(SharedString, Vec<&'static str>)> = catalog::GROUPS
+            .iter()
+            .filter_map(|g| {
+                let ids: Vec<&'static str> = g.items.iter().map(|i| i.id).filter(|id| hits.contains(id)).collect();
+                (!ids.is_empty()).then(|| (SharedString::from(g.title), ids))
+            })
+            .collect();
+        let all: Vec<&'static str> = filters.iter().flat_map(|(_, ids)| ids.iter().copied()).collect();
+        filters.insert(0, ("All".into(), all));
+        // a new query starts on All; the same one keeps its filter, as WinUI does
+        let selected = match &self.search_filter {
+            Some((q, f)) if q.as_ref() == query && filters.iter().any(|(name, _)| name == f) => f.clone(),
+            _ => "All".into(),
+        };
+        let ids = filters.iter().find(|(name, _)| *name == selected).map(|(_, ids)| ids.clone()).unwrap_or_default();
+        let query: SharedString = query.to_string().into();
+        let gutter = if self.phone { 16. } else { 36. };
+        NavigationView::new("search-filters")
+            .pane_display_mode(PaneDisplayMode::Top)
+            .menu_items(filters.iter().map(|(name, ids)| NavItem::item(name.clone(), format!("{name} ({})", ids.len()))))
+            .selected(Some(selected))
+            .on_select(move |id, _, cx| {
+                let (query, id) = (query.clone(), id.clone());
+                this.update(cx, |g, cx| {
+                    g.search_filter = Some((query, id));
+                    cx.notify();
+                })
+                .ok();
+            })
+            .child(
+                ScrollViewer::new("search-results")
+                    .size_full()
+                    .child(div().px(px(gutter)).pt(px(24.)).pb(px(36.)).child(self.cards(ids, cx))),
+            )
             .into_any_element()
     }
 

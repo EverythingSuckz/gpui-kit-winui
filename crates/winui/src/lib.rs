@@ -12,6 +12,7 @@
 //! });
 //! ```
 
+mod auto_suggest_box;
 mod backdrop;
 mod base_tokens;
 #[cfg(feature = "buttons")]
@@ -118,6 +119,7 @@ pub use command_bar::*;
 pub use tool_tip::tool_tip;
 #[cfg(feature = "inputs")]
 pub use text_box::TextBox;
+pub use auto_suggest_box::{AutoSuggestBox, QuerySubmitted, TextChangeReason};
 #[cfg(feature = "toggles")]
 pub use toggle_switch::{Switch, ToggleSwitch};
 pub use tokens::{ActiveWinUiTheme, WinUiTheme, ThemeVariant};

@@ -2471,6 +2471,7 @@ version = "0.3.0"
 dependencies = [
  "gpui-kit",
  "gpui-kit-winui",
+ "js-sys",
  "time",
  "wasm-bindgen",
  "web-sys",

@@ -121,6 +121,7 @@ pub struct ListView {
     sticky: bool,
     drag: Option<(SharedString, PreviewBuilder)>,
     on_drop: Option<DropHandler>,
+    motion: Vec<(f32, f32)>,
     style: StyleRefinement,
 }
 
@@ -141,6 +142,7 @@ impl ListView {
             sticky: false,
             drag: None,
             on_drop: None,
+            motion: Vec::new(),
             style: StyleRefinement::default(),
         }
     }
@@ -148,6 +150,13 @@ impl ListView {
     /// The item contents, each laid out in a ListViewItem.
     pub fn items<E: IntoElement>(mut self, items: impl IntoIterator<Item = E>) -> Self {
         self.items.extend(items.into_iter().map(IntoElement::into_any_element));
+        self
+    }
+
+    /// Each row's vertical offset from its slot and its opacity, for a
+    /// container sliding or fading to its place (rows past the end stay put).
+    pub(crate) fn row_motion(mut self, motion: Vec<(f32, f32)>) -> Self {
+        self.motion = motion;
         self
     }
 
@@ -433,6 +442,8 @@ impl RenderOnce for ListView {
         // like ItemsStackPanel, only rows near the viewport are realized; the rest keep last frame's slot
         let skip: Vec<Option<(Pixels, Pixels)>> = {
             let view = handle.bounds();
+            // item bounds are laid out unscrolled
+            let scroll_y = handle.offset().y;
             let virtualize = !self.bottom_up && dragging.is_none() && over.is_none() && view.size.height > px(0.);
             let margin = view.size.height.max(px(200.));
             let (lo, hi) = (view.top().max(px(0.)) - margin, view.bottom().min(window.viewport_size().height) + margin);
@@ -440,7 +451,7 @@ impl RenderOnce for ListView {
                 .iter()
                 .map(|&row| {
                     let b = handle.bounds_for_item(row).filter(|_| virtualize)?;
-                    if b.bottom() >= lo && b.top() <= hi {
+                    if b.bottom() + scroll_y >= lo && b.top() + scroll_y <= hi {
                         return None;
                     }
                     // the gap to the next row keeps any margin inside the slot
@@ -521,9 +532,12 @@ impl RenderOnce for ListView {
             let on_change = self.on_selection_change.clone();
             let on_click = self.on_item_click.clone();
             let mode = self.mode;
+            let (dy, opacity) = self.motion.get(index).copied().unwrap_or((0., 1.));
             let row = div()
                 .id(item_id)
                 .relative()
+                .when(dy != 0., |d| d.top(px(dy)))
+                .when(opacity < 1., |d| d.opacity(opacity))
                 .flex()
                 .items_center()
                 .min_h(px(min_height))
