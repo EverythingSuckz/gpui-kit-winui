@@ -355,7 +355,11 @@ impl RenderOnce for ScrollViewer {
                             let s = scroll_state.read(cx);
                             let max = s.handle.max_offset().x.as_f32();
                             let at = if s.glide_x.start.is_some() { s.glide_x.to } else { s.handle.offset().x.as_f32() };
-                            if lines == 0. || (lines > 0. && at >= 0.) || (lines < 0. && at <= -max) {
+                            if lines == 0. || max <= 0. {
+                                return;
+                            }
+                            if (lines > 0. && at >= 0.) || (lines < 0. && at <= -max) {
+                                cx.stop_propagation();
                                 return;
                             }
                             scroll_state.update(cx, |s, _| {
@@ -382,11 +386,15 @@ impl RenderOnce for ScrollViewer {
                         if lines == 0. {
                             return;
                         }
-                        // at its end (or with nothing to scroll) the wheel goes on to the parent, as in WinUI
+                        // with nothing to scroll the wheel goes on to the parent; at an end WinUI keeps it
                         let s = scroll_state.read(cx);
                         let max = s.handle.max_offset().y.as_f32();
                         let at = if s.glide.start.is_some() { s.glide.to } else { s.handle.offset().y.as_f32() };
+                        if max <= 0. {
+                            return;
+                        }
                         if (lines > 0. && at >= 0.) || (lines < 0. && at <= -max) {
+                            cx.stop_propagation();
                             return;
                         }
                         scroll_state.update(cx, |s, _| {
