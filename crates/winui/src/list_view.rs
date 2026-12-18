@@ -1,4 +1,5 @@
 use std::rc::Rc;
+use std::time::Instant;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
@@ -8,7 +9,7 @@ use gpui_kit::{
 use crate::ActiveWinUiTheme as _;
 use crate::{MenuFlyout, ScrollViewer};
 use crate::tokens::keys;
-use crate::visual::{CommonState, VisualState, track_pointer};
+use crate::visual::{CommonState, VisualState, cubic_bezier, motion_ms, track_pointer};
 
 const BACKPLATE_MARGIN: [f32; 4] = [4., 2., 4., 2.];
 const INDICATOR_SIZE: (f32, f32) = (3., 16.);
@@ -16,6 +17,12 @@ const INDICATOR_LEFT: f32 = 4.;
 const INDICATOR_V_MARGIN: f32 = 20.;
 const INDICATOR_SHRINK: f32 = 6.;
 const INDICATOR_RADIUS: f32 = 1.5;
+// ListViewBaseItemPresenter: the indicator fades in or out over 83ms and grows from its
+// centre over 167ms; a press shrinks or restores it over 167ms on (0,0,0,1)
+const INDICATOR_FADE_MS: u32 = 83;
+const INDICATOR_SCALE_MS: u32 = 167;
+const INDICATOR_SELECT_CURVE: [f32; 4] = [0.167, 0.167, 0., 1.];
+const INDICATOR_PRESS_CURVE: [f32; 4] = [0., 0., 0., 1.];
 const CHECK_SQUARE: f32 = 20.;
 const CHECK_SQUARE_LEFT: f32 = 14.;
 const CHECK_SQUARE_RADIUS: f32 = 3.;
@@ -386,6 +393,80 @@ fn item_look(state: CommonState, selected: bool, cx: &App) -> ItemLook {
     }
 }
 
+/// One row's selection indicator over time.
+#[derive(Default)]
+struct IndicatorAnim {
+    seeded: bool,
+    shown: bool,
+    pressed: bool,
+    opacity_from: f32,
+    fade_at: Option<Instant>,
+    grow: Option<(Grow, Instant)>,
+}
+
+#[derive(Clone, Copy)]
+enum Grow {
+    /// scaling in from `from` of its height
+    Select { from: f32 },
+    /// from the height it had pressed (or not)
+    Press { was_pressed: bool },
+}
+
+impl IndicatorAnim {
+    fn opacity(&self, now: Instant, cx: &App) -> f32 {
+        let target = if self.shown { 1. } else { 0. };
+        match self.fade_at {
+            Some(at) => {
+                let t = progress(at, now, INDICATOR_FADE_MS, cx);
+                self.opacity_from + (target - self.opacity_from) * t
+            }
+            None => target,
+        }
+    }
+
+    /// The height motion and its eased progress, while it runs.
+    fn grow(&self, now: Instant, cx: &App) -> Option<(Grow, f32)> {
+        let (grow, at) = self.grow?;
+        let t = progress(at, now, INDICATOR_SCALE_MS, cx);
+        let [x1, y1, x2, y2] = match grow {
+            Grow::Select { .. } => INDICATOR_SELECT_CURVE,
+            Grow::Press { .. } => INDICATOR_PRESS_CURVE,
+        };
+        (t < 1.).then(|| (grow, cubic_bezier(x1, y1, x2, y2, t)))
+    }
+
+    fn update(&mut self, shown: bool, pressed: bool, now: Instant, cx: &App) {
+        if !self.seeded {
+            *self = IndicatorAnim { seeded: true, shown, pressed, ..Default::default() };
+            return;
+        }
+        if shown != self.shown {
+            self.opacity_from = self.opacity(now, cx);
+            self.fade_at = Some(now);
+            if shown {
+                // an indicator still growing keeps its scale
+                let from = match self.grow(now, cx) {
+                    Some((Grow::Select { from }, e)) => from + (1. - from) * e,
+                    _ => 0.,
+                };
+                self.grow = Some((Grow::Select { from }, now));
+            }
+        } else if shown && pressed != self.pressed {
+            self.grow = Some((Grow::Press { was_pressed: self.pressed }, now));
+        }
+        self.shown = shown;
+        self.pressed = pressed;
+    }
+}
+
+fn progress(at: Instant, now: Instant, ms: u32, cx: &App) -> f32 {
+    let ms = motion_ms(ms, cx);
+    if ms == 0 {
+        return 1.;
+    }
+    (now.duration_since(at).as_secs_f32() * 1000. / ms as f32).min(1.)
+}
+
 /// `GetSelectionIndicatorHeightFromAvailableHeight`.
 fn indicator_height(available: f32) -> f32 {
     if available <= INDICATOR_SIZE.1 {
@@ -481,16 +562,30 @@ impl RenderOnce for ListView {
                 .bottom(px(BACKPLATE_MARGIN[3]))
                 .rounded(radius)
                 .bg(look.background);
-            let indicator = indicator_shown.then(|| {
-                let fill = look.indicator;
+            let anim_key = ElementId::NamedChild(std::sync::Arc::new(self.id.clone()), format!("indicator-{index}").into());
+            let anim = window.use_keyed_state(anim_key, cx, |_, _| IndicatorAnim::default());
+            let now = Instant::now();
+            let (opacity, grow) = anim.update(cx, |a, cx| {
+                a.update(indicator_shown, pressed, now, cx);
+                (a.opacity(now, cx), a.grow(now, cx))
+            });
+            if (opacity > 0. && opacity < 1.) || grow.is_some() {
+                window.request_animation_frame();
+            }
+            let indicator = (opacity > 0.).then(|| {
+                let fill = look.indicator.opacity(opacity);
                 gpui_kit::canvas(
                     |_, _, _| (),
                     move |bounds, _, window, _| {
                         let available = f32::from(bounds.size.height);
-                        let mut height = indicator_height(available);
-                        if pressed {
-                            height -= INDICATOR_SHRINK;
-                        }
+                        let full = indicator_height(available);
+                        let shrunk = |pressed: bool| if pressed { full - INDICATOR_SHRINK } else { full };
+                        let target = shrunk(pressed);
+                        let height = match grow {
+                            Some((Grow::Select { from }, e)) => target * (from + (1. - from) * e),
+                            Some((Grow::Press { was_pressed }, e)) => shrunk(was_pressed) + (target - shrunk(was_pressed)) * e,
+                            None => target,
+                        };
                         let top = bounds.origin.y + px((available - height).max(0.) / 2.);
                         let quad = gpui_kit::Bounds::new(
                             gpui_kit::point(bounds.origin.x + px(INDICATOR_LEFT), top),
