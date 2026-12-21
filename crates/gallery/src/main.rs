@@ -11,6 +11,7 @@ mod pages;
 mod pull_to_refresh_page;
 mod repeater_page;
 mod reposition;
+mod split;
 use reposition::Reposition;
 
 use std::collections::HashMap;
@@ -541,6 +542,10 @@ struct Gallery {
     places: std::cell::RefCell<HashMap<&'static str, reposition::Places>>,
     places_page: std::cell::RefCell<SharedString>,
     page_origin: std::rc::Rc<std::cell::Cell<f32>>,
+    views: Option<split::Views>,
+    page_slot: split::Slot,
+    lifts: split::Lifts,
+    page_opacity: f32,
     button_disabled: bool,
     button_output: Option<SharedString>,
     button2_output: Option<SharedString>,
@@ -685,8 +690,22 @@ fn body(text: impl Into<SharedString>) -> Div {
 }
 
 impl Render for Gallery {
-    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let inner = self.render_inner(window, cx);
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let search = self.search.clone();
+        let views = self.views.get_or_insert_with(|| split::Views::new(&search, cx));
+        let (shell, page, layer) = (views.shell(), views.page(&self.page_slot, &self.lifts), views.layer(&self.page_slot));
+        let t = cx.winui();
+        let inner = div()
+            .size_full()
+            .relative()
+            // an empty press drops text focus, as in WinUI; a focusable target takes it back in bubble
+            .capture_any_mouse_down(|_, window, cx| window.blur(cx))
+            .text_color(t.color(keys::TEXT_FILL_COLOR_PRIMARY))
+            .font_family(t.font_family.clone())
+            .child(shell)
+            .child(page)
+            .child(layer)
+            .into_any_element();
         if cfg!(target_family = "wasm") {
             // a browser has no Mica: draw WinUI's fallback for it
             let base = cx.winui().color(keys::SOLID_BACKGROUND_FILL_COLOR_BASE);
@@ -740,15 +759,23 @@ fn below<E: IntoElement>(content: impl FnOnce(FlyoutHandle, &mut Window, &mut Ap
 }
 
 impl Gallery {
-    fn render_inner(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
+    /// `build`'s animation in `place`: while it runs, [`split::Layer`] draws it there, so its frames leave the page alone.
+    fn lifted(&self, running: bool, place: Div, build: impl Fn() -> AnyElement + 'static) -> Div {
+        if !running {
+            return place.child(build());
+        }
+        let slot = split::Slot::default();
+        let place = place.child(split::placeholder(&slot));
+        self.lifts.borrow_mut().push((slot, Box::new(build)));
+        place
+    }
+
+    /// The title bar and navigation pane, with room left for the page.
+    fn render_shell(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         // ControlExample's PhoneLayout (AdaptiveTrigger MinWindowWidth 740)
         self.narrow = window.viewport_size().width < px(740.);
         self.phone = window.viewport_size().width < px(641.);
         let this = cx.entity().downgrade();
-        let t = cx.winui();
-        let text = t.color(keys::TEXT_FILL_COLOR_PRIMARY);
-        let font = t.font_family.clone();
-
         let mut menu = vec![
             NavItem::item("Home", "Home").icon("\u{e80f}"),
             NavItem::item("Fundamentals", "Fundamentals").icon("\u{e8f1}").children(
@@ -849,21 +876,6 @@ impl Gallery {
             // the placeholder and the search glyph
             .content_min_width(px(240.));
 
-        if self.entered.0 != self.page {
-            self.entered = (self.page.clone(), web_time::Instant::now(), std::mem::take(&mut self.going_back));
-        }
-        let ms = self.entered.1.elapsed().as_secs_f32() * 1000.;
-        if self.transition != PageTransition::Suppress && ms < PageTransition::MS {
-            window.request_animation_frame();
-        }
-        let (dx, dy, opacity) = self.transition.frame(ms, self.entered.2);
-        let page = div()
-            .relative()
-            .size_full()
-            .left(px(dx))
-            .top(px(dy))
-            .opacity(opacity)
-            .child(self.page(window, cx));
         let nav = NavigationView::new("nav")
             .menu_items(menu)
             .footer_items([NavItem::settings("Settings", "Settings")])
@@ -887,18 +899,38 @@ impl Gallery {
                     this.update(cx, |g, cx| g.navigate(id, cx)).ok();
                 }
             })
-            .child(page);
+            .child(split::placeholder(&self.page_slot));
 
         div()
             .size_full()
             .flex()
             .flex_col()
-            // an empty press drops text focus, as in WinUI; a focusable target takes it back in bubble
-            .capture_any_mouse_down(|_, window, cx| window.blur(cx))
-            .text_color(text)
-            .font_family(font)
             .child(title_bar)
             .child(div().flex_1().min_h_0().child(nav))
+            .into_any_element()
+    }
+
+    /// The page on screen, with its entrance transition.
+    fn render_page(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
+        self.narrow = window.viewport_size().width < px(740.);
+        self.phone = window.viewport_size().width < px(641.);
+        if self.entered.0 != self.page {
+            self.entered = (self.page.clone(), web_time::Instant::now(), std::mem::take(&mut self.going_back));
+        }
+        let ms = self.entered.1.elapsed().as_secs_f32() * 1000.;
+        if self.transition != PageTransition::Suppress && ms < PageTransition::MS {
+            window.request_animation_frame();
+        }
+        let (dx, dy, opacity) = self.transition.frame(ms, self.entered.2);
+        self.page_opacity = opacity;
+        self.lifts.borrow_mut().clear();
+        div()
+            .relative()
+            .size_full()
+            .left(px(dx))
+            .top(px(dy))
+            .opacity(opacity)
+            .child(self.page(window, cx))
             .into_any_element()
     }
 }
@@ -2145,7 +2177,7 @@ impl Gallery {
                         .checked(on)
                         .on_click(set_bool(&this, |g, on| g.switch_work = on)),
                 )
-                .child(ProgressRing::new().active(on)),
+                .child(self.lifted(on, div().flex_none().size(px(32.)), move || ProgressRing::new().active(on).into_any_element())),
             None,
             None,
             cx,
@@ -3785,6 +3817,7 @@ fn main() {
     app.run(|cx: &mut App| {
         gpui_kit::init(cx);
         gpui_kit_winui::init(cx);
+        split::watch_states(cx);
         #[cfg(target_family = "wasm")]
         cx.text_system()
             .add_fonts(vec![std::borrow::Cow::Borrowed(include_bytes!("../assets/web/CascadiaMono-Regular.ttf"))])
@@ -3919,6 +3952,10 @@ fn main() {
                 places: Default::default(),
                 places_page: Default::default(),
                 page_origin: Default::default(),
+                views: None,
+                page_slot: Default::default(),
+                lifts: Default::default(),
+                page_opacity: 1.,
                 button_disabled: false,
                 button_output: None,
                 button2_output: None,

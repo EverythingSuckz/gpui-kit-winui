@@ -206,14 +206,12 @@ impl Gallery {
                 include_str!("../samples/IndeterminateProgressRing.txt"),
                 &[("IsActive", if active { "True" } else { "False" }.into()), ("Background", bg_sub(0, self))],
             ),
-            div().flex_1().child(
-                ProgressRing::new()
-                    .active(active)
-                    .when_some(background(0, self), |r, c| r.background(c))
-                    .size(px(60.))
-                    .ml(px(10.))
-                    .mt(px(10.)),
-            ),
+            div().flex_1().child(self.lifted(active, div().flex_none().size(px(60.)).ml(px(10.)).mt(px(10.)), {
+                let background = background(0, self);
+                move || {
+                    ProgressRing::new().active(active).when_some(background, |r, c| r.background(c)).size(px(60.)).into_any_element()
+                }
+            })),
             None,
             Some(
                 div()

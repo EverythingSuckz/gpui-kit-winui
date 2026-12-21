@@ -2,7 +2,7 @@ use gpui_kit::{
     AnyElement, App, AppContext as _, Context, Entity, IntoElement, ParentElement as _, Render, RenderOnce, SharedString, Styled,
     WeakEntity, Window, div, px,
 };
-use gpui_kit_winui::{NumberBox, NumberBoxChanged, NumberBoxState, ProgressBar, RadioButton};
+use gpui_kit_winui::{ActiveWinUiTheme as _, NumberBox, NumberBoxChanged, NumberBoxState, ProgressBar, RadioButton, tokens::keys};
 
 use crate::{Gallery, body, sample};
 
@@ -20,21 +20,16 @@ impl Gallery {
         let this = cx.entity().downgrade();
         let choice = self.progress_bar.indeterminate_state;
         let (paused, error) = (choice == 1, choice == 2);
+        let height = cx.winui().number(keys::PROGRESS_BAR_MIN_HEIGHT);
         let indeterminate = self.example(
             "progress-bar-indeterminate",
             sample(
                 include_str!("../../samples/ProgressBarIndeterminate.txt"),
                 &[("ShowPaused", if paused { "True" } else { "False" }.into()), ("ShowError", if error { "True" } else { "False" }.into())],
             ),
-            div().flex_1().child(
-                ProgressBar::new("progress-bar-indeterminate")
-                    .indeterminate(true)
-                    .show_paused(paused)
-                    .show_error(error)
-                    .w(px(130.))
-                    .ml(px(10.))
-                    .mt(px(10.)),
-            ),
+            div().flex_1().child(self.lifted(choice == 0, div().w(px(130.)).h(px(height)).ml(px(10.)).mt(px(10.)), move || {
+                ProgressBar::new("progress-bar-indeterminate").indeterminate(true).show_paused(paused).show_error(error).into_any_element()
+            })),
             None,
             Some(
                 div()
