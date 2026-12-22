@@ -1,6 +1,6 @@
 use gpui_kit::{App, Window, WindowAppearance, WindowBackgroundAppearance};
 
-use crate::ActiveWinUiTheme as _;
+use crate::WinUiTheme;
 
 /// What a WinUI window asks for as `WindowOptions::window_background`: Mica,
 /// the material WinUI apps sit on. Draw the root transparent so it shows.
@@ -10,7 +10,7 @@ pub const BACKDROP: WindowBackgroundAppearance = WindowBackgroundAppearance::Mic
 /// to match the WinUI theme rather than the system one. [`crate::TitleBar`]
 /// calls this for you.
 pub fn sync_window_frame(window: &mut Window, cx: &mut App) {
-    let dark = cx.winui().is_dark();
+    let dark = WinUiTheme::app(cx).is_dark();
     // gpui resets the flag to the system theme when that changes, so key the
     // cache on both
     let key = (dark, window.appearance());

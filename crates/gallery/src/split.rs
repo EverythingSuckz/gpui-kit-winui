@@ -13,7 +13,7 @@ use gpui_kit::{
     GlobalElementId, InspectorElementId, IntoElement, LayoutId, ParentElement as _, Pixels, Point, Position, Render, Style, StyleRefinement,
     Styled as _, Subscription, WeakEntity, Window, canvas, div,
 };
-use gpui_kit_winui::{ColorPickerState, NumberBoxState, SliderState};
+use gpui_kit_winui::{ColorPickerState, NumberBoxState, RequestedTheme, SliderState};
 
 use crate::Gallery;
 
@@ -128,10 +128,11 @@ pub struct Layer {
 
 impl Render for Layer {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let (lifts, opacity) = self.gallery.read_with(cx, |g, _| (g.lifts.clone(), g.page_opacity)).unwrap_or_default();
+        let (lifts, opacity, theme) =
+            self.gallery.read_with(cx, |g, _| (g.lifts.clone(), g.page_opacity, g.sample_theme)).unwrap_or_default();
         let lifts = lifts.borrow();
         div().absolute().opacity(opacity).children(lifts.iter().map(|(slot, build)| {
-            let child = build();
+            let child = RequestedTheme::new(theme, build()).into_any_element();
             Portal::new(slot, move |bounds, _| placed(bounds, child).into_any_element())
         }))
     }

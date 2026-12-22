@@ -906,7 +906,7 @@ mod tests {
     #[test]
     fn the_limitations_file_reads_as_sections_of_entries() {
         let sections = limitations();
-        assert_eq!(sections.len(), 2);
+        assert_eq!(sections.len(), 3);
         for (title, rows) in &sections {
             assert!(!rows.is_empty(), "{title} has no entries");
             assert!(rows.iter().all(|(what, why)| !what.is_empty() && !why.is_empty() && !why.contains("](")));

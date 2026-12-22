@@ -10,6 +10,7 @@ use web_time::{Duration, Instant};
 
 use crate::ActiveWinUiTheme as _;
 use crate::templates::{CONTROL, Look, Template, styles};
+use crate::tokens::ThemeVariant;
 use crate::visual::motion_ms;
 
 // the ToolTip's open fade (FadeInThemeAnimation)
@@ -87,6 +88,8 @@ impl ToolTip {
 
     /// The closure for `.tooltip()`.
     pub fn build(self) -> impl Fn(&mut Window, &mut App) -> AnyView + 'static {
+        // the tip is its own root: it takes the theme of what it's on along
+        let theme = crate::requested_theme::current();
         move |window, cx| {
             let pointer = window.mouse_position();
             let tip = self.clone();
@@ -99,7 +102,7 @@ impl ToolTip {
                     })
                     .ok();
                 });
-                ToolTipView { tip, pointer, shown: Instant::now(), expired: false, _expire: expire }
+                ToolTipView { tip, theme, pointer, shown: Instant::now(), expired: false, _expire: expire }
             })
             .into()
         }
@@ -145,6 +148,7 @@ fn place(dock: [f32; 4], size: (f32, f32), view: (f32, f32), preferred: ToolTipP
 
 struct ToolTipView {
     tip: ToolTip,
+    theme: Option<ThemeVariant>,
     pointer: Point<Pixels>,
     shown: Instant,
     expired: bool,
@@ -162,6 +166,7 @@ impl Render for ToolTipView {
             window.request_animation_frame();
         }
 
+        let _scope = self.theme.map(|theme| theme.enter(cx));
         // the size decides the position, so it's measured ahead of layout
         let style = Template::get(styles::DEFAULT_TOOL_TIP_STYLE).expect("tool tip template");
         let style = Look::new(style, &[], None, cx);

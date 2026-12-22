@@ -1,7 +1,7 @@
 //! TabView: a strip of tabs, the selected one joined to the content under it.
 
 use std::cell::Cell;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
@@ -17,7 +17,7 @@ use gpui_kit::{
 
 use crate::templates::{CONTROL, Look, Template, styles};
 use crate::tokens::keys;
-use crate::visual::{CommonState, Ease, ScalarTrack, VisualState, focus_rect, motion_ms, track_pointer};
+use crate::visual::{CommonState, Ease, ScalarTrack, Spring, VisualState, focus_rect, motion_ms, track_pointer};
 use crate::{ActiveWinUiTheme as _, MenuFlyout, tool_tip};
 
 // TabView.cpp's c_scrollAmount
@@ -37,18 +37,9 @@ const END_SHORT: f32 = 2.;
 const LINE_GAP: f32 = 2.;
 // the RadiusRenderArc paths and the geometry's outward corners
 const FLARE: f32 = 4.;
-// theme transitions (add, delete, reorder) and the scroll view change
+// the reorder transition and the scroll view change
 const MOVE_MS: u32 = 250;
 const MOVE_EASE: Ease = Ease::Bezier([0.1, 0.9, 0.2, 1.]);
-// AddDeleteThemeTransition, timed from WinUI Gallery's frames: a new tab fades in
-// once the others have made room; the others wait for a closed one to fade out
-const ADD_SHIFT_MS: u32 = 400;
-const ADD_DELAY_MS: u32 = 500;
-const ADD_FADE_MS: u32 = 300;
-const CLOSE_FADE_MS: u32 = 117;
-const CLOSE_SCALE: f32 = 0.9;
-const CLOSE_DELAY_MS: u32 = 233;
-const CLOSE_SHIFT_MS: u32 = 333;
 // the wheel moves this share of the viewport per line, as ScrollViewer does
 const VIEWPORT_PER_LINE: f32 = 0.05;
 // TabViewCloseButtonTooltipWithKA and the other resw strings
@@ -303,7 +294,7 @@ struct TabState {
     row: Bounds<Pixels>,
     viewport: f32,
     available: f32,
-    /// Each tab's left edge in the row, and width.
+    /// Each tab's left edge in the row and its width, once nothing moves.
     tabs: HashMap<SharedString, (f32, f32)>,
     // TabWidthMode.Equal
     width: Option<f32>,
@@ -313,6 +304,8 @@ struct TabState {
     pending: bool,
     force: bool,
     overflow: bool,
+    /// The row's width once nothing moves.
+    content: f32,
     // scrolling
     offset: f32,
     glide: Option<ScalarTrack>,
@@ -320,7 +313,15 @@ struct TabState {
     selected: Option<SharedString>,
     // animations
     shifts: HashMap<SharedString, ScalarTrack>,
-    appear: HashMap<SharedString, Instant>,
+    /// The width each tab takes in the row. WinUI fades a tab and then moves the others;
+    /// here the tab, its neighbours and the add button move as one.
+    slots: HashMap<SharedString, Spring>,
+    /// Tabs still growing from nothing.
+    opening: HashSet<SharedString>,
+    /// The widths the tabs' contents ask for, outside `TabWidthMode.Equal`.
+    natural: HashMap<SharedString, f32>,
+    /// The width of both scroll buttons.
+    ends: Spring,
     /// What each tab showed last, for its ghost.
     shown: Vec<Ghost>,
     ghosts: Vec<Ghost>,
@@ -331,16 +332,20 @@ struct TabState {
     press: u64,
 }
 
-/// A closed tab, fading out where it was.
+/// A closed tab, giving up its place in the row.
 #[derive(Clone)]
 struct Ghost {
     icon: Option<TabIcon>,
     header: SharedString,
     closable: bool,
     selected: bool,
-    x: f32,
-    width: f32,
-    start: Instant,
+    compact: bool,
+    hovered: bool,
+    slot: Spring,
+    /// Its width when it closed.
+    full: f32,
+    /// The open tab it sits before; none at the end of the row.
+    next: Option<SharedString>,
 }
 
 impl TabState {
@@ -364,12 +369,16 @@ impl TabState {
             pending: false,
             force: false,
             overflow: false,
+            content: 0.,
             offset: 0.,
             glide: None,
             brought: None,
             selected: None,
             shifts: HashMap::new(),
-            appear: HashMap::new(),
+            slots: HashMap::new(),
+            opening: HashSet::new(),
+            natural: HashMap::new(),
+            ends: Spring::at(0., Instant::now()),
             shown: Vec::new(),
             ghosts: Vec::new(),
             dragging: None,
@@ -385,12 +394,29 @@ impl TabState {
         self.glide = Some(ScalarTrack { from, to, start: now, duration: Duration::from_millis(ms as u64), ease: MOVE_EASE });
     }
 
+    /// Closed tabs stay in the row, shrinking, in front of the tab that followed them.
+    fn leave_ghosts(&mut self, keys: &[SharedString], now: Instant) {
+        let mut old = std::mem::take(&mut self.ghosts);
+        let mut waiting: Vec<Ghost> = Vec::new();
+        for (at, key) in self.keys.iter().enumerate() {
+            let (before, rest) = old.into_iter().partition(|g| g.next.as_ref() == Some(key));
+            old = rest;
+            waiting.extend::<Vec<_>>(before);
+            if keys.contains(key) {
+                self.ghosts.extend(waiting.drain(..).map(|g| Ghost { next: Some(key.clone()), ..g }));
+            } else if let (Some(slot), Some(&(_, full)), Some(shown)) = (self.slots.get(key), self.tabs.get(key), self.shown.get(at)) {
+                waiting.push(Ghost { slot: slot.retarget(0., now), full, ..shown.clone() });
+            }
+        }
+        self.ghosts.extend(waiting.into_iter().chain(old).map(|g| Ghost { next: None, ..g }));
+    }
+
     fn scroll_target(&self) -> f32 {
         self.glide.map_or(self.offset, |g| g.to)
     }
 
     fn max_offset(&self) -> f32 {
-        if self.overflow { (self.row.size.width.as_f32() - self.viewport).max(0.) } else { 0. }
+        if self.overflow { (self.content - self.viewport).max(0.) } else { 0. }
     }
 
     /// `StartBringTabIntoView` for the selected tab, once it or the view has changed.
@@ -607,9 +633,9 @@ fn tab_look(common: CommonState, selected: bool, close: bool, compact: bool, cx:
 }
 
 /// The icon and header, shared by the tab and its drag visual.
-fn tab_content(icon: Option<&TabIcon>, header: &SharedString, look: &TabLook, compact: bool, scale: f32, cx: &App) -> Vec<AnyElement> {
+fn tab_content(icon: Option<&TabIcon>, header: &SharedString, look: &TabLook, compact: bool, cx: &App) -> Vec<AnyElement> {
     let t = cx.winui();
-    let size = px(t.number(keys::TAB_VIEW_ITEM_HEADER_ICON_SIZE)) * scale;
+    let size = px(t.number(keys::TAB_VIEW_ITEM_HEADER_ICON_SIZE));
     let [_, _, margin, _] = t.edges(keys::TAB_VIEW_ITEM_HEADER_ICON_MARGIN);
     let mut children = Vec::with_capacity(2);
     if let Some(icon) = icon {
@@ -623,7 +649,7 @@ fn tab_content(icon: Option<&TabIcon>, header: &SharedString, look: &TabLook, co
                 .into_any_element(),
             TabIcon::Image(image) => img(image.clone()).size(size).into_any_element(),
         };
-        let margin = if compact { px(0.) } else { margin * scale };
+        let margin = if compact { px(0.) } else { margin };
         children.push(div().flex_none().size(size).mr(margin).flex().items_center().justify_center().child(element).into_any_element());
     }
     let text = div()
@@ -631,8 +657,8 @@ fn tab_content(icon: Option<&TabIcon>, header: &SharedString, look: &TabLook, co
         .min_w_0()
         .overflow_hidden()
         .whitespace_nowrap()
-        .text_size(px(t.number(keys::TAB_VIEW_ITEM_HEADER_FONT_SIZE)) * scale)
-        .line_height(px(16.) * scale)
+        .text_size(px(t.number(keys::TAB_VIEW_ITEM_HEADER_FONT_SIZE)))
+        .line_height(px(16.))
         .font_weight(look.weight)
         .text_color(look.foreground)
         .when(!compact, |d| d.child(header.clone()));
@@ -640,42 +666,49 @@ fn tab_content(icon: Option<&TabIcon>, header: &SharedString, look: &TabLook, co
     children
 }
 
-fn ghost(tab: &Ghost, now: Instant, height: f32, cx: &App) -> AnyElement {
-    let t = now.saturating_duration_since(tab.start).as_secs_f32() * 1000. / CLOSE_FADE_MS as f32;
-    let scale = 1. - (1. - CLOSE_SCALE) * MOVE_EASE.apply(t.min(1.));
-    let (parts, look) = tab_look(CommonState::Normal, tab.selected, tab.closable, false, cx);
+fn ghost(tab: &Ghost, now: Instant, height: f32, line: Hsla, cx: &App) -> AnyElement {
+    let width = tab.slot.value(now).max(0.);
+    let common = if tab.hovered { CommonState::PointerOver } else { CommonState::Normal };
+    let (parts, look) = tab_look(common, tab.selected, tab.closable, tab.compact, cx);
     let background = if tab.selected { parts.color("SelectedBackgroundPath", "Fill") } else { look.background };
-    let [l, t_, r, b] = look.padding;
+    let [l, t, r, b] = look.padding;
     let close = tab.closable.then(|| {
         let template = Template::get(styles::TAB_VIEW_CLOSE_BUTTON_STYLE).expect("tab view close button template");
         let button = Look::new(template, &[], None, cx);
-        let [ml, _, _, _] = cx.winui().edges(keys::TAB_VIEW_ITEM_HEADER_CLOSE_MARGIN);
-        let glyph = button.px(CONTROL, "FontSize") * scale;
-        glyph_box(&button, CLOSE_GLYPH, look.close_background, look.close_foreground, cx)
-            .ml(ml * scale)
-            .w(button.px(CONTROL, "Width") * scale)
-            .h(button.px(CONTROL, "Height") * scale)
-            .text_size(glyph)
-            .line_height(glyph)
+        let [margin, _, _, _] = cx.winui().edges(keys::TAB_VIEW_ITEM_HEADER_CLOSE_MARGIN);
+        glyph_box(&button, CLOSE_GLYPH, look.close_background, look.close_foreground, cx).ml(margin)
     });
-    div()
-        .absolute()
-        .left(px(tab.x + tab.width * (1. - scale) / 2.))
-        .top(px(height * (1. - scale) / 2.))
-        .w(px(tab.width * scale))
-        .h(px(height * scale))
+    let content = div()
+        .flex_none()
         .flex()
         .items_center()
-        .pl((l + px(1.)) * scale)
-        .pt((t_ + px(1.)) * scale)
-        .pr((r + px(1.)) * scale)
-        .pb((b + px(1.)) * scale)
-        .rounded_tl(look.radius)
-        .rounded_tr(look.radius)
-        .bg(background)
-        .opacity((1. - t).max(0.))
-        .children(tab_content(tab.icon.as_ref(), &tab.header, &look, false, scale, cx))
-        .children(close)
+        .w(px(tab.full))
+        .h_full()
+        .pl(l + px(1.))
+        .pt(t + px(1.))
+        .pr(r + px(1.))
+        .pb(b + px(1.))
+        .children(tab_content(tab.icon.as_ref(), &tab.header, &look, tab.compact, cx))
+        .children(close);
+    div()
+        .relative()
+        .flex_none()
+        .w(px(width))
+        .h(px(height))
+        .child(div().absolute().bottom_0().left_0().right_0().h(px(1.)).bg(line))
+        .child(
+            div()
+                .absolute()
+                .inset_0()
+                .flex()
+                .overflow_hidden()
+                .rounded_tl(look.radius)
+                .rounded_tr(look.radius)
+                .bg(background)
+                // gone before it is too narrow to look like a tab
+                .opacity(((width / tab.full.max(1.) - 0.25) / 0.75).clamp(0., 1.))
+                .child(content),
+        )
         .into_any_element()
 }
 
@@ -701,7 +734,7 @@ impl gpui_kit::Render for TabDragPreview {
         let (_, look) = tab_look(CommonState::Normal, self.selected, self.closable, self.compact, cx);
         let t = cx.winui();
         let [l, t_, r, b] = look.padding;
-        let content = tab_content(self.icon.as_ref(), &self.header, &look, self.compact, 1., cx);
+        let content = tab_content(self.icon.as_ref(), &self.header, &look, self.compact, cx);
         let close = self.closable.then(|| {
             let template = Template::get(styles::TAB_VIEW_CLOSE_BUTTON_STYLE).expect("tab view close button template");
             let button = Look::new(template, &[], None, cx);
@@ -807,28 +840,28 @@ impl RenderOnce for TabView {
         }
 
         // UpdateTabWidths and OnItemsChanged
-        let (width, overflow) = state.update(cx, |s, _| {
+        let overflow = state.update(cx, |s, _| {
             let first = s.keys.is_empty();
             let removed: Vec<usize> = (0..s.keys.len()).filter(|i| !keys_now.contains(&s.keys[*i])).collect();
             let added: Vec<SharedString> = keys_now.iter().filter(|k| !s.keys.contains(k)).cloned().collect();
-            // where each tab is drawn now
-            let drawn: HashMap<SharedString, f32> =
-                s.tabs.iter().map(|(k, (x, _))| (k.clone(), x + s.shifts.get(k).map_or(0., |t| t.value(now)))).collect();
-            let changed = !first && animate && !(added.is_empty() && removed.is_empty());
-            if changed {
+            let mut snap = first || !animate;
+            if animate {
+                s.leave_ghosts(&keys_now, now);
+            }
+            s.slots.retain(|k, _| keys_now.contains(k));
+            s.natural.retain(|k, _| keys_now.contains(k));
+            s.opening.retain(|k| keys_now.contains(k));
+            if !snap {
                 for key in &added {
-                    s.appear.insert(key.clone(), now);
-                }
-                for &at in &removed {
-                    if let (Some(&(_, width)), Some(shown)) = (s.tabs.get(&s.keys[at]), s.shown.get(at)) {
-                        s.ghosts.push(Ghost { x: drawn[&s.keys[at]], width, start: now, ..shown.clone() });
-                    }
+                    s.slots.insert(key.clone(), Spring::at(0., now));
+                    s.opening.insert(key.clone());
                 }
             }
             let available = s.strip - s.header - s.add - s.footer;
             if available > 0. && count > 0 {
                 let fill = |space: f32| ((space - 2. * END_WIDTH) / count as f32).clamp(min_width, max_width);
                 let resized = (s.available - available).abs() > 0.5;
+                snap |= resized;
                 if !removed.is_empty() && s.pointer_in_strip && !s.force {
                     s.pending = true;
                     // closing the last tab refills the space the tabs take now
@@ -846,42 +879,48 @@ impl RenderOnce for TabView {
                 s.available = available;
             }
             s.force = false;
-            s.tabs.retain(|k, _| keys_now.contains(k));
-            if changed {
-                let (delay, ms) = if removed.is_empty() { (0, ADD_SHIFT_MS) } else { (CLOSE_DELAY_MS, CLOSE_SHIFT_MS) };
-                let mut x = END_WIDTH;
-                for key in &keys_now {
-                    let equal = s.width.filter(|_| mode == TabViewWidthMode::Equal);
-                    // a new tab's own width isn't known until it is laid out
-                    let Some(width) = equal.or(s.tabs.get(key).map(|t| t.1)) else {
-                        break;
-                    };
-                    if let Some(from) = drawn.get(key) {
-                        s.tabs.insert(key.clone(), (x, width));
-                        let start = now + Duration::from_millis(delay as u64);
-                        let duration = Duration::from_millis(ms as u64);
-                        s.shifts.insert(key.clone(), ScalarTrack { from: from - x, to: 0., start, duration, ease: MOVE_EASE });
-                    }
-                    x += width;
-                }
-            }
-            s.appear.retain(|k, _| keys_now.contains(k));
             s.shifts.retain(|k, _| keys_now.contains(k));
             s.keys = keys_now.clone();
             s.selected = selected.map(|i| keys_now[i].clone());
-            let content = match mode {
-                TabViewWidthMode::Equal => s.width.unwrap_or(0.) * count as f32 + 2. * END_WIDTH,
-                _ => s.row.size.width.as_f32(),
-            };
-            s.overflow = available > 0. && (content > available + 0.5 || (mode == TabViewWidthMode::Equal && s.pending && s.overflow));
-            (s.width.filter(|_| mode == TabViewWidthMode::Equal), s.overflow)
+            if mode == TabViewWidthMode::Equal {
+                s.natural.clear();
+            }
+            s.tabs.clear();
+            let mut x = END_WIDTH;
+            for key in &keys_now {
+                let width = if mode == TabViewWidthMode::Equal { s.width } else { s.natural.get(key).copied() };
+                let slot = match (s.slots.get(key), width) {
+                    (Some(slot), Some(width)) if !snap && (slot.to - width).abs() > 0.01 => slot.retarget(width, now),
+                    (Some(slot), Some(width)) if !snap || slot.to == width => *slot,
+                    (_, Some(width)) => Spring::at(width, now),
+                    // its content isn't measured yet
+                    (Some(slot), None) => *slot,
+                    (None, None) => continue,
+                };
+                s.tabs.insert(key.clone(), (x, slot.to));
+                x += slot.to;
+                if slot.done(now) && slot.to > 0. {
+                    s.opening.remove(key);
+                    s.slots.insert(key.clone(), Spring::at(slot.to, now));
+                } else {
+                    s.slots.insert(key.clone(), slot);
+                }
+            }
+            s.content = x + END_WIDTH;
+            s.overflow = available > 0. && (s.content > available + 0.5 || (mode == TabViewWidthMode::Equal && s.pending && s.overflow));
+            let ends = if s.overflow { back_width + forward_width } else { 0. };
+            if snap {
+                s.ends = Spring::at(ends, now);
+            } else if s.ends.to != ends {
+                s.ends = s.ends.retarget(ends, now);
+            }
+            s.overflow
         });
 
         // scrolling
         let mut animating = false;
         let ghosts = state.update(cx, |s, _| {
-            let fade = Duration::from_millis(CLOSE_FADE_MS as u64);
-            s.ghosts.retain(|g| animate && now.saturating_duration_since(g.start) < fade);
+            s.ghosts.retain(|g| animate && !g.slot.done(now));
             s.shown = self
                 .items
                 .iter()
@@ -891,15 +930,24 @@ impl RenderOnce for TabView {
                     header: item.header.clone(),
                     closable: item.closable,
                     selected: selected == Some(i),
-                    x: 0.,
-                    width: 0.,
-                    start: now,
+                    compact: mode == TabViewWidthMode::Compact && selected != Some(i),
+                    hovered: false,
+                    slot: Spring::at(0., now),
+                    full: 0.,
+                    next: None,
                 })
                 .collect();
             s.ghosts.clone()
         });
         animating |= !ghosts.is_empty();
-        state.update(cx, |s, _| {
+        let (ends, column) = state.update(cx, |s, _| {
+            let ends = s.ends.value(now).max(0.);
+            animating |= !s.ends.done(now) || s.slots.values().any(|slot| !slot.done(now));
+            let row: f32 = s.slots.values().chain(ghosts.iter().map(|g| &g.slot)).map(|slot| slot.value(now).max(0.)).sum();
+            let row = row + 2. * END_WIDTH;
+            // the scroll buttons take the place of the 2px before the tabs
+            let around = PRESENTER_PADDING + LEFT_MIN.max(ends);
+            let column = (row + around).min(s.available);
             s.viewport = s.strip - s.header - s.add - s.footer - back_width - forward_width - PRESENTER_PADDING;
             s.bring_into_view(move_ms);
             if let Some(glide) = s.glide {
@@ -910,20 +958,16 @@ impl RenderOnce for TabView {
                     animating = true;
                 }
             }
-            if !s.overflow {
-                s.offset = 0.;
-                s.glide = None;
-            } else if s.row.size.width > px(0.) {
-                s.offset = s.offset.clamp(0., s.max_offset().max(0.));
-            }
+            s.offset = s.offset.clamp(0., (row + around - column).max(0.));
+            (ends, column)
         });
+        let scrolls = overflow || ends > 0.1;
 
         let s = state.read(cx);
         let (strip_focus, root_focus) = (s.strip_focus.clone(), s.root_focus.clone());
         let (dragging, over, offset) = (s.dragging, s.over, s.offset);
         let (target, max_offset, at_target) = (s.target, s.max_offset(), s.scroll_target());
         let strip_width = s.strip;
-        let footer_width = s.footer;
         let measured: Vec<(f32, f32)> = keys_now.iter().map(|k| s.tabs.get(k).copied().unwrap_or_default()).collect();
         let focused = strip_focus.is_focused(window);
         // TabNavigation="Once": focus arrives on the selected tab
@@ -942,8 +986,12 @@ impl RenderOnce for TabView {
         let ids: Vec<ElementId> = keys_now.iter().map(|k| child(format!("tab-{k}"))).collect();
         let visuals: Vec<Entity<VisualState>> = ids.iter().map(|id| VisualState::of(id, window, cx)).collect();
         let hovered: Option<usize> = visuals.iter().position(|v| v.read(cx).is_hovered());
+        if let Some(at) = hovered {
+            state.update(cx, |s, _| s.shown[at].hovered = true);
+        }
         let selected_bounds: Rc<Cell<Option<Bounds<Pixels>>>> = Rc::default();
         let mut selected_fill = Hsla::transparent_black();
+        let mut selected_fade = 1.;
         let mut content = None;
         let mut close_visible = Vec::with_capacity(count);
         let mut closable = Vec::with_capacity(count);
@@ -1041,31 +1089,52 @@ impl RenderOnce for TabView {
                     s.shifts.remove(&key);
                 }
             });
-            let appear = state.read(cx).appear.get(&key).map_or(1., |at| {
-                let ms = now.saturating_duration_since(*at).as_secs_f32() * 1000. - ADD_DELAY_MS as f32;
-                if animate { (ms / ADD_FADE_MS as f32).clamp(0., 1.) } else { 1. }
-            });
-            if appear < 1. {
-                animating = true;
-            } else {
-                state.update(cx, |s, _| s.appear.remove(&key));
+            let (slot, full, opening) = {
+                let s = state.read(cx);
+                (s.slots.get(&key).copied(), measured[index].1, s.opening.contains(&key))
+            };
+            let width = slot.map(|slot| slot.value(now).max(0.));
+            let moving = slot.is_some_and(|slot| !slot.done(now));
+            let appear = match width {
+                Some(width) if opening => (width / full.max(1.) * 1.6).min(1.),
+                _ => 1.,
+            };
+            if is_selected {
+                selected_fade = appear;
             }
 
             let hide_separator = [selected, hovered].iter().any(|i| i.is_some_and(|i| i == index || i == index + 1));
-            let record = {
-                let key = key.clone();
-                let selected_bounds = is_selected.then(|| selected_bounds.clone());
-                probe(&state, move |s, bounds| {
-                    if let Some(slot) = selected_bounds {
-                        slot.set(Some(bounds));
-                    }
-                    if s.dragging.is_some() || s.shifts.contains_key(&key) {
-                        return false;
-                    }
-                    let seen = ((bounds.left() - s.row.left()).as_f32(), bounds.size.width.as_f32());
-                    let changed = s.tabs.insert(key, seen) != Some(seen);
-                    changed && s.overflow
+            let record = is_selected.then(|| {
+                let selected_bounds = selected_bounds.clone();
+                probe(&state, move |_, bounds| {
+                    selected_bounds.set(Some(bounds));
+                    false
                 })
+            });
+
+            let pads = (pl + pr).as_f32();
+            let inner = div()
+                .relative()
+                .flex()
+                .items_center()
+                .children(tab_content(icon.as_ref(), &header, &look, compact, cx))
+                .children(close_button);
+            let inner = if mode != TabViewWidthMode::Equal {
+                let key = key.clone();
+                inner.flex_none().child(probe(&state, move |s, bounds| {
+                    let width = bounds.size.width.as_f32() + pads;
+                    let old = s.natural.insert(key, width);
+                    old.is_none_or(|old| (old - width).abs() > 0.01)
+                }))
+            } else if opening {
+                // a growing tab uncovers its content instead of squeezing it
+                inner.flex_none().w(px((full - pads).max(0.)))
+            } else {
+                inner.flex_1().min_w_0()
+            };
+            let inner = match opening || (moving && mode != TabViewWidthMode::Equal) {
+                true => div().flex_1().min_w_0().flex().overflow_x_hidden().child(inner),
+                false => inner,
             };
 
             let body = is_selected.then(|| {
@@ -1111,7 +1180,7 @@ impl RenderOnce for TabView {
                 .pr(pr)
                 .pb(pb)
                 .opacity(if dragging == Some(index) { 0. } else { appear })
-                .child(record)
+                .children(record)
                 .when(!hide_separator, |d| {
                     d.child(div().absolute().right_0().top(separator_top).bottom(separator_bottom).w(px(1.)).bg(separator))
                 })
@@ -1119,8 +1188,7 @@ impl RenderOnce for TabView {
                 .when(!is_selected, |d| {
                     d.child(div().absolute().inset_0().rounded_tl(look.radius).rounded_tr(look.radius).bg(look.background))
                 })
-                .children(tab_content(icon.as_ref(), &header, &look, compact, 1., cx))
-                .children(close_button)
+                .child(inner)
                 .when(show_focus && target == Target::Tab(index), |d| d.child(focus_rect([px(0.); 4], px(4.), cx)))
                 // only the innermost tooltip shows
                 .when(!close_hovered, |d| d.tooltip(tool_tip(header.clone())))
@@ -1182,15 +1250,16 @@ impl RenderOnce for TabView {
                 None => element.into_any_element(),
             };
             // the line under a tab stays in its slot while the tab slides or fades
-            let slot = div().relative().flex_none().when(!is_selected && dragging.is_none(), |d| {
+            let slot = div().relative().flex_none().when_some(width, |d, w| d.w(px(w))).when(!is_selected && dragging.is_none(), |d| {
                 let left = if selected.is_some_and(|s| index == s + 1) { LINE_GAP } else { 0. };
                 let right = if selected == Some(index + 1) { LINE_GAP } else { 0. };
                 d.child(div().absolute().bottom_0().left(px(left)).right(px(right)).h(px(1.)).bg(line))
             });
-            cells.push(slot.child(element));
+            let before = ghosts.iter().filter(|g| g.next.as_ref() == Some(&key));
+            cells.extend(before.map(|g| ghost(g, now, item_height, line, cx)));
+            cells.push(slot.child(element).into_any_element());
         }
-        let sliding = !state.read(cx).shifts.is_empty() || !ghosts.is_empty();
-        let ghosts: Vec<AnyElement> = ghosts.iter().map(|g| ghost(g, now, item_height, cx)).collect();
+        cells.extend(ghosts.iter().filter(|g| g.next.is_none()).map(|g| ghost(g, now, item_height, line, cx)));
         if animating {
             window.request_animation_frame();
         }
@@ -1206,12 +1275,12 @@ impl RenderOnce for TabView {
         let row_state = state.clone();
         let flares = selected.filter(|i| dragging != Some(*i)).map(|_| {
             let bounds = selected_bounds.clone();
-            let stroke = line;
+            let (fill, stroke) = (selected_fill.opacity(selected_fade), line.opacity(selected_fade));
             canvas(
                 |_, _, _| {},
                 move |_, _, window, _| {
                     if let Some(tab) = bounds.get() {
-                        paint_flares(tab, selected_fill, stroke, window);
+                        paint_flares(tab, fill, stroke, window);
                     }
                 },
             )
@@ -1225,13 +1294,11 @@ impl RenderOnce for TabView {
             .left(px(-offset))
             // first, so the tabs measure against this frame's origin
             .child(probe(&row_state, move |s, bounds| {
-                let resized = s.row.size.width != bounds.size.width;
                 s.row = bounds;
-                resized
+                false
             }))
             .child(end(selected == Some(0), true))
             .children(cells)
-            .children(ghosts)
             .child(end(count > 0 && selected == Some(count - 1), false))
             .children(flares);
 
@@ -1240,9 +1307,8 @@ impl RenderOnce for TabView {
             .relative()
             .flex()
             .pl(px(PRESENTER_PADDING))
-            .when(overflow, |d| d.flex_1().min_w_0().overflow_hidden())
-            // the ScrollViewer cuts sliding tabs off before the add button
-            .when(!overflow, |d| d.flex_none().when(sliding && dragging.is_none(), |d| d.overflow_x_hidden()))
+            .when(scrolls, |d| d.flex_1().min_w_0().overflow_hidden())
+            .when(!scrolls, |d| d.flex_none())
             .on_scroll(move |event: &ScrollEvent, window, cx| {
                 let s = wheel.read(cx);
                 let (view, max) = (s.viewport, s.max_offset());
@@ -1266,7 +1332,8 @@ impl RenderOnce for TabView {
 
         let bottom_line = || div().absolute().left_0().right_0().bottom_0().h(px(1.)).bg(line);
         let still = dragging.is_none();
-        let tabs_column = match overflow {
+        let share = ends / (back_width + forward_width).max(1.);
+        let tabs_column = match scrolls {
             true => {
                 let back_disabled = at_target < 0.1 || max_offset < 0.1;
                 let forward_disabled = at_target > max_offset - 0.1;
@@ -1274,13 +1341,16 @@ impl RenderOnce for TabView {
                     .flex_none()
                     .flex()
                     .items_end()
-                    .w(px((strip_width - state.read(cx).header - state.read(cx).add - footer_width).max(0.)))
+                    .w(px(column))
                     .child(
                         div()
                             .relative()
                             .flex_none()
-                            .pl(back_l)
-                            .pr(back_r)
+                            .w(px((back_width * share).max(LEFT_MIN)))
+                            .overflow_x_hidden()
+                            .opacity(share.min(1.))
+                            .pl(back_l * share)
+                            .pr(back_r * share)
                             .pb(back_b)
                             .when(still, |d| d.child(bottom_line()))
                             .child(scroll_button(child("scroll-back".into()), false, back_disabled, &state, window, cx)),
@@ -1290,8 +1360,11 @@ impl RenderOnce for TabView {
                         div()
                             .relative()
                             .flex_none()
-                            .pl(forward_l)
-                            .pr(forward_r)
+                            .w(px(forward_width * share))
+                            .overflow_x_hidden()
+                            .opacity(share.min(1.))
+                            .pl(forward_l * share)
+                            .pr(forward_r * share)
                             .pb(forward_b)
                             .when(still, |d| d.child(bottom_line()))
                             .child(scroll_button(child("scroll-forward".into()), true, forward_disabled, &state, window, cx)),
@@ -1423,7 +1496,6 @@ impl RenderOnce for TabView {
                 let to = drop_state.update(cx, |s, _| {
                     s.dragging = None;
                     s.shifts.clear();
-                    s.tabs.clear();
                     s.over.take()
                 });
                 if let (Some(to), Some(handler)) = (to, on_reorder.as_ref())
@@ -1554,6 +1626,20 @@ mod tests {
         assert_eq!(tab_selection_after_close(2, 2, 2), Some(1));
         assert_eq!(tab_selection_after_close(0, 2, 2), Some(0));
         assert_eq!(tab_selection_after_close(0, 0, 0), None);
+    }
+
+    #[test]
+    fn a_spring_sent_back_keeps_its_place_and_speed() {
+        let start = Instant::now();
+        let at = |ms: u64| start + Duration::from_millis(ms);
+        let open = Spring::at(0., start).retarget(200., start);
+        assert_eq!(open.value(start), 0.);
+        assert!((1..60).all(|i| open.value(at(i * 10)) >= open.value(at(i * 10 - 10)) && open.value(at(i * 10)) <= 200.));
+        assert!(open.done(at(600)));
+        let close = open.retarget(0., at(80));
+        assert!((close.value(at(80)) - open.value(at(80))).abs() < 0.01);
+        assert!((close.value(at(81)) - open.value(at(81))).abs() < 0.2);
+        assert!(close.done(at(700)));
     }
 
     #[test]

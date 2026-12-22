@@ -1,0 +1,19 @@
+--- header
+A basic pager
+--- xaml
+<PagerControl
+    NumberOfPages="12"
+    PrefixText="Page"
+    SelectedPageIndex="2"
+    SuffixText="of" />
+
+--- rust
+PagerControl::new("pager")
+    .number_of_pages(12)
+    .selected_index(self.page)
+    .prefix_text("Page")
+    .suffix_text("of")
+    .on_selected_index_change(cx.listener(|this, index: &usize, _, cx| {
+        this.page = *index;
+        cx.notify();
+    }))

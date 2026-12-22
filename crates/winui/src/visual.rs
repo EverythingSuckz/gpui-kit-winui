@@ -65,6 +65,54 @@ impl Ease {
     }
 }
 
+/// A critically damped spring in pixels. Unlike an eased track it keeps its speed
+/// when it is sent elsewhere mid-way, so interrupted moves stay smooth.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct Spring {
+    pub to: f32,
+    offset: f32,
+    speed: f32,
+    start: Instant,
+}
+
+impl Spring {
+    // halfway in 75ms, within 1% in 300ms
+    const RATE: f32 = 22.;
+
+    pub fn at(value: f32, now: Instant) -> Self {
+        Self { to: value, offset: 0., speed: 0., start: now }
+    }
+
+    /// The offset from `to`, and its speed.
+    fn sample(&self, now: Instant) -> (f32, f32) {
+        let t = now.saturating_duration_since(self.start).as_secs_f32();
+        let slope = self.speed + Self::RATE * self.offset;
+        let decay = (-Self::RATE * t).exp();
+        let offset = self.offset + slope * t;
+        (offset * decay, (slope - Self::RATE * offset) * decay)
+    }
+
+    pub fn value(&self, now: Instant) -> f32 {
+        self.to + self.sample(now).0
+    }
+
+    pub fn retarget(&self, to: f32, now: Instant) -> Self {
+        let (offset, speed) = self.sample(now);
+        Self { to, offset: self.to + offset - to, speed, start: now }
+    }
+
+    /// The same motion with its value `by` further on.
+    pub fn moved(&self, by: f32, now: Instant) -> Self {
+        let (offset, speed) = self.sample(now);
+        Self { to: self.to, offset: offset + by, speed, start: now }
+    }
+
+    pub fn done(&self, now: Instant) -> bool {
+        let (offset, speed) = self.sample(now);
+        offset.abs() < 0.1 && speed.abs() < 5.
+    }
+}
+
 /// A value moving from `from` to `to`, shaped by `ease`.
 #[derive(Clone, Copy)]
 pub struct ScalarTrack {
@@ -543,6 +591,17 @@ pub fn settings_gear(degrees: f32, size: gpui_kit::Pixels, color: Hsla) -> impl 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_moved_spring_keeps_its_speed_and_target() {
+        let t0 = Instant::now();
+        let spring = Spring::at(0., t0).retarget(100., t0);
+        let mid = t0 + Duration::from_millis(60);
+        let moved = spring.moved(40., mid);
+        assert!((moved.value(mid) - spring.value(mid) - 40.).abs() < 0.01);
+        assert!((moved.sample(mid).1 - spring.sample(mid).1).abs() < 0.01);
+        assert!((moved.value(t0 + Duration::from_secs(1)) - 100.).abs() < 0.1);
+    }
 
     #[test]
     fn colours_move_toward_a_new_target_and_settle() {

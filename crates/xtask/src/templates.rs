@@ -42,6 +42,17 @@ const SOURCES: &[&str] = &[
     "TabView.xaml",
     "TeachingTip_themeresources.xaml",
     "TeachingTip.xaml",
+    "CalendarView_themeresources.xaml",
+    "CalendarDatePicker_themeresources.xaml",
+    "DateTimePickerFlyout_themeresources.xaml",
+    "DatePicker_themeresources.xaml",
+    "TimePicker_themeresources.xaml",
+    "SplitView_themeresources.xaml",
+    "PagerControl_themeresources.xaml",
+    "PagerControl.xaml",
+    "SwipeControl_themeresources.xaml",
+    "SwipeControl.xaml",
+    "Pivot_themeresources.xaml",
 ];
 
 #[derive(Debug)]

@@ -1,0 +1,6 @@
+--- header
+A TimePicker with a header and minute increments specified.
+--- xaml
+<TimePicker Header="Arrival time" MinuteIncrement="15" />
+--- rust
+TimePicker::new("TimePicker2").header("Arrival time").minute_increment(15)

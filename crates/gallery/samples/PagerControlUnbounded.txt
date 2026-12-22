@@ -1,0 +1,41 @@
+--- header
+Unbounded pagers
+--- xaml
+<StackPanel Spacing="20">
+    <PagerControl
+        DisplayMode="NumberBox"
+        NumberOfPages="-1"
+        PrefixText="Page"
+        SelectedPageIndex="99" />
+    <PagerControl
+        DisplayMode="ButtonPanel"
+        FirstButtonVisibility="Visible"
+        NextButtonVisibility="Visible"
+        NumberOfPages="-1"
+        PreviousButtonVisibility="Visible"
+        SelectedPageIndex="99" />
+</StackPanel>
+
+--- rust
+use PagerControlButtonVisibility::Visible;
+
+div()
+    .flex()
+    .flex_col()
+    .gap(px(20.))
+    .child(
+        PagerControl::new("number-box")
+            .display_mode(PagerControlDisplayMode::NumberBox)
+            .number_of_pages(-1)
+            .selected_index(self.number_box_page)
+            .prefix_text("Page"),
+    )
+    .child(
+        PagerControl::new("button-panel")
+            .display_mode(PagerControlDisplayMode::ButtonPanel)
+            .first_button_visibility(Visible)
+            .next_button_visibility(Visible)
+            .number_of_pages(-1)
+            .previous_button_visibility(Visible)
+            .selected_index(self.button_panel_page),
+    )

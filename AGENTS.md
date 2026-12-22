@@ -62,6 +62,6 @@ gpui_kit::application().run(|cx| {
 ```
 
 - Put `TitleBar::new("My app")` at the top of the root view; it draws the caption buttons and syncs the window frame's dark mode with the WinUI theme (`sync_window_frame` does it without a TitleBar).
-- Switch theme with `WinUiTheme::set_variant(ThemeVariant::Dark, cx)`; read colours with `cx.winui()` (`ActiveWinUiTheme`).
+- Switch theme with `WinUiTheme::set_variant(ThemeVariant::Dark, cx)`; read colours with `cx.winui()` (`ActiveWinUiTheme`). `RequestedTheme::new(ThemeVariant::Light, child)` draws one part of a window in another theme (WinUI's `RequestedTheme`).
 - Restyle one control with `.override_part(...)`, every control of a style with `templates::override_style`.
 - Cargo features: `buttons`, `toggles`, `inputs` (all on by default via `full`).

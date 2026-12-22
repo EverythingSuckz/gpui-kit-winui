@@ -1,0 +1,28 @@
+--- header
+Popup with Offset Positioning
+--- xaml
+<Grid x:Name="Output" HorizontalAlignment="Left" VerticalAlignment="Top" >
+    <Button Content="Show Popup (using Offset)" Click="ShowPopupOffsetClicked" />
+    <Popup x:Name="StandardPopup" VerticalOffset="$(VerticalOffset)" HorizontalOffset="$(HorizontalOffset)" IsLightDismissEnabled="$(IsLightDismissEnabled)">
+        <Border Padding="20" CornerRadius="{StaticResource OverlayCornerRadius}" Width="200" Height="160" BorderThickness="1" BorderBrush="{ThemeResource SurfaceStrokeColorDefaultBrush}"
+                Background="{ThemeResource AcrylicBackgroundFillColorDefaultBrush}">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8">
+                <TextBlock Text="Simple Popup" FontSize="16" HorizontalAlignment="Center" />
+                <Button Content="Close" Click="ClosePopupClicked" />
+            </StackPanel>
+        </Border>
+    </Popup>
+</Grid>
+--- rust
+div()
+    .relative()
+    .child(Button::new("show").label("Show Popup (using Offset)").on_click(open))
+    .child(
+        Popup::new("popup")
+            .open(self.popup_open)
+            .horizontal_offset(px(200.))
+            .vertical_offset(px(0.))
+            .light_dismiss(true)
+            .on_closed(closed)
+            .child(content),
+    )

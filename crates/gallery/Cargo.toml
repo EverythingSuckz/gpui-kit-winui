@@ -16,7 +16,7 @@ time = { version = "0.3", features = ["local-offset"] }
 # OffsetDateTime::now_utc reads the clock through js Date in the browser
 time = { version = "0.3", features = ["wasm-bindgen"] }
 # the page lives in the URL hash (#ListView), so pages can be linked
-web-sys = { version = "0.3", features = ["Window", "Location", "EventTarget"] }
+web-sys = { version = "0.3", features = ["Event", "EventTarget", "Location", "Window"] }
 wasm-bindgen = "0.2"
 # decodes the hash (a search page holds the query text)
 js-sys = "0.3"

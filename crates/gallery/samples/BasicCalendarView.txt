@@ -1,0 +1,17 @@
+--- header
+A basic calendar view.
+--- xaml
+<CalendarView
+    SelectionMode="$(SelectionMode)"
+    IsGroupLabelVisible="$(IsGroupLabelVisible)"
+    IsOutOfScopeEnabled="$(IsOutOfScopeEnabled)"
+    Language="$(Language)"
+    CalendarIdentifier="$(CalendarIdentifier)" />
+--- rust
+CalendarView::new("Control1")
+    .selection_mode(CalendarViewSelectionMode::$(SelectionMode))
+    .group_label_visible($(RustGroupLabel))
+    .out_of_scope_enabled($(RustOutOfScope))
+    .language("$(Language)")
+    .calendar_identifier(CalendarIdentifier::$(RustIdentifier))
+    .on_selected_dates_changed(|dates, window, cx| {})

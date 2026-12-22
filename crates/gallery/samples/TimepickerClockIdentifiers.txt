@@ -1,0 +1,24 @@
+--- header
+Use ClockIdentifier to override the regional clock format.
+--- xaml
+<StackPanel xmlns:sys="using:System" Spacing="8">
+    <TimePicker ClockIdentifier="12HourClock" Header="12-hour clock" SelectedTime="{x:Bind sys:DateTime.Now.TimeOfDay}" />
+    <TimePicker ClockIdentifier="24HourClock" Header="24-hour clock" SelectedTime="{x:Bind sys:DateTime.Now.TimeOfDay}" />
+</StackPanel>
+--- rust
+div()
+    .flex()
+    .flex_col()
+    .gap(px(8.))
+    .child(
+        TimePicker::new("TimePicker3")
+            .clock_identifier(ClockIdentifier::TwelveHour)
+            .header("12-hour clock")
+            .time(Some(now)),
+    )
+    .child(
+        TimePicker::new("TimePicker4")
+            .clock_identifier(ClockIdentifier::TwentyFourHour)
+            .header("24-hour clock")
+            .time(Some(now)),
+    )

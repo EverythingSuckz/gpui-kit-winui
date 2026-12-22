@@ -1,0 +1,8 @@
+--- header
+CalendarDatePicker with a header and placeholder text.
+--- xaml
+<CalendarDatePicker PlaceholderText="Pick a date" Header="Calendar" />
+--- rust
+CalendarDatePicker::new("Calendar")
+    .header("Calendar")
+    .placeholder("Pick a date")

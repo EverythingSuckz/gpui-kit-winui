@@ -34,9 +34,17 @@ gpui-kit = { workspace = true, features = ["gpui-pre"] }
 # the colour ring bitmap, in the frame type gpui images take
 image = { version = "0.25", default-features = false }
 
+# the pickers' dates, in the types gpui-base's own calendar uses
+jiff = "1"
+
 [target.'cfg(windows)'.dependencies]
-windows = { version = "0.62", features = ["UI", "UI_ViewManagement", "Win32_Foundation", "Win32_Graphics_Dwm", "Win32_Graphics_Gdi"] }
+windows = { version = "0.62", features = ["Foundation_Collections", "Globalization_DateTimeFormatting", "System_UserProfile", "UI", "UI_ViewManagement", "Win32_Foundation", "Win32_Graphics_Dwm", "Win32_Graphics_Gdi"] }
 raw-window-handle = "0.6"
+windows-collections = "0.3"
+
+[target.'cfg(target_family = "wasm")'.dependencies]
+js-sys = "0.3"
+wasm-bindgen = "0.2"
 
 [dev-dependencies]
 gpui-kit = { workspace = true, features = ["gpui-pre", "test-support"] }

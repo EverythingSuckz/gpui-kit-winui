@@ -16,9 +16,18 @@ pub(crate) mod menu_flyout;
 pub(crate) mod password_box;
 pub(crate) mod auto_suggest_box;
 pub(crate) mod tool_tip;
+pub(crate) mod calendar_view;
+pub(crate) mod calendar_date_picker;
+pub(crate) mod date_picker;
+pub(crate) mod time_picker;
+pub(crate) mod split_view;
+pub(crate) mod pager_control;
+pub(crate) mod swipe_control;
+pub(crate) mod pivot;
+pub(crate) mod popup;
 
 /// The files above, for the pages' links to their source.
-pub(crate) const FILES: [&str; 18] = [
+pub(crate) const FILES: [&str; 27] = [
     "info_badge",
     "info_bar",
     "progress_bar",
@@ -37,4 +46,13 @@ pub(crate) const FILES: [&str; 18] = [
     "password_box",
     "auto_suggest_box",
     "tool_tip",
+    "calendar_view",
+    "calendar_date_picker",
+    "date_picker",
+    "time_picker",
+    "split_view",
+    "pager_control",
+    "swipe_control",
+    "pivot",
+    "popup",
 ];

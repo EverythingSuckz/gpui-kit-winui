@@ -1,0 +1,11 @@
+--- header
+A DatePicker with day formatted and year hidden.
+--- xaml
+<DatePicker DayFormat="{}{day.integer} ({dayofweek.abbreviated})" YearVisible="False" />
+--- rust
+DatePicker::new("Control2")
+    .day_format("{day.integer} ({dayofweek.abbreviated})")
+    .year_visible(false)
+    .date(Some(two_months_from_now))
+    .min_year(today)
+    .max_year(five_years_from_now)

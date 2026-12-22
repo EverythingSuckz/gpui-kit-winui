@@ -148,6 +148,19 @@ GLYPHS = {
     0xF78D: ("Eye", "regular"),
     0xEA80: ("Lightbulb", "regular"),
     0xF0E2: ("Grid", "regular"),
+    0xE10B: ("Checkmark", "regular"),
+    0xE10C: ("More Horizontal", "regular"),
+    0xE119: ("Mail", "regular"),
+    0xE125: ("People", "regular"),
+    0xE129: ("Flag", "regular"),
+    0xE12B: ("Globe", "regular"),
+    0xE72E: ("Lock Closed", "regular"),
+    0xE76B: ("Chevron Left", "regular"),
+    0xE7C1: ("Flag", "regular"),
+    0xE892: ("Previous", "regular"),
+    0xE893: ("Next", "regular"),
+    0xE8C3: ("Mail Read", "regular"),
+    0xEB4B: ("Flag Off", "regular"),
 }
 
 

@@ -131,7 +131,13 @@ impl WinUiTheme {
         }
     }
 
+    /// The theme in force: the app's, or that of the [`crate::RequestedTheme`] being drawn.
     pub fn global(cx: &App) -> &Self {
+        crate::requested_theme::scoped(cx).unwrap_or_else(|| Self::app(cx))
+    }
+
+    /// The app's own theme, whatever part of the window is being drawn.
+    pub fn app(cx: &App) -> &Self {
         cx.global::<Self>()
     }
 

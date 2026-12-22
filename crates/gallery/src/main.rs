@@ -28,7 +28,7 @@ use gpui_kit::{
 use gpui_kit_winui::{
     ActiveWinUiTheme as _, AutoSuggestBox, TextChangeReason, Button, ButtonVariants as _, Checkbox, ColorPicker, ColorPickerState, ColorSpectrumShape, ComboBox,
     Expander, FlipView, SettingsCard, SettingsExpander, WinUiTheme, Flyout, FlyoutHandle, FlyoutPlacement, GridView, ItemsLayout, ItemsView, ListView, MenuFlyout, MenuFlyoutItem, NavItem, NavigationView, NumberBox,
-    NumberBoxChanged, NumberBoxState, ProgressRing, RadioButton, RatingControl, RepeatButton, ScrollViewer, Slider,
+    NumberBoxChanged, NumberBoxState, ProgressRing, RadioButton, RatingControl, RequestedTheme, RepeatButton, ScrollViewer, Slider,
     SelectionMode, SliderState, SplitButton, TextBox, ThemeVariant, TreeDrop, TreeView, TreeViewNode, TickPlacement, TitleBar, ToggleButton, ToggleSplitButton, ToggleSwitch,
     templates::Override, titlebar_options, tokens::keys,
 };
@@ -36,7 +36,7 @@ use gpui_kit_winui::{
 const FONTS: [&str; 5] = ["Arial", "Comic Sans MS", "Courier New", "Segoe UI", "Times New Roman"];
 const COLOURS: [&str; 4] = ["Blue", "Green", "Red", "Yellow"];
 const CHOICES: [&str; 3] = ["Green", "Yellow", "White"];
-const BUILT: [&str; 49] = [
+const BUILT: [&str; 58] = [
     "Button",
     "DropDownButton",
     "HyperlinkButton",
@@ -86,6 +86,15 @@ const BUILT: [&str; 49] = [
     "PasswordBox",
     "AutoSuggestBox",
     "ToolTip",
+    "CalendarView",
+    "CalendarDatePicker",
+    "DatePicker",
+    "TimePicker",
+    "SplitView",
+    "PagerControl",
+    "SwipeControl",
+    "Pivot",
+    "Popup",
 ];
 const SWATCHES: [(&str, u32); 8] = [
     ("Red", 0xff0000),
@@ -141,7 +150,7 @@ fn api_details(page: &str) -> Flyout {
                     .child(div().h(px(1.)).bg(divider).mx(px(-12.)).my(px(12.)))
             })
             .child(caption("Ports the WinUI type"))
-            .child(code(format!("Microsoft.UI.Xaml.Controls.{winui}")))
+            .child(code(format!("Microsoft.UI.Xaml.Controls.{}{winui}", if winui == "Popup" { "Primitives." } else { "" })))
     })
     .placement(FlyoutPlacement::Bottom)
 }
@@ -155,7 +164,11 @@ fn docs_menu(page: &str) -> MenuFlyout {
     };
     menu.item(link(
             format!("WinUI API: {winui}"),
-            format!("https://learn.microsoft.com/windows/windows-app-sdk/api/winrt/microsoft.ui.xaml.controls.{}", winui.to_lowercase()),
+            format!(
+                "https://learn.microsoft.com/windows/windows-app-sdk/api/winrt/microsoft.ui.xaml.controls.{}{}",
+                if winui == "Popup" { "primitives." } else { "" },
+                winui.to_lowercase()
+            ),
         ))
 }
 
@@ -468,6 +481,13 @@ struct Gallery {
     password_box: pages::password_box::State,
     auto_suggest_box: pages::auto_suggest_box::State,
     tool_tip: pages::tool_tip::State,
+    calendar_view: pages::calendar_view::State,
+    date_picker: pages::date_picker::State,
+    time_picker: pages::time_picker::State,
+    split_view: pages::split_view::State,
+    pager_control: pages::pager_control::State,
+    swipe_control: pages::swipe_control::State,
+    popup: pages::popup::State,
     grid_basic_sel: Vec<usize>,
     grid_basic_click: Option<usize>,
     grid_spacing: [Entity<NumberBoxState>; 3],
@@ -544,6 +564,8 @@ struct Gallery {
     links_anim: Option<(f32, f32, web_time::Instant)>,
     copied_at: Option<web_time::Instant>,
     theme_system: bool,
+    /// The page's samples in another theme than the app's (the header's theme button).
+    sample_theme: Option<ThemeVariant>,
     /// The page on screen, when it came in, and whether by Back, for its entrance.
     entered: (SharedString, web_time::Instant, bool),
     /// The next page change is a Back.
@@ -939,6 +961,7 @@ impl Gallery {
         self.phone = window.viewport_size().width < px(641.);
         if self.entered.0 != self.page {
             self.entered = (self.page.clone(), web_time::Instant::now(), std::mem::take(&mut self.going_back));
+            self.sample_theme = None;
         }
         let ms = self.entered.1.elapsed().as_secs_f32() * 1000.;
         if self.transition != PageTransition::Suppress && ms < PageTransition::MS {
@@ -1023,6 +1046,7 @@ impl Gallery {
                 (SharedString::from(title.to_string()), "".into())
             }
         };
+        let theme = self.sample_theme.map(|theme| theme.enter(cx));
         let samples = match id.as_ref() {
             "Button" => self.button_samples(cx),
             "DropDownButton" => self.drop_down_samples(cx),
@@ -1073,11 +1097,21 @@ impl Gallery {
             "PasswordBox" => self.password_box_samples(window, cx),
             "AutoSuggestBox" => self.auto_suggest_box_samples(window, cx),
             "ToolTip" => self.tool_tip_samples(window, cx),
+            "CalendarView" => self.calendar_view_samples(window, cx),
+            "CalendarDatePicker" => self.calendar_date_picker_samples(window, cx),
+            "DatePicker" => self.date_picker_samples(window, cx),
+            "TimePicker" => self.time_picker_samples(window, cx),
+            "SplitView" => self.split_view_samples(window, cx),
+            "PagerControl" => self.pager_control_samples(window, cx),
+            "SwipeControl" => self.swipe_control_samples(window, cx),
+            "Pivot" => self.pivot_samples(window, cx),
+            "Popup" => self.popup_samples(window, cx),
             "Settings" => self.settings(cx),
             "All" => self.all_controls(cx),
             other if home::section_title(other).is_some() => self.section_page(other, cx),
             other => vec![self.not_built(more_pages::unsupported(other), cx)],
         };
+        drop(theme);
         let is_control = item.is_some();
 
         div()
@@ -1121,7 +1155,7 @@ impl Gallery {
         let symbol = t.symbol_font();
         let accent_text = t.color(keys::ACCENT_TEXT_FILL_COLOR_PRIMARY_BRUSH);
         let divider = t.color(keys::DIVIDER_STROKE_COLOR_DEFAULT);
-        let dark = t.is_dark();
+        let dark = self.sample_theme.map_or(t.is_dark(), |theme| theme == ThemeVariant::Dark);
         let glyph = |g: &'static str| div().font_family(symbol.clone()).text_size(px(16.)).line_height(px(16.)).child(g);
         let this = cx.entity().downgrade();
         let favourite = self.favourites.contains(&self.page);
@@ -1172,22 +1206,28 @@ impl Gallery {
                                     d.child(labelled(Button::new("source").icon("\u{e943}"), "Source", phone).drop_down().flyout(source_menu(&page)))
                                 }),
                         )
-                        .child(
-                            Button::new("page-theme")
-                                .h(px(32.))
-                                .tooltip("Toggle theme")
-                                .mr(px(4.))
-                                .child(glyph("\u{e793}"))
-                                .on_click({
-                                    let this = this.clone();
-                                    move |_, _, cx| {
-                                        let next = if dark { ThemeVariant::Light } else { ThemeVariant::Dark };
-                                        WinUiTheme::set_variant(next, cx);
-                                        this.update(cx, |g, _| g.theme_system = false).ok();
-                                    }
-                                }),
-                        )
-                        .child(div().w(px(1.)).h(px(20.)).mx(px(2.)).bg(divider))
+                        // it themes the samples, so a page without any has none
+                        .when(home::is_built(&page), |d| {
+                            d.child(
+                                Button::new("page-theme")
+                                    .h(px(32.))
+                                    .tooltip("Toggle theme")
+                                    .mr(px(4.))
+                                    .child(glyph("\u{e793}"))
+                                    .on_click({
+                                        let this = this.clone();
+                                        move |_, _, cx| {
+                                            let next = if dark { ThemeVariant::Light } else { ThemeVariant::Dark };
+                                            this.update(cx, |g, cx| {
+                                                g.sample_theme = Some(next);
+                                                cx.notify();
+                                            })
+                                            .ok();
+                                        }
+                                    }),
+                            )
+                            .child(div().w(px(1.)).h(px(20.)).mx(px(2.)).bg(divider))
+                        })
                         .child(
                             Button::new("copy-link")
                                 .h(px(32.))
@@ -1248,6 +1288,8 @@ impl Gallery {
         let card = t.color(keys::CARD_BACKGROUND_FILL_COLOR_DEFAULT);
         let stroke = t.color(keys::CARD_STROKE_COLOR_DEFAULT);
         let divider = t.color(keys::DIVIDER_STROKE_COLOR_DEFAULT);
+        // the page's theme button leaves the source code alone
+        let t = WinUiTheme::app(cx);
         let accent = t.color(keys::ACCENT_FILL_COLOR_DEFAULT_BRUSH);
         let code_bg = t.color(keys::CARD_BACKGROUND_FILL_COLOR_SECONDARY);
         let rust = !self.xaml_tab.get(key).copied().unwrap_or(false) && !sample.rust.is_empty();
@@ -1361,7 +1403,8 @@ impl Gallery {
                     .font_weight(FontWeight::SEMIBOLD)
                     .child(sample.header),
             )
-            .child(
+            .child(RequestedTheme::new(
+                self.sample_theme,
                 div()
                     .flex()
                     .when(narrow, |d| d.flex_wrap())
@@ -1380,8 +1423,6 @@ impl Gallery {
                             .items_start()
                             .justify_center()
                             .p(px(12.))
-                            .rounded_tl(px(8.))
-                            .bg(display)
                             .child(example),
                     )
                     .children(output.map(|o| {
@@ -1402,10 +1443,10 @@ impl Gallery {
                         if narrow {
                             pane.w_full().mt(px(24.)).border_t_1().child(o)
                         } else {
-                            pane.max_w(px(320.)).rounded_tr(px(8.)).border_l_1().child(o)
+                            pane.max_w(px(320.)).rounded_tr(px(7.)).border_l_1().child(o)
                         }
                     })),
-            )
+            ))
             .child(source);
         // a sample's place is kept per page: a revisited page starts where it is
         if *self.places_page.borrow() != self.page {
@@ -3835,6 +3876,16 @@ fn roman(mut n: usize) -> String {
 }
 
 fn gallery(window: &mut Window, cx: &mut App) -> Entity<Gallery> {
+    // a frame's callbacks run before it draws, so the second one follows the first drawing
+    #[cfg(target_family = "wasm")]
+    window.on_next_frame(|window, _| {
+        window.on_next_frame(|_, _| {
+            if let (Some(page), Ok(event)) = (web_sys::window(), web_sys::Event::new("gallery-drawn")) {
+                let _ = page.dispatch_event(&event);
+            }
+        });
+        window.refresh();
+    });
     let search = cx.new(|cx| TextBox::state(window, cx).placeholder("Search controls and samples..."));
     let text_simple = cx.new(|cx| TextBox::state(window, cx));
     let text_name = cx.new(|cx| TextBox::state(window, cx).placeholder("Name"));
@@ -3942,6 +3993,13 @@ fn gallery(window: &mut Window, cx: &mut App) -> Entity<Gallery> {
             password_box: pages::password_box::State::new(window, cx),
             auto_suggest_box: pages::auto_suggest_box::State::new(window, cx),
             tool_tip: pages::tool_tip::State::new(window, cx),
+            calendar_view: pages::calendar_view::State::new(window, cx),
+            date_picker: pages::date_picker::State::new(window, cx),
+            time_picker: pages::time_picker::State::new(window, cx),
+            split_view: pages::split_view::State::new(window, cx),
+            pager_control: pages::pager_control::State::new(window, cx),
+            swipe_control: pages::swipe_control::State::new(window, cx),
+            popup: pages::popup::State::new(window, cx),
             app_bar_button: Default::default(),
         page: url_page::initial().unwrap_or_else(|| "Home".into()).into(),
         history: Vec::new(),
@@ -3952,6 +4010,7 @@ fn gallery(window: &mut Window, cx: &mut App) -> Entity<Gallery> {
         links_anim: None,
         copied_at: None,
         theme_system: true,
+        sample_theme: None,
         entered: (SharedString::default(), web_time::Instant::now(), false),
         going_back: false,
         transition: PageTransition::Entrance,

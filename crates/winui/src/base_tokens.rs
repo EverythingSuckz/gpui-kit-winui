@@ -7,7 +7,10 @@ use gpui_kit::base::{Theme, ThemeAppearance};
 use crate::tokens::{WinUiTheme, keys::*};
 
 pub(crate) fn apply(winui: &WinUiTheme, cx: &mut App) {
-    let base = Theme::global_mut(cx);
+    fill(winui, Theme::global_mut(cx));
+}
+
+pub(crate) fn fill(winui: &WinUiTheme, base: &mut Theme) {
     base.appearance = if winui.is_dark() { ThemeAppearance::Dark } else { ThemeAppearance::Light };
 
     let c = &mut base.tokens.colors;

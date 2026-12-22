@@ -2751,9 +2751,13 @@ version = "0.4.0"
 dependencies = [
  "gpui-kit",
  "image",
+ "jiff 1.1.1",
+ "js-sys",
  "raw-window-handle",
+ "wasm-bindgen",
  "web-time",
  "windows 0.62.2",
+ "windows-collections 0.3.2",
 ]
 
 [[package]]

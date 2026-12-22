@@ -68,27 +68,27 @@ Generated from the gallery with `cargo run -p xtask -- progress`. "Not supported
 | TreeView | ✅ Done |
 
 </details>
-<details><summary><b>Date & time</b> &nbsp;0 / 4</summary>
+<details><summary><b>Date & time</b> &nbsp;4 / 4</summary>
 
 | Control | Status |
 |---|---|
-| CalendarDatePicker | TODO |
-| CalendarView | TODO |
-| DatePicker | TODO |
-| TimePicker | TODO |
+| CalendarDatePicker | ✅ Done |
+| CalendarView | ✅ Done |
+| DatePicker | ✅ Done |
+| TimePicker | ✅ Done |
 
 </details>
-<details><summary><b>Dialogs & flyouts</b> &nbsp;3 / 4</summary>
+<details><summary><b>Dialogs & flyouts</b> &nbsp;4 / 4</summary>
 
 | Control | Status |
 |---|---|
 | ContentDialog | ✅ Done |
 | Flyout | ✅ Done |
-| Popup | TODO |
+| Popup | ✅ Done |
 | TeachingTip | ✅ Done |
 
 </details>
-<details><summary><b>Layout</b> &nbsp;1 / 11</summary>
+<details><summary><b>Layout</b> &nbsp;2 / 11</summary>
 
 | Control | Status |
 |---|---|
@@ -98,7 +98,7 @@ Generated from the gallery with `cargo run -p xtask -- progress`. "Not supported
 | Grid | TODO |
 | LayoutPanel | TODO |
 | RelativePanel | TODO |
-| SplitView | TODO |
+| SplitView | ✅ Done |
 | StackPanel | TODO |
 | VariableSizedWrapGrid | TODO |
 | WrapPanel | TODO |
@@ -121,7 +121,7 @@ Generated from the gallery with `cargo run -p xtask -- progress`. "Not supported
 | WebView2 | Not supported by gpui |
 
 </details>
-<details><summary><b>Menus & toolbars</b> &nbsp;7 / 10</summary>
+<details><summary><b>Menus & toolbars</b> &nbsp;8 / 10</summary>
 
 | Control | Status |
 |---|---|
@@ -132,7 +132,7 @@ Generated from the gallery with `cargo run -p xtask -- progress`. "Not supported
 | CommandBarFlyout | ✅ Done |
 | MenuBar | ✅ Done |
 | MenuFlyout | ✅ Done |
-| SwipeControl | TODO |
+| SwipeControl | ✅ Done |
 | StandardUICommand | TODO |
 | XamlUICommand | TODO |
 
@@ -151,24 +151,24 @@ Generated from the gallery with `cargo run -p xtask -- progress`. "Not supported
 | ParallaxView | Not supported by gpui |
 
 </details>
-<details><summary><b>Navigation</b> &nbsp;4 / 5</summary>
+<details><summary><b>Navigation</b> &nbsp;5 / 5</summary>
 
 | Control | Status |
 |---|---|
 | BreadcrumbBar | ✅ Done |
 | NavigationView | ✅ Done |
-| Pivot | TODO |
+| Pivot | ✅ Done |
 | SelectorBar | ✅ Done |
 | TabView | ✅ Done |
 
 </details>
-<details><summary><b>Scrolling</b> &nbsp;2 / 6</summary>
+<details><summary><b>Scrolling</b> &nbsp;3 / 6</summary>
 
 | Control | Status |
 |---|---|
 | AnnotatedScrollBar | TODO |
 | PipsPager | ✅ Done |
-| PagerControl | TODO |
+| PagerControl | ✅ Done |
 | ScrollView | TODO |
 | ScrollViewer | ✅ Done |
 | SemanticZoom | TODO |

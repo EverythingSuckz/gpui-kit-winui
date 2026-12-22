@@ -26,7 +26,8 @@
       canvas { display: block; }
       #splash {
         position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center;
-        justify-content: center; gap: 20px; background: var(--bg); color: var(--fg); transition: opacity 167ms linear;
+        justify-content: center; gap: 20px; background: var(--bg); color: var(--fg); will-change: opacity;
+        transition: opacity 250ms cubic-bezier(.33, 0, .67, 1);
       }
       #splash.done { opacity: 0; pointer-events: none; }
       #splash img { width: 64px; height: 64px; }
@@ -39,8 +40,12 @@
         position: absolute; top: 0; left: 0; height: 3px; width: 0; border-radius: 1.5px;
         background: var(--accent); transition: width 120ms linear;
       }
+      /* starting blocks the page's own thread: only transforms and opacity keep moving */
+      #splash.starting #bar { width: 100% !important; animation: pulse 1s cubic-bezier(.4, 0, .6, 1) infinite alternate; }
+      @keyframes pulse { to { opacity: .4; } }
+      #progress.indeterminate { overflow: hidden; }
       #progress.indeterminate #bar { width: 40%; animation: slide 2s cubic-bezier(.4, 0, .6, 1) infinite; }
-      @keyframes slide { from { left: -40%; } to { left: 100%; } }
+      @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
       #detail {
         display: none; max-width: min(640px, 90vw); max-height: 30vh; margin: 0; overflow: auto; padding: 12px;
         border: 1px solid var(--stroke); border-radius: 8px; background: var(--card); color: var(--fg2);
@@ -52,7 +57,7 @@
       }
       #splash.failed #progress { display: none; }
       #splash.failed #detail:not(:empty), #splash.failed #reload { display: block; }
-      @media (prefers-reduced-motion: reduce) { #splash, #bar { transition: none; } #progress.indeterminate #bar { animation: none; } }
+      @media (prefers-reduced-motion: reduce) { #splash, #bar { transition: none; } #progress.indeterminate #bar, #splash.starting #bar { animation: none; } }
     </style>
   </head>
   <body>
@@ -100,19 +105,36 @@
         return bytes.subarray(0, read);
       }
 
+      const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+
+      // the first frames compile shaders and rasterise text: fading over them stutters
+      async function settled() {
+        const give_up = performance.now() + 3000;
+        let last = await frame();
+        for (let steady = 0; steady < 6 && last < give_up; ) {
+          const now = await frame();
+          steady = now - last < 34 ? steady + 1 : 0;
+          last = now;
+        }
+      }
+
       try {
         if (!("gpu" in navigator) && !document.createElement("canvas").getContext("webgl2")) {
           throw new Error("This browser supports neither WebGPU nor WebGL 2.");
         }
         const bytes = await download("wasm/gallery_bg.wasm");
-        progress.classList.add("indeterminate");
+        progress.classList.remove("indeterminate");
+        splash.classList.add("starting");
         status.textContent = "Starting…";
+        // init returns before the app has drawn; the gallery says when it has
+        const drawn = new Promise((resolve) => {
+          addEventListener("gallery-drawn", resolve, { once: true });
+        });
         await init({ module_or_path: bytes });
-        // the first frame lands a frame or two after main returns
-        requestAnimationFrame(() => requestAnimationFrame(() => {
-          splash.classList.add("done");
-          setTimeout(() => splash.remove(), 200);
-        }));
+        await Promise.race([drawn, new Promise((resolve) => setTimeout(resolve, 10000))]);
+        await settled();
+        splash.classList.add("done");
+        setTimeout(() => splash.remove(), 300);
       } catch (error) {
         console.error(error);
         fail("The gallery couldn't start.", String(error?.stack ?? error));

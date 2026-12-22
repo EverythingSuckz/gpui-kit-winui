@@ -612,6 +612,9 @@ impl RenderOnce for ComboBox {
                 div()
                     .relative()
                     .flex_1()
+                    .min_w_0()
+                    .overflow_hidden()
+                    .whitespace_nowrap()
                     .text_color(if text.is_some() { fg } else { placeholder_fg })
                     .child(text.or(self.placeholder.clone()).unwrap_or_default()),
             )
