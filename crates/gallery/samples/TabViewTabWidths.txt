@@ -1,0 +1,11 @@
+--- header
+Tab widths can either be equally sized, sized to the content of the tab, or sized to only show the icon when unselected
+--- xaml
+<TabView TabWidthMode="$(TabWidthMode)" />
+--- rust
+TabView::new("tabs")
+    .tab_width_mode(TabViewWidthMode::$(TabWidthMode))
+    .add_button_visible(false)
+    .item(TabViewItem::new("home", "Home").icon("\u{e10f}").closable(false))
+    .item(TabViewItem::new("long", "Tab 2 Has Longer Text").icon("\u{e142}").closable(false))
+    .item(TabViewItem::new("third", "Third Tab").icon("\u{e18a}").closable(false))

@@ -215,10 +215,7 @@ fn render(b: SplitButton, toggle: Option<(bool, Option<ToggleHandler>)>, window:
     let symbol = theme.symbol_font();
     let font = theme.font_family.clone();
     let font_size = look.px(CONTROL, "FontSize");
-    let focus = crate::button::focus_ring(
-        theme.color(keys::FOCUS_STROKE_COLOR_OUTER),
-        theme.color(keys::FOCUS_STROKE_COLOR_INNER),
-    );
+    let focus = crate::button::focus_ring(cx);
 
     let close = flyout.clone();
     let on_click = b.on_click;
@@ -330,7 +327,10 @@ fn render(b: SplitButton, toggle: Option<(bool, Option<ToggleHandler>)>, window:
         );
     root.style().refine(&b.style);
     match b.flyout {
-        Some(content) => crate::flyout::host(root.into_any_element(), &b.id, content, flyout, window, cx),
+        Some(content) => {
+            let content = content.or_placement(crate::FlyoutPlacement::BottomEdgeAlignedLeft);
+            crate::flyout::host(root.into_any_element(), &b.id, content, flyout, window, cx)
+        }
         None => root.into_any_element(),
     }
 }

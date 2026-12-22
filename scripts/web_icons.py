@@ -135,6 +135,19 @@ GLYPHS = {
     0xF13D: ("Dismiss", "regular"),
     0xF13E: ("Checkmark", "regular"),
     0xF13F: ("Info", "regular"),
+    0xE10F: ("Home", "regular"),
+    0xE130: ("Document", "regular"),
+    0xE142: ("Music Note 1", "regular"),
+    0xE18A: ("Diamond", "regular"),
+    0xE710: ("Add", "regular"),
+    0xE894: ("Dismiss", "regular"),
+    0xE8CB: ("Arrow Sort", "regular"),
+    0xE8E7: ("Font Decrease", "regular"),
+    0xE8E8: ("Font Increase", "regular"),
+    0xE915: ("Circle", "filled"),
+    0xF78D: ("Eye", "regular"),
+    0xEA80: ("Lightbulb", "regular"),
+    0xF0E2: ("Grid", "regular"),
 }
 
 

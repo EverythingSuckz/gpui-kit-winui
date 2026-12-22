@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.1.0-0F6CBD" alt="version 0.1.0">
+  <a href="https://crates.io/crates/gpui-kit-winui"><img src="https://img.shields.io/crates/v/gpui-kit-winui?color=0F6CBD" alt="Latest version on crates.io"></a>
   <img src="https://img.shields.io/badge/license-MIT%20%2F%20Apache--2.0-blue" alt="license">
   <a href="https://gpui-kit-winui.wrench.rocks/"><img src="https://img.shields.io/badge/gallery-try_it_in_the_browser-0F6CBD" alt="Try the gallery in the browser"></a>
 </p>
@@ -19,7 +19,7 @@
 </p>
 
 > [!WARNING]
-> gpui-kit-winui is at 0.1.0 and hasn't reached 1.0 yet. Expect missing controls and breaking API changes between releases.
+> gpui-kit-winui hasn't reached 1.0 yet. Expect missing controls and breaking API changes between releases; [LIMITATIONS.md](LIMITATIONS.md) lists where it still differs from WinUI, and why.
 
 Every colour, size, radius and visual state comes from WinUI's own XAML, generated rather than eyeballed. Behaviour (input, focus, keyboard, accessibility) comes from `gpui-base`; animations follow WinUI's timings and curves. The bundled gallery mirrors WinUI 3 Gallery page by page, so the two can be compared side by side.
 
@@ -78,14 +78,14 @@ Generated from the gallery with `cargo run -p xtask -- progress`. "Not supported
 | TimePicker | TODO |
 
 </details>
-<details><summary><b>Dialogs & flyouts</b> &nbsp;1 / 4</summary>
+<details><summary><b>Dialogs & flyouts</b> &nbsp;3 / 4</summary>
 
 | Control | Status |
 |---|---|
-| ContentDialog | TODO |
+| ContentDialog | ✅ Done |
 | Flyout | ✅ Done |
 | Popup | TODO |
-| TeachingTip | TODO |
+| TeachingTip | ✅ Done |
 
 </details>
 <details><summary><b>Layout</b> &nbsp;1 / 11</summary>
@@ -121,16 +121,16 @@ Generated from the gallery with `cargo run -p xtask -- progress`. "Not supported
 | WebView2 | Not supported by gpui |
 
 </details>
-<details><summary><b>Menus & toolbars</b> &nbsp;4 / 10</summary>
+<details><summary><b>Menus & toolbars</b> &nbsp;7 / 10</summary>
 
 | Control | Status |
 |---|---|
 | AppBarButton | ✅ Done |
 | AppBarSeparator | ✅ Done |
 | AppBarToggleButton | ✅ Done |
-| CommandBar | TODO |
-| CommandBarFlyout | TODO |
-| MenuBar | TODO |
+| CommandBar | ✅ Done |
+| CommandBarFlyout | ✅ Done |
+| MenuBar | ✅ Done |
 | MenuFlyout | ✅ Done |
 | SwipeControl | TODO |
 | StandardUICommand | TODO |
@@ -151,7 +151,7 @@ Generated from the gallery with `cargo run -p xtask -- progress`. "Not supported
 | ParallaxView | Not supported by gpui |
 
 </details>
-<details><summary><b>Navigation</b> &nbsp;3 / 5</summary>
+<details><summary><b>Navigation</b> &nbsp;4 / 5</summary>
 
 | Control | Status |
 |---|---|
@@ -159,7 +159,7 @@ Generated from the gallery with `cargo run -p xtask -- progress`. "Not supported
 | NavigationView | ✅ Done |
 | Pivot | TODO |
 | SelectorBar | ✅ Done |
-| TabView | TODO |
+| TabView | ✅ Done |
 
 </details>
 <details><summary><b>Scrolling</b> &nbsp;2 / 6</summary>
@@ -183,7 +183,7 @@ Generated from the gallery with `cargo run -p xtask -- progress`. "Not supported
 | JumpList | Not supported by gpui |
 
 </details>
-<details><summary><b>Status & info</b> &nbsp;4 / 5</summary>
+<details><summary><b>Status & info</b> &nbsp;5 / 5</summary>
 
 | Control | Status |
 |---|---|
@@ -191,7 +191,7 @@ Generated from the gallery with `cargo run -p xtask -- progress`. "Not supported
 | InfoBar | ✅ Done |
 | ProgressBar | ✅ Done |
 | ProgressRing | ✅ Done |
-| ToolTip | TODO |
+| ToolTip | ✅ Done |
 
 </details>
 <details><summary><b>Styles</b> &nbsp;0 / 4</summary>
@@ -219,13 +219,13 @@ Generated from the gallery with `cargo run -p xtask -- progress`. "Not supported
 | Storage pickers | Not supported by gpui |
 
 </details>
-<details><summary><b>Text</b> &nbsp;2 / 7</summary>
+<details><summary><b>Text</b> &nbsp;4 / 7</summary>
 
 | Control | Status |
 |---|---|
-| AutoSuggestBox | TODO |
+| AutoSuggestBox | ✅ Done |
 | NumberBox | ✅ Done |
-| PasswordBox | TODO |
+| PasswordBox | ✅ Done |
 | RichEditBox | TODO |
 | RichTextBlock | TODO |
 | TextBlock | TODO |
@@ -251,7 +251,7 @@ Generated from the gallery with `cargo run -p xtask -- progress`. "Not supported
 ```toml
 [dependencies]
 gpui-kit = "1"
-gpui-kit-winui = "0.3"
+gpui-kit-winui = "0.4"
 ```
 
 ```rust

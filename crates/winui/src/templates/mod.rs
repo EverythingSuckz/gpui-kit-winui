@@ -487,10 +487,13 @@ mod tests {
             };
             for t in Template::all() {
                 let values = t.groups.iter().flat_map(|g| g.states).flat_map(|s| s.sets).map(|s| s.value);
-                let objects = ["ContextFlyout", "ItemInfo", "SelectionFlyout", "SystemBackdrop", "TextBoxStyle"];
+                let objects = ["ContextFlyout", "ItemInfo", "SelectionFlyout", "SystemBackdrop"];
                 let setters = t.setters.iter().filter(|(p, _)| !objects.contains(p)).map(|(_, v)| *v);
                 for value in values.chain(setters) {
-                    if let Value::Res(key) = value {
+                    if let Value::Res(key) = value
+                        // a style of another control, not a resource
+                        && !key.ends_with("Style")
+                    {
                         assert!(theme.resource(key).is_some(), "{variant:?} {}: {key}", t.name);
                     }
                 }

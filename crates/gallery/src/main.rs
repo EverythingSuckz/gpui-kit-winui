@@ -12,6 +12,8 @@ mod pull_to_refresh_page;
 mod repeater_page;
 mod reposition;
 mod split;
+#[cfg(test)]
+mod stress;
 use reposition::Reposition;
 
 use std::collections::HashMap;
@@ -34,7 +36,7 @@ use gpui_kit_winui::{
 const FONTS: [&str; 5] = ["Arial", "Comic Sans MS", "Courier New", "Segoe UI", "Times New Roman"];
 const COLOURS: [&str; 4] = ["Blue", "Green", "Red", "Yellow"];
 const CHOICES: [&str; 3] = ["Green", "Yellow", "White"];
-const BUILT: [&str; 40] = [
+const BUILT: [&str; 49] = [
     "Button",
     "DropDownButton",
     "HyperlinkButton",
@@ -75,6 +77,15 @@ const BUILT: [&str; 40] = [
     "AppBarButton",
     "AppBarToggleButton",
     "AppBarSeparator",
+    "ContentDialog",
+    "TeachingTip",
+    "TabView",
+    "CommandBar",
+    "CommandBarFlyout",
+    "MenuBar",
+    "PasswordBox",
+    "AutoSuggestBox",
+    "ToolTip",
 ];
 const SWATCHES: [(&str, u32); 8] = [
     ("Red", 0xff0000),
@@ -137,7 +148,7 @@ fn api_details(page: &str) -> Flyout {
 
 fn docs_menu(page: &str) -> MenuFlyout {
     let (ours, winui) = api_names(page);
-    let menu = MenuFlyout::new();
+    let menu = MenuFlyout::new().placement(FlyoutPlacement::Bottom);
     let menu = match home::is_built(page) {
         true => menu.item(link(format!("gpui-kit-winui API: {ours}"), format!("https://docs.rs/gpui-kit-winui/latest/gpui_kit_winui/?search={ours}"))),
         false => menu,
@@ -157,7 +168,7 @@ fn source_menu(page: &str) -> MenuFlyout {
         "RadioButton" => "radio".to_string(),
         "RatingControl" => "rating".to_string(),
         "PullToRefresh" => "refresh_container".to_string(),
-        "Flyout" | "MenuFlyout" => "flyout".to_string(),
+        "AppBarToggleButton" | "AppBarSeparator" => "app_bar_button".to_string(),
         other => other.chars().enumerate().fold(String::new(), |mut s, (i, c)| {
             if c.is_uppercase() && i > 0 {
                 s.push('_');
@@ -167,13 +178,15 @@ fn source_menu(page: &str) -> MenuFlyout {
         }),
     };
     let sample = match page {
-        "ItemsRepeater" => "repeater_page",
-        "PullToRefresh" => "pull_to_refresh_page",
-        "NumberBox" | "ProgressRing" | "Flyout" | "MenuFlyout" | "Expander" | "ScrollViewer" | "NavigationView" | "TitleBar" => "more_pages",
-        _ => "main",
+        "ItemsRepeater" => "repeater_page".to_string(),
+        "PullToRefresh" => "pull_to_refresh_page".to_string(),
+        "NumberBox" | "ProgressRing" | "Flyout" | "Expander" | "ScrollViewer" | "NavigationView" | "TitleBar" => "more_pages".to_string(),
+        _ if pages::FILES.contains(&control.as_str()) => format!("pages/{control}"),
+        _ => "main".to_string(),
     };
     let blob = format!("{}/blob/main/crates", home::REPO);
     MenuFlyout::new()
+        .placement(FlyoutPlacement::Bottom)
         .item(link("Control source code".into(), format!("{blob}/winui/src/{control}.rs")))
         .item(link("Sample page source code".into(), format!("{blob}/gallery/src/{sample}.rs")))
 }
@@ -445,6 +458,16 @@ struct Gallery {
     breadcrumb_bar: pages::breadcrumb_bar::State,
     selector_bar: pages::selector_bar::State,
     app_bar_button: pages::app_bar_button::State,
+    content_dialog: pages::content_dialog::State,
+    teaching_tip: pages::teaching_tip::State,
+    tab_view: pages::tab_view::State,
+    command_bar: pages::command_bar::State,
+    command_bar_flyout: pages::command_bar_flyout::State,
+    menu_bar: pages::menu_bar::State,
+    menu_flyout: pages::menu_flyout::State,
+    password_box: pages::password_box::State,
+    auto_suggest_box: pages::auto_suggest_box::State,
+    tool_tip: pages::tool_tip::State,
     grid_basic_sel: Vec<usize>,
     grid_basic_click: Option<usize>,
     grid_spacing: [Entity<NumberBoxState>; 3],
@@ -686,7 +709,7 @@ fn output(text: String) -> Div {
 }
 
 fn body(text: impl Into<SharedString>) -> Div {
-    div().text_size(px(14.)).line_height(px(20.)).child(text.into())
+    div().text_size(px(14.)).line_height(px(19.)).child(text.into())
 }
 
 impl Render for Gallery {
@@ -1026,7 +1049,7 @@ impl Gallery {
             "NumberBox" => self.number_box_samples(cx),
             "ProgressRing" => self.progress_ring_samples(cx),
             "Flyout" => self.flyout_samples(cx),
-            "MenuFlyout" => self.menu_flyout_samples(cx),
+            "MenuFlyout" => self.menu_flyout_samples(window, cx),
             "Expander" => self.expander_samples(cx),
             "ScrollViewer" => self.scroll_viewer_samples(cx),
             "NavigationView" => self.navigation_view_samples(cx),
@@ -1041,6 +1064,15 @@ impl Gallery {
             "AppBarButton" => self.app_bar_button_samples(cx),
             "AppBarToggleButton" => self.app_bar_toggle_button_samples(cx),
             "AppBarSeparator" => self.app_bar_separator_samples(cx),
+            "ContentDialog" => self.content_dialog_samples(window, cx),
+            "TeachingTip" => self.teaching_tip_samples(window, cx),
+            "TabView" => self.tab_view_samples(window, cx),
+            "CommandBar" => self.command_bar_samples(window, cx),
+            "CommandBarFlyout" => self.command_bar_flyout_samples(window, cx),
+            "MenuBar" => self.menu_bar_samples(window, cx),
+            "PasswordBox" => self.password_box_samples(window, cx),
+            "AutoSuggestBox" => self.auto_suggest_box_samples(window, cx),
+            "ToolTip" => self.tool_tip_samples(window, cx),
             "Settings" => self.settings(cx),
             "All" => self.all_controls(cx),
             other if home::section_title(other).is_some() => self.section_page(other, cx),
@@ -1232,7 +1264,7 @@ impl Gallery {
                 .px(px(12.))
                 .py(px(10.))
                 .text_size(px(14.))
-                .line_height(px(20.))
+                .line_height(px(19.))
                 .when(selected, |d| d.font_weight(FontWeight::SEMIBOLD))
                 .child(label)
                 .when(selected, |d| {
@@ -1325,7 +1357,7 @@ impl Gallery {
                 div()
                     .my(px(12.))
                     .text_size(px(14.))
-                    .line_height(px(20.))
+                    .line_height(px(19.))
                     .font_weight(FontWeight::SEMIBOLD)
                     .child(sample.header),
             )
@@ -1468,7 +1500,7 @@ impl Gallery {
             "drop-down-simple",
             sample(include_str!("../samples/DropDownButtonSimple.txt"), &[]),
             Button::new("drop-down-email").label("Email").drop_down().flyout(
-                MenuFlyout::new().items(["Send", "Reply", "Reply All"].map(MenuFlyoutItem::new)),
+                MenuFlyout::new().placement(FlyoutPlacement::BottomEdgeAlignedLeft).items(["Send", "Reply", "Reply All"].map(MenuFlyoutItem::new)),
             ),
             None,
             None,
@@ -1482,7 +1514,7 @@ impl Gallery {
                 .child(div().font_family(symbol).text_size(px(20.)).line_height(px(20.)).child("\u{e715}"))
                 .accessibility_label("Email")
                 .drop_down()
-                .flyout(MenuFlyout::new().items(
+                .flyout(MenuFlyout::new().placement(FlyoutPlacement::BottomEdgeAlignedLeft).items(
                     [("Send", "\u{e725}"), ("Reply", "\u{e8ca}"), ("Reply All", "\u{e8c2}")]
                         .map(|(text, glyph)| MenuFlyoutItem::new(text).icon(glyph)),
                 )),
@@ -2294,7 +2326,7 @@ impl Gallery {
                                         .bg(overlay_bg)
                                         .opacity(0.75)
                                         .text_color(overlay_fg)
-                                        .child(div().text_size(px(14.)).line_height(px(20.)).child(title(i)))
+                                        .child(div().text_size(px(14.)).line_height(px(19.)).child(title(i)))
                                         .child(caption(format!("{} Likes", counts[i].1))),
                                 )
                         }))
@@ -2351,7 +2383,7 @@ impl Gallery {
                     div()
                         .flex()
                         .child(img(landscape(i + 1)).w(px(18.)).h(px(12.)).mt(px(4.)).flex_none())
-                        .child(div().ml(px(8.)).text_size(px(14.)).line_height(px(20.)).font_weight(FontWeight::SEMIBOLD).child(title(i))),
+                        .child(div().ml(px(8.)).text_size(px(14.)).line_height(px(19.)).font_weight(FontWeight::SEMIBOLD).child(title(i))),
                 )
                 .child(caption(DUMMY_TEXTS[i % DUMMY_TEXTS.len()].into()).mt(px(4.)).mr(px(8.)))
                 .into_any_element(),
@@ -2685,7 +2717,7 @@ impl Gallery {
                 .bg(overlay_bg)
                 .opacity(0.75)
                 .text_color(overlay_fg)
-                .child(div().text_size(px(14.)).line_height(px(20.)).child(format!("Item {}", i + 1)))
+                .child(div().text_size(px(14.)).line_height(px(19.)).child(format!("Item {}", i + 1)))
                 .child(div().text_size(px(12.)).line_height(px(16.)).child(format!("{} Likes", counts[i].1)))
         };
         let photo = |i: usize| img(landscape(i + 1)).size_full().object_fit(ObjectFit::Cover);
@@ -2769,7 +2801,7 @@ impl Gallery {
                         div()
                             .flex()
                             .child(img(landscape(i + 1)).w(px(24.)).h(px(16.)).mt(px(4.)).flex_none().object_fit(ObjectFit::Cover))
-                            .child(div().ml(px(8.)).text_size(px(14.)).line_height(px(20.)).font_weight(FontWeight::SEMIBOLD).child(title(i))),
+                            .child(div().ml(px(8.)).text_size(px(14.)).line_height(px(19.)).font_weight(FontWeight::SEMIBOLD).child(title(i))),
                     )
                     .child(
                         div()
@@ -2939,7 +2971,7 @@ impl Gallery {
                     div()
                         .mb(px(15.))
                         .text_size(px(14.))
-                        .line_height(px(20.))
+                        .line_height(px(19.))
                         .child(div().child("You can enable four different selection modes on the right."))
                         .child(bold_line("None", "disables selection all together."))
                         .child(bold_line("Single", "allows for only one item to be selected in the collection."))
@@ -3134,7 +3166,7 @@ impl Gallery {
             _ => SelectionMode::Single,
         };
         let bold = |b: &'static str, rest: &'static str| {
-            div().text_size(px(14.)).line_height(px(20.)).child(StyledText::new(format!("{b} {rest}")).with_highlights([(
+            div().text_size(px(14.)).line_height(px(19.)).child(StyledText::new(format!("{b} {rest}")).with_highlights([(
                 0..b.len(),
                 HighlightStyle { font_weight: Some(FontWeight::BOLD), ..Default::default() },
             )]))
@@ -3355,7 +3387,7 @@ impl Gallery {
                                     div()
                                         .mb(px(6.))
                                         .text_size(px(14.))
-                                        .line_height(px(20.))
+                                        .line_height(px(19.))
                                         .font_weight(FontWeight::SEMIBOLD)
                                         .child(format!("Item {}", i + 1)),
                                 )
@@ -3365,7 +3397,7 @@ impl Gallery {
                                         .mb(px(10.))
                                         .font_family(family("Segoe UI"))
                                         .text_size(px(14.))
-                                        .line_height(px(20.))
+                                        .line_height(px(19.))
                                         .line_clamp(3)
                                         .text_ellipsis()
                                         .child(DUMMY_TEXTS[i % DUMMY_TEXTS.len()]),
@@ -3679,7 +3711,7 @@ impl Gallery {
                 ThemeVariant::HighContrast => 2,
             }
         };
-        let header = |text: &'static str| div().mt(px(30.)).mb(px(6.)).ml(px(1.)).text_size(px(14.)).line_height(px(20.)).font_weight(FontWeight::SEMIBOLD).child(text);
+        let header = |text: &'static str| div().mt(px(30.)).mb(px(6.)).ml(px(1.)).text_size(px(14.)).line_height(px(19.)).font_weight(FontWeight::SEMIBOLD).child(text);
         let theme = SettingsCard::new("set-theme")
             .icon("\u{e790}")
             .header("App theme")
@@ -3802,6 +3834,252 @@ fn roman(mut n: usize) -> String {
     out
 }
 
+fn gallery(window: &mut Window, cx: &mut App) -> Entity<Gallery> {
+    let search = cx.new(|cx| TextBox::state(window, cx).placeholder("Search controls and samples..."));
+    let text_simple = cx.new(|cx| TextBox::state(window, cx));
+    let text_name = cx.new(|cx| TextBox::state(window, cx).placeholder("Name"));
+    let rep_filter = cx.new(|cx| TextBox::state(window, cx));
+    let mut slider = |min: f32, max: f32, step: f32, value: f32| {
+        cx.new(|_| SliderState::new().min(min).max(max).step(step).default_value(value))
+    };
+    let sliders = [slider(0., 100., 1., 0.), slider(500., 1000., 10., 800.), slider(0., 100., 1., 0.), slider(-50., 50., 1., 0.)];
+    let rep_flow_spacing = [slider(0., 32., 2., 8.), slider(0., 32., 2., 8.)];
+    let mut rep_rng = repeater_page::Rng::seeded();
+    let rep_recipes = repeater_page::recipes(&mut rep_rng);
+    let placeholder = slider(0., 5., 0.5, 0.);
+    let color = cx.new(|cx| ColorPickerState::new(window, cx));
+    let split_text = cx.new(|cx| {
+        let mut s = TextBox::textarea_state(window, cx).placeholder("Type something here").auto_grow(1, 50);
+        s.set_value(LOREM, window, cx);
+        s
+    });
+    let list_text = cx.new(|cx| TextBox::textarea_state(window, cx).auto_grow(1, 50));
+    let mut number = |value: f64, min: f64, cx: &mut App| {
+        cx.new(|cx| NumberBoxState::new(window, cx).range(min, f64::MAX).with_value(value, window, cx))
+    };
+    let slider_options = [
+        number(500., f64::MIN, cx),
+        number(1000., f64::MIN, cx),
+        number(10., 1., cx),
+        number(10., f64::MIN, cx),
+    ];
+    let list_filters = [(); 3].map(|_| cx.new(|cx| TextBox::state(window, cx)));
+    let grid_spacing = [(5., 0., 100.), (5., 0., 100.), (3., 1., 8.)]
+        .map(|(value, min, max)| cx.new(|cx| NumberBoxState::new(window, cx).range(min, max).with_value(value, window, cx)));
+    let mut spin = |value: f64, min: f64, max: f64, cx: &mut App| {
+        cx.new(|cx| NumberBoxState::new(window, cx).range(min, max).with_value(value, window, cx))
+    };
+    let items_lined = [spin(5., 0., 100., cx), spin(5., 0., 100., cx)];
+    let items_stack_spacing = spin(5., 0., 100., cx);
+    let items_grid = [spin(5., 0., 100., cx), spin(5., 0., 100., cx), spin(3., 1., 8., cx)];
+    let list_into_index = cx.new(|cx| NumberBoxState::new(window, cx).range(0., 999.).large_change(10.).with_value(10., window, cx));
+    let font_size_text = cx.new(|cx| {
+        let mut s = TextBox::state(window, cx);
+        s.set_value("10", window, cx);
+        s
+    });
+    cx.new(|cx| {
+        url_page::watch(cx);
+        // OnFilterChanged: contacts that match again come back at the end, as in WinUI Gallery
+        for filter in &list_filters {
+            cx.subscribe_in(filter, window, |g: &mut Gallery, _, e: &InputEvent, _, cx| {
+                if !matches!(e, InputEvent::Change) {
+                    return;
+                }
+                let [first, last, company] = [0, 1, 2].map(|i| g.list_filters[i].read(cx).value().to_lowercase());
+                let people = contacts();
+                let keep = |i: usize| {
+                    let (f, l, c) = people[i];
+                    f.to_lowercase().contains(&first) && l.to_lowercase().contains(&last) && c.to_lowercase().contains(&company)
+                };
+                g.list_filtered.retain(|&i| keep(i));
+                for i in 0..people.len() {
+                    if keep(i) && !g.list_filtered.contains(&i) {
+                        g.list_filtered.push(i);
+                    }
+                }
+                g.list_filtered_sel.clear();
+                cx.notify();
+            })
+            .detach();
+        }
+        for spacing in grid_spacing.iter().chain(&items_lined).chain(&items_grid).chain([&items_stack_spacing]) {
+            cx.subscribe(spacing, |_, _, _: &NumberBoxChanged, cx| cx.notify()).detach();
+        }
+        for (i, option) in slider_options.iter().enumerate() {
+            let slider = sliders[1].clone();
+            cx.subscribe_in(option, window, move |_, _, e: &NumberBoxChanged, window, cx| {
+                let v = e.0 as f32;
+                slider.update(cx, |s, cx| match i {
+                    0 => s.set_min(v, window, cx),
+                    1 => s.set_max(v, window, cx),
+                    2 => s.set_step(v, window, cx),
+                    _ => {}
+                });
+                cx.notify();
+            })
+            .detach();
+        }
+        let more = more_pages::State::new(window, cx);
+        Gallery {
+            narrow: false,
+            phone: false,
+            more,
+            info_badge: pages::info_badge::State::new(window, cx),
+            info_bar: Default::default(),
+            progress_bar: Default::default(),
+            person_picture: Default::default(),
+            pips_pager: Default::default(),
+            breadcrumb_bar: Default::default(),
+            selector_bar: Default::default(),
+            content_dialog: pages::content_dialog::State::new(window, cx),
+            teaching_tip: pages::teaching_tip::State::new(window, cx),
+            tab_view: pages::tab_view::State::new(window, cx),
+            command_bar: pages::command_bar::State::new(window, cx),
+            command_bar_flyout: pages::command_bar_flyout::State::new(window, cx),
+            menu_bar: pages::menu_bar::State::new(window, cx),
+            menu_flyout: pages::menu_flyout::State::new(window, cx),
+            password_box: pages::password_box::State::new(window, cx),
+            auto_suggest_box: pages::auto_suggest_box::State::new(window, cx),
+            tool_tip: pages::tool_tip::State::new(window, cx),
+            app_bar_button: Default::default(),
+        page: url_page::initial().unwrap_or_else(|| "Home".into()).into(),
+        history: Vec::new(),
+        pane_open: true,
+        favourites: Vec::new(),
+        recent_floor: 0,
+        links_scroll: ScrollHandle::new(),
+        links_anim: None,
+        copied_at: None,
+        theme_system: true,
+        entered: (SharedString::default(), web_time::Instant::now(), false),
+        going_back: false,
+        transition: PageTransition::Entrance,
+        home_favourites: false,
+        search,
+        search_hits: Vec::new(),
+        search_filter: None,
+        xaml_tab: HashMap::new(),
+        code_shown: HashMap::new(),
+        places: Default::default(),
+        places_page: Default::default(),
+        page_origin: Default::default(),
+        views: None,
+        page_slot: Default::default(),
+        lifts: Default::default(),
+        page_opacity: 1.,
+        button_disabled: false,
+        button_output: None,
+        button2_output: None,
+        toggle_on: false,
+        toggle_disabled: false,
+        two_state: None,
+        three_state: None,
+        options: [false, true, false],
+        radio_choice: None,
+        background: 0,
+        border: 1,
+        switch_simple: false,
+        switch_work: true,
+        list_basic: Vec::new(),
+        list_modes: Vec::new(),
+        list_mode: 1,
+        data_counts: random_counts(13),
+        list_images_sel: Vec::new(),
+        list_restore: ScrollHandle::new(),
+        list_saved: None,
+        list_restore_sel: Vec::new(),
+        list_into: ScrollHandle::new(),
+        list_into_index,
+        list_into_leading: false,
+        list_into_sel: Vec::new(),
+        list_sticky: false,
+        list_grouped_sel: Vec::new(),
+        list_dd: [
+            contacts().into_iter().map(|(f, l, c)| (f.into(), l.into(), c.into())).collect(),
+            [("John", "Doe", "ABC Printers"), ("Jane", "Doe", "XYZ Refrigerators"), ("Santa", "Claus", "North Pole Toy Factory Inc.")]
+                .map(|(f, l, c)| (f.into(), l.into(), c.into()))
+                .into(),
+        ],
+        list_dd_sel: [Vec::new(), Vec::new()],
+        grid_basic_sel: Vec::new(),
+        grid_basic_click: None,
+        grid_spacing: grid_spacing.clone(),
+        grid_styled_sel: Vec::new(),
+        grid_items: (0..8).collect(),
+        grid_template: 0,
+        grid_rtl: false,
+        grid_flags: [false; 4],
+        grid_mode: 1,
+        grid_content_sel: Vec::new(),
+        grid_content_click: None,
+        grid_content_touched: false,
+        items_basic_sel: Vec::new(),
+        items_basic_invoked: None,
+        items_layout: 0,
+        items_lined: items_lined.clone(),
+        items_small_lines: false,
+        items_stack_spacing: items_stack_spacing.clone(),
+        items_grid: items_grid.clone(),
+        items_swap_sel: Vec::new(),
+        items_mode: 2,
+        items_sel: Vec::new(),
+        items_sel_touched: false,
+        items_invoke_enabled: false,
+        items_invoked: None,
+        trees: [documents(), documents(), explorer(), explorer()],
+        rep_bars: vec![300., 25., 175.],
+        rep_layout: 0,
+        rep_rng,
+        rep_feed: 1,
+        rep_flow_vertical: false,
+        rep_flow_align: 0,
+        rep_flow_spacing,
+        rep_realized: 0,
+        rep_anim_scroll: ScrollHandle::new(),
+        rep_color: None,
+        rep_recipes,
+        rep_filter,
+        rep_desc: false,
+        ptr_items: [pull_to_refresh_page::controls(), pull_to_refresh_page::friends()],
+        ptr_added: [0, 0],
+        ptr_sel: [Vec::new(), Vec::new()],
+        ptr_scroll: [ScrollHandle::new(), ScrollHandle::new()],
+        list_filters,
+        list_messages: vec![message(1, true)],
+        list_filtered: (0..contacts().len()).collect(),
+        list_filtered_sel: Vec::new(),
+        list_context: (0..contacts().len()).collect(),
+        list_context_sel: Vec::new(),
+        text_simple,
+        text_name,
+        colour: None,
+        font: None,
+        hyperlink_disabled: false,
+        repeat_disabled: false,
+        repeat_clicks: 0,
+        split_colour: 0x008000,
+        split_text,
+        list_text,
+        list_checked: false,
+        list_symbol: SYMBOL_LIST,
+        sliders,
+        slider_options,
+        snap_to_ticks: false,
+        rating: None,
+        rating_caption: "312 ratings",
+        rating_clear: false,
+        rating_read_only: false,
+        placeholder,
+        color,
+        color_flags: [false, true, true, true, false, true, true],
+        color_ring: false,
+        font_size: 10.,
+        font_size_text,
+    }
+    })
+}
+
 fn main() {
     #[cfg(target_family = "wasm")]
     gpui_kit::platform::web_init();
@@ -3832,243 +4110,13 @@ fn main() {
             inactive_frame_interval: None,
             ..Default::default()
         };
-        gpui_kit::open_window(options, cx, |window, cx| {
-            let search = cx.new(|cx| TextBox::state(window, cx).placeholder("Search controls and samples..."));
-            let text_simple = cx.new(|cx| TextBox::state(window, cx));
-            let text_name = cx.new(|cx| TextBox::state(window, cx).placeholder("Name"));
-            let rep_filter = cx.new(|cx| TextBox::state(window, cx));
-            let mut slider = |min: f32, max: f32, step: f32, value: f32| {
-                cx.new(|_| SliderState::new().min(min).max(max).step(step).default_value(value))
-            };
-            let sliders = [slider(0., 100., 1., 0.), slider(500., 1000., 10., 800.), slider(0., 100., 1., 0.), slider(-50., 50., 1., 0.)];
-            let rep_flow_spacing = [slider(0., 32., 2., 8.), slider(0., 32., 2., 8.)];
-            let mut rep_rng = repeater_page::Rng::seeded();
-            let rep_recipes = repeater_page::recipes(&mut rep_rng);
-            let placeholder = slider(0., 5., 0.5, 0.);
-            let color = cx.new(|cx| ColorPickerState::new(window, cx));
-            let split_text = cx.new(|cx| {
-                let mut s = TextBox::textarea_state(window, cx).placeholder("Type something here").auto_grow(1, 50);
-                s.set_value(LOREM, window, cx);
-                s
-            });
-            let list_text = cx.new(|cx| TextBox::textarea_state(window, cx).auto_grow(1, 50));
-            let mut number = |value: f64, min: f64, cx: &mut App| {
-                cx.new(|cx| NumberBoxState::new(window, cx).range(min, f64::MAX).with_value(value, window, cx))
-            };
-            let slider_options = [
-                number(500., f64::MIN, cx),
-                number(1000., f64::MIN, cx),
-                number(10., 1., cx),
-                number(10., f64::MIN, cx),
-            ];
-            let list_filters = [(); 3].map(|_| cx.new(|cx| TextBox::state(window, cx)));
-            let grid_spacing = [(5., 0., 100.), (5., 0., 100.), (3., 1., 8.)]
-                .map(|(value, min, max)| cx.new(|cx| NumberBoxState::new(window, cx).range(min, max).with_value(value, window, cx)));
-            let mut spin = |value: f64, min: f64, max: f64, cx: &mut App| {
-                cx.new(|cx| NumberBoxState::new(window, cx).range(min, max).with_value(value, window, cx))
-            };
-            let items_lined = [spin(5., 0., 100., cx), spin(5., 0., 100., cx)];
-            let items_stack_spacing = spin(5., 0., 100., cx);
-            let items_grid = [spin(5., 0., 100., cx), spin(5., 0., 100., cx), spin(3., 1., 8., cx)];
-            let list_into_index = cx.new(|cx| NumberBoxState::new(window, cx).range(0., 999.).large_change(10.).with_value(10., window, cx));
-            let font_size_text = cx.new(|cx| {
-                let mut s = TextBox::state(window, cx);
-                s.set_value("10", window, cx);
-                s
-            });
-            cx.new(|cx| {
-                url_page::watch(cx);
-                // OnFilterChanged: contacts that match again come back at the end, as in WinUI Gallery
-                for filter in &list_filters {
-                    cx.subscribe_in(filter, window, |g: &mut Gallery, _, e: &InputEvent, _, cx| {
-                        if !matches!(e, InputEvent::Change) {
-                            return;
-                        }
-                        let [first, last, company] = [0, 1, 2].map(|i| g.list_filters[i].read(cx).value().to_lowercase());
-                        let people = contacts();
-                        let keep = |i: usize| {
-                            let (f, l, c) = people[i];
-                            f.to_lowercase().contains(&first) && l.to_lowercase().contains(&last) && c.to_lowercase().contains(&company)
-                        };
-                        g.list_filtered.retain(|&i| keep(i));
-                        for i in 0..people.len() {
-                            if keep(i) && !g.list_filtered.contains(&i) {
-                                g.list_filtered.push(i);
-                            }
-                        }
-                        g.list_filtered_sel.clear();
-                        cx.notify();
-                    })
-                    .detach();
-                }
-                for spacing in grid_spacing.iter().chain(&items_lined).chain(&items_grid).chain([&items_stack_spacing]) {
-                    cx.subscribe(spacing, |_, _, _: &NumberBoxChanged, cx| cx.notify()).detach();
-                }
-                for (i, option) in slider_options.iter().enumerate() {
-                    let slider = sliders[1].clone();
-                    cx.subscribe_in(option, window, move |_, _, e: &NumberBoxChanged, window, cx| {
-                        let v = e.0 as f32;
-                        slider.update(cx, |s, cx| match i {
-                            0 => s.set_min(v, window, cx),
-                            1 => s.set_max(v, window, cx),
-                            2 => s.set_step(v, window, cx),
-                            _ => {}
-                        });
-                        cx.notify();
-                    })
-                    .detach();
-                }
-                let more = more_pages::State::new(window, cx);
-                Gallery {
-                    narrow: false,
-                    phone: false,
-                    more,
-                    info_badge: pages::info_badge::State::new(window, cx),
-                    info_bar: Default::default(),
-                    progress_bar: Default::default(),
-                    person_picture: Default::default(),
-                    pips_pager: Default::default(),
-                    breadcrumb_bar: Default::default(),
-                    selector_bar: Default::default(),
-                    app_bar_button: Default::default(),
-                page: url_page::initial().unwrap_or_else(|| "Home".into()).into(),
-                history: Vec::new(),
-                pane_open: true,
-                favourites: Vec::new(),
-                recent_floor: 0,
-                links_scroll: ScrollHandle::new(),
-                links_anim: None,
-                copied_at: None,
-                theme_system: true,
-                entered: (SharedString::default(), web_time::Instant::now(), false),
-                going_back: false,
-                transition: PageTransition::Entrance,
-                home_favourites: false,
-                search,
-                search_hits: Vec::new(),
-                search_filter: None,
-                xaml_tab: HashMap::new(),
-                code_shown: HashMap::new(),
-                places: Default::default(),
-                places_page: Default::default(),
-                page_origin: Default::default(),
-                views: None,
-                page_slot: Default::default(),
-                lifts: Default::default(),
-                page_opacity: 1.,
-                button_disabled: false,
-                button_output: None,
-                button2_output: None,
-                toggle_on: false,
-                toggle_disabled: false,
-                two_state: None,
-                three_state: None,
-                options: [false, true, false],
-                radio_choice: None,
-                background: 0,
-                border: 1,
-                switch_simple: false,
-                switch_work: true,
-                list_basic: Vec::new(),
-                list_modes: Vec::new(),
-                list_mode: 1,
-                data_counts: random_counts(13),
-                list_images_sel: Vec::new(),
-                list_restore: ScrollHandle::new(),
-                list_saved: None,
-                list_restore_sel: Vec::new(),
-                list_into: ScrollHandle::new(),
-                list_into_index,
-                list_into_leading: false,
-                list_into_sel: Vec::new(),
-                list_sticky: false,
-                list_grouped_sel: Vec::new(),
-                list_dd: [
-                    contacts().into_iter().map(|(f, l, c)| (f.into(), l.into(), c.into())).collect(),
-                    [("John", "Doe", "ABC Printers"), ("Jane", "Doe", "XYZ Refrigerators"), ("Santa", "Claus", "North Pole Toy Factory Inc.")]
-                        .map(|(f, l, c)| (f.into(), l.into(), c.into()))
-                        .into(),
-                ],
-                list_dd_sel: [Vec::new(), Vec::new()],
-                grid_basic_sel: Vec::new(),
-                grid_basic_click: None,
-                grid_spacing: grid_spacing.clone(),
-                grid_styled_sel: Vec::new(),
-                grid_items: (0..8).collect(),
-                grid_template: 0,
-                grid_rtl: false,
-                grid_flags: [false; 4],
-                grid_mode: 1,
-                grid_content_sel: Vec::new(),
-                grid_content_click: None,
-                grid_content_touched: false,
-                items_basic_sel: Vec::new(),
-                items_basic_invoked: None,
-                items_layout: 0,
-                items_lined: items_lined.clone(),
-                items_small_lines: false,
-                items_stack_spacing: items_stack_spacing.clone(),
-                items_grid: items_grid.clone(),
-                items_swap_sel: Vec::new(),
-                items_mode: 2,
-                items_sel: Vec::new(),
-                items_sel_touched: false,
-                items_invoke_enabled: false,
-                items_invoked: None,
-                trees: [documents(), documents(), explorer(), explorer()],
-                rep_bars: vec![300., 25., 175.],
-                rep_layout: 0,
-                rep_rng,
-                rep_feed: 1,
-                rep_flow_vertical: false,
-                rep_flow_align: 0,
-                rep_flow_spacing,
-                rep_realized: 0,
-                rep_anim_scroll: ScrollHandle::new(),
-                rep_color: None,
-                rep_recipes,
-                rep_filter,
-                rep_desc: false,
-                ptr_items: [pull_to_refresh_page::controls(), pull_to_refresh_page::friends()],
-                ptr_added: [0, 0],
-                ptr_sel: [Vec::new(), Vec::new()],
-                ptr_scroll: [ScrollHandle::new(), ScrollHandle::new()],
-                list_filters,
-                list_messages: vec![message(1, true)],
-                list_filtered: (0..contacts().len()).collect(),
-                list_filtered_sel: Vec::new(),
-                list_context: (0..contacts().len()).collect(),
-                list_context_sel: Vec::new(),
-                text_simple,
-                text_name,
-                colour: None,
-                font: None,
-                hyperlink_disabled: false,
-                repeat_disabled: false,
-                repeat_clicks: 0,
-                split_colour: 0x008000,
-                split_text,
-                list_text,
-                list_checked: false,
-                list_symbol: SYMBOL_LIST,
-                sliders,
-                slider_options,
-                snap_to_ticks: false,
-                rating: None,
-                rating_caption: "312 ratings",
-                rating_clear: false,
-                rating_read_only: false,
-                placeholder,
-                color,
-                color_flags: [false, true, true, true, false, true, true],
-                color_ring: false,
-                font_size: 10.,
-                font_size_text,
+        gpui_kit::open_window(options, cx, gallery).detach_and_log_err(cx);
+        cx.on_window_closed(|cx, _| {
+            if cx.windows().is_empty() {
+                cx.quit();
             }
-            })
         })
-        .detach_and_log_err(cx);
-        cx.on_window_closed(|cx, _| cx.quit()).detach();
+        .detach();
         cx.activate(true);
     });
 }

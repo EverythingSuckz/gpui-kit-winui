@@ -268,6 +268,7 @@ fn inner_button(id: ElementId, glyph: SharedString, size: f32, window: &mut Wind
                 .border_color(t.color(border))
                 .font_family(t.symbol_font())
                 .text_size(px(size))
+                .line_height(px(size))
                 .text_color(t.color(fg))
                 .child(glyph),
         );
@@ -437,6 +438,16 @@ impl RenderOnce for AutoSuggestBox {
                         submit(&state, &input, Some(i), &on_submit, window, cx);
                     })
             };
+            {
+                let state = state.clone();
+                crate::visual::on_deactivate(&self.id, window, cx, move |_, cx| {
+                    state.update(cx, |s, cx| {
+                        s.open = false;
+                        s.selected = None;
+                        cx.notify();
+                    })
+                });
+            }
             let measure = {
                 let state = state.clone();
                 canvas(move |bounds, _, cx| state.update(cx, |s, _| s.popup_bounds = bounds), |_, _, _, _| {}).absolute().size_full()
@@ -465,7 +476,7 @@ impl RenderOnce for AutoSuggestBox {
                         .child(list),
                 ),
             )
-            .with_priority(3)
+            .with_priority(crate::visual::POPUP)
         });
 
         let keys_state = state.clone();

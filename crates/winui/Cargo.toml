@@ -37,3 +37,6 @@ image = { version = "0.25", default-features = false }
 [target.'cfg(windows)'.dependencies]
 windows = { version = "0.62", features = ["UI", "UI_ViewManagement", "Win32_Foundation", "Win32_Graphics_Dwm", "Win32_Graphics_Gdi"] }
 raw-window-handle = "0.6"
+
+[dev-dependencies]
+gpui-kit = { workspace = true, features = ["gpui-pre", "test-support"] }

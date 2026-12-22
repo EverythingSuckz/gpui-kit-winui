@@ -6,7 +6,7 @@ use web_time::Instant;
 use gpui_kit::base::{self, CheckboxState, Disableable, Selectable};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, App, Bounds, BoxShadow, ClickEvent, ElementId, Hsla, InteractiveElement as _, IntoElement, LineCap, LineJoin, ParentElement,
+    AnyElement, App, Bounds, ClickEvent, ElementId, Hsla, InteractiveElement as _, IntoElement, LineCap, LineJoin, ParentElement,
     PathBuilder, PathStyle, Pixels, Point, Refineable as _, RenderOnce, SharedString, StrokeOptions, StyleRefinement,
     Styled, Window, canvas, div, point, px,
 };
@@ -164,8 +164,6 @@ impl RenderOnce for Checkbox {
         let [pad_l, pad_t, pad_r, pad_b] = look.edges("ContentPresenter", "Margin");
         let font_size = look.px(CONTROL, "FontSize");
         let theme = &look.theme;
-        let focus_outer = theme.color(crate::tokens::keys::FOCUS_STROKE_COLOR_OUTER);
-        let focus_inner = theme.color(crate::tokens::keys::FOCUS_STROKE_COLOR_INNER);
         let font = theme.font_family.clone();
 
         let now = Instant::now();
@@ -179,14 +177,7 @@ impl RenderOnce for Checkbox {
             window.request_animation_frame();
         }
 
-        let ring = |spread: f32, color| BoxShadow {
-            color,
-            offset: point(px(0.), px(0.)),
-            blur_radius: px(0.),
-            spread_radius: px(spread),
-            inset: false,
-        };
-        let focus_ring = vec![ring(3., focus_outer), ring(1., focus_inner)];
+        let focus_ring = crate::button::focus_ring(cx);
 
         let on_click = self.on_click;
         let checkbox = base::Checkbox::new(self.id.clone())

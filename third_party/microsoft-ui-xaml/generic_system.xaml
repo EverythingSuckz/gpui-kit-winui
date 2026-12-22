@@ -11,7 +11,11 @@
       <FontFamily x:Key="PivotTitleFontFamily">XamlAutoFontFamily</FontFamily>
       <FontFamily x:Key="SymbolThemeFontFamily">Segoe Fluent Icons,Segoe MDL2 Assets</FontFamily>
       <FontFamily x:Key="KeyTipFontFamily">XamlAutoFontFamily</FontFamily>
-      <x:Double x:Key="AppBarThemeCompactHeight">40</x:Double>
+      <x:Double x:Key="AppBarExpandButtonThemeWidth">48</x:Double>
+      <x:Double x:Key="AppBarThemeMinimalHeight">24</x:Double>
+      <x:Double x:Key="AppBarExpandButtonCircleDiameter">3</x:Double>
+      <x:Double x:Key="AutoSuggestListMaxHeight">374</x:Double>
+      <x:Double x:Key="CheckBoxBorderThemeThickness">2</x:Double>
       <x:Double x:Key="ComboBoxArrowThemeFontSize">21</x:Double>
       <x:Double x:Key="ControlContentThemeFontSize">14</x:Double>
       <x:Double x:Key="FlyoutThemeMaxHeight">758</x:Double>
@@ -21,12 +25,21 @@
       <x:Double x:Key="HubHeaderThemeFontSize">34</x:Double>
       <x:Double x:Key="HubSectionHeaderThemeFontSize">20</x:Double>
       <x:Double x:Key="HubSectionHeaderSeeMoreThemeFontSize">14</x:Double>
+      <x:Double x:Key="GridViewItemReorderHintThemeOffset">16.0</x:Double>
       <x:Double x:Key="TextControlThemeMinHeight">32</x:Double>
       <x:Double x:Key="TextControlThemeMinWidth">64</x:Double>
       <x:Double x:Key="ToolTipContentThemeFontSize">12</x:Double>
       <x:Double x:Key="ListViewHeaderItemThemeFontSize">20</x:Double>
       <x:Double x:Key="GridViewHeaderItemThemeFontSize">20</x:Double>
+      <x:Double x:Key="GridViewItemMinWidth">44</x:Double>
+      <x:Double x:Key="GridViewItemMinHeight">44</x:Double>
       <x:Double x:Key="KeyTipContentThemeFontSize">12</x:Double>
+      <Thickness x:Key="AutoSuggestListBorderThemeThickness">1</Thickness>
+      <Thickness x:Key="AutoSuggestListMargin">0,2,0,2</Thickness>
+      <Thickness x:Key="AutoSuggestListPadding">-1,0,-1,0</Thickness>
+      <Thickness x:Key="GridViewItemMultiselectBorderThickness">2.5</Thickness>
+      <Thickness x:Key="ListPickerFlyoutPresenterMultiselectCheckBoxMargin">0,9.5,0,0</Thickness>
+      <Thickness x:Key="ListPickerFlyoutPresenterItemMargin">0,0,0,19</Thickness>
       <Thickness x:Key="HelperButtonThemePadding">0,0,-2,0</Thickness>
       <Color x:Key="SystemAltHighColor">#FF000000</Color>
       <Color x:Key="SystemAltLowColor">#33000000</Color>
@@ -167,6 +180,11 @@
       <StaticResource x:Key="ToggleMenuFlyoutItemCheckGlyphForegroundPointerOver" ResourceKey="SystemControlHighlightAltBaseHighBrush" />
       <StaticResource x:Key="ToggleMenuFlyoutItemCheckGlyphForegroundPressed" ResourceKey="SystemControlHighlightAltBaseHighBrush" />
       <StaticResource x:Key="ToggleMenuFlyoutItemCheckGlyphForegroundDisabled" ResourceKey="SystemControlDisabledBaseMediumLowBrush" />
+      <x:Boolean x:Key="GridViewItemSelectionCheckMarkVisualEnabled">True</x:Boolean>
+      <ListViewItemPresenterCheckMode x:Key="GridViewItemCheckMode">Overlay</ListViewItemPresenterCheckMode>
+      <SolidColorBrush x:Key="FlyoutBackgroundThemeBrush" Color="#FF000000" />
+      <SolidColorBrush x:Key="ListPickerFlyoutPresenterSelectedItemForegroundThemeBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+      <SolidColorBrush x:Key="ListPickerFlyoutPresenterSelectedItemBackgroundThemeBrush" Color="#00000000" />
       <Color x:Key="SystemChromeAltMediumHighColor">#CC1F1F1F</Color>
       <Color x:Key="SystemChromeAltHighColor">#FF1C1C1C</Color>
       <SolidColorBrush x:Key="SystemControlAcrylicWindowBrush" Color="{StaticResource SystemChromeMediumColor}" />
@@ -263,26 +281,6 @@
       <SolidColorBrush x:Key="SystemControlHighlightAccent2RevealBackgroundBrush" Color="{ThemeResource SystemAccentColorDark2}" />
       <SolidColorBrush x:Key="SystemControlTransparentRevealBorderBrush" Color="Transparent" />
       <Color x:Key="SystemChromeMediumHighColor">#FF323232</Color>
-      <StaticResource x:Key="AppBarButtonBackground" ResourceKey="SystemControlTransparentBrush" />
-      <StaticResource x:Key="AppBarButtonBackgroundPointerOver" ResourceKey="SystemControlHighlightListLowBrush" />
-      <StaticResource x:Key="AppBarButtonBackgroundPressed" ResourceKey="SystemControlHighlightListMediumBrush" />
-      <StaticResource x:Key="AppBarButtonBackgroundDisabled" ResourceKey="SystemControlTransparentBrush" />
-      <StaticResource x:Key="AppBarButtonForeground" ResourceKey="SystemControlForegroundBaseHighBrush" />
-      <StaticResource x:Key="AppBarButtonForegroundPointerOver" ResourceKey="SystemControlHighlightAltBaseHighBrush" />
-      <StaticResource x:Key="AppBarButtonForegroundPressed" ResourceKey="SystemControlHighlightAltBaseHighBrush" />
-      <StaticResource x:Key="AppBarButtonForegroundDisabled" ResourceKey="SystemControlDisabledBaseMediumLowBrush" />
-      <StaticResource x:Key="AppBarButtonBorderBrush" ResourceKey="SystemControlTransparentBrush" />
-      <StaticResource x:Key="AppBarButtonBorderBrushPressed" ResourceKey="SystemControlTransparentBrush" />
-      <StaticResource x:Key="AppBarButtonBorderBrushDisabled" ResourceKey="SystemControlTransparentBrush" />
-      <StaticResource x:Key="AppBarToggleButtonBackgroundChecked" ResourceKey="SystemControlHighlightAccentBrush" />
-      <StaticResource x:Key="AppBarToggleButtonBackgroundCheckedPointerOver" ResourceKey="SystemControlHighlightAccentBrush" />
-      <StaticResource x:Key="AppBarToggleButtonBackgroundCheckedPressed" ResourceKey="SystemControlHighlightAccentBrush" />
-      <StaticResource x:Key="AppBarToggleButtonForegroundChecked" ResourceKey="SystemControlHighlightAltBaseHighBrush" />
-      <StaticResource x:Key="AppBarToggleButtonForegroundCheckedPointerOver" ResourceKey="SystemControlHighlightAltBaseHighBrush" />
-      <StaticResource x:Key="AppBarToggleButtonForegroundCheckedPressed" ResourceKey="SystemControlHighlightAltBaseHighBrush" />
-      <StaticResource x:Key="AppBarToggleButtonBorderBrushChecked" ResourceKey="SystemControlTransparentBrush" />
-      <StaticResource x:Key="AppBarToggleButtonBorderBrushCheckedPressed" ResourceKey="SystemControlTransparentBrush" />
-      <x:Double x:Key="ListViewItemDisabledThemeOpacity">0.55</x:Double>
     </ResourceDictionary>
     <ResourceDictionary x:Key="HighContrast">
       <Color x:Key="SystemAltHighColor">#FF000000</Color>
@@ -442,6 +440,8 @@
       <StaticResource x:Key="ToggleMenuFlyoutItemCheckGlyphForegroundPointerOver" ResourceKey="SystemControlHighlightAltBaseHighBrush" />
       <StaticResource x:Key="ToggleMenuFlyoutItemCheckGlyphForegroundPressed" ResourceKey="SystemControlHighlightAltBaseHighBrush" />
       <StaticResource x:Key="ToggleMenuFlyoutItemCheckGlyphForegroundDisabled" ResourceKey="SystemControlDisabledBaseMediumLowBrush" />
+      <x:Boolean x:Key="GridViewItemSelectionCheckMarkVisualEnabled">True</x:Boolean>
+      <ListViewItemPresenterCheckMode x:Key="GridViewItemCheckMode">Overlay</ListViewItemPresenterCheckMode>
       <FontFamily x:Key="ContentControlThemeFontFamily">XamlAutoFontFamily</FontFamily>
       <FontFamily x:Key="MTCMediaFontFamily">XamlAutoFontFamily</FontFamily>
       <FontFamily x:Key="PhoneFontFamilyNormal">Segoe UI</FontFamily>
@@ -450,7 +450,11 @@
       <FontFamily x:Key="PivotTitleFontFamily">XamlAutoFontFamily</FontFamily>
       <FontFamily x:Key="SymbolThemeFontFamily">Segoe Fluent Icons,Segoe MDL2 Assets</FontFamily>
       <FontFamily x:Key="KeyTipFontFamily">XamlAutoFontFamily</FontFamily>
-      <x:Double x:Key="AppBarThemeCompactHeight">40</x:Double>
+      <x:Double x:Key="AppBarExpandButtonThemeWidth">48</x:Double>
+      <x:Double x:Key="AppBarThemeMinimalHeight">24</x:Double>
+      <x:Double x:Key="AppBarExpandButtonCircleDiameter">3</x:Double>
+      <x:Double x:Key="AutoSuggestListMaxHeight">374</x:Double>
+      <x:Double x:Key="CheckBoxBorderThemeThickness">2</x:Double>
       <x:Double x:Key="ComboBoxArrowThemeFontSize">21</x:Double>
       <x:Double x:Key="ControlContentThemeFontSize">14</x:Double>
       <x:Double x:Key="FlyoutThemeMaxHeight">758</x:Double>
@@ -460,13 +464,25 @@
       <x:Double x:Key="HubHeaderThemeFontSize">34</x:Double>
       <x:Double x:Key="HubSectionHeaderThemeFontSize">20</x:Double>
       <x:Double x:Key="HubSectionHeaderSeeMoreThemeFontSize">14</x:Double>
+      <x:Double x:Key="GridViewItemReorderHintThemeOffset">16.0</x:Double>
       <x:Double x:Key="TextControlThemeMinHeight">32</x:Double>
       <x:Double x:Key="TextControlThemeMinWidth">64</x:Double>
       <x:Double x:Key="ToolTipContentThemeFontSize">12</x:Double>
       <x:Double x:Key="ListViewHeaderItemThemeFontSize">20</x:Double>
       <x:Double x:Key="GridViewHeaderItemThemeFontSize">20</x:Double>
+      <x:Double x:Key="GridViewItemMinWidth">44</x:Double>
+      <x:Double x:Key="GridViewItemMinHeight">44</x:Double>
       <x:Double x:Key="KeyTipContentThemeFontSize">12</x:Double>
+      <Thickness x:Key="AutoSuggestListBorderThemeThickness">1</Thickness>
+      <Thickness x:Key="AutoSuggestListMargin">0,2,0,2</Thickness>
+      <Thickness x:Key="AutoSuggestListPadding">-1,0,-1,0</Thickness>
+      <Thickness x:Key="GridViewItemMultiselectBorderThickness">2.5</Thickness>
+      <Thickness x:Key="ListPickerFlyoutPresenterMultiselectCheckBoxMargin">0,9.5,0,0</Thickness>
+      <Thickness x:Key="ListPickerFlyoutPresenterItemMargin">0,0,0,19</Thickness>
       <Thickness x:Key="HelperButtonThemePadding">0,0,-2,0</Thickness>
+      <SolidColorBrush x:Key="FlyoutBackgroundThemeBrush" Color="{ThemeResource SystemColorWindowColor}" />
+      <SolidColorBrush x:Key="ListPickerFlyoutPresenterSelectedItemForegroundThemeBrush" Color="#FFFFFFFF" />
+      <SolidColorBrush x:Key="ListPickerFlyoutPresenterSelectedItemBackgroundThemeBrush" Color="#FF000000" />
       <Color x:Key="SystemChromeAltMediumHighColor">#CC1F1F1F</Color>
       <Color x:Key="SystemChromeAltHighColor">#FF1F1F1F</Color>
       <SolidColorBrush x:Key="SystemControlAcrylicWindowBrush" Color="{ThemeResource SystemColorWindowColor}" />
@@ -563,26 +579,6 @@
       <SolidColorBrush x:Key="SystemControlHighlightAccent2RevealBackgroundBrush" Color="{ThemeResource SystemColorHighlightColor}" />
       <SolidColorBrush x:Key="SystemControlTransparentRevealBorderBrush" Color="Transparent" />
       <Color x:Key="SystemChromeMediumHighColor">#FF323232</Color>
-      <StaticResource x:Key="AppBarButtonBackground" ResourceKey="SystemControlTransparentBrush" />
-      <StaticResource x:Key="AppBarButtonBackgroundPointerOver" ResourceKey="SystemControlHighlightListLowBrush" />
-      <StaticResource x:Key="AppBarButtonBackgroundPressed" ResourceKey="SystemControlHighlightListMediumBrush" />
-      <StaticResource x:Key="AppBarButtonBackgroundDisabled" ResourceKey="SystemControlTransparentBrush" />
-      <StaticResource x:Key="AppBarButtonForeground" ResourceKey="SystemControlForegroundBaseHighBrush" />
-      <StaticResource x:Key="AppBarButtonForegroundPointerOver" ResourceKey="SystemControlHighlightAltBaseHighBrush" />
-      <StaticResource x:Key="AppBarButtonForegroundPressed" ResourceKey="SystemControlHighlightAltBaseHighBrush" />
-      <StaticResource x:Key="AppBarButtonForegroundDisabled" ResourceKey="SystemControlDisabledBaseMediumLowBrush" />
-      <StaticResource x:Key="AppBarButtonBorderBrush" ResourceKey="SystemControlForegroundTransparentBrush" />
-      <StaticResource x:Key="AppBarButtonBorderBrushPressed" ResourceKey="SystemControlHighlightTransparentBrush" />
-      <StaticResource x:Key="AppBarButtonBorderBrushDisabled" ResourceKey="SystemControlDisabledTransparentBrush" />
-      <StaticResource x:Key="AppBarToggleButtonBackgroundChecked" ResourceKey="SystemControlHighlightAccentBrush" />
-      <StaticResource x:Key="AppBarToggleButtonBackgroundCheckedPointerOver" ResourceKey="SystemControlHighlightAccentBrush" />
-      <StaticResource x:Key="AppBarToggleButtonBackgroundCheckedPressed" ResourceKey="SystemControlHighlightAccentBrush" />
-      <StaticResource x:Key="AppBarToggleButtonForegroundChecked" ResourceKey="SystemControlHighlightAltBaseHighBrush" />
-      <StaticResource x:Key="AppBarToggleButtonForegroundCheckedPointerOver" ResourceKey="SystemControlHighlightAltBaseHighBrush" />
-      <StaticResource x:Key="AppBarToggleButtonForegroundCheckedPressed" ResourceKey="SystemControlHighlightAltBaseHighBrush" />
-      <StaticResource x:Key="AppBarToggleButtonBorderBrushChecked" ResourceKey="SystemControlHighlightTransparentBrush" />
-      <StaticResource x:Key="AppBarToggleButtonBorderBrushCheckedPressed" ResourceKey="SystemControlHighlightTransparentBrush" />
-      <x:Double x:Key="ListViewItemDisabledThemeOpacity">0.55</x:Double>
     </ResourceDictionary>
     <ResourceDictionary x:Key="Light">
       <FontFamily x:Key="ContentControlThemeFontFamily">XamlAutoFontFamily</FontFamily>
@@ -593,7 +589,11 @@
       <FontFamily x:Key="PivotTitleFontFamily">XamlAutoFontFamily</FontFamily>
       <FontFamily x:Key="SymbolThemeFontFamily">Segoe Fluent Icons,Segoe MDL2 Assets</FontFamily>
       <FontFamily x:Key="KeyTipFontFamily">XamlAutoFontFamily</FontFamily>
-      <x:Double x:Key="AppBarThemeCompactHeight">40</x:Double>
+      <x:Double x:Key="AppBarExpandButtonThemeWidth">48</x:Double>
+      <x:Double x:Key="AppBarThemeMinimalHeight">24</x:Double>
+      <x:Double x:Key="AppBarExpandButtonCircleDiameter">3</x:Double>
+      <x:Double x:Key="AutoSuggestListMaxHeight">374</x:Double>
+      <x:Double x:Key="CheckBoxBorderThemeThickness">2</x:Double>
       <x:Double x:Key="ComboBoxArrowThemeFontSize">21</x:Double>
       <x:Double x:Key="ControlContentThemeFontSize">14</x:Double>
       <x:Double x:Key="FlyoutThemeMaxHeight">758</x:Double>
@@ -603,12 +603,21 @@
       <x:Double x:Key="HubHeaderThemeFontSize">34</x:Double>
       <x:Double x:Key="HubSectionHeaderThemeFontSize">20</x:Double>
       <x:Double x:Key="HubSectionHeaderSeeMoreThemeFontSize">14</x:Double>
+      <x:Double x:Key="GridViewItemReorderHintThemeOffset">16.0</x:Double>
       <x:Double x:Key="TextControlThemeMinHeight">32</x:Double>
       <x:Double x:Key="TextControlThemeMinWidth">64</x:Double>
       <x:Double x:Key="ToolTipContentThemeFontSize">12</x:Double>
       <x:Double x:Key="ListViewHeaderItemThemeFontSize">20</x:Double>
       <x:Double x:Key="GridViewHeaderItemThemeFontSize">20</x:Double>
+      <x:Double x:Key="GridViewItemMinWidth">44</x:Double>
+      <x:Double x:Key="GridViewItemMinHeight">44</x:Double>
       <x:Double x:Key="KeyTipContentThemeFontSize">12</x:Double>
+      <Thickness x:Key="AutoSuggestListBorderThemeThickness">1</Thickness>
+      <Thickness x:Key="AutoSuggestListMargin">0,2,0,2</Thickness>
+      <Thickness x:Key="AutoSuggestListPadding">-1,0,-1,0</Thickness>
+      <Thickness x:Key="GridViewItemMultiselectBorderThickness">2.5</Thickness>
+      <Thickness x:Key="ListPickerFlyoutPresenterMultiselectCheckBoxMargin">0,9.5,0,0</Thickness>
+      <Thickness x:Key="ListPickerFlyoutPresenterItemMargin">0,0,0,19</Thickness>
       <Thickness x:Key="HelperButtonThemePadding">0,0,-2,0</Thickness>
       <Color x:Key="SystemAltHighColor">#FFFFFFFF</Color>
       <Color x:Key="SystemAltLowColor">#33FFFFFF</Color>
@@ -748,6 +757,11 @@
       <StaticResource x:Key="ToggleMenuFlyoutItemCheckGlyphForegroundPointerOver" ResourceKey="SystemControlHighlightAltBaseHighBrush" />
       <StaticResource x:Key="ToggleMenuFlyoutItemCheckGlyphForegroundPressed" ResourceKey="SystemControlHighlightAltBaseHighBrush" />
       <StaticResource x:Key="ToggleMenuFlyoutItemCheckGlyphForegroundDisabled" ResourceKey="SystemControlDisabledBaseMediumLowBrush" />
+      <x:Boolean x:Key="GridViewItemSelectionCheckMarkVisualEnabled">True</x:Boolean>
+      <ListViewItemPresenterCheckMode x:Key="GridViewItemCheckMode">Overlay</ListViewItemPresenterCheckMode>
+      <SolidColorBrush x:Key="FlyoutBackgroundThemeBrush" Color="#FFFFFFFF" />
+      <SolidColorBrush x:Key="ListPickerFlyoutPresenterSelectedItemForegroundThemeBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+      <SolidColorBrush x:Key="ListPickerFlyoutPresenterSelectedItemBackgroundThemeBrush" Color="#00FFFFFF" />
       <Color x:Key="SystemChromeAltMediumHighColor">#CCFFFFFF</Color>
       <Color x:Key="SystemChromeAltHighColor">#FFFFFFFF</Color>
       <SolidColorBrush x:Key="SystemControlAcrylicWindowBrush" Color="{StaticResource SystemChromeMediumColor}" />
@@ -844,26 +858,6 @@
       <SolidColorBrush x:Key="SystemControlHighlightAccent2RevealBackgroundBrush" Color="{ThemeResource SystemAccentColorLight2}" />
       <SolidColorBrush x:Key="SystemControlTransparentRevealBorderBrush" Color="Transparent" />
       <Color x:Key="SystemChromeMediumHighColor">#FFE6E6E6</Color>
-      <StaticResource x:Key="AppBarButtonBackground" ResourceKey="SystemControlTransparentBrush" />
-      <StaticResource x:Key="AppBarButtonBackgroundPointerOver" ResourceKey="SystemControlHighlightListLowBrush" />
-      <StaticResource x:Key="AppBarButtonBackgroundPressed" ResourceKey="SystemControlHighlightListMediumBrush" />
-      <StaticResource x:Key="AppBarButtonBackgroundDisabled" ResourceKey="SystemControlTransparentBrush" />
-      <StaticResource x:Key="AppBarButtonForeground" ResourceKey="SystemControlForegroundBaseHighBrush" />
-      <StaticResource x:Key="AppBarButtonForegroundPointerOver" ResourceKey="SystemControlHighlightAltBaseHighBrush" />
-      <StaticResource x:Key="AppBarButtonForegroundPressed" ResourceKey="SystemControlHighlightAltBaseHighBrush" />
-      <StaticResource x:Key="AppBarButtonForegroundDisabled" ResourceKey="SystemControlDisabledBaseMediumLowBrush" />
-      <StaticResource x:Key="AppBarButtonBorderBrush" ResourceKey="SystemControlTransparentBrush" />
-      <StaticResource x:Key="AppBarButtonBorderBrushPressed" ResourceKey="SystemControlTransparentBrush" />
-      <StaticResource x:Key="AppBarButtonBorderBrushDisabled" ResourceKey="SystemControlTransparentBrush" />
-      <StaticResource x:Key="AppBarToggleButtonBackgroundChecked" ResourceKey="SystemControlHighlightAccentBrush" />
-      <StaticResource x:Key="AppBarToggleButtonBackgroundCheckedPointerOver" ResourceKey="SystemControlHighlightAccentBrush" />
-      <StaticResource x:Key="AppBarToggleButtonBackgroundCheckedPressed" ResourceKey="SystemControlHighlightAccentBrush" />
-      <StaticResource x:Key="AppBarToggleButtonForegroundChecked" ResourceKey="SystemControlHighlightAltBaseHighBrush" />
-      <StaticResource x:Key="AppBarToggleButtonForegroundCheckedPointerOver" ResourceKey="SystemControlHighlightAltBaseHighBrush" />
-      <StaticResource x:Key="AppBarToggleButtonForegroundCheckedPressed" ResourceKey="SystemControlHighlightAltBaseHighBrush" />
-      <StaticResource x:Key="AppBarToggleButtonBorderBrushChecked" ResourceKey="SystemControlTransparentBrush" />
-      <StaticResource x:Key="AppBarToggleButtonBorderBrushCheckedPressed" ResourceKey="SystemControlTransparentBrush" />
-      <x:Double x:Key="ListViewItemDisabledThemeOpacity">0.55</x:Double>
     </ResourceDictionary>
   </ResourceDictionary.ThemeDictionaries>
 </ResourceDictionary>

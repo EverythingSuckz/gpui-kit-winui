@@ -1,4 +1,4 @@
-//! NumberBox, ProgressRing, Flyout, MenuFlyout, Expander, ScrollViewer,
+//! NumberBox, ProgressRing, Flyout, Expander, ScrollViewer,
 //! NavigationView and TitleBar pages, and the notes for pages gpui can't host.
 
 use std::sync::{Arc, OnceLock};
@@ -9,7 +9,7 @@ use gpui_kit::{
     prelude::*, px, rgb,
 };
 use gpui_kit_winui::{
-    ActiveWinUiTheme as _, Button, ComboBox, Expander, Flyout, MenuFlyout, MenuFlyoutItem, NavItem, NavigationView, NumberBox,
+    ActiveWinUiTheme as _, Button, ComboBox, Expander, Flyout, NavItem, NavigationView, NumberBox,
     NumberBoxChanged, NumberBoxState, ProgressRing, RadioButton, ScrollBarVisibility, ScrollViewer, Slider, SliderState, TextBox, TitleBar,
     ToggleButton, ToggleSwitch, tokens::keys,
 };
@@ -274,29 +274,6 @@ impl Gallery {
             cx,
         );
         vec![cart]
-    }
-
-    pub(super) fn menu_flyout_samples(&mut self, cx: &mut Context<Self>) -> Vec<AnyElement> {
-        let icons = self.example(
-            "menu-flyout-icons",
-            sample(include_str!("../samples/MenuflyoutIcons.txt"), &[]),
-            Button::new("menu-flyout-edit").label("Edit Options").flyout(
-                MenuFlyout::new()
-                    .items([("Share", "\u{e72d}"), ("Copy", "\u{e8c8}"), ("Delete", "\u{e74d}")].map(|(t, g)| MenuFlyoutItem::new(t).icon(g)))
-                    .separator()
-                    .items(["Rename", "Select"].map(MenuFlyoutItem::new)),
-            ),
-            None,
-            None,
-            cx,
-        );
-        let note = body(
-            "Not ported yet: cascading MenuFlyoutSubItem, ToggleMenuFlyoutItem, RadioMenuFlyoutItem, keyboard accelerator text and the AppBarButton sample.",
-        )
-        .mt(px(12.))
-        .text_color(cx.winui().color(keys::TEXT_FILL_COLOR_SECONDARY))
-        .into_any_element();
-        vec![icons, note]
     }
 
     pub(super) fn expander_samples(&mut self, cx: &mut Context<Self>) -> Vec<AnyElement> {

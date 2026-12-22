@@ -1,0 +1,39 @@
+--- header
+A MenuFlyout with icons and Keyboard Accelerators.
+--- xaml
+<Button Content="Edit Options">
+    <Button.Flyout>
+        <MenuFlyout>
+            <MenuFlyoutItem Text="Share">
+                <MenuFlyoutItem.Icon>
+                    <FontIcon Glyph="&#xE72D;"/>
+                </MenuFlyoutItem.Icon>
+                <MenuFlyoutItem.KeyboardAccelerators>
+                    <KeyboardAccelerator Key="S" Modifiers="Control"/>
+                </MenuFlyoutItem.KeyboardAccelerators>
+            </MenuFlyoutItem>
+            <MenuFlyoutItem Text="Copy" Icon="Copy">
+                <MenuFlyoutItem.KeyboardAccelerators>
+                    <KeyboardAccelerator Key="C" Modifiers="Control"/>
+                </MenuFlyoutItem.KeyboardAccelerators>
+            </MenuFlyoutItem>
+            <MenuFlyoutItem Text="Delete" Icon="Delete">
+                <MenuFlyoutItem.KeyboardAccelerators>
+                    <KeyboardAccelerator Key="Delete" />
+                </MenuFlyoutItem.KeyboardAccelerators>
+            </MenuFlyoutItem>
+            <MenuFlyoutSeparator/>
+            <MenuFlyoutItem Text="Rename"/>
+            <MenuFlyoutItem Text="Select"/>
+        </MenuFlyout>
+    </Button.Flyout>
+</Button>
+--- rust
+Button::new("edit").label("Edit Options").flyout(
+    MenuFlyout::new()
+        .item(MenuFlyoutItem::new("Share").icon("\u{e72d}").accelerator_text("Ctrl+S"))
+        .item(MenuFlyoutItem::new("Copy").icon("\u{e8c8}").accelerator_text("Ctrl+C"))
+        .item(MenuFlyoutItem::new("Delete").icon("\u{e74d}").accelerator_text("Delete"))
+        .separator()
+        .items(["Rename", "Select"].map(MenuFlyoutItem::new)),
+)

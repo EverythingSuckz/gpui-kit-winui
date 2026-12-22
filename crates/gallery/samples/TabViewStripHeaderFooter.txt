@@ -1,0 +1,18 @@
+--- header
+You can put custom content in TabStripHeader and TabStripFooter
+--- xaml
+<TabView>
+    <TabView.TabStripHeader>
+        <TextBlock Text="TabStripHeader Content" VerticalAlignment="Center" Margin="8,6" Style="{ThemeResource BaseTextBlockStyle}" />
+    </TabView.TabStripHeader>
+    <TabView.TabStripFooter>
+        <TextBlock Text="TabStripFooter Content" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="6" Style="{ThemeResource BaseTextBlockStyle}" />
+    </TabView.TabStripFooter>
+</TabView>
+--- rust
+TabView::new("tabs")
+    .tab_width_mode(TabViewWidthMode::SizeToContent)
+    .tab_strip_header(div().mx(px(8.)).my(px(6.)).font_weight(FontWeight::SEMIBOLD).child("TabStripHeader Content"))
+    .tab_strip_footer(div().m(px(6.)).font_weight(FontWeight::SEMIBOLD).child("TabStripFooter Content"))
+    .tab_strip_footer_right(true)
+    .items(tabs)

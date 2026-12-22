@@ -1,0 +1,29 @@
+--- header
+TabView with color tab icons
+--- xaml
+<TabView>
+    <TabView.TabItems>
+        <TabViewItem Header="CMD Prompt">
+            <TabViewItem.IconSource>
+                <BitmapIconSource UriSource="/Assets/SampleMedia/cmd.png" ShowAsMonochrome="False" />
+            </TabViewItem.IconSource>
+        </TabViewItem>
+        <TabViewItem Header="PowerShell">
+            <TabViewItem.IconSource>
+                <BitmapIconSource UriSource="/Assets/SampleMedia/powershell.png" ShowAsMonochrome="False" />
+            </TabViewItem.IconSource>
+        </TabViewItem>
+        <TabViewItem Header="Windows Subsystem for Linux">
+            <TabViewItem.IconSource>
+                <BitmapIconSource UriSource="/Assets/SampleMedia/linux.png" ShowAsMonochrome="False" />
+            </TabViewItem.IconSource>
+        </TabViewItem>
+    </TabView.TabItems>
+</TabView>
+--- rust
+TabView::new("tabs")
+    .tab_width_mode(TabViewWidthMode::SizeToContent)
+    .add_button_visible(false)
+    .item(TabViewItem::new("cmd", "CMD Prompt").icon_image(cmd).closable(false))
+    .item(TabViewItem::new("powershell", "PowerShell").icon_image(powershell).closable(false))
+    .item(TabViewItem::new("linux", "Windows Subsystem for Linux").icon_image(linux).closable(false))

@@ -11,7 +11,7 @@ use gpui_kit::{
 };
 
 use crate::ActiveWinUiTheme as _;
-use crate::button::focus_ring;
+use crate::visual::focus_rect;
 use crate::tokens::keys;
 use crate::visual::{CommonState, Ease, ScalarTrack, VisualState, motion_ms, track_pointer};
 
@@ -175,8 +175,6 @@ struct Palette {
     nav_bg_over: gpui_kit::Hsla,
     nav_bg_pressed: gpui_kit::Hsla,
     nav_bg_disabled: gpui_kit::Hsla,
-    focus_outer: gpui_kit::Hsla,
-    focus_inner: gpui_kit::Hsla,
 }
 
 fn palette(cx: &App, vertical: bool) -> Palette {
@@ -215,8 +213,6 @@ fn palette(cx: &App, vertical: bool) -> Palette {
         nav_bg_over: t.color(keys::PIPS_PAGER_NAVIGATION_BUTTON_BACKGROUND_POINTER_OVER),
         nav_bg_pressed: t.color(keys::PIPS_PAGER_NAVIGATION_BUTTON_BACKGROUND_PRESSED),
         nav_bg_disabled: t.color(keys::PIPS_PAGER_NAVIGATION_BUTTON_BACKGROUND_DISABLED),
-        focus_outer: t.color(keys::FOCUS_STROKE_COLOR_OUTER),
-        focus_inner: t.color(keys::FOCUS_STROKE_COLOR_INNER),
     }
 }
 
@@ -368,7 +364,7 @@ impl RenderOnce for PipsPager {
                     .text_size(px(glyph_size))
                     .text_color(fg)
                     .child(PIP_GLYPH)
-                    .when(focused && effective == i, |pip| pip.shadow(focus_ring(p.focus_outer, p.focus_inner)));
+                    .when(focused && effective == i, |pip| pip.child(focus_rect([px(3.); 4], p.radius + px(3.), cx)));
                 let select = select.clone();
                 let state = state.clone();
                 let pip = track_pointer(pip, &visual).on_click(move |_, window, cx| {

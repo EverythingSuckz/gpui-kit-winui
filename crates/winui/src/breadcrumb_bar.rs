@@ -210,7 +210,7 @@ fn ellipsis(
     let trigger = crate::flyout::host(
         button.into_any_element(),
         &id,
-        MenuFlyout::new().items(rows).into(),
+        MenuFlyout::new().placement(crate::FlyoutPlacement::Bottom).items(rows).into(),
         state,
         window,
         cx,
@@ -236,10 +236,7 @@ impl RenderOnce for BreadcrumbBar {
         let palette = {
             let theme = cx.winui();
             let [chevron_left, _, chevron_right, _] = theme.edges(keys::BREADCRUMB_BAR_CHEVRON_PADDING);
-            let focus = crate::button::focus_ring(
-                theme.color(keys::FOCUS_STROKE_COLOR_OUTER),
-                theme.color(keys::FOCUS_STROKE_COLOR_INNER),
-            );
+            let focus = crate::button::focus_ring(cx);
             Palette {
                 id: self.id.clone(),
                 family: theme.font_family.clone(),

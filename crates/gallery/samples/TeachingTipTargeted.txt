@@ -1,0 +1,24 @@
+--- header
+Show a targeted TeachingTip on a button.
+--- xaml
+<Button
+    x:Name="TestButton1"
+    Click="TestButton1Click"
+    Content="Show TeachingTip" />
+<TeachingTip
+    x:Name="TestButton1TeachingTip"
+    Title="This is the title"
+    Subtitle="And this is the subtitle"
+    Target="{x:Bind TestButton1}">
+    <TeachingTip.IconSource>
+        <SymbolIconSource Symbol="Refresh" />
+    </TeachingTip.IconSource>
+</TeachingTip>
+--- rust
+TeachingTip::new("tip")
+    .title("This is the title")
+    .subtitle("And this is the subtitle")
+    .icon("\u{e72c}")
+    .target(Button::new("show").label("Show TeachingTip").on_click(open))
+    .open(self.tip_open)
+    .on_closed(close)

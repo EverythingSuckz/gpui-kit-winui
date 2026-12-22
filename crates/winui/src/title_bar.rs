@@ -4,7 +4,7 @@ use web_time::Instant;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, Bounds, ElementId, InteractiveElement as _, IntoElement, ParentElement, Pixels, RenderOnce,
-    SharedString, StatefulInteractiveElement as _, Styled, TitlebarOptions, Window, WindowControlArea, canvas, div, hsla,
+    SharedString, StatefulInteractiveElement as _, Styled, TitlebarOptions, Window, WindowControlArea, canvas, deferred, div, hsla,
     px, rgb,
 };
 
@@ -263,7 +263,8 @@ impl RenderOnce for TitleBar {
             )
             .child(div().flex_none().w(px(MIN_DRAG_WIDTH)).h_full())
             .children(self.right_header.map(|h| div().flex_none().flex().items_center().mr(px(8.)).child(h)))
-            .children(captions.map(|c| div().flex().flex_none().h_full().children(c)))
+            // above a ContentDialog's smoke (gpui-base's dialogs start at 10), where WinUI keeps them usable
+            .children(captions.map(|c| deferred(div().flex().flex_none().h_full().children(c)).with_priority(100)))
     }
 }
 

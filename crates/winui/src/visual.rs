@@ -4,13 +4,14 @@
 //! anything is still moving.
 
 use std::collections::HashMap;
+use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
 
 use web_time::Instant;
 
 use gpui_kit::prelude::*;
-use gpui_kit::{App, ElementId, Entity, Hsla, MouseButton, Rgba, Window};
+use gpui_kit::{App, ElementId, Entity, Hsla, MouseButton, Rgba, Subscription, Window};
 
 /// WinUI's `CommonStates` for a pointer-driven control.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -186,6 +187,61 @@ impl ColorTrack {
 /// Animation durations, or zero when the user asked for reduced motion.
 pub fn motion_ms(duration_ms: u32, cx: &App) -> u32 {
     if cx.reduce_motion() { 0 } else { duration_ms }
+}
+
+/// Deferred priority of flyouts, lists and tips: above gpui-base's dialogs,
+/// which start at 10, so one opened from a dialog isn't drawn under it.
+pub(crate) const POPUP: usize = 50;
+
+type Deactivated = Rc<dyn Fn(&mut Window, &mut App)>;
+
+struct DeactivationWatch {
+    run: Option<Deactivated>,
+    _subscription: Subscription,
+}
+
+/// Runs `run` when the window loses focus, for as long as this is called on
+/// each render: WinUI's light-dismiss popups close with their window's focus.
+pub(crate) fn on_deactivate(owner: &ElementId, window: &mut Window, cx: &mut App, run: impl Fn(&mut Window, &mut App) + 'static) {
+    let key = ElementId::NamedChild(Arc::new(owner.clone()), "winui-deactivation".into());
+    let watch = window.use_keyed_state(key, cx, |window, cx| DeactivationWatch {
+        run: None,
+        _subscription: cx.observe_window_activation(window, |watch: &mut DeactivationWatch, window, cx| {
+            if !window.is_window_active()
+                && let Some(run) = watch.run.clone()
+            {
+                window.defer(cx, move |window, cx| run(window, cx));
+            }
+        }),
+    });
+    watch.update(cx, |watch, _| watch.run = Some(Rc::new(run)));
+}
+
+/// WinUI's focus rect as an overlay for a control whose own fill is see-through
+/// (a shadow ring would show through it). `margin` is how far it reaches out of
+/// the parent on each side: left, top, right, bottom.
+pub(crate) fn focus_rect(margin: [gpui_kit::Pixels; 4], radius: gpui_kit::Pixels, cx: &App) -> gpui_kit::Div {
+    use crate::ActiveWinUiTheme as _;
+    use crate::tokens::keys;
+    use gpui_kit::{ParentElement as _, Styled as _, div, px};
+    let theme = cx.winui();
+    let [l, t, r, b] = margin;
+    div()
+        .absolute()
+        .left(-l)
+        .top(-t)
+        .right(-r)
+        .bottom(-b)
+        .rounded(radius)
+        .border_2()
+        .border_color(theme.color(keys::FOCUS_STROKE_COLOR_OUTER))
+        .child(
+            div()
+                .size_full()
+                .rounded((radius - px(2.)).max(px(0.)))
+                .border_1()
+                .border_color(theme.color(keys::FOCUS_STROKE_COLOR_INNER)),
+        )
 }
 
 /// Tracks pointer hover and press on `element` into `state`.

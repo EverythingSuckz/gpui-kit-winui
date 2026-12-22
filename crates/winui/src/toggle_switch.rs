@@ -160,10 +160,7 @@ impl RenderOnce for ToggleSwitch {
         let font_size = look.px(CONTROL, "FontSize");
         let min_w = look.px(CONTROL, "MinWidth");
         let theme = &look.theme;
-        let ring = focus_ring(
-            theme.color(crate::tokens::keys::FOCUS_STROKE_COLOR_OUTER),
-            theme.color(crate::tokens::keys::FOCUS_STROKE_COLOR_INNER),
-        );
+        let ring = focus_ring(cx);
         let font = theme.font_family.clone();
         let pre = px(theme.number(crate::tokens::keys::TOGGLE_SWITCH_PRE_CONTENT_MARGIN));
         let content_presenter = if self.checked { "OnContentPresenter" } else { "OffContentPresenter" };

@@ -1,0 +1,11 @@
+--- header
+The close button can be persistent or only visible on hover
+--- xaml
+<TabView CloseButtonOverlayMode="$(CloseButtonOverlayMode)" />
+--- rust
+TabView::new("tabs")
+    .close_button_overlay_mode(TabViewCloseButtonOverlayMode::$(CloseButtonOverlayMode))
+    .add_button_visible(false)
+    .item(TabViewItem::new("home", "Home").icon("\u{e10f}"))
+    .item(TabViewItem::new("long", "Tab 2 Has Longer Text").icon("\u{e142}"))
+    .item(TabViewItem::new("third", "Third Tab").icon("\u{e18a}"))

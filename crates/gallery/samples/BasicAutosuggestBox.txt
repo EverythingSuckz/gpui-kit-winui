@@ -1,0 +1,29 @@
+--- header
+A basic autosuggest box.
+--- xaml
+<AutoSuggestBox TextChanged="AutoSuggestBox_TextChanged"
+                SuggestionChosen="AutoSuggestBox_SuggestionChosen"
+                Width="300" AutomationProperties.Name="Basic AutoSuggestBox"/>
+--- rust
+const CATS: &[&str] = &["Abyssinian", "Aegean", "American Bobtail", "American Curl", /* ... */];
+
+let input = cx.new(|cx| TextBox::state(window, cx));
+
+AutoSuggestBox::new("Control1", &input)
+    .suggestions(self.suggestions.clone())
+    .on_text_changed(|text, reason, _, cx| {
+        if reason == TextChangeReason::UserInput {
+            let text = text.to_lowercase();
+            let mut suitable: Vec<&str> = CATS
+                .iter()
+                .copied()
+                .filter(|cat| text.split(' ').all(|key| cat.to_lowercase().contains(key)))
+                .collect();
+            if suitable.is_empty() {
+                suitable.push("No results found");
+            }
+            // self.suggestions = suitable
+        }
+    })
+    .on_suggestion_chosen(|index, _, cx| { /* self.output = self.suggestions[index] */ })
+    .w(px(300.))

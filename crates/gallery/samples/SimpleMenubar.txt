@@ -1,0 +1,27 @@
+--- header
+A simple MenuBar
+--- xaml
+<MenuBar>
+    <MenuBarItem Title="File">
+        <MenuFlyoutItem Text="New"/>
+        <MenuFlyoutItem Text="Open..."/>
+        <MenuFlyoutItem Text="Save"/>
+        <MenuFlyoutItem Text="Exit"/>
+    </MenuBarItem>
+
+    <MenuBarItem Title="Edit">
+        <MenuFlyoutItem Text="Undo"/>
+        <MenuFlyoutItem Text="Cut"/>
+        <MenuFlyoutItem Text="Copy"/>
+        <MenuFlyoutItem Text="Paste"/>
+    </MenuBarItem>
+
+    <MenuBarItem Title="Help">
+        <MenuFlyoutItem Text="About"/>
+    </MenuBarItem>
+</MenuBar>
+--- rust
+MenuBar::new("menu-bar")
+    .item(MenuBarItem::new("File").flyout(MenuFlyout::new().items(["New", "Open...", "Save", "Exit"].map(MenuFlyoutItem::new))))
+    .item(MenuBarItem::new("Edit").flyout(MenuFlyout::new().items(["Undo", "Cut", "Copy", "Paste"].map(MenuFlyoutItem::new))))
+    .item(MenuBarItem::new("Help").flyout(MenuFlyout::new().item(MenuFlyoutItem::new("About"))))

@@ -26,6 +26,7 @@ mod combo_box;
 mod expander;
 mod flip_view;
 mod flyout;
+mod menu_flyout;
 mod grid_view;
 mod items_repeater;
 mod items_view;
@@ -55,6 +56,13 @@ mod breadcrumb_bar;
 mod selector_bar;
 mod app_bar_button;
 mod command_bar;
+mod content_dialog;
+mod teaching_tip;
+mod tab_view;
+mod command_bar_flyout;
+mod menu_bar;
+#[cfg(feature = "inputs")]
+mod password_box;
 mod tool_tip;
 #[cfg(feature = "inputs")]
 mod text_box;
@@ -76,7 +84,8 @@ pub use color_picker::{ColorChanged, ColorPicker, ColorPickerState, ColorSpectru
 pub use radio::{Radio, RadioButton};
 pub use backdrop::{BACKDROP, sync_window_frame};
 pub use expander::Expander;
-pub use flyout::{AnyFlyout, Flyout, FlyoutHandle, FlyoutPlacement, MenuFlyout, MenuFlyoutItem};
+pub use flyout::{AnyFlyout, Flyout, FlyoutHandle, FlyoutPlacement};
+pub use menu_flyout::{MenuFlyout, MenuFlyoutEntry, MenuFlyoutItem, MenuFlyoutSubItem, RadioMenuFlyoutItem, SplitMenuFlyoutItem, ToggleMenuFlyoutItem};
 pub use grid_view::GridView;
 pub use refresh_container::{RefreshContainer, RefreshDeferral};
 pub use items_repeater::{Arranged, FlowAlignment, ItemsRepeater, RepeaterLayout};
@@ -98,25 +107,23 @@ pub use gpui_kit::base::slider::{SliderEvent, SliderState, SliderValue};
 #[cfg(feature = "buttons")]
 pub use split_button::{SplitButton, ToggleSplitButton};
 pub use title_bar::{TitleBar, titlebar_options};
-#[allow(unused_imports)]
 pub use info_badge::*;
-#[allow(unused_imports)]
 pub use info_bar::*;
-#[allow(unused_imports)]
 pub use progress_bar::*;
-#[allow(unused_imports)]
 pub use person_picture::*;
-#[allow(unused_imports)]
 pub use pips_pager::*;
-#[allow(unused_imports)]
 pub use breadcrumb_bar::*;
-#[allow(unused_imports)]
 pub use selector_bar::*;
-#[allow(unused_imports)]
 pub use app_bar_button::*;
-#[allow(unused_imports)]
 pub use command_bar::*;
-pub use tool_tip::tool_tip;
+pub use content_dialog::*;
+pub use teaching_tip::*;
+pub use tab_view::*;
+pub use command_bar_flyout::*;
+pub use menu_bar::*;
+#[cfg(feature = "inputs")]
+pub use password_box::*;
+pub use tool_tip::{ToolTip, ToolTipPlacement, tool_tip};
 #[cfg(feature = "inputs")]
 pub use text_box::TextBox;
 pub use auto_suggest_box::{AutoSuggestBox, QuerySubmitted, TextChangeReason};

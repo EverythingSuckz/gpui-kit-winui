@@ -1,0 +1,26 @@
+--- header
+A MenuFlyout with RadioMenuFlyoutItems
+--- xaml
+<Button Content="Options">
+    <Button.Flyout>
+        <MenuFlyout>
+            <RadioMenuFlyoutItem Text="Landscape" GroupName="OrientationGroup"/>
+            <RadioMenuFlyoutItem Text="Portrait" GroupName="OrientationGroup" IsChecked="True"/>
+            <MenuFlyoutSeparator/>
+            <RadioMenuFlyoutItem Text="Small icons" GroupName="SizeGroup"/>
+            <RadioMenuFlyoutItem Text="Medium icons" IsChecked="True" GroupName="SizeGroup"/>
+            <RadioMenuFlyoutItem Text="Large icons" GroupName="SizeGroup"/>
+        </MenuFlyout>
+    </Button.Flyout>
+</Button>
+--- rust
+Button::new("options").label("Options").flyout(
+    MenuFlyout::new()
+        .items(["Landscape", "Portrait"].into_iter().enumerate().map(|(i, text)| {
+            RadioMenuFlyoutItem::new(text).checked(self.orientation == i).on_click(move |_, cx| set_orientation(i, cx))
+        }))
+        .separator()
+        .items(["Small icons", "Medium icons", "Large icons"].into_iter().enumerate().map(|(i, text)| {
+            RadioMenuFlyoutItem::new(text).checked(self.size == i).on_click(move |_, cx| set_size(i, cx))
+        })),
+)

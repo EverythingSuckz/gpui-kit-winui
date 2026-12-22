@@ -1,0 +1,21 @@
+--- header
+A MenuFlyout with ToggleMenuFlyoutItems and MenuFlyoutSeparator.
+--- xaml
+<Button Content="Options">
+    <Button.Flyout>
+        <MenuFlyout>
+            <MenuFlyoutItem Text="Reset"/>
+            <MenuFlyoutSeparator/>
+            <ToggleMenuFlyoutItem Text="Repeat" IsChecked="$(RepeatToggle)"/>
+            <ToggleMenuFlyoutItem Text="Shuffle" IsChecked="$(ShuffleToggle)"/>
+        </MenuFlyout>
+    </Button.Flyout>
+</Button>
+--- rust
+Button::new("options").label("Options").flyout(
+    MenuFlyout::new()
+        .item(MenuFlyoutItem::new("Reset"))
+        .separator()
+        .item(ToggleMenuFlyoutItem::new("Repeat").checked(self.repeat).on_click(|on, _, cx| set_repeat(*on, cx)))
+        .item(ToggleMenuFlyoutItem::new("Shuffle").checked(self.shuffle).on_click(|on, _, cx| set_shuffle(*on, cx))),
+)

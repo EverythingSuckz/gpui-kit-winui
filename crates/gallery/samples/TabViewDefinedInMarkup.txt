@@ -1,0 +1,32 @@
+--- header
+A TabView with TabViewItems defined in markup
+--- xaml
+<TabView AddTabButtonClick="TabView_AddButtonClick" TabCloseRequested="TabView_TabCloseRequested">
+    <TabView.TabItems>
+        <TabViewItem Header="Document 0">
+            <TabViewItem.IconSource>
+                <SymbolIconSource Symbol="Placeholder" />
+            </TabViewItem.IconSource>
+            <samplepages:SamplePage1 />
+        </TabViewItem>
+        <TabViewItem Header="Document 1">
+            <TabViewItem.IconSource>
+                <SymbolIconSource Symbol="Placeholder" />
+            </TabViewItem.IconSource>
+            <samplepages:SamplePage2 />
+        </TabViewItem>
+        <TabViewItem Header="Document 2">
+            <TabViewItem.IconSource>
+                <SymbolIconSource Symbol="Placeholder" />
+            </TabViewItem.IconSource>
+            <samplepages:SamplePage3 />
+        </TabViewItem>
+    </TabView.TabItems>
+</TabView>
+--- rust
+TabView::new("tabs")
+    .item(TabViewItem::new("0", "Document 0").icon("\u{e18a}").content(|_, cx| sample_page(0, cx)))
+    .item(TabViewItem::new("1", "Document 1").icon("\u{e18a}").content(|_, cx| sample_page(1, cx)))
+    .item(TabViewItem::new("2", "Document 2").icon("\u{e18a}").content(|_, cx| sample_page(2, cx)))
+    .selected_index(selected)
+    .context_flyout(move |index| tab_menu(index, 3))

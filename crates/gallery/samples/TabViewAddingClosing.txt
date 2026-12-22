@@ -1,0 +1,22 @@
+--- header
+A TabView with support for adding, closing, and rearranging tabs
+--- xaml
+<TabView AddTabButtonClick="TabView_AddButtonClick" TabCloseRequested="TabView_TabCloseRequested" Loaded="TabView_Loaded" />
+--- rust
+TabView::new("tabs")
+    .items(docs.iter().map(|doc| {
+        TabViewItem::new(doc.key.clone(), doc.name.clone())
+            .icon("\u{e130}") // Symbol.Document
+            .content(move |_, cx| sample_page(doc.page, cx))
+    }))
+    .selected_index(selected)
+    .on_selection_change(|index, _, _| selected = Some(*index))
+    .on_add_tab(|_, _| docs.push(create_new_tab(docs.len())))
+    .on_close_requested(|index, _, _| {
+        docs.remove(*index);
+        selected = selected.and_then(|s| tab_selection_after_close(s, *index, docs.len()));
+    })
+    .on_reorder(|from, to, _, _| {
+        let doc = docs.remove(from);
+        docs.insert(to, doc);
+    })

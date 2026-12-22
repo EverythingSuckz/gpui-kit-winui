@@ -1,0 +1,23 @@
+--- header
+An AutoSuggestBox that provides a SearchBox experience
+--- xaml
+<AutoSuggestBox PlaceholderText="Type a control name"
+        TextChanged="Control2_TextChanged"
+        QueryIcon="Find"
+        QuerySubmitted="Control2_QuerySubmitted"
+        SuggestionChosen="Control2_SuggestionChosen"/>
+--- rust
+let input = cx.new(|cx| TextBox::state(window, cx).placeholder("Type a control name"));
+
+AutoSuggestBox::new("Control2", &input)
+    .suggestions(self.suggestions.clone())
+    .query_icon("\u{e721}")
+    .on_text_changed(|text, reason, _, cx| {
+        if reason == TextChangeReason::UserInput {
+            // self.suggestions = search_controls(text), or "No results found"
+        }
+    })
+    .on_query_submitted(|query, _, cx| {
+        // query.chosen, or the first hit for query.query: show its details
+    })
+    .w(px(300.))

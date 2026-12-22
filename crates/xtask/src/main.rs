@@ -73,6 +73,19 @@ const SOURCES: &[&str] = &[
     "AppBarButton_themeresources.xaml",
     "AppBarToggleButton_themeresources.xaml",
     "AppBarSeparator_themeresources.xaml",
+    "AutoSuggestBox_themeresources.xaml",
+    "CommandBarFlyout_themeresources.xaml",
+    "CommandBarFlyout.xaml",
+    "ContentDialog_themeresources.xaml",
+    "PasswordBox_themeresources.xaml",
+    "MenuBar_themeresources.xaml",
+    "MenuBar.xaml",
+    "MenuBarItem.xaml",
+    "RadioMenuFlyoutItem_themeresources.xaml",
+    "TabView_themeresources.xaml",
+    "TabView.xaml",
+    "TeachingTip_themeresources.xaml",
+    "TeachingTip.xaml",
 ];
 
 const THEMES: &[(&str, &str)] = &[("Default", "dark"), ("Light", "light"), ("HighContrast", "high_contrast")];
@@ -344,7 +357,7 @@ fn read_entry(node: roxmltree::Node) -> Option<(String, Raw)> {
         }
         "CornerRadius" => Raw::Radius(text()),
         "Thickness" => Raw::Thickness(text()),
-        "Double" => Raw::Double(text()),
+        "Double" | "GridLength" => Raw::Double(text()),
         // x:String holds glyphs and animation timings; the rest are names and enums
         "String" | "FontFamily" | "BackgroundSizing" | "Boolean" => Raw::Text(node.text().unwrap_or("").trim().to_string()),
         _ => return None,

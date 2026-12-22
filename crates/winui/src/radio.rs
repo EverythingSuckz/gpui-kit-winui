@@ -140,10 +140,7 @@ impl RenderOnce for RadioButton {
         let [pad_l, pad_t, pad_r, pad_b] = look.edges("ContentPresenter", "Margin");
         let font_size = look.px(CONTROL, "FontSize");
         let theme = &look.theme;
-        let ring = focus_ring(
-            theme.color(crate::tokens::keys::FOCUS_STROKE_COLOR_OUTER),
-            theme.color(crate::tokens::keys::FOCUS_STROKE_COLOR_INNER),
-        );
+        let ring = focus_ring(cx);
         let font = theme.font_family.clone();
 
         let now = Instant::now();

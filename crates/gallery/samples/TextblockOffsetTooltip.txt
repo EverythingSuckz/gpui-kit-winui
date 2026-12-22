@@ -1,0 +1,13 @@
+--- header
+A TextBlock with an offset ToolTip.
+--- xaml
+<TextBlock Text="TextBlock with an offset ToolTip.">
+    <ToolTipService.ToolTip>
+        <ToolTip Content="Offset information." VerticalOffset="-80"/>
+    </ToolTipService.ToolTip>
+</TextBlock>
+--- rust
+div()
+    .id("offset")
+    .child("TextBlock with an offset ToolTip.")
+    .tooltip(ToolTip::new("Offset information.").vertical_offset(px(-80.)).build())

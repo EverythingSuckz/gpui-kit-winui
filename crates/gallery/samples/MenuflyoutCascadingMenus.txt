@@ -1,0 +1,30 @@
+--- header
+A MenuFlyout with cascading menus.
+--- xaml
+<Button Content="File Options">
+    <Button.Flyout>
+        <MenuFlyout>
+            <MenuFlyoutItem Text="Open"/>
+            <MenuFlyoutSubItem Text="Send to">
+                <MenuFlyoutItem Text="Bluetooth" />
+                <MenuFlyoutItem Text="Desktop (shortcut)" />
+                <MenuFlyoutSubItem Text="Compressed file">
+                    <MenuFlyoutItem Text="Compress and email" />
+                    <MenuFlyoutItem Text="Compress to .7z" />
+                    <MenuFlyoutItem Text="Compress to .zip" />
+                </MenuFlyoutSubItem>
+            </MenuFlyoutSubItem>
+        </MenuFlyout>
+    </Button.Flyout>
+</Button>
+--- rust
+Button::new("file").label("File Options").flyout(
+    MenuFlyout::new().item(MenuFlyoutItem::new("Open")).item(
+        MenuFlyoutSubItem::new("Send to")
+            .items(["Bluetooth", "Desktop (shortcut)"].map(MenuFlyoutItem::new))
+            .item(
+                MenuFlyoutSubItem::new("Compressed file")
+                    .items(["Compress and email", "Compress to .7z", "Compress to .zip"].map(MenuFlyoutItem::new)),
+            ),
+    ),
+)

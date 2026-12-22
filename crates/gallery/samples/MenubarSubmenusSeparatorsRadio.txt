@@ -1,0 +1,62 @@
+--- header
+MenuBar with submenus, separators, and radio items
+--- xaml
+<MenuBar>
+    <MenuBarItem Title="File">
+        <MenuFlyoutSubItem Text="New">
+            <MenuFlyoutItem Text="Plain Text Document"/>
+            <MenuFlyoutItem Text="Rich Text Document"/>
+            <MenuFlyoutItem Text="Other Formats..."/>
+        </MenuFlyoutSubItem>
+        <MenuFlyoutItem Text="Open..."/>
+        <MenuFlyoutItem Text="Save"/>
+        <MenuFlyoutSeparator />
+        <MenuFlyoutItem Text="Exit"/>
+    </MenuBarItem>
+
+    <MenuBarItem Title="Edit">
+        <MenuFlyoutItem Text="Undo"/>
+        <MenuFlyoutItem Text="Cut"/>
+        <MenuFlyoutItem Text="Copy"/>
+        <MenuFlyoutItem Text="Paste"/>
+    </MenuBarItem>
+
+    <MenuBarItem Title="View">
+        <MenuFlyoutItem Text="Output"/>
+        <MenuFlyoutSeparator/>
+        <RadioMenuFlyoutItem Text="Landscape" GroupName="OrientationGroup"/>
+        <RadioMenuFlyoutItem Text="Portrait" GroupName="OrientationGroup" IsChecked="True"/>
+        <MenuFlyoutSeparator/>
+        <RadioMenuFlyoutItem Text="Small icons" GroupName="SizeGroup"/>
+        <RadioMenuFlyoutItem Text="Medium icons" IsChecked="True" GroupName="SizeGroup"/>
+        <RadioMenuFlyoutItem Text="Large icons" GroupName="SizeGroup"/>
+    </MenuBarItem>
+                    
+    <MenuBarItem Title="Help">
+        <MenuFlyoutItem Text="About"/>
+    </MenuBarItem>
+</MenuBar>
+--- rust
+let radio = |text, checked| RadioMenuFlyoutItem::new(text).checked(checked);
+
+MenuBar::new("menu-bar")
+    .item(MenuBarItem::new("File").flyout(
+        MenuFlyout::new()
+            .item(MenuFlyoutSubItem::new("New").items(["Plain Text Document", "Rich Text Document", "Other Formats..."].map(MenuFlyoutItem::new)))
+            .items(["Open...", "Save"].map(MenuFlyoutItem::new))
+            .separator()
+            .item(MenuFlyoutItem::new("Exit")),
+    ))
+    .item(MenuBarItem::new("Edit").flyout(MenuFlyout::new().items(["Undo", "Cut", "Copy", "Paste"].map(MenuFlyoutItem::new))))
+    .item(MenuBarItem::new("View").flyout(
+        MenuFlyout::new()
+            .item(MenuFlyoutItem::new("Output"))
+            .separator()
+            .item(radio("Landscape", false))
+            .item(radio("Portrait", true))
+            .separator()
+            .item(radio("Small icons", false))
+            .item(radio("Medium icons", true))
+            .item(radio("Large icons", false)),
+    ))
+    .item(MenuBarItem::new("Help").flyout(MenuFlyout::new().item(MenuFlyoutItem::new("About"))))

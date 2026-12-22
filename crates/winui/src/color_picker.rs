@@ -616,7 +616,7 @@ impl RenderOnce for ColorPicker {
                     .items_end()
                     .child(crate::tool_tip::bubble(name, cx)),
             )
-            .with_priority(4)
+            .with_priority(crate::visual::POPUP + 1)
         });
         let selection = div()
             .absolute()

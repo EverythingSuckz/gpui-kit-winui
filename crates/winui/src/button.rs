@@ -320,8 +320,6 @@ impl Dress {
         let inner_fill = look.text(PRESENTER, "BackgroundSizing").as_deref() == Some("InnerBorderEdge");
         let font_size = look.px(CONTROL, "FontSize");
         let theme = &look.theme;
-        let focus_outer = theme.color(crate::tokens::keys::FOCUS_STROKE_COLOR_OUTER);
-        let focus_inner = theme.color(crate::tokens::keys::FOCUS_STROKE_COLOR_INNER);
         let font = theme.font_family.clone();
         let bg_ms = motion_ms(template.transition(PRESENTER, "Background").unwrap_or(0), cx);
 
@@ -340,7 +338,7 @@ impl Dress {
             fg,
             font,
             font_size,
-            focus_ring: focus_ring(focus_outer, focus_inner),
+            focus_ring: focus_ring(cx),
         }
     }
 
@@ -379,7 +377,7 @@ impl Dress {
 
 /// WinUI's focus rect, 3px outside the control (FocusVisualMargin -3): a 1px
 /// inner stroke against the control, then a 2px outer one.
-pub(crate) fn focus_ring(outer: Hsla, inner: Hsla) -> Vec<BoxShadow> {
+pub(crate) fn focus_ring(cx: &App) -> Vec<BoxShadow> {
     let ring = |spread: f32, color| BoxShadow {
         color,
         offset: point(px(0.), px(0.)),
@@ -387,7 +385,13 @@ pub(crate) fn focus_ring(outer: Hsla, inner: Hsla) -> Vec<BoxShadow> {
         spread_radius: px(spread),
         inset: false,
     };
-    vec![ring(3., outer), ring(1., inner)]
+    let theme = cx.winui();
+    vec![
+        ring(3., theme.color(crate::tokens::keys::FOCUS_STROKE_COLOR_OUTER)),
+        ring(1., theme.color(crate::tokens::keys::FOCUS_STROKE_COLOR_INNER)),
+        // gpui paints shadows under the box too, where a see-through fill would show them
+        ring(0., theme.color(crate::tokens::keys::SOLID_BACKGROUND_FILL_COLOR_BASE)),
+    ]
 }
 
 type ToggleHandler = Rc<dyn Fn(&bool, &mut Window, &mut App)>;

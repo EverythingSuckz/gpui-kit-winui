@@ -248,8 +248,6 @@ impl RenderOnce for ItemsView {
             t.color(keys::CHECK_BOX_CHECK_BACKGROUND_STROKE_CHECKED),
             t.color(keys::CHECK_BOX_CHECK_GLYPH_FOREGROUND_CHECKED),
         );
-        let focus_outer = t.color(keys::FOCUS_STROKE_COLOR_OUTER);
-        let focus_inner = t.color(keys::FOCUS_STROKE_COLOR_INNER);
         let font_size = t.number(keys::CONTROL_CONTENT_THEME_FONT_SIZE);
         let symbols = t.symbol_font();
         let scale = window.scale_factor();
@@ -336,7 +334,7 @@ impl RenderOnce for ItemsView {
                     .when(is_selected, |d| d.child(CHECK_MARK))
             });
             let ring = (keyboard_focus && current == Some(index)).then(|| {
-                div().absolute().inset_0().rounded(radius).shadow(crate::button::focus_ring(focus_outer, focus_inner))
+                crate::visual::focus_rect([px(3.); 4], radius + px(3.), cx)
             });
             let probe = (index == 0).then(|| {
                 let view = view.clone();

@@ -32,6 +32,16 @@ const SOURCES: &[&str] = &[
     "ColorPicker_themeresources.xaml",
     "ColorPicker.xaml",
     "ColorSpectrum.xaml",
+    "ContentDialog_themeresources.xaml",
+    "PasswordBox_themeresources.xaml",
+    "MenuBar_themeresources.xaml",
+    "MenuBar.xaml",
+    "MenuBarItem.xaml",
+    "RadioMenuFlyoutItem_themeresources.xaml",
+    "TabView_themeresources.xaml",
+    "TabView.xaml",
+    "TeachingTip_themeresources.xaml",
+    "TeachingTip.xaml",
 ];
 
 #[derive(Debug)]
@@ -131,7 +141,8 @@ pub(crate) fn generate(root: &Path, dicts: &Dicts) {
                 Val::Res(k) => k,
                 other => panic!("BasedOn {other:?}"),
             });
-            match node.attribute((XAML_NS, "Key")) {
+            // TabView.xaml keys some styles by x:Name
+            match node.attribute((XAML_NS, "Key")).or_else(|| node.attribute((XAML_NS, "Name"))) {
                 Some(key) => styles.push(read_style(&mut ctx, node, key, target, based_on)),
                 // an implicit style names the default style of its target type
                 None => match based_on {

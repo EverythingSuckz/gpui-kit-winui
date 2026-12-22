@@ -354,8 +354,6 @@ impl RenderOnce for TreeView {
         let font_size = t.number(keys::CONTROL_CONTENT_THEME_FONT_SIZE);
         let drag_opacity = t.number(keys::LIST_VIEW_ITEM_DRAG_THEME_OPACITY);
         let accent = t.color(keys::ACCENT_FILL_COLOR_DEFAULT_BRUSH);
-        let focus_outer = t.color(keys::FOCUS_STROKE_COLOR_OUTER);
-        let focus_inner = t.color(keys::FOCUS_STROKE_COLOR_INNER);
         let symbols = t.symbol_font();
         let selected_bg = t.color(keys::TREE_VIEW_ITEM_BACKGROUND_SELECTED);
         let drop_bg = t.color(keys::TREE_VIEW_ITEM_BACKGROUND_POINTER_OVER);
@@ -482,7 +480,7 @@ impl RenderOnce for TreeView {
                 div().absolute().left_0().top_0().bottom_0().flex().items_center().child(div().w(px(w)).h(px(h)).rounded(px(r)).bg(color))
             });
             let ring = (keyboard_focus && current.as_ref() == Some(&row.id)).then(|| {
-                div().absolute().inset_0().rounded(radius).shadow(crate::button::focus_ring(focus_outer, focus_inner))
+                crate::visual::focus_rect([px(3.); 4], radius + px(3.), cx)
             });
             let line = drop_target.filter(|(r, p)| *r == i && *p != DropPlace::Into).map(|(_, place)| {
                 let line = div().absolute().left(px(indent)).right_0().h(px(DROP_LINE)).bg(accent);

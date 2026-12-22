@@ -1,0 +1,25 @@
+--- header
+A command bar with labels on the side free floating in a page
+--- xaml
+<CommandBar Background="Transparent" IsOpen="$(IsOpen)" DefaultLabelPosition="Right"$(IsSticky)>
+    <AppBarButton Icon="Add" Label="Add"/>
+    <AppBarButton Icon="Edit" Label="Edit"/>
+    <AppBarButton Icon="Share" Label="Share"/>
+    <CommandBar.SecondaryCommands>
+        <AppBarButton Icon="Setting" Label="Settings">
+            <AppBarButton.KeyboardAccelerators>
+                    <KeyboardAccelerator Modifiers="Control" Key="I" />
+            </AppBarButton.KeyboardAccelerators>
+        </AppBarButton>$(MultipleButtonsSecondaryCommands)
+    </CommandBar.SecondaryCommands>
+</CommandBar>
+--- rust
+CommandBar::new("PrimaryCommandBar")
+    .default_label_position(CommandBarDefaultLabelPosition::Right)
+    .open(self.open)
+    .sticky(self.sticky)
+    .on_open_change(|open, _, _| { /* keep `self.open` in step */ })
+    .primary_command(AppBarButton::new("add").label("Add").icon("\u{E710}").keyboard_accelerator("ctrl-a"))
+    .primary_command(AppBarButton::new("edit").label("Edit").icon("\u{E70F}").keyboard_accelerator("ctrl-e"))
+    .primary_command(AppBarButton::new("share").label("Share").icon("\u{E72D}").keyboard_accelerator("f4"))
+    .secondary_command(AppBarButton::new("settings").label("Settings").icon("\u{E713}").keyboard_accelerator("ctrl-i"))

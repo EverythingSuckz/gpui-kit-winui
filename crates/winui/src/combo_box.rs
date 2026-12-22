@@ -14,7 +14,7 @@ use gpui_kit::{
     ScrollEvent, anchored, canvas, deferred, div, point, px,
 };
 
-use crate::button::focus_ring;
+use crate::visual::focus_rect;
 use crate::templates::{CONTROL, Look, Override, Overrides, Template, styles};
 use crate::tokens::keys;
 use crate::visual::{Chrome, Ease, VisualState, motion_ms, track_pointer};
@@ -323,6 +323,15 @@ impl RenderOnce for ComboBox {
             let popup_w = width.max(min_w).max(
                 widest + item_pad[0] + item_pad[2] + item_margin_l + item_margin_r + popup_bl + popup_br + px(1.),
             );
+            crate::visual::on_deactivate(&self.id, window, cx, {
+                let combo = combo.clone();
+                move |_, cx| {
+                    combo.update(cx, |c, cx| {
+                        c.open = false;
+                        cx.notify();
+                    })
+                }
+            });
             let items = self.items.iter().enumerate().map(|(i, label)| {
                 let id = ElementId::NamedChild(Arc::new(self.id.clone()), format!("item-{i}").into());
                 let item_visual = VisualState::of(&id, window, cx);
@@ -383,10 +392,7 @@ impl RenderOnce for ComboBox {
                     .rounded(item_radius)
                     .bg(item_bg)
                     .text_color(item_fg)
-                    .when(keyboard && i == highlighted, |d| d.shadow(focus_ring(
-                        theme.color(keys::FOCUS_STROKE_COLOR_OUTER),
-                        theme.color(keys::FOCUS_STROKE_COLOR_INNER),
-                    )))
+                    .when(keyboard && i == highlighted, |d| d.child(focus_rect([px(3.); 4], item_radius + px(3.), cx)))
                     .child(
                         div()
                             .absolute()
@@ -498,7 +504,7 @@ impl RenderOnce for ComboBox {
                             .child(div().absolute().left_0().top(px(content_top)).w_full().h(px(full_h)).child(clip)),
                     ),
                 )
-                .with_priority(3),
+                .with_priority(crate::visual::POPUP),
             )
         });
 

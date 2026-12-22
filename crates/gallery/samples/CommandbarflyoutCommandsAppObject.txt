@@ -1,0 +1,33 @@
+--- header
+CommandBarFlyout for commands on an in-app object
+--- xaml
+<Page.Resources>
+    <CommandBarFlyout Placement="Right" x:Name="CommandBarFlyout1">
+        <AppBarButton Label="Share" Icon="Share" ToolTipService.ToolTip="Share" Click="OnElementClicked" />
+        <AppBarButton Label="Save" Icon="Save" ToolTipService.ToolTip="Save" Click="OnElementClicked" />
+        <AppBarButton Label="Delete" Icon="Delete" ToolTipService.ToolTip="Delete" Click="OnElementClicked" />
+        <CommandBarFlyout.SecondaryCommands>
+            <AppBarButton x:Name="ResizeButton1" Label="Resize" Click="OnElementClicked" />
+            <AppBarButton x:Name="MoveButton1" Label="Move" Click="OnElementClicked" />
+        </CommandBarFlyout.SecondaryCommands>
+    </CommandBarFlyout>
+</Page.Resources>
+
+<Button x:Name="myImageButton" AutomationProperties.Name="mountain" Padding="0"
+    Click="MyImageButton_Click" ContextRequested="MyImageButton_ContextRequested" >
+    <Image x:Name="Image1" Height="300" Source="/Assets/SampleMedia/rainier.jpg"/>
+</Button>
+--- rust
+// held by the view: flyout: cx.new(CommandBarFlyoutState::new)
+let command = |id, label| AppBarButton::new(id).label(label).on_click(on_element_clicked);
+
+let bar = CommandBarFlyout::new(&self.flyout)
+    .placement(CommandBarFlyoutPlacement::RightEdgeAlignedTop)
+    .primary_command_with_tooltip(command("share", "Share").icon("\u{e72d}"), "Share")
+    .primary_command_with_tooltip(command("save", "Save").icon("\u{e74e}"), "Save")
+    .primary_command_with_tooltip(command("delete", "Delete").icon("\u{e74d}"), "Delete")
+    .secondary_command(command("resize", "Resize"))
+    .secondary_command(command("move", "Move"));
+
+// a click shows it transient, a right click standard
+self.flyout.update(cx, |flyout, cx| flyout.show_at(image_bounds, FlyoutShowMode::Transient, cx));

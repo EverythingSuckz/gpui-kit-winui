@@ -302,7 +302,7 @@ impl RenderOnce for Slider {
             } else {
                 anchor.left(relative(pct)).bottom(cross - (cross - thumb) / 2. + px(8.)).items_end()
             };
-            deferred(anchor.child(bubble)).with_priority(4)
+            deferred(anchor.child(bubble)).with_priority(crate::visual::POPUP + 1)
         });
 
         let travel = SliderIndicator::new(&self.state)
@@ -327,13 +327,9 @@ impl RenderOnce for Slider {
         let focus_key = ElementId::NamedChild(std::sync::Arc::new(self.id.clone()), "focus".into());
         let focus = window.use_keyed_state(focus_key, cx, |_, cx| cx.focus_handle()).read(cx).clone();
         let ring = (focus.is_focused(window) && window.last_input_was_keyboard()).then(|| {
-            let ring = crate::button::focus_ring(
-                theme.color(keys::FOCUS_STROKE_COLOR_OUTER),
-                theme.color(keys::FOCUS_STROKE_COLOR_INNER),
-            );
             // FocusVisualMargin -7,0,-7,0 around the track's 32px row
-            let r = div().absolute().rounded(px(4.)).shadow(ring);
-            if vertical { r.top(px(-7.)).bottom(px(-7.)).left_0().right_0() } else { r.left(px(-7.)).right(px(-7.)).top_0().bottom_0() }
+            let (along, across) = (px(7.), px(0.));
+            crate::visual::focus_rect(if vertical { [across, along, across, along] } else { [along, across, along, across] }, px(4.), cx)
         });
         let slider = BaseSlider::new(&self.state)
             .axis(self.axis)

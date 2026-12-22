@@ -1,0 +1,21 @@
+--- header
+An Image with a ToolTip using PlacementRect.
+--- xaml
+<Image Source="/Assets/SampleMedia/cliff.jpg" Width="400" Height="266">
+    <ToolTipService.ToolTip>
+        <ToolTip Content="Non-occluding information." PlacementRect="0,0,400,266"/>
+    </ToolTipService.ToolTip>
+</Image>
+--- rust
+// the image's bounds in the window, recorded as it's painted
+let image_bounds: Rc<Cell<Bounds<Pixels>>> = self.image_bounds.clone();
+
+div()
+    .id("textBoxToPlace")
+    .child(img(cliff).w(px(400.)).h(px(266.)))
+    .tooltip(
+        ToolTip::new("Non-occluding information.")
+            .placement(ToolTipPlacement::Right)
+            .placement_rect(move || image_bounds.get())
+            .build(),
+    )

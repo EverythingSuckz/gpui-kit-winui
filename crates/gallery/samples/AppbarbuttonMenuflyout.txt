@@ -1,0 +1,18 @@
+--- header
+An AppBarButton with a MenuFlyout.
+--- xaml
+<AppBarButton Icon="Sort" IsCompact="True" ToolTipService.ToolTip="Sort" AutomationProperties.Name="Sort">
+    <AppBarButton.Flyout>
+        <MenuFlyout>
+            <MenuFlyoutItem Text="By rating" Click="MenuFlyoutItem_Click" Tag="rating"/>
+            <MenuFlyoutItem Text="By match" Click="MenuFlyoutItem_Click" Tag="match"/>
+            <MenuFlyoutItem Text="By distance" Click="MenuFlyoutItem_Click" Tag="distance"/>
+        </MenuFlyout>
+    </AppBarButton.Flyout>
+</AppBarButton>
+--- rust
+AppBarButton::new("sort").icon("\u{e8cb}").compact(true).accessibility_label("Sort").flyout(
+    MenuFlyout::new().items(["rating", "match", "distance"].map(|by| {
+        MenuFlyoutItem::new(format!("By {by}")).on_click(move |window, cx| sort_by(by, window, cx))
+    })),
+)

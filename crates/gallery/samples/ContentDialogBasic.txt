@@ -1,0 +1,53 @@
+--- header
+A basic content dialog with content.
+--- xaml
+<Page
+    x:Class="WinUIGallery.ControlPages.ContentDialogContent"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
+        <!-- Content body -->
+        <TextBlock Text="Lorem ipsum dolor sit amet, adipisicing elit." TextWrapping="Wrap" />
+        <CheckBox Content="Upload your content to the cloud."/>
+    </StackPanel>
+</Page>
+
+<!-- C# -->
+private async void ShowDialog_Click(object sender, RoutedEventArgs e)
+{
+    ContentDialog dialog = new ContentDialog();
+
+    // XamlRoot must be set in the case of a ContentDialog running in a Desktop app
+    dialog.XamlRoot = this.XamlRoot;
+    dialog.Style = Application.Current.Resources["DefaultContentDialogStyle"] as Style;
+    dialog.Title = "Save your work?";
+    dialog.PrimaryButtonText = "Save";
+    dialog.SecondaryButtonText = "Don't Save";
+    dialog.CloseButtonText = "Cancel";
+    dialog.DefaultButton = ContentDialogButton.Primary;
+    dialog.Content = new ContentDialogContent();
+
+    var result = await dialog.ShowAsync();
+}
+--- rust
+// one state per dialog, kept by the view: cx.new(ContentDialogState::new)
+cx.subscribe(&self.dialog, |this, _, e: &ContentDialogClosed, cx| {
+    this.result = e.result;
+    cx.notify();
+})
+.detach();
+
+Button::new("show").label("Show dialog").on_click({
+    let dialog = self.dialog.clone();
+    move |_, window, cx| dialog.update(cx, |d, cx| d.show(window, cx))
+})
+
+// rendered anywhere in the view
+ContentDialog::new(&self.dialog)
+    .title("Save your work?")
+    .primary_button_text("Save")
+    .secondary_button_text("Don't Save")
+    .close_button_text("Cancel")
+    .default_button(ContentDialogButton::Primary)
+    .child(div().child("Lorem ipsum dolor sit amet, adipisicing elit."))
+    .child(CheckBox::new("upload").label("Upload your content to the cloud.").checked(self.upload))

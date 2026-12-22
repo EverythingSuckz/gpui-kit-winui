@@ -1,0 +1,27 @@
+--- header
+Show a non-targeted TeachingTip with buttons.
+--- xaml
+<Button
+    Click="TestButton2Click"
+    Content="Show TeachingTip" />
+<TeachingTip
+    x:Name="TestButton2TeachingTip"
+    Title="This is the title"
+    ActionButtonContent="Action button"
+    CloseButtonContent="Close button"
+    IsLightDismissEnabled="True"
+    PlacementMargin="20"
+    PreferredPlacement="Auto"
+    Subtitle="And this is the subtitle" />
+--- rust
+Button::new("show").label("Show TeachingTip").on_click(open);
+TeachingTip::new("tip")
+    .title("This is the title")
+    .subtitle("And this is the subtitle")
+    .action_button("Action button")
+    .close_button("Close button")
+    .is_light_dismiss_enabled(true)
+    .placement_margin(px(20.))
+    .preferred_placement(TeachingTipPlacement::Auto)
+    .open(self.tip_open)
+    .on_closed(close)

@@ -1,0 +1,16 @@
+--- header
+A TabView bound to a collection of MyData objects
+--- xaml
+<TabView TabItemsSource="{x:Bind myDatas, Mode=OneWay}" AddTabButtonClick="TabViewItemsSourceSample_AddTabButtonClick" TabCloseRequested="TabViewItemsSourceSample_TabCloseRequested" />
+--- rust
+TabView::new("tabs")
+    .items(my_datas.iter().map(|data| {
+        TabViewItem::new(data.key.clone(), data.header.clone())
+            .icon(data.icon.clone())
+            .content(data.content.clone())
+    }))
+    .selected_index(selected)
+    .on_add_tab(|_, _| my_datas.push(create_new_my_data(my_datas.len())))
+    .on_close_requested(|index, _, _| {
+        my_datas.remove(*index);
+    })
