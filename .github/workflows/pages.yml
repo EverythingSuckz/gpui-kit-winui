@@ -4,7 +4,7 @@ name: pages
 on:
   push:
     branches: [main]
-    paths: [crates/**, scripts/web.ps1, docs/logo.svg, Cargo.toml, Cargo.lock, .github/workflows/pages.yml]
+    paths: [crates/**, LIMITATIONS.md, scripts/web.ps1, docs/logo.svg, Cargo.toml, Cargo.lock, .github/workflows/pages.yml]
   workflow_dispatch:
 
 permissions:

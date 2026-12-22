@@ -9,7 +9,7 @@ use gpui_kit::{
 };
 use gpui_kit_winui::templates::{CONTROL, Override};
 use gpui_kit_winui::{
-    ActiveWinUiTheme as _, Button, ButtonVariants as _, InfoBar, NavItem, NavigationView, PaneDisplayMode, ProgressRing, ScrollBarVisibility, ScrollViewer,
+    ActiveWinUiTheme as _, Button, ButtonVariants as _, Expander, InfoBar, NavItem, NavigationView, PaneDisplayMode, ProgressRing, ScrollBarVisibility, ScrollViewer,
     tokens::keys, tool_tip,
 };
 
@@ -99,6 +99,36 @@ pub(crate) fn search(text: &str) -> Vec<&'static str> {
 
 pub(crate) fn is_built(id: &str) -> bool {
     BUILT.contains(&id)
+}
+
+/// LIMITATIONS.md's sections, each with its `- **what** why` entries.
+fn limitations() -> Vec<(String, Vec<(String, String)>)> {
+    let mut sections: Vec<(String, Vec<(String, String)>)> = Vec::new();
+    for line in include_str!("../../../LIMITATIONS.md").lines() {
+        if let Some(title) = line.strip_prefix("## ") {
+            sections.push((title.to_string(), Vec::new()));
+        } else if let Some((what, why)) = line.strip_prefix("- **").and_then(|l| l.split_once("**"))
+            && let Some((_, rows)) = sections.last_mut()
+        {
+            rows.push((what.trim_end_matches(['.', ':']).to_string(), without_links(why.trim())));
+        }
+    }
+    sections
+}
+
+/// `[text](url)` as its text.
+fn without_links(text: &str) -> String {
+    let mut out = String::new();
+    let mut rest = text;
+    while let Some((before, link)) = rest.split_once('[') {
+        let Some((label, after)) = link.split_once("](") else {
+            break;
+        };
+        out += before;
+        out += label;
+        rest = after.split_once(')').map_or("", |(_, after)| after);
+    }
+    out + rest
 }
 
 /// Controls ported so far, and all that can be (the catalog less what gpui can't host).
@@ -280,7 +310,7 @@ impl Gallery {
                         Some(im) => div().h(px(36.)).child(img(im).size(px(36.))),
                         None => div().h(px(36.)).pt(px(8.)).font_family(symbol.clone()).text_size(px(24.)).line_height(px(24.)).text_color(text).child(glyph),
                     })
-                    .child(div().mt(px(16.)).text_size(px(14.)).line_height(px(20.)).font_weight(FontWeight::SEMIBOLD).child(title))
+                    .child(div().mt(px(16.)).text_size(px(14.)).line_height(px(19.)).font_weight(FontWeight::SEMIBOLD).child(title))
                     .child(div().mt(px(4.)).text_size(px(12.)).line_height(px(16.)).text_color(secondary).child(description))
                     .child(
                         div()
@@ -354,7 +384,7 @@ impl Gallery {
                         .hover(|d| d.bg(t.color(keys::CONTROL_FILL_COLOR_SECONDARY)))
                 })
                 .child(div().font_family(t.symbol_font()).text_size(px(14.)).child(glyph))
-                .child(div().text_size(px(14.)).line_height(px(20.)).child(label))
+                .child(div().text_size(px(14.)).line_height(px(19.)).child(label))
                 .on_click(move |_, _, cx| {
                     this.update(cx, |g, cx| {
                         g.home_favourites = favourites;
@@ -391,7 +421,7 @@ impl Gallery {
             .when(picked.is_empty(), |d| d.child(body(empty).text_color(secondary)))
             .when(!picked.is_empty(), |d| d.child(self.cards(picked, cx)));
 
-        let built_section = div().flex().flex_col().child(section("Port progress")).child(self.progress_card(cx));
+        let built_section = div().flex().flex_col().child(section("Port progress")).child(self.progress_card(cx)).child(div().mt(px(12.)).child(self.limits(cx)));
 
         let page = ScrollViewer::new("page-Home")
             .flex_1()
@@ -487,7 +517,7 @@ impl Gallery {
                                     .flex()
                                     .items_center()
                                     .gap(px(8.))
-                                    .child(div().text_size(px(14.)).line_height(px(20.)).font_weight(FontWeight::SEMIBOLD).child(title))
+                                    .child(div().text_size(px(14.)).line_height(px(19.)).font_weight(FontWeight::SEMIBOLD).child(title))
                                     .when(!built, |d| d.child(badge("Not yet", cx))),
                             )
                             .child(
@@ -630,7 +660,7 @@ impl Gallery {
                                 .items_center()
                                 .gap(px(8.))
                                 .child(glyph(g.glyph, 16.))
-                                .child(div().flex_1().text_size(px(14.)).line_height(px(20.)).font_weight(FontWeight::SEMIBOLD).child(g.title))
+                                .child(div().flex_1().text_size(px(14.)).line_height(px(19.)).font_weight(FontWeight::SEMIBOLD).child(g.title))
                                 .child(div().text_size(px(12.)).text_color(secondary).child(format!("{done}/{possible}"))),
                         )
                         .child(bar(done as f32 / possible.max(1) as f32)),
@@ -664,6 +694,40 @@ impl Gallery {
             .child(header)
             .children(groups)
             .child(legend)
+            .into_any_element()
+    }
+
+    /// LIMITATIONS.md, folded.
+    fn limits(&self, cx: &mut Context<Self>) -> AnyElement {
+        let t = cx.winui();
+        let secondary = t.color(keys::TEXT_FILL_COLOR_SECONDARY);
+        let header = div()
+            .flex()
+            .flex_col()
+            .py(px(12.))
+            .child(body("Known limitations").font_weight(FontWeight::SEMIBOLD))
+            .child(div().text_size(px(12.)).line_height(px(16.)).text_color(secondary).child("Where the controls differ from WinUI 3, and why."));
+        let sections = limitations().into_iter().map(|(title, rows)| {
+            div().flex().flex_col().gap(px(10.)).child(div().text_size(px(16.)).line_height(px(22.)).font_weight(FontWeight::SEMIBOLD).child(title)).children(
+                rows.into_iter().map(|(what, why)| {
+                    div()
+                        .flex()
+                        .flex_col()
+                        .child(body(what).font_weight(FontWeight::SEMIBOLD))
+                        .child(body(why).text_color(secondary))
+                }),
+            )
+        });
+        Expander::new("home-limits")
+            .header(header)
+            .child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap(px(24.))
+                    .children(sections)
+                    .child(div().flex().child(Button::new("limits-issues").icon("\u{e8a7}").label("Report a difference").navigate_uri(format!("{REPO}/issues")))),
+            )
             .into_any_element()
     }
 
@@ -833,4 +897,20 @@ fn badge(text: &'static str, cx: &Context<Gallery>) -> gpui_kit::Div {
 
 fn section(text: impl Into<SharedString>) -> gpui_kit::Div {
     div().mt(px(28.)).mb(px(12.)).text_size(px(20.)).line_height(px(28.)).font_weight(FontWeight::SEMIBOLD).child(text.into())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_limitations_file_reads_as_sections_of_entries() {
+        let sections = limitations();
+        assert_eq!(sections.len(), 2);
+        for (title, rows) in &sections {
+            assert!(!rows.is_empty(), "{title} has no entries");
+            assert!(rows.iter().all(|(what, why)| !what.is_empty() && !why.is_empty() && !why.contains("](")));
+        }
+        assert_eq!(without_links("in the [README](README.md#controls)."), "in the README.");
+    }
 }
