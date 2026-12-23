@@ -360,7 +360,7 @@ impl Gallery {
             }
         });
         let flow_viewport = if vertical {
-            div().id("FlowScrollViewer").w(px(520.)).h(px(320.)).overflow_x_scroll().child(flow_repeater.h_full()).into_any_element()
+            div().id("FlowScrollViewer").w(px(520.)).h(px(320.)).overflow_x_scroll().restrict_scroll_to_axis().child(flow_repeater.h_full()).into_any_element()
         } else {
             ScrollViewer::new("FlowScrollViewer").w(px(520.)).h(px(320.)).child(flow_repeater.w_full()).into_any_element()
         };
@@ -505,7 +505,7 @@ impl Gallery {
         let nested = self.example(
             "repeater-nested",
             sample(include_str!("../samples/LayingOutNestedItemsrepeaters.txt"), &[]),
-            div().id("repeater-nested-scroll").w_full().overflow_x_scroll().child(outer),
+            div().id("repeater-nested-scroll").w_full().overflow_x_scroll().restrict_scroll_to_axis().child(outer),
             None,
             None,
             cx,

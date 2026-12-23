@@ -8,13 +8,14 @@ use web_time::Instant;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     Anchor, App, Bounds, DispatchPhase, ElementId, Entity, FontWeight, HitboxBehavior, IntoElement, MouseButton, MouseDownEvent,
-    MouseMoveEvent, MouseUpEvent, ParentElement, Pixels, Refineable as _, RenderOnce, SharedString, StyleRefinement, Styled, TextRun,
+    MouseMoveEvent, MouseUpEvent, ParentElement, Pixels, Refineable as _, RenderOnce, SharedString, StyleRefinement, Styled, TextRun, TouchPhase,
     Window, anchored, canvas, deferred, div, font, point, px,
 };
 
 use crate::ActiveWinUiTheme as _;
 use crate::templates::Override;
 use crate::tokens::keys;
+use crate::touch::on_touch_drag;
 use crate::visual::{POPUP, motion_ms};
 use crate::{RepeatButton, ScrollViewState, ScrollingAnimation};
 
@@ -277,6 +278,23 @@ fn rail_input(state: Entity<RailState>, view: Entity<ScrollViewState>) -> impl I
                     scroll_to_rail(&down_state, &down_view, at(event.position.y), cx);
                     window.refresh();
                 }
+            });
+            let (touch_state, touch_view) = (state.clone(), view.clone());
+            on_touch_drag(&hitbox, window, move |phase, position, window, cx| {
+                if phase != TouchPhase::Started && !touch_state.read(cx).dragging {
+                    return false;
+                }
+                let y = matches!(phase, TouchPhase::Started | TouchPhase::Moved).then(|| at(position.y));
+                touch_state.update(cx, |s, _| {
+                    s.dragging = y.is_some();
+                    s.shown = y.map(|_| s.shown.unwrap_or_else(Instant::now));
+                    s.hover = y;
+                });
+                if let Some(y) = y {
+                    scroll_to_rail(&touch_state, &touch_view, y, cx);
+                }
+                window.refresh();
+                true
             });
             let (move_state, move_view) = (state.clone(), view.clone());
             window.on_mouse_event(move |event: &MouseMoveEvent, phase, window, cx| {

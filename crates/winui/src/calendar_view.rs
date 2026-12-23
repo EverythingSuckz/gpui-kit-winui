@@ -12,13 +12,14 @@ use web_time::Instant;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     App, Bounds, DispatchPhase, Div, ElementId, Entity, FocusHandle, FontWeight, HitboxBehavior, Hsla,
-    InteractiveElement as _, IntoElement, ParentElement, Pixels, RenderOnce, ScrollEvent, SharedString, Stateful,
+    InteractiveElement as _, IntoElement, ParentElement, Pixels, RenderOnce, ScrollEvent, ScrollSource, SharedString, Stateful,
     StatefulInteractiveElement as _, Styled, Window, canvas, div, px,
 };
 
 use crate::ActiveWinUiTheme as _;
 use crate::globalization::{Calendar, CalendarIdentifier, today, user_language};
 use crate::tokens::keys;
+use crate::touch::Pan;
 use crate::visual::{Ease, focus_rect, motion_ms};
 
 /// Which days a [`CalendarView`] lets the user select.
@@ -293,6 +294,7 @@ struct CalendarState {
     button_focus: [FocusHandle; 3],
     was_focused: bool,
     shown: bool,
+    pan: Pan,
 }
 
 /// `MinDate`/`MaxDate`, or CDependencyProperty's defaults for them: whole
@@ -339,6 +341,7 @@ impl CalendarState {
             button_focus,
             was_focused: false,
             shown: false,
+            pan: Pan::Free,
         };
         state.bring_into_view(last_displayed);
         state
@@ -1336,7 +1339,13 @@ fn wheel(state: Entity<CalendarState>, ms: u32) -> impl IntoElement {
         move |_, _, window, _| {
             let Some(hitbox) = painted.borrow_mut().take() else { return };
             window.on_mouse_event(move |event: &ScrollEvent, phase, window, cx| {
-                if phase != DispatchPhase::Capture || !hitbox.is_hovered(window) || event.modifiers.control {
+                let over = hitbox.is_hovered(window);
+                if event.source == ScrollSource::Touch {
+                    if phase != DispatchPhase::Bubble || state.update(cx, |s, _| s.pan.follow(event, over, |d| d.y != px(0.))).is_none() {
+                        return;
+                    }
+                    cx.stop_propagation();
+                } else if phase != DispatchPhase::Capture || !over || event.modifiers.control {
                     return;
                 }
                 let delta = event.delta.pixel_delta(px(1.)).y.as_f32();

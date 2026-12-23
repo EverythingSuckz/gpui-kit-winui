@@ -8,12 +8,13 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, Bounds, DispatchPhase, ElementId, Entity, Hitbox, HitboxBehavior, InteractiveElement as _,
     IntoElement, MouseButton, MouseMoveEvent, MouseUpEvent, ParentElement, Pixels, Refineable as _, RenderOnce,
-    ScrollEvent, ScrollHandle, StatefulInteractiveElement as _, StyleRefinement, Styled, Window, canvas, div,
+    ScrollEvent, ScrollHandle, ScrollSource, StatefulInteractiveElement as _, StyleRefinement, Styled, Window, canvas, div,
     Point, point, px,
 };
 
 use crate::ActiveWinUiTheme as _;
 use crate::tokens::keys;
+use crate::touch::{Pan, PanStep};
 use crate::visual::{Ease, ScalarTrack, motion_ms};
 
 // measured from WinUI Gallery (DirectManipulation): a wheel notch of 3 lines
@@ -174,6 +175,9 @@ struct ScrollState {
     last_max: f32,
     /// The corner both bars leave free, when both show.
     corner: f32,
+    pan: Pan,
+    // the offset before gpui's own scrolling of this event
+    before: Option<Point<Pixels>>,
 }
 
 impl ScrollState {
@@ -243,6 +247,8 @@ impl RenderOnce for ScrollViewer {
             wake_at: None,
             last_max: 0.,
             corner: 0.,
+            pan: Pan::Free,
+            before: None,
         });
         if let Some(handle) = self.handle.take() {
             state.update(cx, |s, _| s.handle = handle);
@@ -322,18 +328,22 @@ impl RenderOnce for ScrollViewer {
         }
 
         // hitbox before the content, listeners after, so inner controls see the wheel first in capture
+        let wheel_vertical = self.vertical && self.v_bar != ScrollBarVisibility::Disabled;
+        let wheel_horizontal = self.horizontal && self.h_bar != ScrollBarVisibility::Disabled;
         let slot: Rc<RefCell<Option<Hitbox>>> = Rc::default();
         let wheel_hitbox = {
             let slot = slot.clone();
+            let state = state.clone();
             canvas(
                 move |bounds, window, _| window.insert_hitbox(bounds, HitboxBehavior::Normal),
-                move |_: Bounds<Pixels>, hitbox, _, _| *slot.borrow_mut() = Some(hitbox),
+                move |_: Bounds<Pixels>, hitbox, window, _| {
+                    scroll_by_pixels(state, hitbox.clone(), (wheel_horizontal, wheel_vertical), window);
+                    *slot.borrow_mut() = Some(hitbox);
+                },
             )
             .absolute()
             .inset_0()
         };
-        let wheel_vertical = self.vertical && self.v_bar != ScrollBarVisibility::Disabled;
-        let wheel_horizontal = self.horizontal && self.h_bar != ScrollBarVisibility::Disabled;
         let wheel = {
             let state = state.clone();
             canvas(
@@ -343,14 +353,24 @@ impl RenderOnce for ScrollViewer {
                     let scroll_state = state.clone();
                     let wheel_hitbox = hitbox.clone();
                     window.on_mouse_event(move |event: &ScrollEvent, phase, window, cx| {
-                        if phase != DispatchPhase::Capture || !wheel_hitbox.is_hovered(window) {
+                        if phase != DispatchPhase::Capture {
+                            return;
+                        }
+                        if event.delta.precise() {
+                            scroll_state.update(cx, |s, _| {
+                                s.pan.renew(event);
+                                s.before = Some(s.handle.offset());
+                            });
+                            return;
+                        }
+                        if !wheel_hitbox.is_hovered(window) {
                             return;
                         }
                         // shift+wheel and a tilting wheel scroll sideways: gpui reports shift+wheel on Windows
                         // as a sideways delta already, a browser may not
                         let d = event.delta.pixel_delta(px(1.));
                         let sideways = d.x.as_f32() != 0. || event.modifiers.shift;
-                        if wheel_horizontal && sideways && !event.delta.precise() {
+                        if wheel_horizontal && sideways {
                             let lines = if d.x.as_f32() != 0. { d.x } else { d.y }.as_f32();
                             let s = scroll_state.read(cx);
                             let max = s.handle.max_offset().x.as_f32();
@@ -374,14 +394,6 @@ impl RenderOnce for ScrollViewer {
                             return;
                         }
                         let now = Instant::now();
-                        if event.delta.precise() {
-                            scroll_state.update(cx, |s, _| {
-                                s.glide.start = None;
-                                s.touch(now);
-                            });
-                            window.refresh();
-                            return;
-                        }
                         let lines = event.delta.pixel_delta(px(1.)).y.as_f32();
                         if lines == 0. {
                             return;
@@ -498,6 +510,9 @@ impl RenderOnce for ScrollViewer {
                     .text_color(arrow_fg)
                     .child(glyph)
                     .on_mouse_down(MouseButton::Left, move |_, window, cx| {
+                        if window.last_input_was_touch() {
+                            return;
+                        }
                         cx.stop_propagation();
                         state.update(cx, |s, _| step(s, delta));
                         window.refresh();
@@ -527,6 +542,10 @@ impl RenderOnce for ScrollViewer {
                     }
                 })
                 .on_mouse_down(MouseButton::Left, move |event, window, cx| {
+                    // under a finger it only shows where the view is, as WinUI's panning indicator
+                    if window.last_input_was_touch() {
+                        return;
+                    }
                     cx.stop_propagation();
                     thumb_state.update(cx, |s, _| {
                         s.glide.start = None;
@@ -560,6 +579,9 @@ impl RenderOnce for ScrollViewer {
                     window.refresh();
                 })
                 .on_mouse_down(MouseButton::Left, move |event, window, cx| {
+                    if window.last_input_was_touch() {
+                        return;
+                    }
                     cx.stop_propagation();
                     track_state.update(cx, |s, _| {
                         let bounds = s.handle.bounds();
@@ -620,6 +642,58 @@ impl RenderOnce for ScrollViewer {
             .children(v_bar)
             .children(h_bar)
     }
+}
+
+/// Touch and touchpads, once everything inside the viewer has had the event.
+/// gpui scrolls every viewer under the pointer at once; here one keeps it.
+fn scroll_by_pixels(state: Entity<ScrollState>, hitbox: Hitbox, (horizontal, vertical): (bool, bool), window: &mut Window) {
+    window.on_mouse_event(move |event: &ScrollEvent, phase, window, cx| {
+        if phase != DispatchPhase::Bubble || !event.delta.precise() {
+            return;
+        }
+        let over = hitbox.is_hovered(window);
+        let taken = state.update(cx, |s, _| {
+            // what gpui made of it
+            if let Some(before) = s.before.take() {
+                s.handle.set_offset(before);
+            }
+            let (at, max) = (s.handle.offset(), s.handle.max_offset());
+            let axis_of = |d: Point<Pixels>| {
+                let vertically = d.y.abs() >= d.x.abs();
+                (if vertically { vertical } else { horizontal }).then_some(vertically)
+            };
+            let step = if event.source == ScrollSource::Touch {
+                // from an end a finger moves whatever is around the viewer
+                let step = s.pan.follow(event, over, |d| {
+                    axis_of(d).is_some_and(|v| {
+                        let (d, at, max) = (axis(d, v).as_f32(), axis(at, v).as_f32(), axis(max, v).as_f32());
+                        if d > 0. { at < -0.5 } else { at > 0.5 - max }
+                    })
+                });
+                match step? {
+                    PanStep::Drag(d) | PanStep::Release(d) | PanStep::Coast(d) => d,
+                    PanStep::Cancel => Point::default(),
+                }
+            } else {
+                // at an end WinUI keeps the wheel
+                let d = event.delta.pixel_delta(px(1.));
+                if !over || !axis_of(d).is_some_and(|v| axis(max, v).as_f32() > 0.5) {
+                    return None;
+                }
+                d
+            };
+            let to = |on: bool, at: Pixels, by: Pixels, max: Pixels| if on { (at + by).clamp(-max, px(0.)) } else { at };
+            s.handle.set_offset(point(to(horizontal, at.x, step.x, max.x), to(vertical, at.y, step.y, max.y)));
+            s.glide.start = None;
+            s.glide_x.start = None;
+            s.touch(Instant::now());
+            Some(())
+        });
+        if taken.is_some() {
+            cx.stop_propagation();
+            window.refresh();
+        }
+    });
 }
 
 /// The thumb's track length and its own length, in pixels.

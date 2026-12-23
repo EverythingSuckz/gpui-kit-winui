@@ -121,6 +121,17 @@ pub struct TableViewState {
 }
 
 impl TableViewState {
+    /// The edge being dragged, now at `x`.
+    pub(super) fn resize_to(&mut self, x: Pixels) {
+        let Some(resize) = &self.resize else { return };
+        let by = (x - resize.start).as_f32();
+        let width = (resize.from + by).clamp(resize.bounds.0, resize.bounds.1);
+        if by != 0. || self.widths.contains_key(&resize.column) {
+            self.widths.extend(resize.stars.iter().cloned());
+            self.widths.insert(resize.column.clone(), width);
+        }
+    }
+
     pub fn new(cx: &mut Context<Self>) -> Self {
         Self {
             focus: cx.focus_handle(),

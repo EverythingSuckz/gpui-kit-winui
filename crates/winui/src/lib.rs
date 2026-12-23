@@ -96,6 +96,7 @@ mod density;
 pub mod shapes;
 mod looping_selector;
 mod tool_tip;
+mod touch;
 #[cfg(feature = "inputs")]
 mod text_box;
 #[cfg(feature = "toggles")]

@@ -5,13 +5,14 @@ use std::time::Duration;
 use web_time::Instant;
 
 use gpui_kit::{
-    AnyElement, App, Axis, DispatchPhase, ElementId, FocusHandle, Hitbox, HitboxBehavior, InteractiveElement as _,
-    IntoElement, MouseButton, ParentElement, Refineable as _, RenderOnce, ScrollEvent, StatefulInteractiveElement as _, StyleRefinement,
-    Styled, Window, canvas, div, px, relative,
+    AnyElement, App, Axis, Bounds, DispatchPhase, ElementId, FocusHandle, Hitbox, HitboxBehavior, InteractiveElement as _,
+    IntoElement, MouseButton, ParentElement, Pixels, Point, Refineable as _, RenderOnce, ScrollEvent, ScrollSource,
+    StatefulInteractiveElement as _, StyleRefinement, Styled, TouchPhase, Window, canvas, div, px, relative,
 };
 
 use crate::ActiveWinUiTheme as _;
 use crate::tokens::keys;
+use crate::touch::{Pan, PanStep, Samples};
 use crate::visual::{CommonState, Ease, ScalarTrack, VisualState, motion_ms, track_pointer};
 
 type ChangeHandler = Rc<dyn Fn(&usize, &mut Window, &mut App)>;
@@ -26,6 +27,8 @@ const BUTTON_THIN: f32 = 16.;
 const BUTTON_LONG: f32 = 38.;
 const BUTTON_MARGIN: f32 = 1.;
 const PRESSED_SCALE: f32 = 0.875;
+// how fast a finger has to lift to flip, in pixels per second
+const FLICK: f32 = 300.;
 
 /// A WinUI 3 FlipView: one item at a time, flipped with the navigation
 /// buttons that appear on hover, the wheel or the arrow keys.
@@ -88,11 +91,34 @@ struct FlipState {
     on_button: bool,
     wake_at: Option<Instant>,
     last_wheel: Option<(Instant, bool)>,
+    /// Where a finger holds the view, in items.
+    dragged: Option<f32>,
+    pan: Pan,
+    samples: Samples,
 }
 
 impl FlipState {
     fn position(&self, now: Instant) -> f32 {
-        self.track.as_ref().map_or(self.selected as f32, |t| t.value(now))
+        self.dragged.unwrap_or_else(|| self.track.as_ref().map_or(self.selected as f32, |t| t.value(now)))
+    }
+
+    /// A finger lets go: on to the neighbour it was flicked at or pulled halfway to, or back.
+    fn settle(&mut self, velocity: f32, ms: u32, now: Instant) -> usize {
+        let from = self.position(now);
+        let moved = from - self.selected as f32;
+        let flicked = velocity.abs() > FLICK && velocity * moved > 0.;
+        if flicked || moved.abs() > 0.5 {
+            self.selected = if moved > 0. { self.selected + 1 } else { self.selected.saturating_sub(1) };
+        }
+        self.dragged = None;
+        self.track = Some(ScalarTrack {
+            from,
+            to: self.selected as f32,
+            start: now,
+            duration: Duration::from_millis(ms as u64),
+            ease: FLIP_EASE,
+        });
+        self.selected
     }
 
     fn flip_to(&mut self, to: usize, ms: u32, now: Instant) {
@@ -171,6 +197,9 @@ impl RenderOnce for FlipView {
             on_button: false,
             wake_at: None,
             last_wheel: None,
+            dragged: None,
+            pan: Pan::Free,
+            samples: Samples::default(),
         });
         if let Some(to) = self.selected_index.filter(|&i| i < count && i != state.read(cx).selected) {
             state.update(cx, |s, _| s.flip_to(to, flip_ms, now));
@@ -269,6 +298,62 @@ impl RenderOnce for FlipView {
         });
 
         // the wheel flips in the capture phase, ahead of the page's ScrollViewer
+        let pan = {
+            let state = state.clone();
+            let on_change = on_change.clone();
+            canvas(
+                |bounds, window, _| window.insert_hitbox(bounds, HitboxBehavior::Normal),
+                move |bounds: Bounds<Pixels>, hitbox, window, _| {
+                    let along = move |p: Point<Pixels>| if vertical { p.y } else { p.x }.as_f32();
+                    let length = if vertical { bounds.size.height } else { bounds.size.width }.as_f32().max(1.);
+                    window.on_mouse_event(move |event: &ScrollEvent, phase, window, cx| {
+                        if phase != DispatchPhase::Bubble {
+                            return;
+                        }
+                        let now = Instant::now();
+                        let over = hitbox.is_hovered(window);
+                        let change = state.update(cx, |s, _| {
+                            let mut pan = s.pan;
+                            let began = event.touch_phase == TouchPhase::Started || !pan.active();
+                            let selected = s.selected;
+                            let step = pan.follow(event, over, |d| {
+                                let d = along(d);
+                                (d < 0. && selected + 1 < count) || (d > 0. && selected > 0)
+                            });
+                            s.pan = pan;
+                            let step = step?;
+                            if began {
+                                s.dragged = Some(s.position(now));
+                                s.samples.clear();
+                            }
+                            let drag = |s: &mut FlipState, d| {
+                                let ends = (selected.saturating_sub(1) as f32, (selected + 1).min(count.saturating_sub(1)) as f32);
+                                s.dragged = s.dragged.map(|at| (at - along(d) / length).clamp(ends.0, ends.1));
+                                s.samples.push(now, s.position(now) * length);
+                            };
+                            match step {
+                                PanStep::Drag(d) => drag(s, d),
+                                PanStep::Release(_) | PanStep::Cancel => {
+                                    let velocity = s.samples.velocity(now);
+                                    let to = s.settle(velocity, flip_ms, now);
+                                    return Some((to != selected).then_some(to));
+                                }
+                                PanStep::Coast(_) => {}
+                            }
+                            Some(None)
+                        });
+                        let Some(change) = change else { return };
+                        cx.stop_propagation();
+                        if let (Some(to), Some(handler)) = (change, on_change.as_ref()) {
+                            handler(&to, window, cx);
+                        }
+                        window.refresh();
+                    });
+                },
+            )
+            .absolute()
+            .inset_0()
+        };
         let slot: Rc<RefCell<Option<Hitbox>>> = Rc::default();
         let hitbox = {
             let slot = slot.clone();
@@ -289,7 +374,8 @@ impl RenderOnce for FlipView {
                     let state = state.clone();
                     let go = go.clone();
                     window.on_mouse_event(move |event: &ScrollEvent, phase, window, cx| {
-                        if phase != DispatchPhase::Capture || !hitbox.is_hovered(window) || event.modifiers.control {
+                        let touch = event.source == ScrollSource::Touch;
+                        if phase != DispatchPhase::Capture || touch || !hitbox.is_hovered(window) || event.modifiers.control {
                             return;
                         }
                         let delta = event.delta.pixel_delta(px(1.));
@@ -333,6 +419,7 @@ impl RenderOnce for FlipView {
             .rounded(radius)
             .bg(background)
             .child(hitbox)
+            .child(pan)
             .children(items)
             .children(buttons.into_iter().flatten())
             .child(wheel)

@@ -130,6 +130,28 @@
         const drawn = new Promise((resolve) => {
           addEventListener("gallery-drawn", resolve, { once: true });
         });
+        // browsers leave the clipboard out on http://, and gpui needs one
+        if (!navigator.clipboard) {
+          Object.defineProperty(navigator, "clipboard", {
+            value: {
+              async writeText(text) {
+                // moving the focus calls into gpui, which is still busy with the click
+                await null;
+                const focused = document.activeElement;
+                const area = document.createElement("textarea");
+                area.value = text;
+                area.readOnly = true;
+                area.style.cssText = "position:fixed;top:0;opacity:0";
+                document.body.append(area);
+                area.select();
+                document.execCommand("copy");
+                area.remove();
+                focused?.focus({ preventScroll: true });
+              },
+              read: () => Promise.reject(new DOMException("No clipboard on http://", "NotAllowedError")),
+            },
+          });
+        }
         await init({ module_or_path: bytes });
         await Promise.race([drawn, new Promise((resolve) => setTimeout(resolve, 10000))]);
         await settled();

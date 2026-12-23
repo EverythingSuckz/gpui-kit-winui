@@ -4,16 +4,17 @@ use gpui_kit::base::input::{InputEvent, InputState};
 use gpui_kit::base::slider::{SliderEvent, SliderState};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    App, AppContext as _, Bounds, Context, DispatchPhase, ElementId, Entity, EventEmitter, Hsla, InteractiveElement as _,
+    App, AppContext as _, Bounds, Context, DispatchPhase, ElementId, Entity, EventEmitter, HitboxBehavior, Hsla, InteractiveElement as _,
     IntoElement, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, ParentElement as _, Pixels, Point,
     Refineable as _, RenderOnce, Rgba, SharedString, StatefulInteractiveElement as _, StyleRefinement, Styled,
-    ImageSource, RenderImage, Subscription, Window, canvas, deferred, div, img, linear_color_stop, linear_gradient, px,
+    ImageSource, RenderImage, Subscription, TouchPhase, Window, canvas, deferred, div, img, linear_color_stop, linear_gradient, px,
     rgba,
 };
 
 use crate::ActiveWinUiTheme as _;
 use crate::templates::{CONTROL, Look, Template, styles};
 use crate::tokens::keys;
+use crate::touch::on_touch_drag;
 use crate::visual::{VisualState, track_pointer};
 use crate::{ComboBox, Slider, TextBox};
 
@@ -630,8 +631,24 @@ impl RenderOnce for ColorPicker {
         let input = {
             let state = state.clone();
             canvas(
-                |_, _, _| {},
-                move |bounds: Bounds<Pixels>, _, window, _| {
+                |bounds, window, _| window.insert_hitbox(bounds, HitboxBehavior::Normal),
+                move |bounds: Bounds<Pixels>, hitbox, window, _| {
+                    let finger = state.clone();
+                    on_touch_drag(&hitbox, window, move |phase, position, window, cx| {
+                        finger.update(cx, |s, cx| {
+                            match phase {
+                                TouchPhase::Started => s.dragging = true,
+                                _ if !s.dragging => return false,
+                                TouchPhase::Moved => {}
+                                _ => {
+                                    s.dragging = false;
+                                    return true;
+                                }
+                            }
+                            s.spectrum_at(bounds, position, window, cx);
+                            true
+                        })
+                    });
                     let down = state.clone();
                     window.on_mouse_event(move |e: &MouseDownEvent, phase, window, cx| {
                         if phase == DispatchPhase::Bubble && e.button == MouseButton::Left && bounds.contains(&e.position) {

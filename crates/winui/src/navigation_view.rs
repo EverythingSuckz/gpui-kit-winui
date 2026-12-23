@@ -7,7 +7,7 @@ use web_time::Instant;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, App, Bounds, ElementId, Entity, FontWeight, InteractiveElement as _, IntoElement, ParentElement,
+    AnyElement, App, Bounds, ElementId, Entity, FontWeight, InteractiveElement as _, IntoElement, MouseButton, ParentElement,
     Pixels, RenderOnce, ScrollHandle, SharedString, StatefulInteractiveElement as _, Styled, Window, canvas, div, point, px,
 };
 
@@ -1195,6 +1195,20 @@ fn into_view(at: f32, viewport: f32, row: f32, place: &Place) -> f32 {
     }
 }
 
+fn toggle(state: &Entity<NavState>, id: &SharedString, window: &mut Window, cx: &mut App) {
+    let now = Instant::now();
+    state.update(cx, |s, cx| {
+        let open = !s.expanded.contains(id);
+        s.set_expanded(id, open, now, cx);
+        cx.notify();
+    });
+    window.refresh();
+}
+
+// the chevron's column, and what follows it in the row
+const ARROW: f32 = 40.;
+const CONTENT_END: f32 = 14.;
+
 #[allow(clippy::too_many_arguments)]
 fn render_row(
     id: &SharedString,
@@ -1219,6 +1233,8 @@ fn render_row(
     let visual = VisualState::of(&row_id, window, cx);
     let common = visual.read(cx).common(false);
     let selected = ctx.target.as_ref() == Some(id);
+    let arrow_id = ElementId::NamedChild(Arc::new(row_id.clone()), "arrow".into());
+    let arrow_visual = (has_children && !in_flyout).then(|| VisualState::of(&arrow_id, window, cx));
     let gear_angle = gear.then(|| gear_angle(&row_id, common, window, cx));
     let theme = cx.winui();
 
@@ -1318,19 +1334,52 @@ fn render_row(
                     flyout::open_at(fs, at, window, cx);
                 }
             } else if has_children {
-                let now = Instant::now();
-                state.update(cx, |s, cx| {
-                    let open = !s.expanded.contains(&id);
-                    s.set_expanded(&id, open, now, cx);
-                    cx.notify();
-                });
-                window.refresh();
+                toggle(&state, &id, window, cx);
             } else if let Some(handler) = &on_select {
                 handler(&id, window, cx);
             }
         }
     };
 
+    // WinUI's chevron belongs to the row; here it folds the children without selecting it
+    let arrow = arrow_visual.map(|arrow_visual| {
+        let fill = match arrow_visual.read(cx).common(false) {
+            CommonState::PointerOver => keys::SUBTLE_FILL_COLOR_SECONDARY_BRUSH,
+            CommonState::Pressed => keys::SUBTLE_FILL_COLOR_TERTIARY_BRUSH,
+            _ => keys::SUBTLE_FILL_COLOR_TRANSPARENT_BRUSH,
+        };
+        let (state, id) = (ctx.state.clone(), id.clone());
+        track_pointer(
+            div()
+                .id(arrow_id)
+                .absolute()
+                .top(mt)
+                .bottom(mb)
+                .right(mr)
+                // up to the row's edge, a finger's width
+                .w(px(ARROW + CONTENT_END) + chev_r - mr)
+                .pr(px(CONTENT_END) + chev_r - mr)
+                .flex()
+                .items_center()
+                .child(
+                    div()
+                        .w(px(ARROW))
+                        .h(px(min_h - 8.))
+                        .rounded(theme.radius(keys::CONTROL_CORNER_RADIUS))
+                        .bg(theme.color(fill))
+                        .flex()
+                        .items_center()
+                        .justify_center()
+                        .child(crate::visual::chevron(shown, px(chevron_size), fg)),
+                )
+                .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+                .on_click(move |_, window, cx| {
+                    cx.stop_propagation();
+                    toggle(&state, &id, window, cx);
+                }),
+            &arrow_visual,
+        )
+    });
     let row = track_pointer(
         div()
             .id(row_id.clone())
@@ -1372,7 +1421,7 @@ fn render_row(
                     .flex_1()
                     .min_w_0()
                     .ml(px(depth as f32 * INDENT))
-                    .mr(px(14.))
+                    .mr(px(CONTENT_END))
                     .child(
                         div()
                             .flex_none()
@@ -1405,11 +1454,11 @@ fn render_row(
                         this.child(
                             div()
                                 .flex_none()
-                                .w(px(40.))
+                                .w(px(ARROW))
                                 .mr(chev_r)
                                 .flex()
                                 .justify_center()
-                                .child(crate::visual::chevron(shown, px(chevron_size), fg)),
+                                .when(in_flyout, |d| d.child(crate::visual::chevron(shown, px(chevron_size), fg))),
                         )
                     }),
             )
@@ -1420,7 +1469,8 @@ fn render_row(
                 )
             })
             .when(!ctx.open, |this| this.tooltip(tool_tip(label.clone())))
-            .on_click(click),
+            .on_click(click)
+            .children(arrow),
         &visual,
     )
     .into_any_element();

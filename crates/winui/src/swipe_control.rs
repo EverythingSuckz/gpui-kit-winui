@@ -4,10 +4,8 @@
 //! drag does the same, and the thresholds, resting points and closing rules
 //! follow SwipeControl.cpp.
 
-use std::collections::VecDeque;
 use std::rc::Rc;
 use std::sync::Arc;
-use std::time::Duration;
 
 use web_time::Instant;
 
@@ -15,12 +13,13 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, Background, Bounds, DispatchPhase, Div, ElementId, Entity, FontWeight, Global, HitboxBehavior, Hsla,
     InteractiveElement as _, IntoElement, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, ParentElement, Pixels, Point,
-    Refineable as _, RenderOnce, ScrollEvent, SharedString, Size, StatefulInteractiveElement as _, StyleRefinement, Styled,
-    Subscription, WeakEntity, Window, canvas, div, linear_color_stop, linear_gradient, px, relative,
+    Refineable as _, RenderOnce, ScrollEvent, ScrollSource, SharedString, Size, StatefulInteractiveElement as _, StyleRefinement, Styled,
+    Subscription, TouchPhase, WeakEntity, Window, canvas, div, linear_color_stop, linear_gradient, px, relative,
 };
 
 use crate::ActiveWinUiTheme as _;
 use crate::tokens::keys;
+use crate::touch::{Pan, PanStep, Samples};
 use crate::visual::{VisualState, track_pointer};
 
 // SwipeControl.cpp: c_ThresholdValue and c_MinimumCloseVelocity
@@ -31,7 +30,6 @@ const CLOSE_VELOCITY: f32 = 31.;
 const INERTIA_SECONDS: f32 = 0.333_808;
 // stiffness of the critically damped settle to a resting point (the tracker's own curve isn't published)
 const SPRING: f32 = 25.;
-const VELOCITY_WINDOW: Duration = Duration::from_millis(100);
 const DRAG_SLOP: f32 = 4.;
 // SwipeItemStyle: MinWidth 68, MinHeight 40, ContentRoot margin 4,4,4,2, FontSize 12
 const ITEM_MIN_WIDTH: f32 = 68.;
@@ -258,7 +256,10 @@ struct SwipeState {
     // this drag began on an open control: any movement back closes it
     closing_drag: bool,
     press: Option<Press>,
-    samples: VecDeque<(Instant, f32)>,
+    samples: Samples,
+    pan: Pan,
+    // how far a finger has come
+    panned: f32,
     viewport: Size<Pixels>,
     keys: Option<Subscription>,
 }
@@ -385,11 +386,26 @@ impl SwipeState {
         self.side.filter(|side| self.open && self.mode(*side) == Some(SwipeMode::Execute))
     }
 
-    fn velocity(&self, now: Instant) -> f32 {
-        let mut recent = self.samples.iter().filter(|(at, _)| now.saturating_duration_since(*at) <= VELOCITY_WINDOW);
-        let (Some(first), Some(last)) = (recent.next(), self.samples.back()) else { return 0. };
-        let seconds = last.0.saturating_duration_since(first.0).as_secs_f32();
-        if seconds > 0.005 { (last.1 - first.1) / seconds } else { 0. }
+    /// Whether a drag this way along the control's axis is a swipe.
+    fn swipes(&self, along: f32) -> bool {
+        !self.locked() && (self.offset != 0. || self.info[Side::of(self.horizontal, along).index()].is_some())
+    }
+
+    /// The press has become a swipe.
+    fn claim(&mut self, now: Instant) {
+        let base = self.offset_at(now);
+        self.spring = None;
+        self.offset = base;
+        self.closing_drag = self.open;
+        if let Some(press) = self.press.as_mut() {
+            press.claimed = true;
+            press.base = base;
+        }
+    }
+
+    fn drag(&mut self, along: f32, now: Instant) {
+        self.samples.push(now, along);
+        self.drag_to(along);
     }
 }
 
@@ -398,6 +414,16 @@ impl SwipeState {
 struct LastInteracted(Option<WeakEntity<SwipeState>>);
 
 impl Global for LastInteracted {}
+
+/// Closes the control swiped before `state`.
+fn dismiss_previous(state: &Entity<SwipeState>, cx: &mut App) {
+    let previous = cx.default_global::<LastInteracted>().0.replace(state.downgrade());
+    if let Some(previous) = previous.and_then(|p| p.upgrade())
+        && previous != *state
+    {
+        dismiss(&previous, cx);
+    }
+}
 
 fn dismiss(state: &Entity<SwipeState>, cx: &mut App) {
     state.update(cx, |s, cx| {
@@ -637,6 +663,7 @@ fn input(state: Entity<SwipeState>) -> impl IntoElement {
         },
         move |bounds, hitbox, window, _| {
             let down = state.clone();
+            let pan_box = hitbox.clone();
             window.on_mouse_event(move |e: &MouseDownEvent, phase, window, cx| {
                 if phase != DispatchPhase::Capture {
                     return;
@@ -670,34 +697,17 @@ fn input(state: Entity<SwipeState>) -> impl IntoElement {
                         drag.update(cx, |s, _| s.press = None);
                         return;
                     }
-                    let side = Side::of(s.horizontal, along);
-                    if along.abs() < DRAG_SLOP || (s.info[side.index()].is_none() && s.offset == 0.) {
+                    if along.abs() < DRAG_SLOP || !s.swipes(along) {
                         return;
                     }
-                    let previous = cx.default_global::<LastInteracted>().0.replace(drag.downgrade());
-                    if let Some(previous) = previous.and_then(|p| p.upgrade())
-                        && previous != drag
-                    {
-                        dismiss(&previous, cx);
-                    }
+                    dismiss_previous(&drag, cx);
                 }
                 let now = Instant::now();
                 drag.update(cx, |s, cx| {
                     if !claimed {
-                        let base = s.offset_at(now);
-                        s.spring = None;
-                        s.offset = base;
-                        s.closing_drag = s.open;
-                        if let Some(press) = s.press.as_mut() {
-                            press.claimed = true;
-                            press.base = base;
-                        }
+                        s.claim(now);
                     }
-                    while s.samples.front().is_some_and(|(at, _)| now.duration_since(*at) > VELOCITY_WINDOW) {
-                        s.samples.pop_front();
-                    }
-                    s.samples.push_back((now, along));
-                    s.drag_to(along);
+                    s.drag(along, now);
                     cx.notify();
                 });
                 cx.stop_propagation();
@@ -712,7 +722,7 @@ fn input(state: Entity<SwipeState>) -> impl IntoElement {
                 up.update(cx, |s, cx| {
                     if claimed {
                         let now = Instant::now();
-                        s.release(s.velocity(now), now);
+                        s.release(s.samples.velocity(now), now);
                         cx.notify();
                     } else {
                         s.press = None;
@@ -722,11 +732,59 @@ fn input(state: Entity<SwipeState>) -> impl IntoElement {
                     cx.stop_propagation();
                 }
             });
-            let wheel = state.clone();
-            window.on_mouse_event(move |_: &ScrollEvent, phase, _, cx| {
-                if phase == DispatchPhase::Capture && wheel.read(cx).dismissable() {
-                    dismiss(&wheel, cx);
+            window.on_mouse_event(move |e: &ScrollEvent, phase, window, cx| {
+                let over = pan_box.is_hovered(window);
+                if phase == DispatchPhase::Capture {
+                    state.update(cx, |s, _| s.pan.renew(e));
                 }
+                let s = state.read(cx);
+                let horizontal = s.horizontal;
+                let ours = |d: Point<Pixels>| if horizontal { d.x } else { d.y }.as_f32();
+                if phase == DispatchPhase::Capture {
+                    // a finger on its way along this control isn't scrolling
+                    let d = e.delta.pixel_delta(px(1.));
+                    let swiping = e.source == ScrollSource::Touch && (s.pan.active() || d == Point::default() || (over && ours(d) != 0.));
+                    if s.dismissable() && !swiping {
+                        dismiss(&state, cx);
+                    }
+                    return;
+                }
+                let now = Instant::now();
+                let began = !s.pan.active();
+                let step = state.update(cx, |s, _| {
+                    let mut pan = s.pan;
+                    let step = pan.follow(e, over, |d| ours(d) != 0. && s.swipes(ours(d)));
+                    s.pan = pan;
+                    step
+                });
+                let Some(step) = step else { return };
+                cx.stop_propagation();
+                if began || e.touch_phase == TouchPhase::Started {
+                    dismiss_previous(&state, cx);
+                    state.update(cx, |s, _| {
+                        s.press = Some(Press { start: e.position, base: 0., claimed: true });
+                        s.samples.clear();
+                        s.samples.push(now, 0.);
+                        s.panned = 0.;
+                        s.claim(now);
+                    });
+                }
+                state.update(cx, |s, cx| {
+                    match step {
+                        PanStep::Drag(d) => {
+                            s.panned += ours(d);
+                            s.drag(s.panned, now);
+                        }
+                        PanStep::Release(d) => {
+                            s.panned += ours(d);
+                            s.drag_to(s.panned);
+                            s.release(s.samples.velocity(now), now);
+                        }
+                        PanStep::Cancel => s.release(0., now),
+                        PanStep::Coast(_) => return,
+                    }
+                    cx.notify();
+                });
             });
         },
     )
@@ -818,6 +876,8 @@ impl RenderOnce for SwipeControl {
 
 #[cfg(test)]
 mod tests {
+    use std::time::Duration;
+
     use super::*;
 
     fn state(mode: SwipeMode) -> SwipeState {

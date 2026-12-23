@@ -11,7 +11,7 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     App, BoxShadow, DispatchPhase, ElementId, Entity, FocusHandle, Focusable as _, HitboxBehavior, Hsla, InteractiveElement as _, IntoElement, ParentElement, Pixels,
     Refineable as _, RenderOnce, SharedString, StatefulInteractiveElement as _, StyleRefinement, Styled, Window,
-    ScrollEvent, anchored, canvas, deferred, div, point, px,
+    ScrollEvent, ScrollSource, anchored, canvas, deferred, div, point, px,
 };
 
 use crate::visual::focus_rect;
@@ -521,7 +521,7 @@ impl RenderOnce for ComboBox {
                 |bounds, window, _| window.insert_hitbox(bounds, HitboxBehavior::Normal),
                 move |_, hitbox, window, _| {
                     window.on_mouse_event(move |event: &ScrollEvent, phase, window, cx| {
-                        if phase != DispatchPhase::Capture || disabled || !hitbox.is_hovered(window) {
+                        if phase != DispatchPhase::Capture || disabled || event.source == ScrollSource::Touch || !hitbox.is_hovered(window) {
                             return;
                         }
                         let focused = match editable.as_ref() {

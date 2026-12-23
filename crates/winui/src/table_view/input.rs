@@ -3,9 +3,9 @@
 use std::rc::Rc;
 
 use gpui_kit::{
-    AnyElement, App, AppContext as _, DispatchPhase, Div, Entity, Focusable as _, InteractiveElement, IntoElement, KeyDownEvent, MouseButton,
+    AnyElement, App, AppContext as _, DispatchPhase, Div, Entity, Focusable as _, HitboxBehavior, InteractiveElement, IntoElement, KeyDownEvent, MouseButton,
     MouseDownEvent, MouseMoveEvent, MouseUpEvent, ParentElement as _, Pixels, Point, SharedString, Stateful,
-    StatefulInteractiveElement as _, Styled as _, Window, canvas, div, px,
+    StatefulInteractiveElement as _, Styled as _, TouchPhase, Window, canvas, div, px,
 };
 
 use super::draw::{self, Layout};
@@ -16,6 +16,7 @@ use crate::list_view::SelectionMode;
 use crate::menu_flyout::MenuFlyout;
 use crate::text_box::TextBox;
 use crate::tokens::keys;
+use crate::touch::on_touch_drag;
 use crate::{ActiveWinUiTheme as _, flyout};
 
 type State = Entity<TableViewState>;
@@ -227,12 +228,32 @@ pub(super) fn gripper<T: 'static>(layout: &Layout<T>, i: usize, cx: &App) -> Opt
     let dragged = state.read(cx).resize.as_ref().is_some_and(|r| r.column == id);
     let t = cx.winui();
     let line = t.color(keys::RESIZE_GRIPPER_SEPARATOR_BRUSH);
+    let finger = canvas(|bounds, window, _| window.insert_hitbox(bounds, HitboxBehavior::Normal), {
+        let (state, id, stars) = (state.clone(), id.clone(), stars.clone());
+        move |_, hitbox, window, _| {
+            on_touch_drag(&hitbox, window, move |phase, position, _, cx| {
+                state.update(cx, |s, cx| {
+                    match phase {
+                        TouchPhase::Started => s.resize = Some(resize_from(position.x, &id, from, bounds, &stars, s)),
+                        _ if s.resize.as_ref().is_none_or(|r| r.column != id) => return false,
+                        TouchPhase::Moved => s.resize_to(position.x),
+                        _ => s.resize = None,
+                    }
+                    cx.notify();
+                    true
+                })
+            })
+        }
+    })
+    .absolute()
+    .inset_0();
     let gripper = div()
         .absolute()
         .top_0()
         .bottom_0()
         .right_0()
         .w(px(t.number(keys::TABLE_VIEW_RESIZE_GRIPPER_WIDTH)))
+        .child(finger)
         .cursor_col_resize()
         .on_mouse_down(MouseButton::Left, move |event: &MouseDownEvent, window, cx| {
             cx.stop_propagation();
@@ -242,14 +263,7 @@ pub(super) fn gripper<T: 'static>(layout: &Layout<T>, i: usize, cx: &App) -> Opt
                     s.widths.extend(stars.iter().cloned());
                     s.fit = Some(id.clone());
                 } else {
-                    s.resize = Some(Resize {
-                        column: id.clone(),
-                        start: event.position.x,
-                        from,
-                        bounds,
-                        stars: stars.clone(),
-                        before: s.widths.clone(),
-                    });
+                    s.resize = Some(resize_from(event.position.x, &id, from, bounds, &stars, s));
                 }
                 cx.notify();
             });
@@ -257,6 +271,17 @@ pub(super) fn gripper<T: 'static>(layout: &Layout<T>, i: usize, cx: &App) -> Opt
         });
     let gripper = if dragged { gripper.child(div().absolute().top_0().bottom_0().right_0().w(px(1.)).bg(line)) } else { gripper };
     Some(gripper.into_any_element())
+}
+
+fn resize_from(
+    start: Pixels,
+    column: &SharedString,
+    from: f32,
+    bounds: (f32, f32),
+    stars: &[(SharedString, f32)],
+    s: &TableViewState,
+) -> Resize {
+    Resize { column: column.clone(), start, from, bounds, stars: stars.to_vec(), before: s.widths.clone() }
 }
 
 /// Follows a header edge being dragged, wherever the pointer goes.
@@ -272,14 +297,8 @@ pub(super) fn track_resize(state: &State) -> impl IntoElement + use<> {
             window.on_mouse_event(move |event: &MouseMoveEvent, phase, _, cx| {
                 if phase == DispatchPhase::Capture {
                     moved.update(cx, |s, cx| {
-                        let Some(resize) = &s.resize else { return };
-                        let by = (event.position.x - resize.start).as_f32();
-                        let width = (resize.from + by).clamp(resize.bounds.0, resize.bounds.1);
-                        if by != 0. || s.widths.contains_key(&resize.column) {
-                            s.widths.extend(resize.stars.iter().cloned());
-                            s.widths.insert(resize.column.clone(), width);
-                            cx.notify();
-                        }
+                        s.resize_to(event.position.x);
+                        cx.notify();
                     });
                 }
             });

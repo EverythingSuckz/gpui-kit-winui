@@ -5,13 +5,14 @@ use std::time::Duration;
 use web_time::Instant;
 
 use gpui_kit::{
-    AnyElement, App, Bounds, DispatchPhase, ElementId, Hsla, InteractiveElement as _, IntoElement, MouseButton, MouseDownEvent,
-    MouseMoveEvent, MouseUpEvent, ParentElement, PathBuilder, Pixels, Refineable as _, RenderOnce, ScrollHandle, StyleRefinement,
-    Styled, WeakEntity, Window, canvas, div, point, px,
+    AnyElement, App, Bounds, DispatchPhase, ElementId, Entity, HitboxBehavior, Hsla, InteractiveElement as _, IntoElement, MouseButton, MouseDownEvent,
+    MouseMoveEvent, MouseUpEvent, ParentElement, PathBuilder, Pixels, Refineable as _, RenderOnce, ScrollEvent, ScrollHandle, StyleRefinement,
+    Styled, TouchPhase, WeakEntity, Window, canvas, div, point, px,
 };
 
 use crate::ActiveWinUiTheme as _;
 use crate::tokens::keys;
+use crate::touch::{Pan, PanStep};
 use crate::visual::{Ease, ScalarTrack};
 
 type RefreshHandler = Rc<dyn Fn(RefreshDeferral, &mut Window, &mut App)>;
@@ -77,6 +78,9 @@ enum Phase {
 #[derive(Default)]
 pub struct RefreshState {
     press: Option<(f32, bool)>,
+    pan: Pan,
+    // how far a finger has come
+    panned: f32,
     pull: f32,
     settle: Option<ScalarTrack>,
     phase: Phase,
@@ -111,6 +115,28 @@ impl RefreshState {
             }
             _ => Phase::Interacting,
         };
+    }
+
+    /// Lets go of the pull; true when that asks for a refresh.
+    fn release(&mut self, now: Instant) -> bool {
+        if self.phase == Phase::Pending {
+            self.phase = Phase::Refreshing;
+            self.refreshing_at = Some(now);
+            self.settle_to(VISUALIZER * EXECUTION_RATIO, now);
+            true
+        } else {
+            self.phase = Phase::Idle;
+            self.settle_to(0., now);
+            false
+        }
+    }
+}
+
+fn request(state: &Entity<RefreshState>, on_refresh: Option<&RefreshHandler>, window: &mut Window, cx: &mut App) {
+    let deferral = RefreshDeferral(state.downgrade());
+    match on_refresh.cloned() {
+        Some(handler) => window.defer(cx, move |window, cx| handler(deferral, window, cx)),
+        None => deferral.complete(cx),
     }
 }
 
@@ -241,8 +267,9 @@ impl RenderOnce for RefreshContainer {
             let scroll = self.scroll.clone();
             let on_refresh = self.on_refresh.clone();
             canvas(
-                |_, _, _| (),
-                move |bounds: Bounds<Pixels>, _, window, _| {
+                |bounds, window, _| window.insert_hitbox(bounds, HitboxBehavior::Normal),
+                move |bounds: Bounds<Pixels>, hitbox, window, _| {
+                    let (pan_scroll, pan_refresh) = (scroll.clone(), on_refresh.clone());
                     let down = state.clone();
                     let scroll = scroll.clone();
                     window.on_mouse_event(move |e: &MouseDownEvent, phase, _, cx| {
@@ -291,28 +318,53 @@ impl RenderOnce for RefreshContainer {
                                 return false;
                             }
                             cx.notify();
-                            if s.phase == Phase::Pending {
-                                s.phase = Phase::Refreshing;
-                                s.refreshing_at = Some(now);
-                                s.settle_to(VISUALIZER * EXECUTION_RATIO, now);
-                                true
-                            } else {
-                                s.phase = Phase::Idle;
-                                s.settle_to(0., now);
-                                false
-                            }
+                            s.release(now)
                         });
                         if pulling {
                             cx.stop_propagation();
                         }
                         if refresh {
-                            match on_refresh.clone() {
-                                Some(handler) => {
-                                    let deferral = RefreshDeferral(up.downgrade());
-                                    window.defer(cx, move |window, cx| handler(deferral, window, cx));
-                                }
-                                None => RefreshDeferral(up.downgrade()).complete(cx),
+                            request(&up, on_refresh.as_ref(), window, cx);
+                        }
+                    });
+                    let hitbox = hitbox.clone();
+                    window.on_mouse_event(move |e: &ScrollEvent, phase, window, cx| {
+                        if phase != DispatchPhase::Bubble {
+                            return;
+                        }
+                        let at_top = pan_scroll.as_ref().is_none_or(|h| h.offset().y.as_f32() > -1.);
+                        let now = Instant::now();
+                        let over = hitbox.is_hovered(window);
+                        let refresh = state.update(cx, |s, cx| {
+                            let mut pan = s.pan;
+                            let idle = s.phase != Phase::Refreshing;
+                            let began = e.touch_phase == TouchPhase::Started || !pan.active();
+                            let step = pan.follow(e, over, |d| at_top && idle && d.y > px(0.) && d.y.abs() > d.x.abs());
+                            s.pan = pan;
+                            let step = step?;
+                            if began {
+                                s.panned = 0.;
                             }
+                            cx.notify();
+                            Some(match step {
+                                PanStep::Drag(d) => {
+                                    s.panned += d.y.as_f32();
+                                    s.interact(s.panned, now);
+                                    false
+                                }
+                                PanStep::Release(_) => s.release(now),
+                                PanStep::Cancel => {
+                                    s.phase = Phase::Idle;
+                                    s.settle_to(0., now);
+                                    false
+                                }
+                                PanStep::Coast(_) => false,
+                            })
+                        });
+                        let Some(refresh) = refresh else { return };
+                        cx.stop_propagation();
+                        if refresh {
+                            request(&state, pan_refresh.as_ref(), window, cx);
                         }
                     });
                 },

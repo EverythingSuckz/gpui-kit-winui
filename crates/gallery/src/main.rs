@@ -943,7 +943,9 @@ impl Gallery {
                 })
                 .on_query_submitted({
                     let this = this.clone();
-                    move |q, _, cx| {
+                    move |q, window, cx| {
+                        // on a phone the keyboard would stay over the page
+                        window.blur(cx);
                         this.update(cx, |g, cx| {
                             match q.chosen.and_then(|i| g.search_hits.get(i)) {
                                 Some(id) => g.navigate((*id).into(), cx),

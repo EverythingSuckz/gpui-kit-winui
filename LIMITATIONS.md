@@ -22,12 +22,12 @@ Where gpui-kit-winui differs from WinUI 3, and why. The gallery's home page show
 - **ContentDialog:** Content taller than the window doesn't scroll, and there are no Closing or button-click deferrals.
 - **PasswordBox:** No context menu or Description.
 - **ToolTip:** Opens on hover only, not on keyboard focus.
-- **PullToRefresh:** Pulls with a mouse drag, where WinUI takes touch only. Touch isn't tested.
+- **PullToRefresh:** Pulls with a mouse drag too, where WinUI takes touch only.
 - **CalendarView:** No blackout dates, density bars, weekday formats or public display mode. Right-to-left languages reorder the days but don't mirror the header.
 - **CalendarDatePicker:** Always opens on the chosen date's month, or today's, where WinUI keeps the view you left. No Description.
 - **DatePicker and TimePicker:** The wheels stop where a drag ends instead of coasting on. TimePicker always says AM and PM.
 - **SplitView:** A closed pane's lists start from the top when it opens again.
-- **SwipeControl:** Swipes with the mouse too, where WinUI takes touch only. It stops at its limit instead of stretching past it. Touch isn't tested.
+- **SwipeControl:** Swipes with the mouse too, where WinUI takes touch only. It stops at its limit instead of stretching past it.
 - **Pivot:** Swiping doesn't change the item; click a header or use the arrow keys.
 - **TextBlock and RichTextBlock:** No TextTrimming or MaxLines, no images inside the text, and no touch selection handles.
 - **Grid:** Rows and columns have no minimum or maximum size.
@@ -39,7 +39,7 @@ Where gpui-kit-winui differs from WinUI 3, and why. The gallery's home page show
 - **RichEditBox:** No spell check, images, links or paragraph formatting. Copied text loses its formatting, and right-to-left text isn't handled.
 - **ScrollView:** Zooms with Ctrl and the wheel or from code, not by pinching.
 - **SemanticZoom:** Can't be pinched.
-- **AnnotatedScrollBar:** No label templates, no way to cancel a scroll, and touch isn't handled.
+- **AnnotatedScrollBar:** No label templates and no way to cancel a scroll.
 - **AppWindow:** No SetIcon. A window's place is only remembered while the app runs.
 
 ## Different on purpose
@@ -49,7 +49,7 @@ Where gpui-kit-winui differs from WinUI 3, and why. The gallery's home page show
 - **TabView:** Tabs open and close in one continuous movement, with their neighbours and the add button. WinUI fades a tab first and moves the rest afterwards.
 - **PagerControl:** The current page is underlined from the start. WinUI's underline only appears once you change the page. The numbers glide to their new places; WinUI swaps them and moves only the underline.
 - **Pivot:** The underline glides to the header you pick. In WinUI it jumps there halfway through the change of content.
-- **NavigationView:** When the app changes the page itself, the menu opens its group, scrolls to it and glides the highlight there. WinUI leaves the opening and scrolling to the app.
+- **NavigationView:** When the app changes the page itself, the menu opens its group, scrolls to it and glides the highlight there. WinUI leaves the opening and scrolling to the app. The arrow beside a group is a button of its own that only opens and closes it; in WinUI it belongs to the row and selects the page too.
 - **Chart:** The first and last bars are drawn whole, where WinUI cuts them in half, and dates sit on their own day; WinUI's are a day early.
 - **TableView:** Rows glide to their new places when they are sorted, grouped or updated. WinUI's jump.
 - **WrapPanel:** A stretched last item stops at the padding. WinUI's runs over it to the panel's edge.
