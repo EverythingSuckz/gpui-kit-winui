@@ -153,6 +153,6 @@ Determinate - shows how much progress has been made on a known amount of work." 
         Item { id: "AppWindow", title: "AppWindow", description: "AppWindow provides advanced window management, allowing customization of size, position, and presentation. This sample showcases different ways to create, display, and control windows for enhanced flexibility." },
         Item { id: "AppWindowTitleBar", title: "AppWindowTitleBar", description: "Represents the title bar of an AppWindow and exposes APIs for deep, fine-grained customization, including advanced appearance changes, system button styling, and precise control over active and inactive window states." },
         Item { id: "TitleBar", title: "TitleBar", description: "The TitleBar control provides a simple way to create a modern titlebar UX with interactive content." },
-        Item { id: "Windowing", title: "Window", description: "Create single-threaded top-level XAML windows, then explore experimental client-area sizing and minimum/maximum limits." },
+        Item { id: "Windowing", title: "Window", description: "Create single-threaded top-level XAML windows, then explore experimental client-area sizing, minimum/maximum limits, and automatic window placement." },
     ]},
 ];

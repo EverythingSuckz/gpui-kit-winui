@@ -343,7 +343,7 @@ impl RenderOnce for ItemsView {
                         let size = Some((bounds.size.width, bounds.size.height));
                         if view.read(cx).first != size {
                             view.update(cx, |s, _| s.first = size);
-                            window.refresh();
+                            window.request_animation_frame();
                         }
                     },
                     |_, _, _, _| {},
@@ -439,7 +439,7 @@ impl RenderOnce for ItemsView {
                 move |bounds, window, cx| {
                     if view.read(cx).width != bounds.size.width {
                         view.update(cx, |s, _| s.width = bounds.size.width);
-                        window.refresh();
+                        window.request_animation_frame();
                     }
                 },
                 |_, _, _, _| {},

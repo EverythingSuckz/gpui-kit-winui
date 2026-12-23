@@ -281,7 +281,7 @@ impl RenderOnce for ItemsRepeater {
                         changed
                     });
                     if changed {
-                        window.refresh();
+                        window.request_animation_frame();
                     }
                 },
                 |_, _, _, _| {},

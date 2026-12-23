@@ -53,6 +53,18 @@ const SOURCES: &[&str] = &[
     "SwipeControl_themeresources.xaml",
     "SwipeControl.xaml",
     "Pivot_themeresources.xaml",
+    "TabularSurfaces_themeresources.xaml",
+    "SortIndicator_themeresources.xaml",
+    "SortIndicator.xaml",
+    "ResizeGripper_themeresources.xaml",
+    "ResizeGripper.xaml",
+    "TableView_themeresources.xaml",
+    "TableView.xaml",
+    "AnnotatedScrollBar_themeresources.xaml",
+    "AnnotatedScrollBar.xaml",
+    "ScrollView_themeresources.xaml",
+    "ScrollView.xaml",
+    "RichEditBox_themeresources.xaml",
 ];
 
 #[derive(Debug)]

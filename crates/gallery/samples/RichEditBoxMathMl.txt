@@ -1,0 +1,7 @@
+--- header
+Working with MathML in RichEditBox
+--- xaml
+<RichEditBox x:Name="mathEditor2" FontSize="16" />
+--- rust
+// MathML isn't supported: there is no math renderer
+RichEditBox::new(&editor).font_size(16.)

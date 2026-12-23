@@ -1,10 +1,14 @@
-//! What WinUI's Image does beyond gpui's `img`: nine-grid stretching and GIF playback.
+//! What WinUI's Image does beyond gpui's `img`: nine-grid stretching, GIF
+//! playback and moving by less than a pixel.
 
 use std::sync::Arc;
 use std::time::Duration;
 
 use gpui_kit::prelude::*;
-use gpui_kit::{App, Bounds, Context, Corners, Entity, Image, IntoElement, Pixels, Task, Window, canvas, div, point, px, size};
+use gpui_kit::{
+    AnyElement, App, AvailableSpace, Bounds, Context, Corners, ElementId, Entity, Image, IntoElement, Pixels, Task, Window, canvas, div,
+    point, px, size,
+};
 use web_time::Instant;
 
 // the element's size and, inside it, the picture's [x, y, width, height]:
@@ -101,6 +105,95 @@ impl RenderOnce for NineGridImage {
             }
         };
         canvas(|_, _, _| (), paint).flex_none().w(px(element.0)).h(px(element.1)).into_any_element()
+    }
+}
+
+// what to draw, bottom first, for a picture whose edges [left, top, right, bottom]
+// fall between pixels: copies on whole pixels, each with its opacity, that
+// average out to the exact edges. the copy furthest along goes first, so the
+// strip it uncovers shows what lies behind. only the edges that move are
+// spread, over a two pixel wide kernel: with just the two nearest pixels the
+// picture would pulse between sharp and soft as it goes
+fn blended(edges: [f32; 4], moving: [bool; 4]) -> Vec<([f32; 4], f32)> {
+    // the share of the kernel below `w`
+    let below = |w: f32| 0.25 * (w + 0.5).clamp(0., 0.5) + 0.75 * w.clamp(0., 1.) + 0.25 * (w - 1.).clamp(0., 0.5);
+    let mut steps = vec![-0.5];
+    for (edge, _) in edges.iter().zip(moving).filter(|(_, moving)| *moving) {
+        let crossings = [0., 1., 2.].map(|whole| whole - (edge - edge.floor()));
+        steps.extend(crossings.into_iter().filter(|step| (-0.49..1.49).contains(step)));
+    }
+    steps.sort_by(|a, b| b.total_cmp(a));
+    steps.dedup_by(|a, b| *b - *a < 0.01);
+    let (mut from, mut drawn) = (1.5, 0.);
+    steps
+        .into_iter()
+        .map(|step| {
+            let middle = (from + step) / 2.;
+            let copy = std::array::from_fn(|i| if moving[i] { (edges[i] + middle).floor() } else { edges[i].round() });
+            let share = below(from) - below(step);
+            drawn += share;
+            from = step;
+            (copy, share / drawn)
+        })
+        .collect()
+}
+
+/// An opaque picture that glides. gpui draws pictures on whole pixels, so slow
+/// scrolls and zooms go in steps; while this one moves it is drawn between
+/// them, as WinUI's are.
+#[derive(IntoElement)]
+pub struct SmoothImage {
+    id: ElementId,
+    image: Arc<Image>,
+    width: Pixels,
+    height: Pixels,
+}
+
+impl SmoothImage {
+    pub fn new(id: impl Into<ElementId>, image: Arc<Image>, width: Pixels, height: Pixels) -> Self {
+        Self { id: id.into(), image, width, height }
+    }
+}
+
+impl RenderOnce for SmoothImage {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let (width, height) = (self.width, self.height);
+        let last = window.use_keyed_state(self.id, cx, |_, _| None::<[f32; 4]>);
+        let data = self.image.use_render_image(window, cx);
+        let prepaint = move |bounds: Bounds<Pixels>, window: &mut Window, cx: &mut App| -> Vec<AnyElement> {
+            let Some(data) = data else { return Vec::new() };
+            // `bounds` has the scroll offset rounded; this is what that left out
+            let offset = window.element_offset();
+            let origin = bounds.origin + offset - window.pixel_snap_point(offset);
+            let scale = window.scale_factor();
+            let at = [origin.x, origin.y, origin.x + width, origin.y + height].map(|v| f32::from(v) * scale);
+            let last_at = last.read(cx).unwrap_or(at);
+            let moves = |i: usize| (last_at[i] - at[i]).abs() > 0.001;
+            let (across, down) = (moves(0) || moves(2), moves(1) || moves(3));
+            last.update(cx, |last, _| *last = Some(at));
+            if across || down {
+                // once it stops it settles on whole pixels, where it is sharp
+                window.request_animation_frame();
+            }
+            let copies = blended(at, [across, down, across, down]).into_iter().map(|([left, top, right, bottom], opacity)| {
+                let data = data.clone();
+                let picture = Bounds::from_corners(point(px(left / scale), px(top / scale)), point(px(right / scale), px(bottom / scale)));
+                let paint = move |_: Bounds<Pixels>, _: (), window: &mut Window, _: &mut App| {
+                    // fails only if the atlas can't take the image
+                    let _ = window.paint_image(picture, picture, Corners::default(), data, 0, false);
+                };
+                let mut copy = div().size_full().opacity(opacity).child(canvas(|_, _, _| (), paint).size_full()).into_any_element();
+                copy.prepaint_as_root(bounds.origin, bounds.size.map(AvailableSpace::Definite), window, cx);
+                copy
+            });
+            copies.collect()
+        };
+        let paint = |_: Bounds<Pixels>, copies: Vec<AnyElement>, window: &mut Window, cx: &mut App| {
+            for mut copy in copies {
+                copy.paint(window, cx);
+            }
+        };
+        canvas(prepaint, paint).flex_none().w(width).h(height)
     }
 }
 
@@ -256,6 +349,22 @@ mod tests {
         assert_eq!(slices(82., 164., 20., 20.), ([0., 20., 62., 82.], [0., 20., 144., 164.]));
         // too small for both borders
         assert_eq!(slices(82., 30., 30., 30.), ([0., 30., 52., 82.], [0., 15., 15., 30.]));
+    }
+
+    #[test]
+    fn copies_average_out_to_the_exact_edges() {
+        assert_eq!(blended([4.2, 8., 12.2, 16.], [false; 4]), vec![([4., 8., 12., 16.], 1.)]);
+        for edges in [[4., 8., 12., 16.], [0., 10.25, 100., 42.25], [3.5, -7.75, 103.9, 20.1], [0.2, 0.4, 0.6, 0.8]] {
+            let mut mean = [0.; 4];
+            for (copy, opacity) in blended(edges, [true; 4]) {
+                for (mean, edge) in mean.iter_mut().zip(copy) {
+                    *mean = *mean * (1. - opacity) + edge * opacity;
+                }
+            }
+            for (mean, edge) in mean.iter().zip(edges) {
+                assert!((mean - edge).abs() < 0.02, "{mean} {edge}");
+            }
+        }
     }
 
     #[test]

@@ -1,0 +1,7 @@
+--- header
+Extending content into the AppWindowTitleBar area
+--- rust
+// over the top of the content
+AppWindowTitleBar::new("AppWindowTitleBarExtendWindow")
+    .extends_content(true)
+    .height_option(TitleBarHeightOption::Standard)

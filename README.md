@@ -32,7 +32,7 @@ Every colour, size, radius and visual state comes from WinUI's own XAML, generat
 <!-- controls -->
 <details><summary><b>All controls</b></summary>
 
-Generated from the gallery with `cargo run -p xtask -- progress`. "Not supported" controls need something gpui doesn't have, like a web engine or media playback.
+Generated from the gallery with `cargo run -p xtask -- progress`. "Not ported" ones need something gpui doesn't have, like a web engine or media playback, or gpui already has its own way to do them.
 
 <details><summary><b>Basic input</b> &nbsp;14 / 14</summary>
 
@@ -54,7 +54,7 @@ Generated from the gallery with `cargo run -p xtask -- progress`. "Not supported
 | ToggleSwitch | ✅ Done |
 
 </details>
-<details><summary><b>Collections</b> &nbsp;7 / 8</summary>
+<details><summary><b>Collections</b> &nbsp;8 / 8</summary>
 
 | Control | Status |
 |---|---|
@@ -64,7 +64,7 @@ Generated from the gallery with `cargo run -p xtask -- progress`. "Not supported
 | ItemsView | ✅ Done |
 | ListView | ✅ Done |
 | PullToRefresh | ✅ Done |
-| TableView | TODO |
+| TableView | ✅ Done |
 | TreeView | ✅ Done |
 
 </details>
@@ -105,23 +105,23 @@ Generated from the gallery with `cargo run -p xtask -- progress`. "Not supported
 | Viewbox | ✅ Done |
 
 </details>
-<details><summary><b>Media</b> &nbsp;2 / 3</summary>
+<details><summary><b>Media</b> &nbsp;3 / 3</summary>
 
 | Control | Status |
 |---|---|
-| AnimatedVisualPlayer | Not supported by gpui |
-| Capture Element / Camera Preview | Not supported by gpui |
-| Chart | TODO |
+| AnimatedVisualPlayer | Not ported |
+| Capture Element / Camera Preview | Not ported |
+| Chart | ✅ Done |
 | Image | ✅ Done |
-| InkCanvas / InkToolbar | Not supported by gpui |
-| MapControl | Not supported by gpui |
-| MediaPlayerElement | Not supported by gpui |
+| InkCanvas / InkToolbar | Not ported |
+| MapControl | Not ported |
+| MediaPlayerElement | Not ported |
 | PersonPicture | ✅ Done |
-| Sound | Not supported by gpui |
-| WebView2 | Not supported by gpui |
+| Sound | Not ported |
+| WebView2 | Not ported |
 
 </details>
-<details><summary><b>Menus & toolbars</b> &nbsp;8 / 10</summary>
+<details><summary><b>Menus & toolbars</b> &nbsp;8 / 8</summary>
 
 | Control | Status |
 |---|---|
@@ -133,22 +133,22 @@ Generated from the gallery with `cargo run -p xtask -- progress`. "Not supported
 | MenuBar | ✅ Done |
 | MenuFlyout | ✅ Done |
 | SwipeControl | ✅ Done |
-| StandardUICommand | TODO |
-| XamlUICommand | TODO |
+| StandardUICommand | Not ported |
+| XamlUICommand | Not ported |
 
 </details>
 <details><summary><b>Motion</b> &nbsp;1 / 1</summary>
 
 | Control | Status |
 |---|---|
-| Animation interop | Not supported by gpui |
-| Composition | Not supported by gpui |
-| Connected Animation | Not supported by gpui |
+| Animation interop | Not ported |
+| Composition | Not ported |
+| Connected Animation | Not ported |
 | Easing Functions | ✅ Done |
-| Implicit Transitions | Not supported by gpui |
-| Page Transitions | Not supported by gpui |
-| Theme Transitions | Not supported by gpui |
-| ParallaxView | Not supported by gpui |
+| Implicit Transitions | Not ported |
+| Page Transitions | Not ported |
+| Theme Transitions | Not ported |
+| ParallaxView | Not ported |
 
 </details>
 <details><summary><b>Navigation</b> &nbsp;5 / 5</summary>
@@ -162,25 +162,25 @@ Generated from the gallery with `cargo run -p xtask -- progress`. "Not supported
 | TabView | ✅ Done |
 
 </details>
-<details><summary><b>Scrolling</b> &nbsp;3 / 6</summary>
+<details><summary><b>Scrolling</b> &nbsp;6 / 6</summary>
 
 | Control | Status |
 |---|---|
-| AnnotatedScrollBar | TODO |
+| AnnotatedScrollBar | ✅ Done |
 | PipsPager | ✅ Done |
 | PagerControl | ✅ Done |
-| ScrollView | TODO |
+| ScrollView | ✅ Done |
 | ScrollViewer | ✅ Done |
-| SemanticZoom | TODO |
+| SemanticZoom | ✅ Done |
 
 </details>
 <details><summary><b>Shell</b> &nbsp;0 / 0</summary>
 
 | Control | Status |
 |---|---|
-| App notifications | Not supported by gpui |
-| Badge notifications | Not supported by gpui |
-| JumpList | Not supported by gpui |
+| App notifications | Not ported |
+| Badge notifications | Not ported |
+| JumpList | Not ported |
 
 </details>
 <details><summary><b>Status & info</b> &nbsp;5 / 5</summary>
@@ -198,48 +198,48 @@ Generated from the gallery with `cargo run -p xtask -- progress`. "Not supported
 
 | Control | Status |
 |---|---|
-| AcrylicBrush | Not supported by gpui |
-| AnimatedIcon | Not supported by gpui |
+| AcrylicBrush | Not ported |
+| AnimatedIcon | Not ported |
 | Compact Sizing | ✅ Done |
 | IconElement | ✅ Done |
 | Line | ✅ Done |
 | Shape | ✅ Done |
-| RadialGradientBrush | Not supported by gpui |
-| System Backdrops (Mica/Acrylic) | Not supported by gpui |
-| SystemBackdropElement | Not supported by gpui |
-| ThemeShadow | Not supported by gpui |
+| RadialGradientBrush | Not ported |
+| System Backdrops (Mica/Acrylic) | Not ported |
+| SystemBackdropElement | Not ported |
+| ThemeShadow | Not ported |
 
 </details>
 <details><summary><b>System</b> &nbsp;0 / 0</summary>
 
 | Control | Status |
 |---|---|
-| Clipboard | Not supported by gpui |
-| ContentIsland | Not supported by gpui |
-| Storage pickers | Not supported by gpui |
+| Clipboard | Not ported |
+| ContentIsland | Not ported |
+| Storage pickers | Not ported |
 
 </details>
-<details><summary><b>Text</b> &nbsp;6 / 7</summary>
+<details><summary><b>Text</b> &nbsp;7 / 7</summary>
 
 | Control | Status |
 |---|---|
 | AutoSuggestBox | ✅ Done |
 | NumberBox | ✅ Done |
 | PasswordBox | ✅ Done |
-| RichEditBox | TODO |
+| RichEditBox | ✅ Done |
 | RichTextBlock | ✅ Done |
 | TextBlock | ✅ Done |
 | TextBox | ✅ Done |
 
 </details>
-<details><summary><b>Windowing</b> &nbsp;1 / 4</summary>
+<details><summary><b>Windowing</b> &nbsp;4 / 4</summary>
 
 | Control | Status |
 |---|---|
-| AppWindow | TODO |
-| AppWindowTitleBar | TODO |
+| AppWindow | ✅ Done |
+| AppWindowTitleBar | ✅ Done |
 | TitleBar | ✅ Done |
-| Window | TODO |
+| Window | ✅ Done |
 
 </details>
 

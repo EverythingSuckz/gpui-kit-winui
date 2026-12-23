@@ -1,0 +1,64 @@
+--- header
+Showing hierarchical rows
+--- xaml
+<tabular:TableView
+    x:Name="HierarchyTable"
+    Height="320"
+    MaxWidth="480"
+    HorizontalAlignment="Left"
+    AutomationProperties.Name="Folders and files"
+    CanUserResizeColumns="False"
+    CanUserSortColumns="False"
+    GridLinesVisibility="Horizontal"
+    IsReadOnly="True"
+    SelectionMode="Single">
+    <tabular:TableView.EmptyTemplate>
+        <DataTemplate>
+            <TextBlock
+                Margin="24"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Text="No files or folders match the filter." />
+        </DataTemplate>
+    </tabular:TableView.EmptyTemplate>
+    <tabular:TableView.Columns>
+        <!-- MinWidth leaves room for the indent of nested rows. -->
+        <tabular:TableViewTextColumn Binding="{Binding Name}" Header="Name" Width="*" MinWidth="200" />
+        <tabular:TableViewTextColumn Binding="{Binding Kind}" Header="Type" Width="130" />
+        <tabular:TableViewTextColumn Binding="{Binding Size}" Header="Size" Width="90" />
+    </tabular:TableView.Columns>
+</tabular:TableView>
+<TextBox
+    x:Name="HierarchyFilterBox"
+    AutomationProperties.Name="Filter files and folders by name"
+    Header="Filter by name"
+    PlaceholderText="Try jpg or Notes"
+    TextChanged="HierarchyFilterBox_TextChanged" />
+<Button
+    AutomationProperties.Name="Expand all rows"
+    Click="ExpandAllRows_Click"
+    Content="Expand all rows" />
+<Button
+    AutomationProperties.Name="Collapse all rows"
+    Click="CollapseAllRows_Click"
+    Content="Collapse all rows" />
+
+--- rust
+TableView::new("files", self.files.clone(), |file: &File| file.id.to_string().into())
+    .state(&self.table)
+    .column(
+        TableViewColumn::text("Name", |file: &File| file.name.into())
+            .width(TableViewColumnWidth::Star(1.))
+            // room for the indent of nested rows
+            .min_width(px(200.)),
+    )
+    .column(TableViewColumn::text("Type", |file: &File| file.kind.into()).width(px(130.)))
+    .column(TableViewColumn::text("Size", |file: &File| file.size.into()).width(px(90.)))
+    // None makes a top-level row
+    .parent_by(|file: &File| file.parent.map(|id| id.to_string().into()))
+    .grid_lines(TableViewGridLines::Horizontal)
+    .can_sort(false)
+    .can_resize(false)
+    .h(px(320.))
+
+self.table.update(cx, |table, cx| table.expand_all_rows(cx));

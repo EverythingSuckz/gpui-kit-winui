@@ -31,9 +31,12 @@ fn stress(cx: &mut TestAppContext) {
     let view = view.expect("the window was built");
     cx.simulate_resize(size(px(1536.), px(808.)));
     let built = catalog::GROUPS.iter().flat_map(|g| g.items.iter().map(|i| i.id)).filter(|id| crate::home::is_built(id));
-    let pages: Vec<&str> = built.chain(["Home", "Settings"]).collect();
+    let only = std::env::var("STRESS_PAGES").unwrap_or_default();
+    let pages: Vec<&str> =
+        built.chain(["Home", "Settings"]).filter(|page| only.is_empty() || only.split(',').any(|o| o == *page)).collect();
     while let Some(&page) = pages.get(NEXT.fetch_add(1, Ordering::Relaxed)) {
         eprintln!("{page}");
+        let began = std::time::Instant::now();
         let open = |cx: &mut VisualTestContext| {
             view.update(cx, |g: &mut Gallery, cx| g.navigate(page.into(), cx));
             cx.run_until_parked();
@@ -71,6 +74,7 @@ fn stress(cx: &mut TestAppContext) {
                 ..Default::default()
             });
         }
+        eprintln!("took {:.1} {page}", began.elapsed().as_secs_f32());
     }
 }
 

@@ -1,0 +1,57 @@
+--- header
+An advanced TableView
+--- xaml
+<tabular:TableView
+    Height="320"
+    AutomationProperties.Name="Advanced table presentation and empty state"
+    AlternatingRowBackground="{$(AlternatingRowBackground)}"
+    CanUserResizeColumns="False"
+    CanUserSortColumns="False"
+    Density="$(Density)"
+    GridLinesVisibility="$(GridLinesVisibility)"
+    IsReadOnly="True"
+    ItemsSource="{x:Bind PresentationItems}"
+    RowBackground="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+    SelectionMode="None">
+    <tabular:TableView.EmptyTemplate>
+        <DataTemplate>
+            <StackPanel
+                Padding="32"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Spacing="8">
+                <FontIcon AutomationProperties.AccessibilityView="Raw" FontSize="32" Glyph="&#xE9D9;" />
+                <TextBlock
+                    HorizontalAlignment="Center"
+                    AutomationProperties.HeadingLevel="Level3"
+                    Style="{ThemeResource SubtitleTextBlockStyle}"
+                    Text="No items" />
+                <TextBlock
+                    MaxWidth="320"
+                    HorizontalAlignment="Center"
+                    Text="Turn off the empty-state option to restore 1,000 items."
+                    TextAlignment="Center"
+                    TextWrapping="Wrap" />
+            </StackPanel>
+        </DataTemplate>
+    </tabular:TableView.EmptyTemplate>
+    <tabular:TableView.Columns>
+        <tabular:TableViewTextColumn Binding="{Binding Id}" Header="ID" Width="80" />
+        <tabular:TableViewTextColumn Binding="{Binding Name}" Header="Name" Width="180" />
+        <tabular:TableViewTextColumn Binding="{Binding Category}" Header="Category" Width="140" />
+        <tabular:TableViewTextColumn Binding="{Binding Value}" Header="Value" Width="100" />
+    </tabular:TableView.Columns>
+</tabular:TableView>
+
+--- rust
+TableView::new("presentation", self.items.clone(), |item: &Item| item.id.to_string().into())
+    .columns(columns)
+    .density(TableViewDensity::Standard)
+    .grid_lines(TableViewGridLines::All)
+    .row_background(theme.color(keys::CARD_BACKGROUND_FILL_COLOR_DEFAULT_BRUSH))
+    .alternating_row_background(theme.color(keys::SUBTLE_FILL_COLOR_SECONDARY_BRUSH))
+    .empty(|_, cx| nothing_here(cx))
+    .selection_mode(SelectionMode::None)
+    .can_sort(false)
+    .can_resize(false)
+    .h(px(320.))

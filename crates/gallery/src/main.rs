@@ -36,7 +36,7 @@ use gpui_kit_winui::{
 const FONTS: [&str; 5] = ["Arial", "Comic Sans MS", "Courier New", "Segoe UI", "Times New Roman"];
 const COLOURS: [&str; 4] = ["Blue", "Green", "Red", "Yellow"];
 const CHOICES: [&str; 3] = ["Green", "Yellow", "White"];
-const BUILT: [&str; 75] = [
+const BUILT: [&str; 84] = [
     "Button",
     "DropDownButton",
     "HyperlinkButton",
@@ -112,6 +112,15 @@ const BUILT: [&str; 75] = [
     "Shape",
     "EasingFunction",
     "CompactSizing",
+    "TableView",
+    "Chart",
+    "ScrollView",
+    "AnnotatedScrollBar",
+    "SemanticZoom",
+    "RichEditBox",
+    "AppWindow",
+    "AppWindowTitleBar",
+    "Windowing",
 ];
 const SWATCHES: [(&str, u32); 8] = [
     ("Red", 0xff0000),
@@ -443,6 +452,15 @@ struct Sample {
     xaml: String,
     /// The same sample written with gpui-kit-winui.
     rust: String,
+    /// Its options need more than the usual 320.
+    wide_options: bool,
+}
+
+impl Sample {
+    fn wide_options(mut self) -> Self {
+        self.wide_options = true;
+        self
+    }
 }
 
 fn sample(src: &str, subs: &[(&str, String)]) -> Sample {
@@ -470,8 +488,8 @@ fn sample(src: &str, subs: &[(&str, String)]) -> Sample {
         *s = s.trim().replace('\t', "    ");
     };
     fill(&mut xaml);
-    rust = rust.trim().replace('\t', "    ");
-    Sample { header: header.trim().to_string(), xaml, rust }
+    fill(&mut rust);
+    Sample { header: header.trim().to_string(), xaml, rust, wide_options: false }
 }
 
 struct Gallery {
@@ -521,6 +539,15 @@ struct Gallery {
     shape: pages::shape::State,
     easing_function: pages::easing_function::State,
     compact_sizing: pages::compact_sizing::State,
+    table_view: pages::table_view::State,
+    chart: pages::chart::State,
+    scroll_view: pages::scroll_view::State,
+    annotated_scroll_bar: pages::annotated_scroll_bar::State,
+    semantic_zoom: pages::semantic_zoom::State,
+    rich_edit_box: pages::rich_edit_box::State,
+    app_window: pages::app_window::State,
+    app_window_title_bar: pages::app_window_title_bar::State,
+    windowing: pages::windowing::State,
     grid_basic_sel: Vec<usize>,
     grid_basic_click: Option<usize>,
     grid_spacing: [Entity<NumberBoxState>; 3],
@@ -1156,6 +1183,15 @@ impl Gallery {
             "Shape" => self.shape_samples(window, cx),
             "EasingFunction" => self.easing_function_samples(window, cx),
             "CompactSizing" => self.compact_sizing_samples(window, cx),
+            "TableView" => self.table_view_samples(window, cx),
+            "Chart" => self.chart_samples(window, cx),
+            "ScrollView" => self.scroll_view_samples(window, cx),
+            "AnnotatedScrollBar" => self.annotated_scroll_bar_samples(window, cx),
+            "SemanticZoom" => self.semantic_zoom_samples(window, cx),
+            "RichEditBox" => self.rich_edit_box_samples(window, cx),
+            "AppWindow" => self.app_window_samples(window, cx),
+            "AppWindowTitleBar" => self.app_window_title_bar_samples(window, cx),
+            "Windowing" => self.windowing_samples(window, cx),
             "Settings" => self.settings(cx),
             "All" => self.all_controls(cx),
             other if home::section_title(other).is_some() => self.section_page(other, cx),
@@ -1493,7 +1529,7 @@ impl Gallery {
                         if narrow {
                             pane.w_full().mt(px(24.)).border_t_1().child(o)
                         } else {
-                            pane.max_w(px(320.)).rounded_tr(px(7.)).border_l_1().child(o)
+                            pane.when(!sample.wide_options, |d| d.max_w(px(320.))).rounded_tr(px(7.)).border_l_1().child(o)
                         }
                     })),
             ))
@@ -4066,6 +4102,15 @@ fn gallery(window: &mut Window, cx: &mut App) -> Entity<Gallery> {
             shape: pages::shape::State::new(window, cx),
             easing_function: pages::easing_function::State::new(window, cx),
             compact_sizing: pages::compact_sizing::State::new(window, cx),
+            table_view: pages::table_view::State::new(window, cx),
+            chart: pages::chart::State::new(window, cx),
+            scroll_view: pages::scroll_view::State::new(window, cx),
+            annotated_scroll_bar: pages::annotated_scroll_bar::State::new(window, cx),
+            semantic_zoom: pages::semantic_zoom::State::new(window, cx),
+            rich_edit_box: pages::rich_edit_box::State::new(window, cx),
+            app_window: pages::app_window::State::new(window, cx),
+            app_window_title_bar: pages::app_window_title_bar::State::new(window, cx),
+            windowing: pages::windowing::State::new(window, cx),
             app_bar_button: Default::default(),
         page: url_page::initial().unwrap_or_else(|| "Home".into()).into(),
         history: Vec::new(),

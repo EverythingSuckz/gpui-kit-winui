@@ -268,7 +268,7 @@ impl RenderOnce for ToggleSwitch {
             .text_size(font_size)
             .line_height(px(19.))
             .when_some(self.header, |s, header| {
-                s.child(div().pt(header_top).pb(header_bottom).text_color(header_fg).child(header))
+                s.child(div().pt(header_top).pb(header_bottom).line_height(px(20.)).text_color(header_fg).child(header))
             })
             .child(
                 div()

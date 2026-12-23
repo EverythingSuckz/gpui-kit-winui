@@ -1,18 +1,26 @@
+use std::sync::Arc;
+
 use web_time::Instant;
 
 use gpui_kit::base::input::{Input, InputEditorStyle, InputState, Textarea, TextareaState};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, Context, ElementId, Entity, EntityId, FocusHandle, Focusable as _, InteractiveElement as _, IntoElement, MouseButton,
-    ParentElement, Refineable as _, RenderOnce, SharedString, StyleRefinement, Styled, Window, div, px,
+    ParentElement, Refineable as _, RenderOnce, SharedString, StatefulInteractiveElement as _, StyleRefinement, Styled, Window, canvas, div, px,
 };
 
 use crate::ActiveWinUiTheme as _;
 use crate::templates::{CONTROL, Look, Override, Overrides, Template, styles};
-use crate::visual::{Chrome, VisualState, motion_ms, track_pointer};
+use crate::tokens::keys;
+use crate::visual::{Chrome, CommonState, VisualState, motion_ms, track_pointer};
 
 const BORDER: &str = "BorderElement";
 const CONTENT: &str = "ContentElement";
+// DeleteButton: its glyph and Width
+const DELETE_GLYPH: &str = "\u{e894}";
+const DELETE_WIDTH: f32 = 30.;
+// CTextBox::ArrangeOverride: the box must be wider than 5em to offer the button
+const MIN_DELETE_EMS: f32 = 5.;
 
 /// A WinUI 3 text box over gpui-base's single-line input. The application
 /// owns the [`InputState`], as with gpui-component's `Input`:
@@ -159,6 +167,38 @@ impl RenderOnce for TextBox {
         let disabled = self.disabled;
         let square_bottom = self.square_bottom;
 
+        // CTextBox::CanInvokeDeleteButton; a box with content of its own after the text brings its own button
+        let clears = match &self.state {
+            Field::Single(state) if self.trailing.is_none() && self.style_name == styles::DEFAULT_TEXT_BOX_STYLE => Some(state.clone()),
+            _ => None,
+        };
+        let key = ElementId::NamedChild(Arc::new(id.clone()), "delete".into());
+        let has_room = window.use_keyed_state(key.clone(), cx, |_, _| true);
+        let delete = clears
+            .as_ref()
+            .filter(|state| focused && !disabled && *has_room.read(cx) && !state.read(cx).value().is_empty())
+            .map(|state| {
+                delete_button(key, state.clone(), window, cx)
+                    .ml(pad_r + border_r)
+                    .mr(-(pad_r + border_r))
+                    .mt(-(pad_t + border_t))
+                    .mb(-(pad_b + border_b))
+            });
+        let room = clears.is_some().then(|| {
+            canvas(
+                move |bounds, window, cx| {
+                    let fits = bounds.size.width > font_size * MIN_DELETE_EMS;
+                    if *has_room.read(cx) != fits {
+                        has_room.update(cx, |room, _| *room = fits);
+                        window.request_animation_frame();
+                    }
+                },
+                |_, _, _, _| {},
+            )
+            .absolute()
+            .inset_0()
+        });
+
         let now = Instant::now();
         let ms = motion_ms(template.transition(BORDER, "Background").unwrap_or(0), cx);
         let (fill, animating) = visual.update(cx, |v, _| (v.color("fill", fill, ms, now), v.animating(now)));
@@ -211,7 +251,9 @@ impl RenderOnce for TextBox {
             .when(square_bottom, |d| d.rounded_b(px(0.)))
             .cursor_text()
             .children(chrome.layers().into_iter().map(|l| if square_bottom { l.rounded_b(px(0.)) } else { l }))
-            .child(div().relative().flex_1().child(editor))
+            .children(room)
+            .child(div().relative().flex_1().min_w_0().child(editor))
+            .children(delete)
             .children(self.trailing)
             .when(!disabled, |d| {
                 d.on_mouse_down(MouseButton::Left, move |_, window, cx| focus_on_press.focus(window, cx))
@@ -226,12 +268,68 @@ impl RenderOnce for TextBox {
             .line_height(px(19.))
             .text_color(fg)
             .when_some(self.header, |d, header| {
-                d.child(div().pt(header_top).pb(header_bottom).text_color(header_fg).child(header))
+                d.child(div().pt(header_top).pb(header_bottom).line_height(px(20.)).text_color(header_fg).child(header))
             })
             .child(field);
         root.style().refine(&self.style);
         root
     }
+}
+
+/// The cross that empties the box, as typing would.
+fn delete_button(id: ElementId, input: Entity<InputState>, window: &mut Window, cx: &mut App) -> gpui_kit::Stateful<gpui_kit::Div> {
+    let visual = VisualState::of(&id, window, cx);
+    let t = cx.winui();
+    let (bg, border, fg) = match visual.read(cx).common(false) {
+        CommonState::Pressed => (
+            keys::TEXT_CONTROL_BUTTON_BACKGROUND_PRESSED,
+            keys::TEXT_CONTROL_BUTTON_BORDER_BRUSH_PRESSED,
+            keys::TEXT_CONTROL_BUTTON_FOREGROUND_PRESSED,
+        ),
+        CommonState::PointerOver => (
+            keys::TEXT_CONTROL_BUTTON_BACKGROUND_POINTER_OVER,
+            keys::TEXT_CONTROL_BUTTON_BORDER_BRUSH_POINTER_OVER,
+            keys::TEXT_CONTROL_BUTTON_FOREGROUND_POINTER_OVER,
+        ),
+        _ => (keys::TEXT_CONTROL_BUTTON_BACKGROUND, keys::TEXT_CONTROL_BUTTON_BORDER_BRUSH, keys::TEXT_CONTROL_BUTTON_FOREGROUND),
+    };
+    let [left, top, right, bottom] = t.edges(keys::TEXT_BOX_INNER_BUTTON_MARGIN);
+    let glyph = px(t.number(keys::TEXT_BOX_ICON_FONT_SIZE));
+    let button = div()
+        .id(id)
+        .relative()
+        .flex_none()
+        .self_stretch()
+        .flex()
+        .w(px(DELETE_WIDTH))
+        .pl(left)
+        .pt(top)
+        .pr(right)
+        .pb(bottom)
+        .cursor_default()
+        .child(
+            div()
+                .flex_1()
+                .flex()
+                .items_center()
+                .justify_center()
+                .rounded(t.radius(keys::CONTROL_CORNER_RADIUS))
+                .bg(t.color(bg))
+                .border_1()
+                .border_color(t.color(border))
+                .font_family(t.symbol_font())
+                .text_size(glyph)
+                .line_height(glyph)
+                .text_color(t.color(fg))
+                .child(DELETE_GLYPH),
+        )
+        .on_click(move |_, window, cx| {
+            input.update(cx, |state, cx| {
+                state.replace_all("", window, cx);
+                state.focus(window, cx);
+            });
+        });
+    track_pointer(button, &visual)
 }
 
 enum Field {

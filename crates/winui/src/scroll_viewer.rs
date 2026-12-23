@@ -594,7 +594,7 @@ impl RenderOnce for ScrollViewer {
                         state.update(cx, |s, _| s.last_max = max);
                         if at_end && max > last {
                             handle.set_offset(point(handle.offset().x, px(-max)));
-                            window.refresh();
+                            window.request_animation_frame();
                         }
                     }
                 },

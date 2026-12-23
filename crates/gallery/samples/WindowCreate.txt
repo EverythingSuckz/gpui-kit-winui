@@ -1,0 +1,10 @@
+--- header
+Create a single-threaded top-level Window.
+--- rust
+let options = WindowOptions {
+    window_bounds: Some(WindowBounds::Windowed(bounds)), // 500 by 500 physical pixels
+    titlebar: Some(titlebar_options("WinUI Gallery")),
+    window_background: BACKDROP,
+    ..Default::default()
+};
+gpui_kit::open_window(options, cx, |window, cx| cx.new(|_| ChildWindow)).detach_and_log_err(cx);

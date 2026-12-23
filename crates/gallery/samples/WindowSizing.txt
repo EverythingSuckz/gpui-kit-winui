@@ -1,0 +1,26 @@
+--- header
+Configure the client size and constraints
+--- xaml
+<!-- SampleWindow.xaml; keep the template's InitializeComponent() constructor. -->
+<Window
+    x:Class="MyApp.SampleWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Width="$(Width)"
+    Height="$(Height)"
+    MinWidth="$(MinWidth)"
+    MinHeight="$(MinHeight)"
+    MaxWidth="$(MaxWidth)"
+    MaxHeight="$(MaxHeight)">
+    <TextBlock Margin="24" Text="Resize this window." />
+</Window>
+--- rust
+let options = WindowOptions {
+    window_bounds: Some(WindowBounds::Windowed(Bounds::new(origin, size(px(640.), px(480.))))),
+    ..Default::default()
+};
+// once the window is there
+let mut presenter = OverlappedPresenter::default();
+presenter.is_maximizable = false;
+presenter.apply(window, cx);
+AppWindow::of(window).set_size_limits(SizeLimits { min, max, client: true }, cx);

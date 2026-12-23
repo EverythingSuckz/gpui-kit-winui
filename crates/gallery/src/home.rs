@@ -601,7 +601,7 @@ impl Gallery {
                     .gap(px(2.))
                     .child(div().text_size(px(20.)).line_height(px(28.)).font_weight(FontWeight::SEMIBOLD).child(format!("{ported} of {total} controls ported")))
                     .child(
-                        body(format!("{} left to port • {impossible} more need something gpui doesn't have yet.", total - ported))
+                        body(format!("{} left to port • {impossible} more need something gpui doesn't have, or aren't needed with it.", total - ported))
                             .text_color(secondary),
                     ),
             )
@@ -842,7 +842,7 @@ impl Gallery {
         };
         let what = if item(&id).is_some() { "control" } else { "page" };
         let (title, text) = match note {
-            Some(note) => ("Not available in gpui".to_string(), note.to_string()),
+            Some(note) => (if note.starts_with("Not needed") { "Not needed in gpui" } else { "Not available in gpui" }.to_string(), note.to_string()),
             None => ("Not implemented yet".to_string(), format!("This {what} hasn't been ported to gpui-kit-winui yet.")),
         };
         div()

@@ -42,9 +42,18 @@ pub(crate) mod line;
 pub(crate) mod shape;
 pub(crate) mod easing_function;
 pub(crate) mod compact_sizing;
+pub(crate) mod table_view;
+pub(crate) mod chart;
+pub(crate) mod scroll_view;
+pub(crate) mod annotated_scroll_bar;
+pub(crate) mod semantic_zoom;
+pub(crate) mod rich_edit_box;
+pub(crate) mod app_window;
+pub(crate) mod app_window_title_bar;
+pub(crate) mod windowing;
 
 /// The files above, for the pages' links to their source.
-pub(crate) const FILES: [&str; 44] = [
+pub(crate) const FILES: [&str; 53] = [
     "info_badge",
     "info_bar",
     "progress_bar",
@@ -89,4 +98,13 @@ pub(crate) const FILES: [&str; 44] = [
     "shape",
     "easing_function",
     "compact_sizing",
+    "table_view",
+    "chart",
+    "scroll_view",
+    "annotated_scroll_bar",
+    "semantic_zoom",
+    "rich_edit_box",
+    "app_window",
+    "app_window_title_bar",
+    "windowing",
 ];

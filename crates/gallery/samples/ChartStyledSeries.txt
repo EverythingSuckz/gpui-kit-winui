@@ -1,0 +1,95 @@
+--- header
+Combine area, bar, and line series
+--- xaml
+<charts:Chart xmlns:charts="using:Microsoft.UI.Xaml.Controls.Charts" ShowLegend="True" LegendTitle="Monthly results">
+    <charts:Chart.Data>
+        <charts:Samples x:Name="Month" ItemsSource="{x:Bind Months, Mode=OneTime}" />
+        <charts:Samples x:Name="Actual" ItemsSource="{x:Bind Actuals, Mode=OneTime}" />
+        <charts:Samples x:Name="Forecast" ItemsSource="{x:Bind Forecasts, Mode=OneTime}" />
+        <charts:Samples x:Name="Target" ItemsSource="{x:Bind Targets, Mode=OneTime}" />
+    </charts:Chart.Data>
+
+    <charts:Chart.Axes>
+        <charts:CategoryAxis x:Name="MonthX" Label="Month" />
+        <charts:LinearAxis x:Name="RevenueY"
+                           Label="Revenue"
+                           Minimum="0"
+                           Maximum="60"
+                           Spacing="10"
+                           GridLines="Major" />
+    </charts:Chart.Axes>
+
+    <charts:AreaSeries Title="Forecast"
+                       IsVisible="$(ForecastVisible)"
+                       XAxis="{x:Bind MonthX, Mode=OneTime}"
+                       YAxis="{x:Bind RevenueY, Mode=OneTime}"
+                       XValues="{x:Bind Month, Mode=OneTime}"
+                       YValues="{x:Bind Forecast, Mode=OneTime}"
+                       Stroke="#0078D4"
+                       StrokeThickness="2"
+                       Fill="#4D0078D4" />
+
+    <charts:BarSeries Title="Actual"
+                      Orientation="Vertical"
+                      IsVisible="$(ActualVisible)"
+                      XAxis="{x:Bind MonthX, Mode=OneTime}"
+                      YAxis="{x:Bind RevenueY, Mode=OneTime}"
+                      XValues="{x:Bind Month, Mode=OneTime}"
+                      YValues="{x:Bind Actual, Mode=OneTime}"
+                      Fill="#008575"
+                      ShowDataLabels="True" />
+
+    <charts:LineSeries Title="Target"
+                       IsVisible="$(TargetVisible)"
+                       XAxis="{x:Bind MonthX, Mode=OneTime}"
+                       YAxis="{x:Bind RevenueY, Mode=OneTime}"
+                       XValues="{x:Bind Month, Mode=OneTime}"
+                       YValues="{x:Bind Target, Mode=OneTime}"
+                       Stroke="#D13438"
+                       StrokeThickness="2"
+                       StrokeDashStyle="Dash"
+                       ShowDataMarkers="True"
+                       MarkerShape="Diamond"
+                       DataMarkerBrush="#D13438" />
+</charts:Chart>
+--- rust
+Chart::new("chart")
+    .x_values(["January", "February", "March", "April", "May", "June"])
+    .x_axis(ChartAxis::category().label("Month"))
+    .y_axis(
+        ChartAxis::linear()
+            .label("Revenue")
+            .minimum(0.)
+            .maximum(60.)
+            .spacing(10.)
+            .grid_lines(ChartGridLines::Major),
+    )
+    .series(
+        ChartSeries::area("Forecast")
+            .visible(self.forecast)
+            .stroke(rgb(0x0078d4))
+            .stroke_thickness(2.)
+            .fill(rgba(0x0078d44d))
+            .values([16., 25., 35., 40., 48., 55.]),
+    )
+    .series(
+        ChartSeries::bar("Actual")
+            .orientation(BarOrientation::Vertical)
+            .visible(self.actual)
+            .fill(rgb(0x008575))
+            .show_data_labels(true)
+            .values([12., 23., 37., 31., 46., 52.]),
+    )
+    .series(
+        ChartSeries::line("Target")
+            .visible(self.target)
+            .stroke(rgb(0xd13438))
+            .stroke_thickness(2.)
+            .stroke_dash_style(StrokeDashStyle::Dash)
+            .show_data_markers(true)
+            .marker_shape(MarkerShape::Diamond)
+            .data_marker_color(rgb(0xd13438))
+            .values([20., 25., 40., 40., 50., 50.]),
+    )
+    .legend(true)
+    .legend_title("Monthly results")

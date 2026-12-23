@@ -734,7 +734,7 @@ fn probe(state: &Entity<BarState>, record: impl Fn(&mut BarState, Bounds<Pixels>
     canvas(
         move |bounds: Bounds<Pixels>, window, cx| {
             if state.update(cx, |s, _| record(s, bounds)) {
-                window.refresh();
+                window.request_animation_frame();
             }
         },
         |_, _, _, _| {},

@@ -193,7 +193,7 @@ impl RenderOnce for SettingsCard {
                 let now = bounds.size.width.as_f32();
                 if *width.read(cx) != now {
                     width.update(cx, |w, _| *w = now);
-                    window.refresh();
+                    window.request_animation_frame();
                 }
             },
             |_, _, _, _| {},

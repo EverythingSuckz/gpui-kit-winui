@@ -95,7 +95,7 @@ fn list(groups: &[Group]) -> String {
     let mut out = String::from(
         "<details><summary><b>All controls</b></summary>\n\n\
          Generated from the gallery with `cargo run -p xtask -- progress`. \
-         \"Not supported\" controls need something gpui doesn't have, like a web engine or media playback.\n\n",
+         \"Not ported\" ones need something gpui doesn't have, like a web engine or media playback, or gpui already has its own way to do them.\n\n",
     );
     for g in groups {
         let done = g.items.iter().filter(|(_, s)| *s == Status::Done).count();
@@ -106,7 +106,7 @@ fn list(groups: &[Group]) -> String {
             let s = match status {
                 Status::Done => "✅ Done",
                 Status::Todo => "TODO",
-                Status::Unsupported => "Not supported by gpui",
+                Status::Unsupported => "Not ported",
             };
             writeln!(out, "| {title} | {s} |").unwrap();
         }

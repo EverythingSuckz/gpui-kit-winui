@@ -1,0 +1,33 @@
+--- header
+Create a line chart with axes and a legend
+--- xaml
+<charts:Chart xmlns:charts="using:Microsoft.UI.Xaml.Controls.Charts" ShowLegend="$(ShowLegend)" LegendTitle="Profit">
+    <charts:Chart.Data>
+        <charts:Samples x:Name="Month"
+                        ItemsSource="{x:Bind Months, Mode=OneTime}" />
+        <charts:Samples x:Name="Profit"
+                        ItemsSource="{x:Bind Profits, Mode=OneTime}" />
+    </charts:Chart.Data>
+
+    <charts:Chart.Axes>
+        <charts:CategoryAxis x:Name="MonthX" Label="Month" />
+        <charts:LinearAxis x:Name="ProfitY"
+                           Label="Profit"
+                           Minimum="0"
+                           GridLines="Major" />
+    </charts:Chart.Axes>
+
+    <charts:LineSeries Title="2025"
+                       XAxis="{x:Bind MonthX, Mode=OneTime}"
+                       YAxis="{x:Bind ProfitY, Mode=OneTime}"
+                       XValues="{x:Bind Month, Mode=OneTime}"
+                       YValues="{x:Bind Profit, Mode=OneTime}" />
+</charts:Chart>
+--- rust
+Chart::new("chart")
+    .x_values(["January", "February", "March", "April", "May", "June"])
+    .x_axis(ChartAxis::category().label("Month"))
+    .y_axis(ChartAxis::linear().label("Profit").minimum(0.).grid_lines(ChartGridLines::Major))
+    .series(ChartSeries::line("2025").values([18., 26., 33., 39., 47., 52.]))
+    .legend(self.show_legend)
+    .legend_title("Profit")

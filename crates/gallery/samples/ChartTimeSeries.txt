@@ -1,0 +1,19 @@
+--- header
+Plot a time series
+--- xaml
+<charts:Chart xmlns:charts="using:Microsoft.UI.Xaml.Controls.Charts" x:Name="TimeSeriesChart"
+              AutomationProperties.Name="Weekly temperature area chart" />
+--- rust
+let dates = [(8, 3), (8, 10), (8, 17), (8, 24), (8, 31)].map(|(m, d)| Date::constant(2026, m, d));
+Chart::new("chart")
+    .x_dates(dates)
+    .x_axis(
+        ChartAxis::date_time()
+            .label("Date")
+            .date_minimum(Date::constant(2026, 7, 27))
+            .date_maximum(Date::constant(2026, 9, 7))
+            .interval_type(self.interval)
+            .label_format(self.label_format),
+    )
+    .y_axis(ChartAxis::linear().label("Temperature (°F)").grid_lines(ChartGridLines::Major))
+    .series(ChartSeries::area("Temperature").values([72., 76., 74., 79., 77.]))

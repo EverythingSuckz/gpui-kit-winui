@@ -12,4 +12,9 @@ files: controls/dev/CommonStyles/*.xaml (incl. MenuFlyout_themeresources, ListVi
        controls/dev/{MenuBar,TabView,TeachingTip,CommandBarFlyout}/<Name>{,_themeresources}.xaml, controls/dev/MenuBar/MenuBarItem.xaml,
        controls/dev/{AutoSuggestBox,RadioMenuFlyoutItem,SplitView}/<Name>_themeresources.xaml,
        controls/dev/CommonStyles/{CalendarView,CalendarDatePicker,DatePicker,TimePicker,DateTimePickerFlyout,Pivot}_themeresources.xaml,
-       controls/dev/{PagerControl,SwipeControl}/<Name>{,_themeresources}.xaml, LICENSE (MIT)
+       controls/dev/{PagerControl,SwipeControl}/<Name>{,_themeresources}.xaml,
+       controls/dev/{AnnotatedScrollBar/AnnotatedScrollBar{,_themeresources},ScrollView/ScrollView{,_themeresources}}.xaml,
+       controls/dev/CommonStyles/RichEditBox_themeresources.xaml, LICENSE (MIT)
+
+winui3/release/2.7.1-experimental @ b237d09d8d20fe639fa123c418d64a65bbd12650, the TableView that WinUI Gallery ships
+files: src/controls/dev/{TableView,SortIndicator,ResizeGripper}/<Name>{,_themeresources}.xaml, src/controls/dev/CommonStyles/TabularSurfaces_themeresources.xaml

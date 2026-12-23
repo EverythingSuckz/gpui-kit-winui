@@ -1,0 +1,10 @@
+--- header
+Remember window placement
+--- rust
+window.on_window_should_close(cx, move |window, _| {
+    saved.set(Some(window.window_bounds()));
+    true
+});
+
+// the next time
+let options = WindowOptions { window_bounds: saved.get(), ..Default::default() };

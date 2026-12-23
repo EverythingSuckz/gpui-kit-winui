@@ -188,7 +188,7 @@ impl RenderOnce for TitleBar {
                     let s = squeeze.read(cx);
                     if (if slot { s.slot } else { s.bar }) != w {
                         squeeze.update(cx, |s, _| if slot { s.slot = w } else { s.bar = w });
-                        window.refresh();
+                        window.request_animation_frame();
                     }
                 },
                 |_, _, _, _| {},

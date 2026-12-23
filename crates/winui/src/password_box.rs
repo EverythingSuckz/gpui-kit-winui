@@ -466,7 +466,7 @@ impl RenderOnce for PasswordBox {
             .line_height(px(19.))
             .text_color(fg)
             .when_some(self.header, |d, header| {
-                d.child(div().pt(header_top).pb(header_bottom).text_color(header_fg).child(header))
+                d.child(div().pt(header_top).pb(header_bottom).line_height(px(20.)).text_color(header_fg).child(header))
             })
             .child(field);
         root.style().refine(&self.style);

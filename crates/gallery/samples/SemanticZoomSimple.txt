@@ -1,0 +1,27 @@
+--- header
+A simple SemanticZoom
+--- xaml
+<SemanticZoom Height="500">
+    <SemanticZoom.ZoomedInView>
+        <GridView ItemsSource="{x:Bind cvsGroups.View}" SelectionMode="None"
+                  ItemTemplate="{StaticResource ZoomedInTemplate}">
+            <GridView.GroupStyle>
+                <GroupStyle HeaderTemplate="{StaticResource ZoomedInGroupHeaderTemplate}" />
+            </GridView.GroupStyle>
+        </GridView>
+    </SemanticZoom.ZoomedInView>
+
+    <SemanticZoom.ZoomedOutView>
+        <ListView ItemsSource="{x:Bind cvsGroups.View.CollectionGroups}" HorizontalAlignment="Stretch"
+                  SelectionMode="None" ItemTemplate="{StaticResource ZoomedOutTemplate}" />
+    </SemanticZoom.ZoomedOutView>
+</SemanticZoom>
+--- rust
+SemanticZoom::new(
+    "semanticZoom",
+    groups.iter().map(|g| SemanticZoomGroup::new(g.title, g.items.len())),
+    (324., 69.), // every item's size
+    // scale is below 1 while the views change
+    move |group, item, scale, _, _| item_template(&groups[group].items[item], scale),
+)
+.h(px(500.))

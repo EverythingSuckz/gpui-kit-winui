@@ -726,7 +726,7 @@ impl RenderOnce for NavigationView {
                     if state.read(cx).menu_viewport != h {
                         state.update(cx, |s, _| s.menu_viewport = h);
                         if state.read(cx).reveal.is_some() {
-                            window.refresh();
+                            window.request_animation_frame();
                         }
                     }
                 },
@@ -766,7 +766,7 @@ impl RenderOnce for NavigationView {
                     let w = bounds.size.width.as_f32();
                     if state.read(cx).width != Some(w) {
                         state.update(cx, |s, _| s.width = Some(w));
-                        window.refresh();
+                        window.request_animation_frame();
                     }
                 },
                 |_, _, _, _| {},

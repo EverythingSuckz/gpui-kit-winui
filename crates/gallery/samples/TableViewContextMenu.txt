@@ -1,0 +1,113 @@
+--- header
+Adding context menus to cells, rows, and headers
+--- xaml
+<tabular:TableView
+    x:Name="ContextMenuTable"
+    Height="280"
+    MaxWidth="480"
+    HorizontalAlignment="Left"
+    AutomationProperties.Name="Items with context menus"
+    CanUserResizeColumns="False"
+    CanUserSortColumns="False"
+    IsReadOnly="True"
+    ItemsSource="{x:Bind ContextMenuItems}"
+    SelectionMode="Single">
+    <tabular:TableView.Resources>
+        <!-- Menu items inherit the requested row's item as their DataContext. -->
+        <MenuFlyout x:Key="NameCellMenu">
+            <MenuFlyoutItem Click="CopyName_Click" Text="Copy name">
+                <MenuFlyoutItem.Icon>
+                    <SymbolIcon Symbol="Copy" />
+                </MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+        </MenuFlyout>
+        <MenuFlyout x:Key="RowMenu">
+            <MenuFlyoutItem Click="CopyRow_Click" Text="Copy row">
+                <MenuFlyoutItem.Icon>
+                    <SymbolIcon Symbol="Copy" />
+                </MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+            <MenuFlyoutItem Click="NextCategory_Click" Text="Move to next category" />
+            <MenuFlyoutSeparator />
+            <MenuFlyoutItem Click="RemoveRow_Click" Text="Remove">
+                <MenuFlyoutItem.Icon>
+                    <SymbolIcon Symbol="Delete" />
+                </MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+        </MenuFlyout>
+        <!-- Rows get their menu from an implicit style. -->
+        <Style TargetType="tabular:TableViewRow">
+            <Setter Property="ContextFlyout" Value="{StaticResource RowMenu}" />
+        </Style>
+    </tabular:TableView.Resources>
+    <!-- The table's own menu opens when no cell, row, or header menu applies. -->
+    <tabular:TableView.ContextFlyout>
+        <MenuFlyout>
+            <MenuFlyoutItem Click="RestoreItems_Click" Text="Restore all items" />
+        </MenuFlyout>
+    </tabular:TableView.ContextFlyout>
+    <tabular:TableView.Columns>
+        <tabular:TableViewTextColumn
+            Binding="{Binding Name}"
+            CellContextFlyout="{StaticResource NameCellMenu}"
+            Header="Name"
+            Width="*">
+            <tabular:TableViewTextColumn.HeaderContextFlyout>
+                <MenuFlyout Opening="HeaderMenu_Opening">
+                    <MenuFlyoutItem Click="HideColumn_Click" Text="Hide column" />
+                    <MenuFlyoutItem Click="ShowAllColumns_Click" Text="Show all columns" />
+                </MenuFlyout>
+            </tabular:TableViewTextColumn.HeaderContextFlyout>
+        </tabular:TableViewTextColumn>
+        <tabular:TableViewTextColumn
+            Binding="{Binding Category}"
+            Header="Category"
+            Width="140">
+            <tabular:TableViewTextColumn.HeaderContextFlyout>
+                <MenuFlyout Opening="HeaderMenu_Opening">
+                    <MenuFlyoutItem Click="HideColumn_Click" Text="Hide column" />
+                    <MenuFlyoutItem Click="ShowAllColumns_Click" Text="Show all columns" />
+                </MenuFlyout>
+            </tabular:TableViewTextColumn.HeaderContextFlyout>
+        </tabular:TableViewTextColumn>
+        <tabular:TableViewTextColumn
+            Binding="{Binding Value}"
+            Header="Value"
+            Width="100">
+            <tabular:TableViewTextColumn.HeaderContextFlyout>
+                <MenuFlyout Opening="HeaderMenu_Opening">
+                    <MenuFlyoutItem Click="HideColumn_Click" Text="Hide column" />
+                    <MenuFlyoutItem Click="ShowAllColumns_Click" Text="Show all columns" />
+                </MenuFlyout>
+            </tabular:TableViewTextColumn.HeaderContextFlyout>
+        </tabular:TableViewTextColumn>
+    </tabular:TableView.Columns>
+</tabular:TableView>
+<TextBlock
+    x:Name="ContextMenuStatusText"
+    AutomationProperties.LiveSetting="Polite"
+    Text="No menu command chosen."
+    TextWrapping="Wrap" />
+
+--- rust
+TableView::new("menus", self.items.clone(), |item: &Item| item.id.to_string().into())
+    .columns(columns)
+    .context_flyout(move |target| {
+        Some(match target {
+            TableViewTarget::Cell { item, column: "Name" } => {
+                MenuFlyout::new().item(MenuFlyoutItem::new("Copy name").icon("\u{e8c8}").on_click(copy(item.name.clone())))
+            }
+            TableViewTarget::Cell { item, .. } | TableViewTarget::Row { item } => MenuFlyout::new()
+                .item(MenuFlyoutItem::new("Copy row").icon("\u{e8c8}").on_click(copy(item.line())))
+                .item(MenuFlyoutItem::new("Move to next category").on_click(move_on(item.id)))
+                .separator()
+                .item(MenuFlyoutItem::new("Remove").icon("\u{e74d}").on_click(remove(item.id))),
+            TableViewTarget::Header { column } => MenuFlyout::new()
+                .item(MenuFlyoutItem::new(format!("Hide {column}")).on_click(hide(column)))
+                .item(MenuFlyoutItem::new("Show all columns").on_click(show_all())),
+            TableViewTarget::Table => MenuFlyout::new().item(MenuFlyoutItem::new("Restore all items").on_click(restore())),
+        })
+    })
+    .can_sort(false)
+    .can_resize(false)
+    .h(px(280.))

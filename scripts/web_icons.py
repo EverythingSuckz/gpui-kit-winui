@@ -161,6 +161,18 @@ GLYPHS = {
     0xE893: ("Next", "regular"),
     0xE8C3: ("Mail Read", "regular"),
     0xEB4B: ("Flag Off", "regular"),
+    0xE77F: ("Clipboard Paste", "regular"),
+    0xE7A6: ("Arrow Redo", "regular"),
+    0xE7A7: ("Arrow Undo", "regular"),
+    0xE8C6: ("Cut", "regular"),
+    0xE8D3: ("Text Color", "regular"),
+    0xE8DB: ("Text Italic", "regular"),
+    0xE8DC: ("Text Underline", "regular"),
+    0xE8DD: ("Text Bold", "regular"),
+    0xE8E5: ("Document Arrow Right", "regular"),
+    0xE96D: ("Chevron Up", "regular"),
+    0xE9D9: ("Pulse", "regular"),
+    0xE0B8: ("Subtract", "regular"),
 }
 
 
@@ -178,16 +190,21 @@ def fetch_svg(folder, style):
 
 
 def used_codepoints(root):
-    found = set()
+    found, names = set(), set()
     for base in ("crates/winui/src", "crates/gallery/src"):
         for d, _, files in os.walk(os.path.join(root, base)):
             for f in files:
                 if f.endswith(".rs"):
                     text = open(os.path.join(d, f), encoding="utf-8").read()
+                    # Symbol lists every name WinUI has, drawn or not
+                    if f == "icon_element.rs":
+                        symbols = dict(re.findall(r"^    (\w+) = '\\u\{([0-9a-f]{4})\}'", text, re.M))
+                        continue
+                    names.update(re.findall(r"\bSymbol::(\w+)", text))
                     for m in re.findall(r"\\u\{([0-9a-fA-F]{4})\}", text):
                         if 0xE000 <= int(m, 16) <= 0xF8FF:
                             found.add(int(m, 16))
-    return found
+    return found | {int(symbols[n], 16) for n in names if n in symbols}
 
 
 def main():

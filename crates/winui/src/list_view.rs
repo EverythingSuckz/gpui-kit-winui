@@ -395,7 +395,7 @@ fn item_look(state: CommonState, selected: bool, cx: &App) -> ItemLook {
 
 /// One row's selection indicator over time.
 #[derive(Default)]
-struct IndicatorAnim {
+pub(crate) struct IndicatorAnim {
     seeded: bool,
     shown: bool,
     pressed: bool,
@@ -413,6 +413,18 @@ enum Grow {
 }
 
 impl IndicatorAnim {
+    /// How much of its height an indicator that doesn't shrink when pressed has
+    /// grown to, its opacity, and whether either is still changing.
+    pub(crate) fn frame(&self, now: Instant, cx: &App) -> (f32, f32, bool) {
+        let opacity = self.opacity(now, cx);
+        let grow = self.grow(now, cx);
+        let scale = match grow {
+            Some((Grow::Select { from }, e)) => from + (1. - from) * e,
+            _ => 1.,
+        };
+        (scale, opacity, grow.is_some() || (opacity > 0. && opacity < 1.))
+    }
+
     fn opacity(&self, now: Instant, cx: &App) -> f32 {
         let target = if self.shown { 1. } else { 0. };
         match self.fade_at {
@@ -435,7 +447,7 @@ impl IndicatorAnim {
         (t < 1.).then(|| (grow, cubic_bezier(x1, y1, x2, y2, t)))
     }
 
-    fn update(&mut self, shown: bool, pressed: bool, now: Instant, cx: &App) {
+    pub(crate) fn update(&mut self, shown: bool, pressed: bool, now: Instant, cx: &App) {
         if !self.seeded {
             *self = IndicatorAnim { seeded: true, shown, pressed, ..Default::default() };
             return;
@@ -541,6 +553,8 @@ impl RenderOnce for ListView {
                 })
                 .collect()
         };
+        // WinUI's read-only mode: nothing to select or click, so no hover or press either
+        let read_only = self.mode == SelectionMode::None && self.on_item_click.is_none();
         let rows = self.items.into_iter().enumerate().map(|(index, content)| {
             if let Some((w, h)) = skip[index] {
                 return div().flex_none().w(w).h(h).into_any_element();
@@ -548,7 +562,7 @@ impl RenderOnce for ListView {
             let disabled = self.disabled.get(index).copied().unwrap_or(false);
             let item_id = ElementId::NamedChild(std::sync::Arc::new(self.id.clone()), format!("item-{index}").into());
             let visual = VisualState::of(&item_id, window, cx);
-            let state = visual.read(cx).common(disabled);
+            let state = if read_only && !disabled { CommonState::Normal } else { visual.read(cx).common(disabled) };
             let is_selected = selected.contains(&index);
             let look = item_look(state, is_selected, cx);
             let indicator_shown = is_selected && !multi && self.mode != SelectionMode::None;
@@ -749,7 +763,7 @@ impl RenderOnce for ListView {
             canvas(
                 move |_, window, _| {
                     if measure() != stuck {
-                        window.refresh();
+                        window.request_animation_frame();
                     }
                 },
                 |_, _, _, _| {},

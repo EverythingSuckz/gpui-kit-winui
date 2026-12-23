@@ -1,0 +1,63 @@
+--- header
+Configure axes
+--- xaml
+<charts:Chart xmlns:charts="using:Microsoft.UI.Xaml.Controls.Charts">
+    <charts:Chart.Data>
+        <charts:Samples x:Name="Quarter"
+                        ItemsSource="{x:Bind Quarters, Mode=OneTime}" />
+        <charts:Samples x:Name="Visitors"
+                        ItemsSource="{x:Bind QuarterlyVisitors, Mode=OneTime}" />
+    </charts:Chart.Data>
+
+    <charts:Chart.Axes>
+        <charts:CategoryAxis x:Name="QuarterX"
+                             Label="Quarter"
+                             IsVisible="$(IsVisible)"
+                             ShowTickLabels="$(ShowTickLabels)"
+                             ShowTickMarks="$(ShowTickMarks)"
+                             AxisLineBrush="#767676"
+                             TickBrush="#767676" />
+        <charts:LinearAxis x:Name="VisitorsY"
+                           Label="Visitors (thousands)"
+                           Minimum="0"
+                           Maximum="100"
+                           Spacing="20"
+                           GridLines="$(GridLines)"
+                           IsVisible="$(IsVisible)"
+                           ShowTickLabels="$(ShowTickLabels)"
+                           ShowTickMarks="$(ShowTickMarks)"
+                           AxisLineBrush="#767676"
+                           TickBrush="#767676"
+                           GridLineMajorBrush="#66808080"
+                           GridLineMinorBrush="#33808080" />
+    </charts:Chart.Axes>
+
+    <charts:LineSeries Title="Visitors"
+                       ShowDataMarkers="True"
+                       XAxis="{x:Bind QuarterX, Mode=OneTime}"
+                       YAxis="{x:Bind VisitorsY, Mode=OneTime}"
+                       XValues="{x:Bind Quarter, Mode=OneTime}"
+                       YValues="{x:Bind Visitors, Mode=OneTime}" />
+</charts:Chart>
+--- rust
+let style = |axis: ChartAxis| {
+    axis.visible(self.axes)
+        .show_tick_labels(self.tick_labels)
+        .show_tick_marks(self.tick_marks)
+        .axis_line_color(rgb(0x767676))
+        .tick_color(rgb(0x767676))
+};
+Chart::new("chart")
+    .x_values(["Q1", "Q2", "Q3", "Q4"])
+    .x_axis(style(ChartAxis::category().label("Quarter")))
+    .y_axis(style(
+        ChartAxis::linear()
+            .label("Visitors (thousands)")
+            .minimum(0.)
+            .maximum(100.)
+            .spacing(20.)
+            .grid_lines(self.grid_lines)
+            .grid_line_major_color(rgba(0x80808066))
+            .grid_line_minor_color(rgba(0x80808033)),
+    ))
+    .series(ChartSeries::line("Visitors").show_data_markers(true).values([35., 62., 48., 81.]))

@@ -484,6 +484,7 @@ mod tests {
             "CalendarDatePickerLeftHeaderMaxWidth",
             "DateTimeFlyoutBorderThickness",
             "PivotHeaderItemCharacterSpacing",
+            "TableViewDefaultGroupHeaderContentTemplate",
             "TextStyleLargeFontSize",
         ];
         let mut missing = Vec::new();

@@ -1,0 +1,20 @@
+--- header
+AppWindow with CompactOverlayPresenter
+--- xaml
+<Window ...>
+    <Window.SystemBackdrop>
+        <MicaBackdrop />
+    </Window.SystemBackdrop>
+
+    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8">
+        <TextBlock Text="This window is set to CompactOverlay (Picture-in-Picture) mode." TextAlignment="Center" TextWrapping="Wrap" />
+    </StackPanel>
+</Window>
+--- rust
+let client = CompactOverlaySize::Small.size_in(work_area);
+// once the window is open
+let mut presenter = OverlappedPresenter::default();
+presenter.is_always_on_top = true;
+presenter.is_maximizable = false;
+presenter.is_minimizable = false;
+presenter.apply(window, cx);

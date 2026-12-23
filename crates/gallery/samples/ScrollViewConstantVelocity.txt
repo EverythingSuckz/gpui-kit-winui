@@ -1,0 +1,27 @@
+--- header
+Constant velocity scrolling.
+--- xaml
+<ScrollView Height="300" Width="400" IsTabStop="True"
+    VerticalAlignment="Top" HorizontalAlignment="Left">
+    <StackPanel>
+        <Image Source="ms-appx:///Assets/SampleMedia/grapes.jpg" Stretch="Uniform" AutomationProperties.Name="grapes"/>
+        <Image Source="ms-appx:///Assets/SampleMedia/rainier.jpg" Stretch="Uniform" AutomationProperties.Name="rainier"/>
+        <Image Source="ms-appx:///Assets/SampleMedia/sunset.jpg" Stretch="Uniform" AutomationProperties.Name="sunset"/>
+        <Image Source="ms-appx:///Assets/SampleMedia/treetops.jpg" Stretch="Uniform" AutomationProperties.Name="treetops"/>
+        <Image Source="ms-appx:///Assets/SampleMedia/valley.jpg" Stretch="Uniform" AutomationProperties.Name="valley"/>
+        <Image Source="ms-appx:///Assets/SampleMedia/cliff.jpg" Stretch="Uniform" AutomationProperties.Name="cliff"/>
+    </StackPanel>
+</ScrollView>
+--- rust
+ScrollView::new("scrollView2")
+    .state(&view)
+    .tab_stop(true)
+    .w(px(400.))
+    .h(px(300.))
+    .child(div().flex().flex_col().children(pictures))
+
+// pixels a second; no decay keeps the speed up
+view.update(cx, |view, cx| {
+    view.stop();
+    view.add_scroll_velocity(0., $(Velocity), Some(0.), cx);
+});

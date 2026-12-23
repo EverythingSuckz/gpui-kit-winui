@@ -6,12 +6,13 @@ Where gpui-kit-winui differs from WinUI 3, and why. The gallery's home page show
 
 - **Popups stay inside the window.** gpui has no popup windows on Windows, so menus, flyouts, tooltips and combo box lists can't reach past the window's edge as WinUI's do. They flip, shift or scroll to fit.
 - **No acrylic.** gpui can't blur what is behind an element, so menus and flyouts use WinUI's solid fallback colours. The window itself does get Mica.
-- **Elements can't be scaled.** Zoom animations lay the control out at each size instead. In a TeachingTip, your own content and hero image are cut to the growing tip rather than shrunk.
+- **Elements can't be scaled.** Zoom animations lay the control out at each size instead, so a SemanticZoom's items are built by a function that is given the scale. In a TeachingTip, your own content and hero image are cut to the growing tip rather than shrunk.
 - **Viewbox:** Content is built again for each scale, so you give it a function instead of an element. With Fill, text keeps its proportions.
 - **No radial gradients.** WinUI's RadialGradientBrush has no counterpart.
 - **Fewer languages in the browser.** The web build's font only has Latin letters, so calendars stick to those languages, and the Julian and Korean calendars show Gregorian dates.
 - **One text font in the browser.** The web build ships a single typeface without italics, so TextBlock's samples look plainer there.
 - **One window in the browser.** Samples that open a second window only work on the desktop.
+- **No math.** gpui can't lay out formulas, so RichEditBox has no math mode: it neither shows MathML nor turns what you type into formulas.
 - **Some controls have nothing to run on.** WebView2, MapControl, InkCanvas, MediaPlayerElement, CaptureElement and Lottie animations need engines gpui doesn't have. Their gallery pages suggest alternatives.
 
 ## Not done here yet
@@ -33,14 +34,24 @@ Where gpui-kit-winui differs from WinUI 3, and why. The gallery's home page show
 - **LayoutPanel:** Children are measured at the panel's width, not their column's.
 - **Image:** Large pictures are always decoded at full size (no DecodePixelWidth or DecodePixelHeight).
 - **Shapes:** No Stretch, dashes, line caps or line join settings.
-- **Still to port:** Controls marked TODO in the [README](README.md#controls).
+- **TableView:** All rows share one height.
+- **Chart:** One x and one y axis, with the same x values for every series. Screen readers get no name for it. In the browser the y axis title lies flat.
+- **RichEditBox:** No spell check, images, links or paragraph formatting. Copied text loses its formatting, and right-to-left text isn't handled.
+- **ScrollView:** Zooms with Ctrl and the wheel or from code, not by pinching.
+- **SemanticZoom:** Can't be pinched.
+- **AnnotatedScrollBar:** No label templates, no way to cancel a scroll, and touch isn't handled.
+- **AppWindow:** No SetIcon. A window's place is only remembered while the app runs.
 
 ## Different on purpose
 
+- **StandardUICommand and XamlUICommand:** Left out. They bundle a label, icon, shortcut and handler for XAML; a Rust function that builds the button, or gpui's actions, does the same.
+- **SemanticZoom:** The group names light up under the pointer, since clicking one opens it. WinUI Gallery's don't.
 - **TabView:** Tabs open and close in one continuous movement, with their neighbours and the add button. WinUI fades a tab first and moves the rest afterwards.
 - **PagerControl:** The current page is underlined from the start. WinUI's underline only appears once you change the page. The numbers glide to their new places; WinUI swaps them and moves only the underline.
 - **Pivot:** The underline glides to the header you pick. In WinUI it jumps there halfway through the change of content.
 - **NavigationView:** When the app changes the page itself, the menu opens its group, scrolls to it and glides the highlight there. WinUI leaves the opening and scrolling to the app.
+- **Chart:** The first and last bars are drawn whole, where WinUI cuts them in half, and dates sit on their own day; WinUI's are a day early.
+- **TableView:** Rows glide to their new places when they are sorted, grouped or updated. WinUI's jump.
 - **WrapPanel:** A stretched last item stops at the padding. WinUI's runs over it to the panel's edge.
 
 Found another difference? [Open an issue](https://github.com/EverythingSuckz/gpui-kit-winui/issues).

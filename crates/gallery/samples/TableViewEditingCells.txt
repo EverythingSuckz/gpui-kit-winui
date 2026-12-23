@@ -1,0 +1,44 @@
+--- header
+Editing cells and validating changes
+--- xaml
+<tabular:TableView
+    Height="260"
+    AutomationProperties.Name="Editable cells"
+    CanUserResizeColumns="False"
+    CanUserSortColumns="False"
+    IsReadOnly="$(IsReadOnly)"
+    ItemsSource="{x:Bind EditingItems}"
+    SelectionMode="Single">
+    <tabular:TableView.Columns>
+        <tabular:TableViewTextColumn Binding="{Binding Id}" Header="ID" IsReadOnly="True" Width="80" />
+        <tabular:TableViewTextColumn Binding="{Binding Name}" Header="Name" Width="180" />
+        <tabular:TableViewTextColumn Binding="{Binding Category}" Header="Category" Width="180" />
+    </tabular:TableView.Columns>
+</tabular:TableView>
+
+--- rust
+let this = cx.entity().downgrade();
+
+TableView::new("editing", self.items.clone(), |item: &Item| item.id.to_string().into())
+    .column(TableViewColumn::text("ID", |item: &Item| item.id.to_string().into()).width(px(80.)))
+    .column(
+        TableViewColumn::text("Name", |item: &Item| item.name.clone())
+            .width(px(180.))
+            // false keeps the text box open
+            .on_commit(move |item: &Item, text, _, cx| {
+                let (id, name) = (item.id, text.trim().to_string());
+                this.update(cx, |this, cx| {
+                    this.name_missing = name.is_empty();
+                    if !name.is_empty() {
+                        this.rename(id, name);
+                    }
+                    cx.notify();
+                    !this.name_missing
+                })
+                .unwrap_or(true)
+            }),
+    )
+    .read_only(self.read_only)
+    .can_sort(false)
+    .can_resize(false)
+    .h(px(260.))

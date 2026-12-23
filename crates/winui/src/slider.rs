@@ -387,7 +387,7 @@ impl RenderOnce for Slider {
             .flex_col()
             .text_size(look.px(CONTROL, "FontSize"))
             .line_height(px(20.))
-            .when_some(self.header, |r, h| r.child(div().mb(header_mb).text_color(header_fg).child(h)))
+            .when_some(self.header, |r, h| r.child(div().mb(header_mb).line_height(px(20.)).text_color(header_fg).child(h)))
             .child(slider);
         root = track_pointer(root, &visual);
         root.style().refine(&self.style);

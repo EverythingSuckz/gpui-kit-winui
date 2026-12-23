@@ -1,0 +1,52 @@
+--- header
+Customize lines, markers, and data labels
+--- xaml
+<charts:Chart xmlns:charts="using:Microsoft.UI.Xaml.Controls.Charts">
+    <charts:Chart.Data>
+        <charts:Samples x:Name="Day"
+                        ItemsSource="{x:Bind Days, Mode=OneTime}" />
+        <charts:Samples x:Name="Visits"
+                        ItemsSource="{x:Bind DailyVisits, Mode=OneTime}" />
+    </charts:Chart.Data>
+
+    <charts:Chart.Axes>
+        <charts:CategoryAxis x:Name="DayX" Label="Day" />
+        <charts:LinearAxis x:Name="VisitsY"
+                           Label="Visits"
+                           Minimum="0"
+                           GridLines="Major" />
+    </charts:Chart.Axes>
+
+    <charts:LineSeries x:Name="VisitsSeries"
+                       Title="Visits"
+                       XAxis="{x:Bind DayX, Mode=OneTime}"
+                       YAxis="{x:Bind VisitsY, Mode=OneTime}"
+                       XValues="{x:Bind Day, Mode=OneTime}"
+                       YValues="{x:Bind Visits, Mode=OneTime}"
+                       Stroke="#8764B8"
+                       StrokeDashStyle="$(StrokeDashStyle)"
+                       StrokeThickness="$(StrokeThickness)"
+                       ShowDataMarkers="$(ShowDataMarkers)"
+                       MarkerShape="$(MarkerShape)"
+                       DataMarkerBrush="#8764B8"
+                       ShowDataLabels="$(ShowDataLabels)" />
+</charts:Chart>
+--- rust
+// the peak is the fourth value, 172
+Chart::new("chart")
+    .x_values(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"])
+    .x_axis(ChartAxis::category().label("Day"))
+    .y_axis(ChartAxis::linear().label("Visits").minimum(0.).grid_lines(ChartGridLines::Major))
+    .series(
+        ChartSeries::line("Visits")
+            .stroke(rgb(0x8764b8))
+            .stroke_dash_style(self.dash_style)
+            .stroke_thickness(self.thickness)
+            .show_data_markers(self.markers)
+            .marker_shape(self.marker_shape)
+            .data_marker_color(rgb(0x8764b8))
+            .show_data_labels(self.labels)
+            .data_label_override(3, DataLabelOverride::new("Peak"))
+            .data_marker_override(3, DataMarkerOverride::new(MarkerShape::Diamond).color(rgb(0x8764b8)))
+            .values([120., 135., 128., 172., 150., 98., 110.]),
+    )

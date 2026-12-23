@@ -1,0 +1,35 @@
+--- header
+AnnotatedScrollBar linked to a ScrollView.
+--- xaml
+<ScrollView x:Name="scrollView"
+    Background="LightGray" MaxWidth="800" MaxHeight="500"
+    VerticalScrollBarVisibility="Hidden">
+    <!-- ... -->
+</ScrollView>
+
+<AnnotatedScrollBar x:Name="annotatedScrollBar"
+    Margin="4,0,48,0" MaxHeight="500"
+    HorizontalAlignment="Right"
+    DetailLabelRequested="AnnotatedScrollBar_DetailLabelRequested"/>
+--- rust
+let view = cx.new(|_| ScrollViewState::new());
+
+ScrollView::new("scrollView")
+    .state(&view)
+    .vertical_bar(ScrollBarVisibility::Hidden)
+    .bg(rgb(0xd3d3d3))
+    .max_w(px(800.))
+    .h(px(500.))
+    .child(swatches)
+
+// the bar scrolls the view whose state it is given
+AnnotatedScrollBar::new("annotatedScrollBar", &view)
+    .labels([
+        AnnotatedScrollBarLabel::new("Azure", 0.),
+        AnnotatedScrollBarLabel::new("Crimson", 720.),
+        // ...
+    ])
+    .detail_label(|offset| color_at(offset))
+    .ml(px(4.))
+    .mr(px(48.))
+    .h(px($(MaxHeight).))

@@ -1,0 +1,69 @@
+--- header
+Filtering and grouping rows
+--- xaml
+<TextBox
+    x:Name="FilterBox"
+    Width="300"
+    HorizontalAlignment="Left"
+    AutomationProperties.Name="Filter by name or category"
+    Header="Filter by name or category"
+    PlaceholderText="Try Alpha or Item 2"
+    TextChanged="FilterBox_TextChanged" />
+<tabular:TableView
+    x:Name="FilteringGroupingTable"
+    Height="320"
+    MaxWidth="480"
+    HorizontalAlignment="Left"
+    AutomationProperties.Name="Filtered and grouped items"
+    CanUserResizeColumns="False"
+    CanUserSortColumns="False"
+    IsReadOnly="True"
+    SelectionMode="None">
+    <tabular:TableView.EmptyTemplate>
+        <DataTemplate>
+            <TextBlock
+                Margin="24"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Text="No items match the filter." />
+        </DataTemplate>
+    </tabular:TableView.EmptyTemplate>
+    <tabular:TableView.Columns>
+        <tabular:TableViewTextColumn Binding="{Binding Name}" Header="Name" Width="*" />
+        <tabular:TableViewTextColumn Binding="{Binding Category}" Header="Category" Width="140" />
+        <tabular:TableViewTextColumn Binding="{Binding Value}" Header="Value" Width="100" />
+    </tabular:TableView.Columns>
+</tabular:TableView>
+<ComboBox
+    x:Name="GroupByComboBox"
+    AutomationProperties.Name="Group rows by"
+    Header="Group by"
+    SelectedIndex="1"
+    SelectionChanged="GroupByComboBox_SelectionChanged">
+    <ComboBoxItem Content="None" />
+    <ComboBoxItem Content="Category" />
+</ComboBox>
+<Button AutomationProperties.Name="Expand all groups" Click="ExpandAllGroups_Click" Content="Expand all groups" />
+<Button AutomationProperties.Name="Collapse all groups" Click="CollapseAllGroups_Click" Content="Collapse all groups" />
+
+--- rust
+let query = self.filter_box.read(cx).value().trim().to_lowercase();
+let table = TableView::new("grouped", self.items.clone(), |item: &Item| item.id.to_string().into())
+    .state(&self.table)
+    .column(TableViewColumn::text("Name", |item: &Item| item.name.clone()).width(TableViewColumnWidth::Star(1.)))
+    .column(TableViewColumn::text("Category", |item: &Item| item.category.into()).width(px(140.)))
+    .column(TableViewColumn::text("Value", |item: &Item| item.value.to_string().into()).width(px(100.)))
+    .group_by("category", |item: &Item| item.category.into())
+    // rows are filtered again whenever the first argument changes
+    .filter(query.clone(), move |item: &Item| {
+        item.name.to_lowercase().contains(&query) || item.category.to_lowercase().contains(&query)
+    })
+    .empty(|_, _| "No items match the filter.")
+    .selection_mode(SelectionMode::None)
+    .can_sort(false)
+    .can_resize(false)
+    .h(px(320.));
+
+Button::new("expand")
+    .label("Expand all groups")
+    .on_click(cx.listener(|this, _, _, cx| this.table.update(cx, |table, cx| table.expand_all_groups(cx))))

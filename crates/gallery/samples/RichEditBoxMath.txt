@@ -1,0 +1,7 @@
+--- header
+Rich edit box in math mode
+--- xaml
+<RichEditBox x:Name="mathEditor" FontSize="16" />
+--- rust
+// math mode isn't supported: the box edits ordinary text
+RichEditBox::new(&editor).font_size(16.).font_family("Cambria Math")

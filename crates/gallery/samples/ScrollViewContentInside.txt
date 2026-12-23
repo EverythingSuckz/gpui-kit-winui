@@ -1,0 +1,25 @@
+--- header
+Content inside of a ScrollView.
+--- xaml
+<ScrollView Height="266" Width="400" ContentOrientation="None"
+    ZoomMode="$(ZoomMode)" IsTabStop="True"
+    VerticalAlignment="Top" HorizontalAlignment="Left"
+    HorizontalScrollMode="$(HorizontalScrollMode)" HorizontalScrollBarVisibility="$(HorizontalScrollBarVisibility)"
+    VerticalScrollMode="$(VerticalScrollMode)" VerticalScrollBarVisibility="$(VerticalScrollBarVisibility)">
+    <Image Source="ms-appx:///Assets/SampleMedia/cliff.jpg" AutomationProperties.Name="cliff" Stretch="None"
+        HorizontalAlignment="Center" VerticalAlignment="Center"/>
+</ScrollView>
+--- rust
+ScrollView::new("scrollView1")
+    .state(&view) // Entity<ScrollViewState>: view.zoom_to(..), view.scroll_to(..)
+    .content_orientation(ScrollingContentOrientation::None)
+    .zoom_mode(ScrollingZoomMode::$(ZoomMode))
+    .tab_stop(true)
+    .horizontal_scroll_mode(ScrollingScrollMode::$(HorizontalScrollMode))
+    .horizontal_bar(ScrollBarVisibility::$(HorizontalScrollBarVisibility))
+    .vertical_scroll_mode(ScrollingScrollMode::$(VerticalScrollMode))
+    .vertical_bar(ScrollBarVisibility::$(VerticalScrollBarVisibility))
+    .w(px(400.))
+    .h(px(266.))
+    // built again for each zoom factor
+    .zoom_content(|zoom, _, _| img(cliff()).flex_none().w(px(400. * zoom)).h(px(266. * zoom)))

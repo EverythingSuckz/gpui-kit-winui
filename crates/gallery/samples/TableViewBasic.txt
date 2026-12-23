@@ -1,0 +1,71 @@
+--- header
+A basic TableView
+--- xaml
+<tabular:TableView
+    x:Name="BasicTable"
+    Height="280"
+    MaxWidth="480"
+    HorizontalAlignment="Left"
+    AutomationProperties.Name="Basic table"
+    CanUserResizeColumns="$(CanUserResizeColumns)"
+    CanUserSortColumns="True"
+    IsReadOnly="True"
+    ItemsSource="{x:Bind BasicItems}"
+    SelectionChanged="BasicTable_SelectionChanged"
+    SelectionMode="$(SelectionMode)"
+    Sorted="BasicTable_Sorted">
+    <tabular:TableView.Columns>
+        <tabular:TableViewTextColumn
+            Binding="{Binding Id}"
+            CanSort="False"
+            FrozenEdge="$(FrozenEdge)"
+            Header="ID"
+            Width="80" />
+        <tabular:TableViewTextColumn
+            Binding="{Binding Name}"
+            Header="Name"
+            SortCycle="AscendingDescendingNone"
+            Width="220" />
+        <tabular:TableViewTextColumn
+            Binding="{Binding Category}"
+            Header="Category"
+            SortCycle="AscendingDescendingNone"
+            Width="180" />
+        <tabular:TableViewTextColumn
+            Binding="{Binding Value}"
+            Header="Value"
+            SortCycle="DescendingAscendingNone"
+            Width="140" />
+    </tabular:TableView.Columns>
+</tabular:TableView>
+<TextBlock x:Name="SortStatusText" AutomationProperties.LiveSetting="Polite" Text="Rows are in source order." />
+<TextBlock x:Name="SelectionStatusText" AutomationProperties.LiveSetting="Polite" Text="No row selected." />
+
+--- rust
+TableView::new("basic", self.items.clone(), |item: &Item| item.id.to_string().into())
+    .column(
+        TableViewColumn::text("ID", |item: &Item| item.id.to_string().into())
+            .width(px(80.))
+            .unsortable()
+            .frozen(true),
+    )
+    .column(
+        TableViewColumn::text("Name", |item: &Item| item.name.clone())
+            .width(px(220.))
+            .sort_cycle(TableViewSortCycle::AscendingDescendingNone),
+    )
+    .column(
+        TableViewColumn::text("Category", |item: &Item| item.category.into())
+            .width(px(180.))
+            .sort_cycle(TableViewSortCycle::AscendingDescendingNone),
+    )
+    .column(
+        TableViewColumn::text("Value", |item: &Item| item.value.to_string().into())
+            .width(px(140.))
+            .sort_by_key(|item: &Item| item.value)
+            .sort_cycle(TableViewSortCycle::DescendingAscendingNone),
+    )
+    .on_sorted(cx.listener(|this, sort, _, cx| { /* Some((column, direction)), or None in source order */ }))
+    .on_selection_change(cx.listener(|this, key, _, cx| { /* the selected item's key */ }))
+    .h(px(280.))
+    .max_w(px(480.))

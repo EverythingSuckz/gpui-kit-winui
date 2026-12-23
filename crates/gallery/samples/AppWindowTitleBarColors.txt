@@ -1,0 +1,12 @@
+--- header
+AppWindowTitleBar color customization
+--- rust
+let colors = AppWindowTitleBarColors {
+    background: Some(rgb(0xf2f6fa).into()),
+    foreground: Some(rgb(0x1e2933).into()),
+    button_background: Some(rgb(0x3b82f6).into()),
+    button_hover_background: Some(rgb(0x2563eb).into()),
+    ..Default::default()
+};
+// at the top of a window opened with titlebar_options
+AppWindowTitleBar::new("AppWindowTitleBarWindow").colors(colors)

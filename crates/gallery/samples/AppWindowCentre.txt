@@ -1,0 +1,19 @@
+--- header
+Centering AppWindow on the screen using the available display area
+--- xaml
+<Window ...>
+    <Window.SystemBackdrop>
+        <MicaBackdrop />
+    </Window.SystemBackdrop>
+
+    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8">
+        <TextBlock Text="This is a centred sample window" Style="{ThemeResource TitleTextBlockStyle}" TextAlignment="Center" />
+    </StackPanel>
+</Window>
+--- rust
+let area = window.display(cx).map(|d| d.visible_bounds()).unwrap_or_default();
+let at = area.center() - point(size.width / 2., size.height / 2.);
+let options = WindowOptions {
+    window_bounds: Some(WindowBounds::Windowed(Bounds::new(at, size))),
+    ..Default::default()
+};

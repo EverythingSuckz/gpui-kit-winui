@@ -1,0 +1,4 @@
+--- header
+AppWindowTitleBar preferred theme and height options
+--- rust
+AppWindowTitleBar::new("AppWindowTitleBarThemeHeightWindow").preferred_theme(TitleBarTheme::UseDefaultAppMode)

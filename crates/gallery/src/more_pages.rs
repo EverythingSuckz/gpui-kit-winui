@@ -122,6 +122,9 @@ pub fn unsupported(id: &str) -> Option<&'static str> {
         "AppNotification" | "BadgeNotificationManager" | "JumpList" => {
             "Shell APIs, not UI: call them through the windows crate (Windows.UI.Notifications, Windows.UI.StartScreen)."
         }
+        "StandardUICommand" | "XamlUICommand" => {
+            "Not needed: these bundle a label, icon, shortcut and handler for XAML. Share a function that builds the button or menu item, or use gpui's actions and key bindings."
+        }
         "Clipboard" => "gpui alternative: cx.write_to_clipboard and cx.read_from_clipboard.",
         "StoragePickers" => "gpui alternative: cx.prompt_for_paths and cx.prompt_for_new_path open the system file dialogs.",
         "ContentIsland" => "Not applicable: content islands host XAML content in other UI frameworks.",

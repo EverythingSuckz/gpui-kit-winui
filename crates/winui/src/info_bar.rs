@@ -291,7 +291,7 @@ impl RenderOnce for InfoBar {
                 let now = bounds.size.width.as_f32();
                 if state.read(cx).panel != now {
                     state.update(cx, |m, _| m.panel = now);
-                    window.refresh();
+                    window.request_animation_frame();
                 }
             },
             |_, _, _, _| {},
@@ -324,7 +324,7 @@ impl RenderOnce for InfoBar {
                     let now = bounds.size.width.as_f32();
                     if state.read(cx).action != now {
                         state.update(cx, |m, _| m.action = now);
-                        window.refresh();
+                        window.request_animation_frame();
                     }
                 },
                 |_, _, _, _| {},

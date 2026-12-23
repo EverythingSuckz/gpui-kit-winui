@@ -1,0 +1,96 @@
+--- header
+Updating rows from live data
+--- xaml
+<tabular:TableView
+    x:Name="LiveDataTable"
+    Height="360"
+    MaxWidth="480"
+    HorizontalAlignment="Left"
+    AutomationProperties.Name="Live values"
+    CanUserResizeColumns="False"
+    IsReadOnly="True"
+    SelectionMode="Single">
+    <tabular:TableView.EmptyTemplate>
+        <DataTemplate>
+            <TextBlock
+                Margin="24"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Text="No values of 50 or more right now." />
+        </DataTemplate>
+    </tabular:TableView.EmptyTemplate>
+    <tabular:TableView.Columns>
+        <!-- MinWidth leaves room for the indent of nested rows. -->
+        <tabular:TableViewTextColumn Binding="{Binding Name}" Header="Name" Width="*" MinWidth="160" />
+        <tabular:TableViewTextColumn
+            x:Name="LiveValueColumn"
+            Binding="{Binding Value}"
+            Header="Value"
+            Width="100" />
+        <tabular:TableViewTextColumn
+            Binding="{Binding ChangeText}"
+            Header="Change"
+            SortMemberPath="Change"
+            Width="110" />
+    </tabular:TableView.Columns>
+</tabular:TableView>
+<ComboBox
+    x:Name="LiveShapingModeComboBox"
+    AutomationProperties.Name="Shape rows as"
+    Header="Shaping"
+    SelectedIndex="0"
+    SelectionChanged="LiveShapingModeComboBox_SelectionChanged">
+    <ComboBoxItem Content="Flat" Tag="Flat" />
+    <ComboBoxItem Content="Grouped by trend" Tag="Grouped" />
+    <ComboBoxItem Content="Hierarchy" Tag="Hierarchy" />
+    <ComboBoxItem Content="Grouped hierarchy" Tag="GroupedHierarchy" />
+</ComboBox>
+<ToggleSwitch
+    x:Name="LiveUpdatesToggle"
+    AutomationProperties.Name="Update values every second"
+    Header="Updates"
+    IsOn="True"
+    OffContent="Paused"
+    OnContent="Every second"
+    Toggled="LiveUpdatesToggle_Toggled" />
+<ToggleSwitch
+    x:Name="LiveShapingToggle"
+    AutomationProperties.Name="Re-apply the sort, filter, grouping, and hierarchy as values change"
+    Header="Live shaping"
+    IsOn="True"
+    OffContent="Rows stay in place"
+    OnContent="Rows move as values change"
+    Toggled="LiveShapingToggle_Toggled" />
+<ToggleSwitch
+    x:Name="LiveFilterToggle"
+    AutomationProperties.Name="Show only values of 50 or more"
+    Header="Filter"
+    IsOn="False"
+    OffContent="All rows"
+    OnContent="Values of 50 or more"
+    Toggled="LiveFilterToggle_Toggled" />
+
+--- rust
+// give the table a new list with the changed values; rows glide to their new places
+TableView::new("live", self.items.clone(), |item: &LiveItem| item.id.to_string().into())
+    .state(&self.table)
+    .column(
+        TableViewColumn::text("Name", |item: &LiveItem| item.name.into())
+            .width(TableViewColumnWidth::Star(1.))
+            .min_width(px(160.)),
+    )
+    .column(
+        TableViewColumn::text("Value", |item: &LiveItem| item.value.to_string().into())
+            .width(px(100.))
+            .sort_by_key(|item: &LiveItem| item.value)
+            .sorted(SortDirection::Descending),
+    )
+    .column(
+        TableViewColumn::text("Change", |item: &LiveItem| item.change_text())
+            .width(px(110.))
+            .sort_by_key(|item: &LiveItem| item.change),
+    )
+    .group_by("trend", |item: &LiveItem| item.trend().into())
+    .parent_by(|item: &LiveItem| item.parent.map(|id| id.to_string().into()))
+    .live_shaping(self.live)
+    .h(px(360.))

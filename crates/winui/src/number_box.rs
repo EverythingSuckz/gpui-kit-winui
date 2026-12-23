@@ -462,8 +462,8 @@ impl RenderOnce for NumberBox {
         let mut root = div()
             .id(self.id)
             .relative()
-            // only the spin buttons ask for NumberBox's own MinWidth
-            .min_w(px(if hidden { 64. } else { MIN_WIDTH }))
+            // only the inline buttons ask for NumberBox's own MinWidth
+            .min_w(px(if inline { MIN_WIDTH } else { 64. }))
             .child(
                 TextBox::new(&input)
                     .when_some(self.header, |b, header| b.header(header))

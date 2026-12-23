@@ -13,7 +13,12 @@
 //        controls/dev/{MenuBar,TabView,TeachingTip,CommandBarFlyout}/<Name>{,_themeresources}.xaml, controls/dev/MenuBar/MenuBarItem.xaml,
 //        controls/dev/{AutoSuggestBox,RadioMenuFlyoutItem,SplitView}/<Name>_themeresources.xaml,
 //        controls/dev/CommonStyles/{CalendarView,CalendarDatePicker,DatePicker,TimePicker,DateTimePickerFlyout,Pivot}_themeresources.xaml,
-//        controls/dev/{PagerControl,SwipeControl}/<Name>{,_themeresources}.xaml, LICENSE (MIT)
+//        controls/dev/{PagerControl,SwipeControl}/<Name>{,_themeresources}.xaml,
+//        controls/dev/{AnnotatedScrollBar/AnnotatedScrollBar{,_themeresources},ScrollView/ScrollView{,_themeresources}}.xaml,
+//        controls/dev/CommonStyles/RichEditBox_themeresources.xaml, LICENSE (MIT)
+//
+// winui3/release/2.7.1-experimental @ b237d09d8d20fe639fa123c418d64a65bbd12650, the TableView that WinUI Gallery ships
+// files: src/controls/dev/{TableView,SortIndicator,ResizeGripper}/<Name>{,_themeresources}.xaml, src/controls/dev/CommonStyles/TabularSurfaces_themeresources.xaml
 #![allow(unused_imports)]
 
 use super::Value::*;
@@ -24696,6 +24701,2015 @@ pub(super) static TEMPLATES: &[Template] = &[
         groups: &[],
         transitions: &[],
     },
+    Template {
+        name: "DefaultSortIndicatorStyle",
+        target: "SortIndicator",
+        based_on: None,
+        setters: &[
+            ("Foreground", Res("SortIndicatorForeground")),
+            ("HorizontalAlignment", Lit("Center")),
+            ("VerticalAlignment", Lit("Center")),
+            ("Width", Res("SortIndicatorSize")),
+            ("Height", Res("SortIndicatorSize")),
+            ("IsTabStop", Lit("False")),
+            ("IsHitTestVisible", Lit("False")),
+            ("UseSystemFocusVisuals", Lit("False")),
+        ],
+        parts: &[
+            Part {
+                name: "LayoutRoot",
+                kind: "Grid",
+                parent: None,
+                props: &[("Visibility", Lit("Collapsed"))],
+            },
+            Part {
+                name: "GlyphIcon",
+                kind: "FontIcon",
+                parent: Some(0),
+                props: &[
+                    ("Glyph", Lit("\u{e96d}")),
+                    ("FontFamily", Res("SymbolThemeFontFamily")),
+                    ("FontSize", Res("SortIndicatorGlyphSize")),
+                    ("IsTextScaleFactorEnabled", Lit("False")),
+                    ("Foreground", Bind("Foreground")),
+                    ("HorizontalAlignment", Lit("Center")),
+                    ("VerticalAlignment", Lit("Center")),
+                    ("AutomationProperties.AccessibilityView", Lit("Raw")),
+                ],
+            },
+        ],
+        groups: &[Group {
+            name: "DirectionStates",
+            states: &[
+                State {
+                    name: "NoSort",
+                    sets: &[Set {
+                        part: "LayoutRoot",
+                        prop: "Visibility",
+                        value: Lit("Collapsed"),
+                        at_ms: 0,
+                    }],
+                    anims: &[],
+                },
+                State {
+                    name: "Ascending",
+                    sets: &[
+                        Set {
+                            part: "LayoutRoot",
+                            prop: "Visibility",
+                            value: Lit("Visible"),
+                            at_ms: 0,
+                        },
+                        Set {
+                            part: "GlyphIcon",
+                            prop: "Glyph",
+                            value: Lit("\u{e96d}"),
+                            at_ms: 0,
+                        },
+                    ],
+                    anims: &[],
+                },
+                State {
+                    name: "Descending",
+                    sets: &[
+                        Set {
+                            part: "LayoutRoot",
+                            prop: "Visibility",
+                            value: Lit("Visible"),
+                            at_ms: 0,
+                        },
+                        Set {
+                            part: "GlyphIcon",
+                            prop: "Glyph",
+                            value: Lit("\u{e96e}"),
+                            at_ms: 0,
+                        },
+                    ],
+                    anims: &[],
+                },
+            ],
+            transitions: &[],
+        }],
+        transitions: &[],
+    },
+    Template {
+        name: "DefaultResizeGripperStyle",
+        target: "ResizeGripper",
+        based_on: None,
+        setters: &[
+            ("IsTabStop", Lit("False")),
+            ("UseSystemFocusVisuals", Lit("True")),
+            ("AutomationProperties.AccessibilityView", Lit("Raw")),
+            ("Background", Lit("Transparent")),
+            ("BorderBrush", Res("ResizeGripperSeparatorBrush")),
+        ],
+        parts: &[Part {
+            name: "Separator",
+            kind: "Border",
+            parent: None,
+            props: &[
+                ("Background", Bind("Background")),
+                ("BorderBrush", Bind("BorderBrush")),
+                ("HorizontalAlignment", Lit("Stretch")),
+                ("VerticalAlignment", Lit("Stretch")),
+            ],
+        }],
+        groups: &[
+            Group {
+                name: "CommonStates",
+                states: &[
+                    State {
+                        name: "Normal",
+                        sets: &[Set {
+                            part: "Separator",
+                            prop: "BorderBrush",
+                            value: Lit("Transparent"),
+                            at_ms: 0,
+                        }],
+                        anims: &[],
+                    },
+                    State {
+                        name: "PointerOver",
+                        sets: &[Set {
+                            part: "Separator",
+                            prop: "BorderBrush",
+                            value: Lit("Transparent"),
+                            at_ms: 0,
+                        }],
+                        anims: &[],
+                    },
+                    State {
+                        name: "Pressed",
+                        sets: &[],
+                        anims: &[],
+                    },
+                    State {
+                        name: "Disabled",
+                        sets: &[Set {
+                            part: "Separator",
+                            prop: "BorderBrush",
+                            value: Lit("Transparent"),
+                            at_ms: 0,
+                        }],
+                        anims: &[],
+                    },
+                ],
+                transitions: &[],
+            },
+            Group {
+                name: "OrientationStates",
+                states: &[
+                    State {
+                        name: "Horizontal",
+                        sets: &[Set {
+                            part: "Separator",
+                            prop: "BorderThickness",
+                            value: Res("ResizeGripperSeparatorThickness"),
+                            at_ms: 0,
+                        }],
+                        anims: &[],
+                    },
+                    State {
+                        name: "Vertical",
+                        sets: &[Set {
+                            part: "Separator",
+                            prop: "BorderThickness",
+                            value: Res("ResizeGripperSeparatorThicknessVertical"),
+                            at_ms: 0,
+                        }],
+                        anims: &[],
+                    },
+                ],
+                transitions: &[],
+            },
+        ],
+        transitions: &[],
+    },
+    Template {
+        name: "DefaultTableViewStyle",
+        target: "TableView",
+        based_on: None,
+        setters: &[
+            ("IsTabStop", Lit("False")),
+            ("TabNavigation", Lit("Once")),
+            ("CornerRadius", Res("ControlCornerRadius")),
+            ("Background", Res("TabularSurfaceRowBackgroundBrush")),
+            ("Foreground", Res("TabularSurfaceRowForegroundBrush")),
+            ("BorderBrush", Res("TabularSurfaceOuterBorderBrush")),
+            ("BorderThickness", Lit("1")),
+            ("HorizontalContentAlignment", Lit("Stretch")),
+            ("VerticalContentAlignment", Lit("Stretch")),
+        ],
+        parts: &[
+            Part {
+                name: "Border#0",
+                kind: "Border",
+                parent: None,
+                props: &[
+                    ("Background", Bind("Background")),
+                    ("BorderBrush", Bind("BorderBrush")),
+                    ("BorderThickness", Bind("BorderThickness")),
+                    ("CornerRadius", Bind("CornerRadius")),
+                ],
+            },
+            Part {
+                name: "Grid#1",
+                kind: "Grid",
+                parent: Some(0),
+                props: &[("RowDefinitions", Lit("Auto,*"))],
+            },
+            Part {
+                name: "PART_HeaderRow",
+                kind: "Border",
+                parent: Some(1),
+                props: &[
+                    ("Grid.Row", Lit("0")),
+                    ("Background", Res("TabularSurfaceHeaderBackgroundBrush")),
+                    ("BorderBrush", Res("TabularSurfaceHeaderSeparatorBrush")),
+                    ("BorderThickness", Lit("0,0,0,1")),
+                ],
+            },
+            Part {
+                name: "Grid#3",
+                kind: "Grid",
+                parent: Some(2),
+                props: &[],
+            },
+            Part {
+                name: "PART_HeaderScroller",
+                kind: "ScrollViewer",
+                parent: Some(3),
+                props: &[
+                    ("HorizontalScrollMode", Lit("Disabled")),
+                    ("VerticalScrollMode", Lit("Disabled")),
+                    ("HorizontalScrollBarVisibility", Lit("Hidden")),
+                    ("VerticalScrollBarVisibility", Lit("Disabled")),
+                ],
+            },
+            Part {
+                name: "PART_HeaderHost",
+                kind: "TableViewCellsPanel",
+                parent: Some(4),
+                props: &[("HorizontalAlignment", Lit("Left"))],
+            },
+            Part {
+                name: "PART_BodyScroller",
+                kind: "ScrollViewer",
+                parent: Some(1),
+                props: &[
+                    ("Grid.Row", Lit("1")),
+                    ("HorizontalScrollMode", Lit("Auto")),
+                    ("HorizontalScrollBarVisibility", Lit("Auto")),
+                    ("VerticalScrollMode", Lit("Auto")),
+                    ("VerticalScrollBarVisibility", Lit("Auto")),
+                    ("VerticalContentAlignment", Lit("Stretch")),
+                ],
+            },
+            Part {
+                name: "PART_BodyContent",
+                kind: "Grid",
+                parent: Some(6),
+                props: &[("Background", Lit("Transparent"))],
+            },
+            Part {
+                name: "PART_RowsRepeater",
+                kind: "ItemsRepeater",
+                parent: Some(7),
+                props: &[("VerticalCacheLength", Lit("2.0"))],
+            },
+            Part {
+                name: "StackLayout#9",
+                kind: "StackLayout",
+                parent: Some(8),
+                props: &[("Orientation", Lit("Vertical")), ("$slot", Lit("Layout"))],
+            },
+            Part {
+                name: "PART_EmptyStatePresenter",
+                kind: "ContentControl",
+                parent: Some(7),
+                props: &[
+                    ("Visibility", Lit("Collapsed")),
+                    ("IsTabStop", Lit("False")),
+                    ("TabNavigation", Lit("Local")),
+                    ("HorizontalAlignment", Lit("Stretch")),
+                    ("VerticalAlignment", Lit("Stretch")),
+                    ("HorizontalContentAlignment", Lit("Center")),
+                    ("VerticalContentAlignment", Lit("Center")),
+                ],
+            },
+        ],
+        groups: &[],
+        transitions: &[],
+    },
+    Template {
+        name: "DefaultTableViewColumnHeaderStyle",
+        target: "TableViewColumnHeader",
+        based_on: None,
+        setters: &[
+            ("IsTabStop", Lit("True")),
+            ("UseSystemFocusVisuals", Lit("True")),
+            ("Background", Lit("Transparent")),
+            ("FontSize", Res("TableViewHeaderFontSize")),
+            ("FontWeight", Res("TableViewHeaderFontWeight")),
+            ("HorizontalContentAlignment", Lit("Stretch")),
+            ("VerticalContentAlignment", Lit("Center")),
+        ],
+        parts: &[
+            Part {
+                name: "PART_Root",
+                kind: "Grid",
+                parent: None,
+                props: &[
+                    ("Background", Bind("Background")),
+                    ("CornerRadius", Bind("CornerRadius")),
+                ],
+            },
+            Part {
+                name: "PART_ContentPresenter",
+                kind: "ContentPresenter",
+                parent: Some(0),
+                props: &[
+                    ("Content", Bind("Content")),
+                    ("ContentTemplate", Bind("ContentTemplate")),
+                    ("ContentTemplateSelector", Bind("ContentTemplateSelector")),
+                    ("ContentTransitions", Bind("ContentTransitions")),
+                    ("Padding", Bind("Padding")),
+                    ("HorizontalAlignment", Bind("HorizontalContentAlignment")),
+                    ("VerticalAlignment", Bind("VerticalContentAlignment")),
+                    ("AutomationProperties.AccessibilityView", Lit("Raw")),
+                ],
+            },
+            Part {
+                name: "PART_GridLine",
+                kind: "Border",
+                parent: Some(0),
+                props: &[
+                    ("Width", Lit("1")),
+                    ("HorizontalAlignment", Lit("Right")),
+                    ("Background", Res("TabularSurfaceHeaderSeparatorBrush")),
+                    ("IsHitTestVisible", Lit("False")),
+                    ("Visibility", Lit("Collapsed")),
+                    ("AutomationProperties.AccessibilityView", Lit("Raw")),
+                ],
+            },
+            Part {
+                name: "PART_SortIndicatorHost",
+                kind: "Border",
+                parent: Some(0),
+                props: &[
+                    ("HorizontalAlignment", Lit("Right")),
+                    ("VerticalAlignment", Lit("Center")),
+                    ("IsHitTestVisible", Lit("False")),
+                    ("Visibility", Lit("Collapsed")),
+                    ("AutomationProperties.AccessibilityView", Lit("Raw")),
+                ],
+            },
+            Part {
+                name: "PART_ResizeGripperHost",
+                kind: "Border",
+                parent: Some(0),
+                props: &[],
+            },
+        ],
+        groups: &[
+            Group {
+                name: "CommonStates",
+                states: &[
+                    State {
+                        name: "Normal",
+                        sets: &[],
+                        anims: &[],
+                    },
+                    State {
+                        name: "PointerOver",
+                        sets: &[Set {
+                            part: "PART_Root",
+                            prop: "Background",
+                            value: Res("TabularSurfaceHeaderBackgroundPointerOverBrush"),
+                            at_ms: 0,
+                        }],
+                        anims: &[],
+                    },
+                    State {
+                        name: "Pressed",
+                        sets: &[Set {
+                            part: "PART_Root",
+                            prop: "Background",
+                            value: Res("TabularSurfaceHeaderBackgroundPressedBrush"),
+                            at_ms: 0,
+                        }],
+                        anims: &[],
+                    },
+                    State {
+                        name: "Disabled",
+                        sets: &[Set {
+                            part: "PART_ContentPresenter",
+                            prop: "Foreground",
+                            value: Res("TabularSurfaceRowForegroundDisabledBrush"),
+                            at_ms: 0,
+                        }],
+                        anims: &[],
+                    },
+                ],
+                transitions: &[],
+            },
+            Group {
+                name: "HighContrastStates",
+                states: &[
+                    State {
+                        name: "HighContrastNormal",
+                        sets: &[],
+                        anims: &[],
+                    },
+                    State {
+                        name: "HighContrastPointerOver",
+                        sets: &[
+                            Set {
+                                part: "PART_ContentPresenter",
+                                prop: "Foreground",
+                                value: Res("TabularSurfaceHeaderForegroundPointerOverBrush"),
+                                at_ms: 0,
+                            },
+                            Set {
+                                part: "PART_ContentPresenter",
+                                prop: "HighContrastAdjustment",
+                                value: Lit("None"),
+                                at_ms: 0,
+                            },
+                        ],
+                        anims: &[],
+                    },
+                    State {
+                        name: "HighContrastPressed",
+                        sets: &[
+                            Set {
+                                part: "PART_ContentPresenter",
+                                prop: "Foreground",
+                                value: Res("TabularSurfaceHeaderForegroundPressedBrush"),
+                                at_ms: 0,
+                            },
+                            Set {
+                                part: "PART_ContentPresenter",
+                                prop: "HighContrastAdjustment",
+                                value: Lit("None"),
+                                at_ms: 0,
+                            },
+                        ],
+                        anims: &[],
+                    },
+                ],
+                transitions: &[],
+            },
+            Group {
+                name: "SortStates",
+                states: &[
+                    State {
+                        name: "Unsorted",
+                        sets: &[],
+                        anims: &[],
+                    },
+                    State {
+                        name: "SortAscending",
+                        sets: &[Set {
+                            part: "PART_SortIndicatorHost",
+                            prop: "Visibility",
+                            value: Lit("Visible"),
+                            at_ms: 0,
+                        }],
+                        anims: &[],
+                    },
+                    State {
+                        name: "SortDescending",
+                        sets: &[Set {
+                            part: "PART_SortIndicatorHost",
+                            prop: "Visibility",
+                            value: Lit("Visible"),
+                            at_ms: 0,
+                        }],
+                        anims: &[],
+                    },
+                ],
+                transitions: &[],
+            },
+        ],
+        transitions: &[],
+    },
+    Template {
+        name: "DefaultTableViewRowStyle",
+        target: "TableViewRow",
+        based_on: None,
+        setters: &[
+            ("CornerRadius", Res("ControlCornerRadius")),
+            ("HorizontalContentAlignment", Lit("Stretch")),
+            ("Background", Res("TabularSurfaceRowBackgroundBrush")),
+            ("BorderBrush", Res("TabularSurfaceGridLineBrush")),
+            ("BorderThickness", Lit("0,0,0,1")),
+            ("UseSystemFocusVisuals", Lit("True")),
+        ],
+        parts: &[
+            Part {
+                name: "Grid#0",
+                kind: "Grid",
+                parent: None,
+                props: &[],
+            },
+            Part {
+                name: "PART_RootBorder",
+                kind: "Border",
+                parent: Some(0),
+                props: &[
+                    ("Grid.Row", Lit("0")),
+                    ("Grid.Column", Lit("0")),
+                    ("Background", Bind("Background")),
+                    ("BorderThickness", Bind("BorderThickness")),
+                    ("Padding", Bind("Padding")),
+                ],
+            },
+            Part {
+                name: "Grid#2",
+                kind: "Grid",
+                parent: Some(1),
+                props: &[],
+            },
+            Part {
+                name: "PART_CellForegroundPresenter",
+                kind: "ContentPresenter",
+                parent: Some(2),
+                props: &[
+                    ("Foreground", Bind("Foreground")),
+                    ("HorizontalContentAlignment", Lit("Stretch")),
+                    ("VerticalContentAlignment", Lit("Stretch")),
+                ],
+            },
+            Part {
+                name: "Grid#4",
+                kind: "Grid",
+                parent: Some(3),
+                props: &[],
+            },
+            Part {
+                name: "PART_CellsHost",
+                kind: "TableViewCellsPanel",
+                parent: Some(4),
+                props: &[("HorizontalAlignment", Lit("Left"))],
+            },
+            Part {
+                name: "PART_RowExpanderGutter",
+                kind: "Border",
+                parent: Some(4),
+                props: &[
+                    ("Width", Res("TableViewRowExpanderSize")),
+                    ("Background", Lit("Transparent")),
+                    ("HorizontalAlignment", Lit("Left")),
+                    ("VerticalAlignment", Lit("Stretch")),
+                    ("Visibility", Lit("Collapsed")),
+                ],
+            },
+            Part {
+                name: "PART_RowExpanderIcon",
+                kind: "FontIcon",
+                parent: Some(6),
+                props: &[
+                    ("FontSize", Lit("12")),
+                    ("Glyph", Lit("\u{e76c}")),
+                    ("MirroredWhenRightToLeft", Lit("True")),
+                    ("HorizontalAlignment", Lit("Center")),
+                    ("VerticalAlignment", Lit("Center")),
+                ],
+            },
+            Part {
+                name: "PART_SelectionIndicator",
+                kind: "Rectangle",
+                parent: Some(2),
+                props: &[
+                    ("Width", Lit("3")),
+                    ("Height", Lit("16")),
+                    ("RadiusX", Lit("1.5")),
+                    ("RadiusY", Lit("1.5")),
+                    ("Fill", Res("TabularSurfaceSelectionIndicatorBrush")),
+                    ("HorizontalAlignment", Lit("Left")),
+                    ("VerticalAlignment", Lit("Center")),
+                    ("Margin", Lit("2,0,0,0")),
+                    ("IsHitTestVisible", Lit("False")),
+                    ("Opacity", Lit("0")),
+                ],
+            },
+            Part {
+                name: "PART_GridLineBorder",
+                kind: "Border",
+                parent: Some(0),
+                props: &[
+                    ("Grid.Row", Lit("0")),
+                    ("Grid.Column", Lit("0")),
+                    ("BorderBrush", Bind("BorderBrush")),
+                    ("BorderThickness", Bind("BorderThickness")),
+                    ("IsHitTestVisible", Lit("False")),
+                ],
+            },
+        ],
+        groups: &[
+            Group {
+                name: "CommonStates",
+                states: &[
+                    State {
+                        name: "Normal",
+                        sets: &[],
+                        anims: &[],
+                    },
+                    State {
+                        name: "PointerOver",
+                        sets: &[
+                            Set {
+                                part: "PART_RootBorder",
+                                prop: "Background",
+                                value: Res("TabularSurfaceRowBackgroundPointerOverBrush"),
+                                at_ms: 0,
+                            },
+                            Set {
+                                part: "PART_CellForegroundPresenter",
+                                prop: "Foreground",
+                                value: Res("TabularSurfaceRowForegroundPointerOverBrush"),
+                                at_ms: 0,
+                            },
+                            Set {
+                                part: "PART_CellForegroundPresenter",
+                                prop: "HighContrastAdjustment",
+                                value: Lit("None"),
+                                at_ms: 0,
+                            },
+                        ],
+                        anims: &[],
+                    },
+                    State {
+                        name: "Pressed",
+                        sets: &[
+                            Set {
+                                part: "PART_RootBorder",
+                                prop: "Background",
+                                value: Res("TabularSurfaceRowBackgroundPressedBrush"),
+                                at_ms: 0,
+                            },
+                            Set {
+                                part: "PART_CellForegroundPresenter",
+                                prop: "Foreground",
+                                value: Res("TabularSurfaceRowForegroundPressedBrush"),
+                                at_ms: 0,
+                            },
+                            Set {
+                                part: "PART_CellForegroundPresenter",
+                                prop: "HighContrastAdjustment",
+                                value: Lit("None"),
+                                at_ms: 0,
+                            },
+                        ],
+                        anims: &[],
+                    },
+                    State {
+                        name: "Disabled",
+                        sets: &[
+                            Set {
+                                part: "PART_RootBorder",
+                                prop: "Background",
+                                value: Res("TabularSurfaceRowBackgroundDisabledBrush"),
+                                at_ms: 0,
+                            },
+                            Set {
+                                part: "PART_CellForegroundPresenter",
+                                prop: "Foreground",
+                                value: Res("TabularSurfaceRowForegroundDisabledBrush"),
+                                at_ms: 0,
+                            },
+                        ],
+                        anims: &[],
+                    },
+                    State {
+                        name: "Selected",
+                        sets: &[
+                            Set {
+                                part: "PART_RootBorder",
+                                prop: "Background",
+                                value: Res("TabularSurfaceRowBackgroundSelectedBrush"),
+                                at_ms: 0,
+                            },
+                            Set {
+                                part: "PART_CellForegroundPresenter",
+                                prop: "Foreground",
+                                value: Res("TabularSurfaceRowForegroundSelectedBrush"),
+                                at_ms: 0,
+                            },
+                            Set {
+                                part: "PART_CellForegroundPresenter",
+                                prop: "HighContrastAdjustment",
+                                value: Lit("None"),
+                                at_ms: 0,
+                            },
+                        ],
+                        anims: &[Anim {
+                            kind: "DoubleAnimationUsingKeyFrames",
+                            part: "PART_SelectionIndicator",
+                            prop: "Opacity",
+                            from: None,
+                            to: None,
+                            begin_ms: 0,
+                            duration_ms: None,
+                            frames: &[KeyFrame {
+                                kind: "LinearDoubleKeyFrame",
+                                at_ms: 83,
+                                value: Lit("1"),
+                                spline: None,
+                            }],
+                        }],
+                    },
+                    State {
+                        name: "SelectedPointerOver",
+                        sets: &[
+                            Set {
+                                part: "PART_RootBorder",
+                                prop: "Background",
+                                value: Res("TabularSurfaceRowBackgroundSelectedPointerOverBrush"),
+                                at_ms: 0,
+                            },
+                            Set {
+                                part: "PART_CellForegroundPresenter",
+                                prop: "Foreground",
+                                value: Res("TabularSurfaceRowForegroundSelectedPointerOverBrush"),
+                                at_ms: 0,
+                            },
+                            Set {
+                                part: "PART_CellForegroundPresenter",
+                                prop: "HighContrastAdjustment",
+                                value: Lit("None"),
+                                at_ms: 0,
+                            },
+                        ],
+                        anims: &[Anim {
+                            kind: "DoubleAnimationUsingKeyFrames",
+                            part: "PART_SelectionIndicator",
+                            prop: "Opacity",
+                            from: None,
+                            to: None,
+                            begin_ms: 0,
+                            duration_ms: None,
+                            frames: &[KeyFrame {
+                                kind: "LinearDoubleKeyFrame",
+                                at_ms: 83,
+                                value: Lit("1"),
+                                spline: None,
+                            }],
+                        }],
+                    },
+                    State {
+                        name: "SelectedPressed",
+                        sets: &[
+                            Set {
+                                part: "PART_RootBorder",
+                                prop: "Background",
+                                value: Res("TabularSurfaceRowBackgroundSelectedPressedBrush"),
+                                at_ms: 0,
+                            },
+                            Set {
+                                part: "PART_CellForegroundPresenter",
+                                prop: "Foreground",
+                                value: Res("TabularSurfaceRowForegroundSelectedPressedBrush"),
+                                at_ms: 0,
+                            },
+                            Set {
+                                part: "PART_CellForegroundPresenter",
+                                prop: "HighContrastAdjustment",
+                                value: Lit("None"),
+                                at_ms: 0,
+                            },
+                        ],
+                        anims: &[Anim {
+                            kind: "DoubleAnimationUsingKeyFrames",
+                            part: "PART_SelectionIndicator",
+                            prop: "Opacity",
+                            from: None,
+                            to: None,
+                            begin_ms: 0,
+                            duration_ms: None,
+                            frames: &[KeyFrame {
+                                kind: "LinearDoubleKeyFrame",
+                                at_ms: 83,
+                                value: Lit("1"),
+                                spline: None,
+                            }],
+                        }],
+                    },
+                    State {
+                        name: "SelectedDisabled",
+                        sets: &[
+                            Set {
+                                part: "PART_RootBorder",
+                                prop: "Background",
+                                value: Res("TabularSurfaceRowBackgroundDisabledBrush"),
+                                at_ms: 0,
+                            },
+                            Set {
+                                part: "PART_CellForegroundPresenter",
+                                prop: "Foreground",
+                                value: Res("TabularSurfaceRowForegroundDisabledBrush"),
+                                at_ms: 0,
+                            },
+                            Set {
+                                part: "PART_CellForegroundPresenter",
+                                prop: "HighContrastAdjustment",
+                                value: Lit("None"),
+                                at_ms: 0,
+                            },
+                            Set {
+                                part: "PART_SelectionIndicator",
+                                prop: "Fill",
+                                value: Res("TabularSurfaceSelectionIndicatorDisabledBrush"),
+                                at_ms: 0,
+                            },
+                        ],
+                        anims: &[Anim {
+                            kind: "DoubleAnimationUsingKeyFrames",
+                            part: "PART_SelectionIndicator",
+                            prop: "Opacity",
+                            from: None,
+                            to: None,
+                            begin_ms: 0,
+                            duration_ms: None,
+                            frames: &[KeyFrame {
+                                kind: "LinearDoubleKeyFrame",
+                                at_ms: 83,
+                                value: Lit("1"),
+                                spline: None,
+                            }],
+                        }],
+                    },
+                ],
+                transitions: &[],
+            },
+            Group {
+                name: "RowExpansionStates",
+                states: &[
+                    State {
+                        name: "RowCollapsed",
+                        sets: &[Set {
+                            part: "PART_RowExpanderIcon",
+                            prop: "Glyph",
+                            value: Lit("\u{e76c}"),
+                            at_ms: 0,
+                        }],
+                        anims: &[],
+                    },
+                    State {
+                        name: "RowExpanded",
+                        sets: &[Set {
+                            part: "PART_RowExpanderIcon",
+                            prop: "Glyph",
+                            value: Lit("\u{e70d}"),
+                            at_ms: 0,
+                        }],
+                        anims: &[],
+                    },
+                ],
+                transitions: &[],
+            },
+            Group {
+                name: "RowExpandabilityStates",
+                states: &[
+                    State {
+                        name: "RowExpandable",
+                        sets: &[],
+                        anims: &[],
+                    },
+                    State {
+                        name: "RowNotExpandable",
+                        sets: &[Set {
+                            part: "PART_RowExpanderIcon",
+                            prop: "Visibility",
+                            value: Lit("Collapsed"),
+                            at_ms: 0,
+                        }],
+                        anims: &[],
+                    },
+                ],
+                transitions: &[],
+            },
+            Group {
+                name: "RowHierarchyStates",
+                states: &[
+                    State {
+                        name: "RowNotHierarchical",
+                        sets: &[],
+                        anims: &[],
+                    },
+                    State {
+                        name: "RowHierarchical",
+                        sets: &[],
+                        anims: &[],
+                    },
+                ],
+                transitions: &[],
+            },
+        ],
+        transitions: &[],
+    },
+    Template {
+        name: "TableViewGroupHeaderKeyTextStyle",
+        target: "TextBlock",
+        based_on: None,
+        setters: &[
+            ("FontWeight", Lit("SemiBold")),
+            ("TextTrimming", Lit("CharacterEllipsis")),
+            ("TextWrapping", Lit("NoWrap")),
+            ("VerticalAlignment", Lit("Center")),
+        ],
+        parts: &[],
+        groups: &[],
+        transitions: &[],
+    },
+    Template {
+        name: "TableViewGroupHeaderCountTextStyle",
+        target: "TextBlock",
+        based_on: None,
+        setters: &[
+            ("Opacity", Res("TabularSurfaceGroupHeaderCountOpacity")),
+            ("VerticalAlignment", Lit("Center")),
+        ],
+        parts: &[],
+        groups: &[],
+        transitions: &[],
+    },
+    Template {
+        name: "DefaultTableViewGroupHeaderStyle",
+        target: "TableViewGroupHeader",
+        based_on: None,
+        setters: &[
+            (
+                "Background",
+                Res("TabularSurfaceGroupHeaderBackgroundBrush"),
+            ),
+            (
+                "Foreground",
+                Res("TabularSurfaceGroupHeaderForegroundBrush"),
+            ),
+            ("BorderBrush", Res("TabularSurfaceGroupHeaderBorderBrush")),
+            (
+                "BorderThickness",
+                Res("TabularSurfaceGroupHeaderBorderThickness"),
+            ),
+            ("Padding", Res("TableViewGroupHeaderPadding")),
+            ("HorizontalContentAlignment", Lit("Stretch")),
+            ("VerticalContentAlignment", Lit("Center")),
+            ("IsTabStop", Lit("True")),
+            ("UseSystemFocusVisuals", Lit("True")),
+            ("CornerRadius", Res("ControlCornerRadius")),
+            (
+                "ContentTemplate",
+                Res("TableViewDefaultGroupHeaderContentTemplate"),
+            ),
+        ],
+        parts: &[
+            Part {
+                name: "Grid#0",
+                kind: "Grid",
+                parent: None,
+                props: &[],
+            },
+            Part {
+                name: "PART_Root",
+                kind: "Border",
+                parent: Some(0),
+                props: &[
+                    ("Grid.Row", Lit("0")),
+                    ("Grid.Column", Lit("0")),
+                    ("Background", Bind("Background")),
+                    ("BorderThickness", Bind("BorderThickness")),
+                    ("Padding", Bind("Padding")),
+                    ("HorizontalAlignment", Lit("Stretch")),
+                ],
+            },
+            Part {
+                name: "Grid#2",
+                kind: "Grid",
+                parent: Some(1),
+                props: &[
+                    ("ColumnSpacing", Res("TableViewGroupExpanderSpacing")),
+                    ("ColumnDefinitions", Lit("Auto,*")),
+                ],
+            },
+            Part {
+                name: "PART_ExpanderGutter",
+                kind: "Border",
+                parent: Some(2),
+                props: &[
+                    ("Grid.Column", Lit("0")),
+                    ("Width", Res("TableViewGroupExpanderSize")),
+                ],
+            },
+            Part {
+                name: "PART_ExpanderIcon",
+                kind: "FontIcon",
+                parent: Some(3),
+                props: &[
+                    ("FontSize", Lit("12")),
+                    ("Foreground", Bind("Foreground")),
+                    ("MirroredWhenRightToLeft", Lit("True")),
+                    ("HorizontalAlignment", Lit("Center")),
+                    ("VerticalAlignment", Lit("Center")),
+                ],
+            },
+            Part {
+                name: "PART_ContentPresenter",
+                kind: "ContentPresenter",
+                parent: Some(2),
+                props: &[
+                    ("Grid.Column", Lit("1")),
+                    ("Content", Bind("Content")),
+                    ("ContentTemplate", Bind("ContentTemplate")),
+                    ("Foreground", Bind("Foreground")),
+                    (
+                        "HorizontalContentAlignment",
+                        Bind("HorizontalContentAlignment"),
+                    ),
+                    ("VerticalContentAlignment", Bind("VerticalContentAlignment")),
+                ],
+            },
+            Part {
+                name: "PART_GridLineBorder",
+                kind: "Border",
+                parent: Some(0),
+                props: &[
+                    ("Grid.Row", Lit("0")),
+                    ("Grid.Column", Lit("0")),
+                    ("BorderBrush", Bind("BorderBrush")),
+                    ("BorderThickness", Bind("BorderThickness")),
+                    ("IsHitTestVisible", Lit("False")),
+                ],
+            },
+        ],
+        groups: &[
+            Group {
+                name: "CommonStates",
+                states: &[
+                    State {
+                        name: "Normal",
+                        sets: &[],
+                        anims: &[],
+                    },
+                    State {
+                        name: "PointerOver",
+                        sets: &[
+                            Set {
+                                part: "PART_Root",
+                                prop: "Background",
+                                value: Res("TabularSurfaceRowBackgroundPointerOverBrush"),
+                                at_ms: 0,
+                            },
+                            Set {
+                                part: "PART_ContentPresenter",
+                                prop: "Foreground",
+                                value: Res("TabularSurfaceRowForegroundPointerOverBrush"),
+                                at_ms: 0,
+                            },
+                            Set {
+                                part: "PART_ExpanderIcon",
+                                prop: "Foreground",
+                                value: Res("TabularSurfaceRowForegroundPointerOverBrush"),
+                                at_ms: 0,
+                            },
+                            Set {
+                                part: "PART_ContentPresenter",
+                                prop: "HighContrastAdjustment",
+                                value: Lit("None"),
+                                at_ms: 0,
+                            },
+                            Set {
+                                part: "PART_ExpanderIcon",
+                                prop: "HighContrastAdjustment",
+                                value: Lit("None"),
+                                at_ms: 0,
+                            },
+                        ],
+                        anims: &[],
+                    },
+                    State {
+                        name: "Pressed",
+                        sets: &[
+                            Set {
+                                part: "PART_Root",
+                                prop: "Background",
+                                value: Res("TabularSurfaceRowBackgroundPressedBrush"),
+                                at_ms: 0,
+                            },
+                            Set {
+                                part: "PART_ContentPresenter",
+                                prop: "Foreground",
+                                value: Res("TabularSurfaceRowForegroundPressedBrush"),
+                                at_ms: 0,
+                            },
+                            Set {
+                                part: "PART_ExpanderIcon",
+                                prop: "Foreground",
+                                value: Res("TabularSurfaceRowForegroundPressedBrush"),
+                                at_ms: 0,
+                            },
+                            Set {
+                                part: "PART_ContentPresenter",
+                                prop: "HighContrastAdjustment",
+                                value: Lit("None"),
+                                at_ms: 0,
+                            },
+                            Set {
+                                part: "PART_ExpanderIcon",
+                                prop: "HighContrastAdjustment",
+                                value: Lit("None"),
+                                at_ms: 0,
+                            },
+                        ],
+                        anims: &[],
+                    },
+                    State {
+                        name: "Disabled",
+                        sets: &[
+                            Set {
+                                part: "PART_ContentPresenter",
+                                prop: "Foreground",
+                                value: Res("TabularSurfaceRowForegroundDisabledBrush"),
+                                at_ms: 0,
+                            },
+                            Set {
+                                part: "PART_ExpanderIcon",
+                                prop: "Foreground",
+                                value: Res("TabularSurfaceRowForegroundDisabledBrush"),
+                                at_ms: 0,
+                            },
+                        ],
+                        anims: &[],
+                    },
+                ],
+                transitions: &[],
+            },
+            Group {
+                name: "ExpansionStates",
+                states: &[
+                    State {
+                        name: "Collapsed",
+                        sets: &[Set {
+                            part: "PART_ExpanderIcon",
+                            prop: "Glyph",
+                            value: Lit("\u{e76c}"),
+                            at_ms: 0,
+                        }],
+                        anims: &[],
+                    },
+                    State {
+                        name: "Expanded",
+                        sets: &[Set {
+                            part: "PART_ExpanderIcon",
+                            prop: "Glyph",
+                            value: Lit("\u{e70d}"),
+                            at_ms: 0,
+                        }],
+                        anims: &[],
+                    },
+                ],
+                transitions: &[],
+            },
+            Group {
+                name: "ExpandabilityStates",
+                states: &[
+                    State {
+                        name: "Expandable",
+                        sets: &[],
+                        anims: &[],
+                    },
+                    State {
+                        name: "NotExpandable",
+                        sets: &[Set {
+                            part: "PART_ExpanderIcon",
+                            prop: "Visibility",
+                            value: Lit("Collapsed"),
+                            at_ms: 0,
+                        }],
+                        anims: &[],
+                    },
+                ],
+                transitions: &[],
+            },
+        ],
+        transitions: &[],
+    },
+    Template {
+        name: "ScrollButtonStyle",
+        target: "RepeatButton",
+        based_on: Some("DefaultRepeatButtonStyle"),
+        setters: &[
+            ("MinWidth", Lit("16")),
+            ("MinHeight", Lit("16")),
+            ("Background", Res("ScrollButtonBackground")),
+            ("Foreground", Res("ScrollButtonForeground")),
+            ("BorderBrush", Res("ScrollButtonBorderBrush")),
+            ("BorderThickness", Res("ScrollButtonStyleBorderThickness")),
+            ("CornerRadius", Res("ControlCornerRadius")),
+            ("FontFamily", Res("SymbolThemeFontFamily")),
+            ("FontSize", Lit("8")),
+        ],
+        parts: &[Part {
+            name: "ContentPresenter",
+            kind: "ContentPresenter",
+            parent: None,
+            props: &[
+                ("Background", Bind("Background")),
+                ("BackgroundSizing", Bind("BackgroundSizing")),
+                ("BorderBrush", Bind("BorderBrush")),
+                ("BorderThickness", Bind("BorderThickness")),
+                ("Content", Bind("Content")),
+                ("ContentTemplate", Bind("ContentTemplate")),
+                ("ContentTransitions", Bind("ContentTransitions")),
+                ("Padding", Bind("Padding")),
+                ("CornerRadius", Bind("CornerRadius")),
+                ("HighContrastAdjustment", Lit("None")),
+                (
+                    "HorizontalContentAlignment",
+                    Bind("HorizontalContentAlignment"),
+                ),
+                ("VerticalContentAlignment", Bind("VerticalContentAlignment")),
+                ("AutomationProperties.AccessibilityView", Lit("Raw")),
+            ],
+        }],
+        groups: &[Group {
+            name: "CommonStates",
+            states: &[
+                State {
+                    name: "Normal",
+                    sets: &[Set {
+                        part: "ContentPresenter",
+                        prop: "Foreground",
+                        value: Res("ScrollButtonForeground"),
+                        at_ms: 0,
+                    }],
+                    anims: &[],
+                },
+                State {
+                    name: "PointerOver",
+                    sets: &[Set {
+                        part: "ContentPresenter",
+                        prop: "Foreground",
+                        value: Res("ScrollButtonForegroundPointerOver"),
+                        at_ms: 0,
+                    }],
+                    anims: &[],
+                },
+                State {
+                    name: "Pressed",
+                    sets: &[Set {
+                        part: "ContentPresenter",
+                        prop: "Foreground",
+                        value: Res("ScrollButtonForegroundPressed"),
+                        at_ms: 0,
+                    }],
+                    anims: &[],
+                },
+                State {
+                    name: "Disabled",
+                    sets: &[Set {
+                        part: "ContentPresenter",
+                        prop: "Foreground",
+                        value: Res("ScrollButtonForegroundDisabled"),
+                        at_ms: 0,
+                    }],
+                    anims: &[],
+                },
+            ],
+            transitions: &[],
+        }],
+        transitions: &[],
+    },
+    Template {
+        name: "DefaultAnnotatedScrollBarStyle",
+        target: "AnnotatedScrollBar",
+        based_on: None,
+        setters: &[
+            ("MinWidth", Res("LabelsGridMinWidth")),
+            ("IsTabStop", Lit("False")),
+        ],
+        parts: &[
+            Part {
+                name: "PART_RootGrid",
+                kind: "Grid",
+                parent: None,
+                props: &[
+                    ("IsTapEnabled", Lit("True")),
+                    ("RowDefinitions", Lit("auto,*,auto")),
+                ],
+            },
+            Part {
+                name: "PART_VerticalIncrementRepeatButton",
+                kind: "RepeatButton",
+                parent: Some(0),
+                props: &[
+                    ("Grid.Row", Lit("0")),
+                    ("Style", Res("ScrollButtonStyle")),
+                    ("AutomationProperties.AccessibilityView", Lit("Raw")),
+                    ("HorizontalAlignment", Lit("Right")),
+                    ("IsTabStop", Lit("False")),
+                ],
+            },
+            Part {
+                name: "PART_VerticalIncrementRepeatIcon",
+                kind: "FontIcon",
+                parent: Some(1),
+                props: &[
+                    ("FontSize", Res("ScrollButtonFontSize")),
+                    ("Glyph", Lit("\u{eddb}")),
+                ],
+            },
+            Part {
+                name: "PART_VerticalGrid",
+                kind: "Grid",
+                parent: Some(0),
+                props: &[("Grid.Row", Lit("1"))],
+            },
+            Part {
+                name: "PART_LabelsGrid",
+                kind: "Grid",
+                parent: Some(3),
+                props: &[
+                    ("Background", Lit("Transparent")),
+                    ("HorizontalAlignment", Lit("Center")),
+                    ("MinWidth", Res("LabelsGridMinWidth")),
+                ],
+            },
+            Part {
+                name: "PART_ToolTipRail",
+                kind: "Border",
+                parent: Some(3),
+                props: &[("HorizontalAlignment", Lit("Right")), ("Width", Lit("1"))],
+            },
+            Part {
+                name: "PART_DetailLabelToolTip",
+                kind: "ToolTip",
+                parent: Some(5),
+                props: &[
+                    ("Placement", Lit("Top")),
+                    ("MaxWidth", Res("AnnotatedScrollBarTooltipMaxWidth")),
+                    ("MinHeight", Res("AnnotatedScrollBarTooltipMinHeight")),
+                    ("VerticalContentAlignment", Lit("Center")),
+                    ("HorizontalAlignment", Lit("Right")),
+                    ("$slot", Lit("ToolTip")),
+                ],
+            },
+            Part {
+                name: "PART_TooltipContentPresenter",
+                kind: "ContentPresenter",
+                parent: Some(6),
+                props: &[],
+            },
+            Part {
+                name: "DataTemplate#8",
+                kind: "DataTemplate",
+                parent: Some(7),
+                props: &[("$slot", Lit("ContentTemplate"))],
+            },
+            Part {
+                name: "Border#9",
+                kind: "Border",
+                parent: Some(8),
+                props: &[],
+            },
+            Part {
+                name: "TextBlock#10",
+                kind: "TextBlock",
+                parent: Some(9),
+                props: &[
+                    ("Margin", Lit("0,0,0,2")),
+                    ("HorizontalAlignment", Lit("Right")),
+                    ("VerticalAlignment", Lit("Center")),
+                    ("Style", Res("BaseTextBlockStyle")),
+                    ("AutomationProperties.AccessibilityView", Lit("Raw")),
+                    ("Text", Unsupported("{Binding}")),
+                    ("TextWrapping", Lit("WrapWholeWords")),
+                ],
+            },
+            Part {
+                name: "PART_VerticalThumbGhost",
+                kind: "Border",
+                parent: Some(3),
+                props: &[
+                    ("Grid.Row", Lit("1")),
+                    ("Visibility", Lit("Collapsed")),
+                    ("Width", Res("ThumbWidth")),
+                    ("Height", Res("ThumbHeight")),
+                    ("CornerRadius", Res("ThumbCornerRadius")),
+                    ("Background", Res("AccentFillColorDisabledBrush")),
+                    ("VerticalAlignment", Lit("Top")),
+                    ("HorizontalAlignment", Lit("Right")),
+                ],
+            },
+            Part {
+                name: "PART_VerticalThumb",
+                kind: "Border",
+                parent: Some(3),
+                props: &[
+                    ("Grid.Row", Lit("1")),
+                    ("Width", Res("ThumbWidth")),
+                    ("Height", Res("ThumbHeight")),
+                    ("CornerRadius", Res("ThumbCornerRadius")),
+                    ("Background", Res("VerticalThumbBrush")),
+                    ("VerticalAlignment", Lit("Top")),
+                    ("HorizontalAlignment", Lit("Right")),
+                ],
+            },
+            Part {
+                name: "PART_VerticalDecrementRepeatButton",
+                kind: "RepeatButton",
+                parent: Some(0),
+                props: &[
+                    ("Grid.Row", Lit("2")),
+                    ("Style", Res("ScrollButtonStyle")),
+                    ("AutomationProperties.AccessibilityView", Lit("Raw")),
+                    ("HorizontalAlignment", Lit("Right")),
+                    ("IsTabStop", Lit("False")),
+                ],
+            },
+            Part {
+                name: "PART_VerticalDecrementRepeatIcon",
+                kind: "FontIcon",
+                parent: Some(13),
+                props: &[
+                    ("FontSize", Res("ScrollButtonFontSize")),
+                    ("Glyph", Lit("\u{eddc}")),
+                ],
+            },
+        ],
+        groups: &[],
+        transitions: &[],
+    },
+    Template {
+        name: "DefaultScrollViewStyle",
+        target: "ScrollView",
+        based_on: None,
+        setters: &[
+            ("Background", Lit("Transparent")),
+            ("IsTabStop", Lit("False")),
+            ("UseSystemFocusVisuals", Res("UseSystemFocusVisuals")),
+            ("ContentOrientation", Lit("Vertical")),
+            ("HorizontalScrollChainMode", Lit("Auto")),
+            ("HorizontalScrollMode", Lit("Auto")),
+            ("HorizontalScrollRailMode", Lit("Enabled")),
+            ("VerticalScrollChainMode", Lit("Auto")),
+            ("VerticalScrollMode", Lit("Auto")),
+            ("VerticalScrollRailMode", Lit("Enabled")),
+            ("ZoomChainMode", Lit("Auto")),
+            ("ZoomMode", Lit("Disabled")),
+            ("IgnoredInputKinds", Lit("None")),
+            ("MinZoomFactor", Lit("0.1")),
+            ("MaxZoomFactor", Lit("10.0")),
+            ("HorizontalAnchorRatio", Lit("0.0")),
+            ("VerticalAnchorRatio", Lit("0.0")),
+            ("CornerRadius", Res("ControlCornerRadius")),
+        ],
+        parts: &[
+            Part {
+                name: "PART_Root",
+                kind: "Grid",
+                parent: None,
+                props: &[
+                    ("BorderBrush", Bind("BorderBrush")),
+                    ("BorderThickness", Bind("BorderThickness")),
+                    ("CornerRadius", Bind("CornerRadius")),
+                    ("RowDefinitions", Lit("*,Auto")),
+                    ("ColumnDefinitions", Lit("*,Auto")),
+                ],
+            },
+            Part {
+                name: "PART_ScrollPresenter",
+                kind: "ScrollPresenter",
+                parent: Some(0),
+                props: &[
+                    ("Grid.ColumnSpan", Lit("2")),
+                    ("Grid.RowSpan", Lit("2")),
+                    ("Background", Bind("Background")),
+                    ("Content", Bind("Content")),
+                    ("Margin", Bind("Padding")),
+                    (
+                        "CanContentRenderOutsideBounds",
+                        Bind("CanContentRenderOutsideBounds"),
+                    ),
+                    ("ContentOrientation", Bind("ContentOrientation")),
+                    (
+                        "HorizontalScrollChainMode",
+                        Bind("HorizontalScrollChainMode"),
+                    ),
+                    ("HorizontalScrollMode", Bind("HorizontalScrollMode")),
+                    ("HorizontalScrollRailMode", Bind("HorizontalScrollRailMode")),
+                    ("VerticalScrollChainMode", Bind("VerticalScrollChainMode")),
+                    ("VerticalScrollMode", Bind("VerticalScrollMode")),
+                    ("VerticalScrollRailMode", Bind("VerticalScrollRailMode")),
+                    ("ZoomChainMode", Bind("ZoomChainMode")),
+                    ("ZoomMode", Bind("ZoomMode")),
+                    ("IgnoredInputKinds", Bind("IgnoredInputKinds")),
+                    ("MinZoomFactor", Bind("MinZoomFactor")),
+                    ("MaxZoomFactor", Bind("MaxZoomFactor")),
+                    ("HorizontalAnchorRatio", Bind("HorizontalAnchorRatio")),
+                    ("VerticalAnchorRatio", Bind("VerticalAnchorRatio")),
+                ],
+            },
+            Part {
+                name: "Grid#2",
+                kind: "Grid",
+                parent: Some(0),
+                props: &[
+                    ("Grid.Row", Lit("1")),
+                    ("Visibility", Bind("ComputedHorizontalScrollBarVisibility")),
+                    ("Padding", Res("ScrollViewScrollBarsMargin")),
+                ],
+            },
+            Part {
+                name: "PART_HorizontalScrollBar",
+                kind: "ScrollBar",
+                parent: Some(2),
+                props: &[("Orientation", Lit("Horizontal"))],
+            },
+            Part {
+                name: "Grid#4",
+                kind: "Grid",
+                parent: Some(0),
+                props: &[
+                    ("Grid.Column", Lit("1")),
+                    ("Visibility", Bind("ComputedVerticalScrollBarVisibility")),
+                    ("Padding", Res("ScrollViewScrollBarsMargin")),
+                ],
+            },
+            Part {
+                name: "PART_VerticalScrollBar",
+                kind: "ScrollBar",
+                parent: Some(4),
+                props: &[("Orientation", Lit("Vertical"))],
+            },
+            Part {
+                name: "PART_ScrollBarsSeparator",
+                kind: "Border",
+                parent: Some(0),
+                props: &[
+                    ("Grid.Row", Lit("1")),
+                    ("Grid.Column", Lit("1")),
+                    ("Opacity", Lit("0")),
+                    ("Background", Res("ScrollViewScrollBarsSeparatorBackground")),
+                ],
+            },
+        ],
+        groups: &[
+            Group {
+                name: "ScrollingIndicatorStates",
+                states: &[
+                    State {
+                        name: "NoIndicator",
+                        sets: &[],
+                        anims: &[],
+                    },
+                    State {
+                        name: "TouchIndicator",
+                        sets: &[
+                            Set {
+                                part: "PART_VerticalScrollBar",
+                                prop: "IndicatorMode",
+                                value: Lit("TouchIndicator"),
+                                at_ms: 0,
+                            },
+                            Set {
+                                part: "PART_HorizontalScrollBar",
+                                prop: "IndicatorMode",
+                                value: Lit("TouchIndicator"),
+                                at_ms: 0,
+                            },
+                        ],
+                        anims: &[],
+                    },
+                    State {
+                        name: "MouseIndicator",
+                        sets: &[
+                            Set {
+                                part: "PART_HorizontalScrollBar",
+                                prop: "IndicatorMode",
+                                value: Lit("MouseIndicator"),
+                                at_ms: 0,
+                            },
+                            Set {
+                                part: "PART_VerticalScrollBar",
+                                prop: "IndicatorMode",
+                                value: Lit("MouseIndicator"),
+                                at_ms: 0,
+                            },
+                        ],
+                        anims: &[],
+                    },
+                ],
+                transitions: &[
+                    VisualTransition {
+                        from: Some("MouseIndicator"),
+                        to: Some("NoIndicator"),
+                        duration_ms: None,
+                        anims: &[],
+                    },
+                    VisualTransition {
+                        from: Some("TouchIndicator"),
+                        to: Some("NoIndicator"),
+                        duration_ms: None,
+                        anims: &[],
+                    },
+                ],
+            },
+            Group {
+                name: "ScrollBarsSeparatorStates",
+                states: &[
+                    State {
+                        name: "ScrollBarsSeparatorCollapsed",
+                        sets: &[],
+                        anims: &[],
+                    },
+                    State {
+                        name: "ScrollBarsSeparatorCollapsedDisabled",
+                        sets: &[],
+                        anims: &[Anim {
+                            kind: "DoubleAnimation",
+                            part: "PART_ScrollBarsSeparator",
+                            prop: "Opacity",
+                            from: None,
+                            to: Some(Lit("0")),
+                            begin_ms: 0,
+                            duration_ms: Some(100),
+                            frames: &[],
+                        }],
+                    },
+                    State {
+                        name: "ScrollBarsSeparatorExpanded",
+                        sets: &[],
+                        anims: &[Anim {
+                            kind: "DoubleAnimation",
+                            part: "PART_ScrollBarsSeparator",
+                            prop: "Opacity",
+                            from: None,
+                            to: Some(Lit("1")),
+                            begin_ms: 400,
+                            duration_ms: Some(100),
+                            frames: &[],
+                        }],
+                    },
+                    State {
+                        name: "ScrollBarsSeparatorDisplayedWithoutAnimation",
+                        sets: &[],
+                        anims: &[Anim {
+                            kind: "DoubleAnimation",
+                            part: "PART_ScrollBarsSeparator",
+                            prop: "Opacity",
+                            from: None,
+                            to: Some(Lit("1")),
+                            begin_ms: 725,
+                            duration_ms: Some(0),
+                            frames: &[],
+                        }],
+                    },
+                    State {
+                        name: "ScrollBarsSeparatorExpandedWithoutAnimation",
+                        sets: &[],
+                        anims: &[Anim {
+                            kind: "DoubleAnimation",
+                            part: "PART_ScrollBarsSeparator",
+                            prop: "Opacity",
+                            from: None,
+                            to: Some(Lit("1")),
+                            begin_ms: 400,
+                            duration_ms: Some(0),
+                            frames: &[],
+                        }],
+                    },
+                    State {
+                        name: "ScrollBarsSeparatorCollapsedWithoutAnimation",
+                        sets: &[],
+                        anims: &[Anim {
+                            kind: "DoubleAnimation",
+                            part: "PART_ScrollBarsSeparator",
+                            prop: "Opacity",
+                            from: None,
+                            to: Some(Lit("0")),
+                            begin_ms: 2000,
+                            duration_ms: Some(0),
+                            frames: &[],
+                        }],
+                    },
+                ],
+                transitions: &[
+                    VisualTransition {
+                        from: Some("ScrollBarsSeparatorExpanded"),
+                        to: Some("ScrollBarsSeparatorCollapsed"),
+                        duration_ms: None,
+                        anims: &[Anim {
+                            kind: "DoubleAnimation",
+                            part: "PART_ScrollBarsSeparator",
+                            prop: "Opacity",
+                            from: None,
+                            to: Some(Lit("0")),
+                            begin_ms: 2000,
+                            duration_ms: Some(100),
+                            frames: &[],
+                        }],
+                    },
+                    VisualTransition {
+                        from: Some("ScrollBarsSeparatorExpanded"),
+                        to: Some("ScrollBarsSeparatorCollapsedDisabled"),
+                        duration_ms: None,
+                        anims: &[Anim {
+                            kind: "DoubleAnimation",
+                            part: "PART_ScrollBarsSeparator",
+                            prop: "Opacity",
+                            from: None,
+                            to: Some(Lit("0")),
+                            begin_ms: 0,
+                            duration_ms: Some(100),
+                            frames: &[],
+                        }],
+                    },
+                ],
+            },
+            Group {
+                name: "ContentClippingStates",
+                states: &[
+                    State {
+                        name: "ContentClipped",
+                        sets: &[],
+                        anims: &[],
+                    },
+                    State {
+                        name: "ContentNotClipped",
+                        sets: &[Set {
+                            part: "PART_Root",
+                            prop: "CornerRadius",
+                            value: Lit("0"),
+                            at_ms: 0,
+                        }],
+                        anims: &[],
+                    },
+                ],
+                transitions: &[],
+            },
+        ],
+        transitions: &[],
+    },
+    Template {
+        name: "DefaultRichEditBoxStyle",
+        target: "RichEditBox",
+        based_on: None,
+        setters: &[
+            ("Foreground", Res("TextControlForeground")),
+            ("Background", Res("TextControlBackground")),
+            (
+                "SelectionHighlightColor",
+                Res("TextControlSelectionHighlightColor"),
+            ),
+            ("BorderBrush", Res("TextControlBorderBrush")),
+            ("BorderThickness", Res("TextControlBorderThemeThickness")),
+            ("FontFamily", Res("ContentControlThemeFontFamily")),
+            ("FontSize", Res("ControlContentThemeFontSize")),
+            ("ScrollViewer.HorizontalScrollMode", Lit("Auto")),
+            ("ScrollViewer.VerticalScrollMode", Lit("Auto")),
+            ("ScrollViewer.HorizontalScrollBarVisibility", Lit("Auto")),
+            ("ScrollViewer.VerticalScrollBarVisibility", Lit("Auto")),
+            ("ScrollViewer.IsDeferredScrollingEnabled", Lit("False")),
+            ("TextWrapping", Lit("Wrap")),
+            ("Padding", Res("TextControlThemePadding")),
+            (
+                "UseSystemFocusVisuals",
+                Res("IsApplicationFocusVisualKindReveal"),
+            ),
+            ("ContextFlyout", Res("TextControlCommandBarContextFlyout")),
+            (
+                "SelectionFlyout",
+                Res("TextControlCommandBarSelectionFlyout"),
+            ),
+            ("CornerRadius", Res("ControlCornerRadius")),
+        ],
+        parts: &[
+            Part {
+                name: "Grid#0",
+                kind: "Grid",
+                parent: None,
+                props: &[("RowDefinitions", Lit("Auto,*,Auto"))],
+            },
+            Part {
+                name: "HeaderContentPresenter",
+                kind: "ContentPresenter",
+                parent: Some(0),
+                props: &[
+                    ("Grid.Row", Lit("0")),
+                    ("Foreground", Res("TextControlHeaderForeground")),
+                    ("Margin", Res("RichEditBoxTopHeaderMargin")),
+                    ("Content", Bind("Header")),
+                    ("ContentTemplate", Bind("HeaderTemplate")),
+                    ("FontWeight", Lit("Normal")),
+                    ("TextWrapping", Lit("Wrap")),
+                    ("VerticalAlignment", Lit("Top")),
+                    ("Visibility", Lit("Collapsed")),
+                ],
+            },
+            Part {
+                name: "BorderElement",
+                kind: "Border",
+                parent: Some(0),
+                props: &[
+                    ("Grid.Row", Lit("1")),
+                    ("Grid.RowSpan", Lit("1")),
+                    ("Background", Bind("Background")),
+                    ("BorderBrush", Bind("BorderBrush")),
+                    ("BorderThickness", Bind("BorderThickness")),
+                    ("CornerRadius", Bind("CornerRadius")),
+                    ("MinWidth", Res("TextControlThemeMinWidth")),
+                    ("MinHeight", Res("TextControlThemeMinHeight")),
+                ],
+            },
+            Part {
+                name: "ContentElement",
+                kind: "ScrollViewer",
+                parent: Some(0),
+                props: &[
+                    ("Grid.Row", Lit("1")),
+                    (
+                        "HorizontalScrollMode",
+                        Bind("ScrollViewer.HorizontalScrollMode"),
+                    ),
+                    (
+                        "HorizontalScrollBarVisibility",
+                        Bind("ScrollViewer.HorizontalScrollBarVisibility"),
+                    ),
+                    (
+                        "VerticalScrollMode",
+                        Bind("ScrollViewer.VerticalScrollMode"),
+                    ),
+                    (
+                        "VerticalScrollBarVisibility",
+                        Bind("ScrollViewer.VerticalScrollBarVisibility"),
+                    ),
+                    (
+                        "IsHorizontalRailEnabled",
+                        Bind("ScrollViewer.IsHorizontalRailEnabled"),
+                    ),
+                    (
+                        "IsVerticalRailEnabled",
+                        Bind("ScrollViewer.IsVerticalRailEnabled"),
+                    ),
+                    (
+                        "IsDeferredScrollingEnabled",
+                        Bind("ScrollViewer.IsDeferredScrollingEnabled"),
+                    ),
+                    ("Margin", Bind("BorderThickness")),
+                    ("Padding", Bind("Padding")),
+                    ("Foreground", Bind("Foreground")),
+                    ("IsTabStop", Lit("False")),
+                    ("ZoomMode", Lit("Disabled")),
+                    ("AutomationProperties.AccessibilityView", Lit("Raw")),
+                ],
+            },
+            Part {
+                name: "PlaceholderTextContentPresenter",
+                kind: "TextBlock",
+                parent: Some(0),
+                props: &[
+                    ("Grid.Row", Lit("1")),
+                    ("Foreground", Res("TextControlPlaceholderForeground")),
+                    ("Margin", Bind("BorderThickness")),
+                    ("Padding", Bind("Padding")),
+                    ("Text", Bind("PlaceholderText")),
+                    ("TextAlignment", Bind("TextAlignment")),
+                    ("TextWrapping", Bind("TextWrapping")),
+                    ("IsHitTestVisible", Lit("False")),
+                ],
+            },
+            Part {
+                name: "DescriptionPresenter",
+                kind: "ContentPresenter",
+                parent: Some(0),
+                props: &[
+                    ("Grid.Row", Lit("2")),
+                    ("Content", Bind("Description")),
+                    (
+                        "Foreground",
+                        Res("SystemControlDescriptionTextForegroundBrush"),
+                    ),
+                    ("AutomationProperties.AccessibilityView", Lit("Raw")),
+                ],
+            },
+        ],
+        groups: &[Group {
+            name: "CommonStates",
+            states: &[
+                State {
+                    name: "Disabled",
+                    sets: &[
+                        Set {
+                            part: "HeaderContentPresenter",
+                            prop: "Foreground",
+                            value: Res("TextControlHeaderForegroundDisabled"),
+                            at_ms: 0,
+                        },
+                        Set {
+                            part: "BorderElement",
+                            prop: "Background",
+                            value: Res("TextControlBackgroundDisabled"),
+                            at_ms: 0,
+                        },
+                        Set {
+                            part: "BorderElement",
+                            prop: "BorderBrush",
+                            value: Res("TextControlBorderBrushDisabled"),
+                            at_ms: 0,
+                        },
+                        Set {
+                            part: "ContentElement",
+                            prop: "Foreground",
+                            value: Res("TextControlForegroundDisabled"),
+                            at_ms: 0,
+                        },
+                        Set {
+                            part: "PlaceholderTextContentPresenter",
+                            prop: "Foreground",
+                            value: Res("TextControlPlaceholderForegroundDisabled"),
+                            at_ms: 0,
+                        },
+                    ],
+                    anims: &[],
+                },
+                State {
+                    name: "Normal",
+                    sets: &[],
+                    anims: &[],
+                },
+                State {
+                    name: "PointerOver",
+                    sets: &[
+                        Set {
+                            part: "BorderElement",
+                            prop: "BorderBrush",
+                            value: Res("TextControlBorderBrushPointerOver"),
+                            at_ms: 0,
+                        },
+                        Set {
+                            part: "BorderElement",
+                            prop: "Background",
+                            value: Res("TextControlBackgroundPointerOver"),
+                            at_ms: 0,
+                        },
+                        Set {
+                            part: "PlaceholderTextContentPresenter",
+                            prop: "Foreground",
+                            value: Res("TextControlPlaceholderForegroundPointerOver"),
+                            at_ms: 0,
+                        },
+                        Set {
+                            part: "ContentElement",
+                            prop: "Foreground",
+                            value: Res("TextControlForegroundPointerOver"),
+                            at_ms: 0,
+                        },
+                    ],
+                    anims: &[],
+                },
+                State {
+                    name: "Focused",
+                    sets: &[
+                        Set {
+                            part: "PlaceholderTextContentPresenter",
+                            prop: "Foreground",
+                            value: Res("TextControlPlaceholderForegroundFocused"),
+                            at_ms: 0,
+                        },
+                        Set {
+                            part: "BorderElement",
+                            prop: "Background",
+                            value: Res("TextControlBackgroundFocused"),
+                            at_ms: 0,
+                        },
+                        Set {
+                            part: "BorderElement",
+                            prop: "BorderBrush",
+                            value: Res("TextControlBorderBrushFocused"),
+                            at_ms: 0,
+                        },
+                        Set {
+                            part: "BorderElement",
+                            prop: "BorderThickness",
+                            value: Res("TextControlBorderThemeThicknessFocused"),
+                            at_ms: 0,
+                        },
+                        Set {
+                            part: "ContentElement",
+                            prop: "Foreground",
+                            value: Res("TextControlForegroundFocused"),
+                            at_ms: 0,
+                        },
+                    ],
+                    anims: &[],
+                },
+            ],
+            transitions: &[],
+        }],
+        transitions: &[],
+    },
 ];
 
 /// The default style of each control type, as its implicit style names it.
@@ -24754,6 +26768,15 @@ pub(super) static DEFAULT_STYLES: &[(&str, &str)] = &[
     ("Pivot", "DefaultPivotStyle"),
     ("PivotItem", "DefaultPivotItemStyle"),
     ("PivotHeaderItem", "DefaultPivotHeaderItemStyle"),
+    ("SortIndicator", "DefaultSortIndicatorStyle"),
+    ("ResizeGripper", "DefaultResizeGripperStyle"),
+    ("TableView", "DefaultTableViewStyle"),
+    ("TableViewColumnHeader", "DefaultTableViewColumnHeaderStyle"),
+    ("TableViewRow", "DefaultTableViewRowStyle"),
+    ("TableViewGroupHeader", "DefaultTableViewGroupHeaderStyle"),
+    ("AnnotatedScrollBar", "DefaultAnnotatedScrollBarStyle"),
+    ("ScrollView", "DefaultScrollViewStyle"),
+    ("RichEditBox", "DefaultRichEditBoxStyle"),
 ];
 
 /// Style names, as in WinUI.
@@ -24833,4 +26856,16 @@ pub mod styles {
     pub const DEFAULT_PIVOT_ITEM_STYLE: &str = "DefaultPivotItemStyle";
     pub const DEFAULT_PIVOT_HEADER_ITEM_STYLE: &str = "DefaultPivotHeaderItemStyle";
     pub const PIVOT_TITLE_CONTENT_CONTROL_STYLE: &str = "PivotTitleContentControlStyle";
+    pub const DEFAULT_SORT_INDICATOR_STYLE: &str = "DefaultSortIndicatorStyle";
+    pub const DEFAULT_RESIZE_GRIPPER_STYLE: &str = "DefaultResizeGripperStyle";
+    pub const DEFAULT_TABLE_VIEW_STYLE: &str = "DefaultTableViewStyle";
+    pub const DEFAULT_TABLE_VIEW_COLUMN_HEADER_STYLE: &str = "DefaultTableViewColumnHeaderStyle";
+    pub const DEFAULT_TABLE_VIEW_ROW_STYLE: &str = "DefaultTableViewRowStyle";
+    pub const TABLE_VIEW_GROUP_HEADER_KEY_TEXT_STYLE: &str = "TableViewGroupHeaderKeyTextStyle";
+    pub const TABLE_VIEW_GROUP_HEADER_COUNT_TEXT_STYLE: &str = "TableViewGroupHeaderCountTextStyle";
+    pub const DEFAULT_TABLE_VIEW_GROUP_HEADER_STYLE: &str = "DefaultTableViewGroupHeaderStyle";
+    pub const SCROLL_BUTTON_STYLE: &str = "ScrollButtonStyle";
+    pub const DEFAULT_ANNOTATED_SCROLL_BAR_STYLE: &str = "DefaultAnnotatedScrollBarStyle";
+    pub const DEFAULT_SCROLL_VIEW_STYLE: &str = "DefaultScrollViewStyle";
+    pub const DEFAULT_RICH_EDIT_BOX_STYLE: &str = "DefaultRichEditBoxStyle";
 }

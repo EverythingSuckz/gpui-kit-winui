@@ -286,6 +286,8 @@ impl RenderOnce for GridView {
         }
         let (dragging, over) = (grid.read(cx).dragging, grid.read(cx).over);
         let count = self.items.len();
+        // WinUI's read-only mode: nothing to select or click, so no hover or press either
+        let read_only = self.mode == SelectionMode::None && self.on_item_click.is_none();
 
         let cells: Vec<AnyElement> = self
             .items
@@ -294,7 +296,7 @@ impl RenderOnce for GridView {
             .map(|(index, content)| {
                 let item_id = ElementId::NamedChild(std::sync::Arc::new(self.id.clone()), format!("item-{index}").into());
                 let visual = VisualState::of(&item_id, window, cx);
-                let state = visual.read(cx).common(false);
+                let state = if read_only { CommonState::Normal } else { visual.read(cx).common(false) };
                 let is_selected = selected.contains(&index);
                 let look = item_look(state, is_selected, cx);
 
@@ -442,7 +444,7 @@ impl RenderOnce for GridView {
                 move |bounds, window, cx| {
                     if grid.read(cx).width != bounds.size.width {
                         grid.update(cx, |s, _| s.width = bounds.size.width);
-                        window.refresh();
+                        window.request_animation_frame();
                     }
                 },
                 |_, _, _, _| {},

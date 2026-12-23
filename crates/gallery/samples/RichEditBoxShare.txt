@@ -1,0 +1,13 @@
+--- header
+Customizing RichEditBox's CommandBarFlyout - Adding 'Share'
+--- xaml
+<RichEditBox x:Name="REBCustom" 
+    AutomationProperties.Name="editor with custom menu"
+    Width="800" Height="200" 
+    Loaded="REBCustom_Loaded" 
+    Unloaded="REBCustom_Unloaded"/>
+--- rust
+RichEditBox::new(&editor)
+    .primary_commands(|| vec![AppBarButton::new("share").label("Share").icon("\u{e72d}").into()])
+    .w(px(800.))
+    .h(px(200.))

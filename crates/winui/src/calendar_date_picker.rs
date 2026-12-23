@@ -266,6 +266,7 @@ impl RenderOnce for CalendarDatePicker {
                     div()
                         .id("header")
                         .mb(header_gap)
+                        .line_height(px(20.))
                         .text_color(header_fg)
                         .child(header)
                         .on_mouse_down(MouseButton::Left, move |_, _, cx| flyout::close(&fly, cx)),

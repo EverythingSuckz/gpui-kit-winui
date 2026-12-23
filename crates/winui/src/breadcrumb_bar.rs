@@ -277,7 +277,7 @@ impl RenderOnce for BreadcrumbBar {
                 let width = Some(bounds.size.width);
                 if probe_state.read(cx).width != width {
                     probe_state.update(cx, |p, _| p.width = width);
-                    window.refresh();
+                    window.request_animation_frame();
                 }
             },
             |_, _, _, _| {},
