@@ -40,6 +40,7 @@ Where gpui-kit-winui differs from WinUI 3, and why. The gallery's home page show
 - **TabView:** Tabs open and close in one continuous movement, with their neighbours and the add button. WinUI fades a tab first and moves the rest afterwards.
 - **PagerControl:** The current page is underlined from the start. WinUI's underline only appears once you change the page. The numbers glide to their new places; WinUI swaps them and moves only the underline.
 - **Pivot:** The underline glides to the header you pick. In WinUI it jumps there halfway through the change of content.
+- **NavigationView:** When the app changes the page itself, the menu opens its group, scrolls to it and glides the highlight there. WinUI leaves the opening and scrolling to the app.
 - **WrapPanel:** A stretched last item stops at the padding. WinUI's runs over it to the panel's edge.
 
 Found another difference? [Open an issue](https://github.com/EverythingSuckz/gpui-kit-winui/issues).

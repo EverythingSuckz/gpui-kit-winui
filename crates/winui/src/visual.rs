@@ -96,6 +96,11 @@ impl Spring {
         self.to + self.sample(now).0
     }
 
+    /// Pixels a second.
+    pub fn speed(&self, now: Instant) -> f32 {
+        self.sample(now).1
+    }
+
     pub fn retarget(&self, to: f32, now: Instant) -> Self {
         let (offset, speed) = self.sample(now);
         Self { to, offset: self.to + offset - to, speed, start: now }
