@@ -626,8 +626,6 @@ struct Gallery {
     history: Vec<SharedString>,
     pane_open: bool,
     favourites: Vec<SharedString>,
-    /// Recents start after this much history ("Clear recents" in Settings).
-    recent_floor: usize,
     links_scroll: ScrollHandle,
     /// The header tiles' paging scroll: from, to, start.
     links_anim: Option<(f32, f32, web_time::Instant)>,
@@ -640,8 +638,10 @@ struct Gallery {
     /// The next page change is a Back.
     going_back: bool,
     transition: PageTransition,
-    /// The Home page shows favourites rather than recent pages.
+    /// The Home page shows favourites rather than what's new.
     home_favourites: bool,
+    /// The section picked in the Home page's Known limitations.
+    limits_tab: usize,
     search: Entity<InputState>,
     /// Page ids matching the search text, in WinUI Gallery's order.
     search_hits: Vec<&'static str>,
@@ -3914,14 +3914,8 @@ impl Gallery {
         let samples = SettingsCard::new("set-samples")
             .icon("\u{e8a9}")
             .header("Manage samples")
-            .description("Clear your recent or favorite samples")
-            .child(
-                div()
-                    .flex()
-                    .gap(px(8.))
-                    .child(Button::new("clear-recents").label("Clear recents").min_w(px(120.)).on_click({ let f = act(&this, |g| g.recent_floor = g.history.len()); move |_, w, cx| f(w, cx) }))
-                    .child(Button::new("clear-favourites").label("Remove favorites").min_w(px(120.)).on_click({ let f = act(&this, |g| g.favourites.clear()); move |_, w, cx| f(w, cx) })),
-            );
+            .description("Clear your favorite samples")
+            .child(Button::new("clear-favourites").label("Remove favorites").min_w(px(120.)).on_click({ let f = act(&this, |g| g.favourites.clear()); move |_, w, cx| f(w, cx) }));
         const CLONE: &str = "git clone https://github.com/EverythingSuckz/gpui-kit-winui";
         let link = |id: &'static str, text: &'static str, url: &'static str| Button::new(id).hyperlink().label(text).navigate_uri(url);
         let about = SettingsExpander::new("set-about")
@@ -4149,7 +4143,6 @@ fn gallery(window: &mut Window, cx: &mut App) -> Entity<Gallery> {
         history: Vec::new(),
         pane_open: true,
         favourites: Vec::new(),
-        recent_floor: 0,
         links_scroll: ScrollHandle::new(),
         links_anim: None,
         copied_at: None,
@@ -4159,6 +4152,7 @@ fn gallery(window: &mut Window, cx: &mut App) -> Entity<Gallery> {
         going_back: false,
         transition: PageTransition::Entrance,
         home_favourites: false,
+        limits_tab: 0,
         search,
         search_hits: Vec::new(),
         search_filter: None,

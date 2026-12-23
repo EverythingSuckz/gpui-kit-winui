@@ -16,7 +16,7 @@ Where gpui-kit-winui differs from WinUI 3, and why. The gallery's home page show
 - **No math.** gpui can't lay out formulas, so RichEditBox has no math mode: it neither shows MathML nor turns what you type into formulas.
 - **Some controls have nothing to run on.** WebView2, MapControl, InkCanvas, MediaPlayerElement, CaptureElement and Lottie animations need engines gpui doesn't have. Their gallery pages suggest alternatives.
 
-## Not done here yet
+## Not done yet
 
 - **TabView:** Tabs can't be torn out into a window of their own or dragged between windows, and can't be disabled.
 - **MenuBar:** No Alt access keys. Arrow keys, Enter and Escape work.
@@ -44,7 +44,7 @@ Where gpui-kit-winui differs from WinUI 3, and why. The gallery's home page show
 - **Iconography:** Icons can't be copied as SVG.
 - **AppWindow:** No SetIcon. A window's place is only remembered while the app runs.
 
-## Different on purpose
+## By design
 
 - **StandardUICommand and XamlUICommand:** Left out. They bundle a label, icon, shortcut and handler for XAML; a Rust function that builds the button, or gpui's actions, does the same.
 - **SemanticZoom:** The group names light up under the pointer, since clicking one opens it. WinUI Gallery's don't.

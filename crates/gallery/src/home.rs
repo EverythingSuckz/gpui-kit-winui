@@ -9,8 +9,8 @@ use gpui_kit::{
 };
 use gpui_kit_winui::templates::{CONTROL, Override};
 use gpui_kit_winui::{
-    ActiveWinUiTheme as _, Button, ButtonVariants as _, Expander, InfoBar, NavItem, NavigationView, PaneDisplayMode, ScrollBarVisibility, ScrollViewer,
-    tokens::keys, tool_tip,
+    ActiveWinUiTheme as _, Button, ButtonVariants as _, Expander, InfoBar, NavItem, NavigationView, PaneDisplayMode, ProgressRing, ScrollBarVisibility, ScrollViewer, SelectorBar,
+    SelectorBarItem, tokens::keys, tool_tip,
 };
 
 use crate::{BUILT, Gallery, body, catalog, control_images::control_image, logo, more_pages};
@@ -25,6 +25,19 @@ const LINKS: [(&str, &str, &str, &str); 6] = [
     ("crates.io", "Add gpui-kit-winui to a Cargo project.", "\u{e7b8}", "https://crates.io/crates/gpui-kit-winui"),
     ("GPUI Kit", "The components this kit styles.", "\u{e8f1}", "https://github.com/longbridge/gpui-kit"),
     ("WinUI Gallery", "The app this gallery mirrors, page by page.", "\u{e8a9}", "https://github.com/microsoft/WinUI-Gallery"),
+];
+
+/// The home page's Recently added, and whether each is new or updated since the last release.
+const NEWS: [(&str, bool); 9] = [
+    ("TableView", true),
+    ("Chart", true),
+    ("RichEditBox", true),
+    ("SemanticZoom", true),
+    ("SwipeControl", true),
+    ("CalendarView", true),
+    ("ListView", false),
+    ("TabView", false),
+    ("PullToRefresh", false),
 ];
 
 /// Titles of the pages outside the control catalog (the nav's Fundamentals,
@@ -133,6 +146,26 @@ fn limitations() -> Vec<(String, Vec<(String, String)>)> {
         }
     }
     sections
+}
+
+/// The page a limitation is about, for its picture.
+fn limitation_page(what: &str) -> Option<&'static str> {
+    let id = match what {
+        "Popups stay inside the window" => "Popup",
+        "No acrylic" => "Acrylic",
+        "Elements can't be scaled" => "TeachingTip",
+        "No radial gradients" => "RadialGradientBrush",
+        "Fewer languages in the browser" => "CalendarView",
+        "One text font in the browser" => "TextBlock",
+        "Fewer icons in the browser" | "Iconography" => "IconElement",
+        "One window in the browser" => "Windowing",
+        "No math" => "RichEditBox",
+        "Some controls have nothing to run on" => "WebView2",
+        "Shapes" => "Shape",
+        // "DatePicker and TimePicker"
+        _ => what.split(' ').next()?,
+    };
+    item(id).map(|i| i.id)
 }
 
 /// `[text](url)` as its text.
@@ -414,40 +447,23 @@ impl Gallery {
         };
         let tabs = div().flex().justify_center().gap(px(8.)).mt(px(28.)).child(tab("Recent", "\u{e823}", false)).child(tab("Favorites", "\u{e734}", true));
 
-        let picked: Vec<&'static str> = if self.home_favourites {
-            self.favourites.iter().rev().filter_map(|p| item(p)).map(|i| i.id).collect()
+        let picked_section = div().flex().flex_col();
+        let picked_section = if self.home_favourites {
+            let picked: Vec<&'static str> = self.favourites.iter().rev().filter_map(|p| item(p)).map(|i| i.id).collect();
+            picked_section.child(section("Favorite samples")).child(if picked.is_empty() {
+                body("Pages you mark with the star in their header show up here.").text_color(secondary).into_any_element()
+            } else {
+                self.cards(picked, false, cx)
+            })
         } else {
-            let mut seen = Vec::new();
-            let floor = self.recent_floor.min(self.history.len());
-            for p in self.history[floor..].iter().rev().chain(std::iter::once(&self.page)) {
-                if let Some(i) = item(p)
-                    && !seen.contains(&i.id)
-                {
-                    seen.push(i.id);
-                }
-            }
-            seen.into_iter().take(10).collect()
+            picked_section.child(section("Recently added")).child(self.cards(NEWS.iter().map(|(id, _)| *id).collect(), true, cx))
         };
-        let empty = if self.home_favourites {
-            "Pages you mark with the star in their header show up here."
-        } else {
-            "Pages you visit show up here."
-        };
-        let picked_section = div()
-            .flex()
-            .flex_col()
-            .child(section(if self.home_favourites { "Favorite samples" } else { "Recently visited" }))
-            .when(picked.is_empty(), |d| d.child(body(empty).text_color(secondary)))
-            .when(!picked.is_empty(), |d| d.child(self.cards(picked, cx)));
 
-        let (ported, total) = progress();
-        let ported = if ported < total { format!("{ported} of {total} controls ported") } else { format!("{total} controls, ready to use") };
         let built_section = div()
             .flex()
             .flex_col()
-            .child(section(ported))
-            .child(self.controls_wall(cx))
-            .child(div().mt(px(12.)).flex().flex_col().gap(px(4.)).child(self.missing(cx)).child(self.limits(cx)));
+            .child(section("Port progress"))
+            .child(div().flex().flex_col().gap(px(4.)).child(self.progress_row(cx)).child(self.missing(cx)).child(self.limits(cx)));
 
         let page = ScrollViewer::new("page-Home")
             .flex_1()
@@ -469,7 +485,7 @@ impl Gallery {
             Some(g) => g.items.iter().map(|i| i.id).collect(),
             None => NAV_SECTIONS.iter().find(|s| s.0 == id).map_or(Vec::new(), |s| OTHER_PAGES[s.3.clone()].iter().map(|p| p.0).collect()),
         };
-        vec![div().mt(px(24.)).child(self.cards(ids, cx)).into_any_element()]
+        vec![div().mt(px(24.)).child(self.cards(ids, false, cx)).into_any_element()]
     }
 
     pub(crate) fn all_controls(&mut self, cx: &mut Context<Self>) -> Vec<AnyElement> {
@@ -480,14 +496,15 @@ impl Gallery {
                     .flex()
                     .flex_col()
                     .child(section(g.title))
-                    .child(self.cards(g.items.iter().map(|i| i.id).collect(), cx))
+                    .child(self.cards(g.items.iter().map(|i| i.id).collect(), false, cx))
                     .into_any_element()
             })
             .collect()
     }
 
     /// WinUI Gallery's control tiles: image, title and a short description.
-    fn cards(&self, ids: Vec<&'static str>, cx: &mut Context<Self>) -> AnyElement {
+    /// `news` marks the ones in `NEWS`.
+    fn cards(&self, ids: Vec<&'static str>, news: bool, cx: &mut Context<Self>) -> AnyElement {
         let t = cx.winui();
         let card = t.color(keys::CARD_BACKGROUND_FILL_COLOR_DEFAULT);
         let card_hover = t.color(keys::CARD_BACKGROUND_FILL_COLOR_SECONDARY);
@@ -544,7 +561,8 @@ impl Gallery {
                                     .items_center()
                                     .gap(px(8.))
                                     .child(div().text_size(px(14.)).line_height(px(19.)).font_weight(FontWeight::SEMIBOLD).child(title))
-                                    .when(!built, |d| d.child(badge("Not yet", cx))),
+                                    .when(!built, |d| d.child(badge("Not yet", cx)))
+                                    .children(NEWS.iter().find(|(n, _)| news && *n == id).map(|(_, new)| if *new { new_badge(cx) } else { badge("Updated", cx) })),
                             )
                             .child(
                                 div()
@@ -563,46 +581,31 @@ impl Gallery {
             .into_any_element()
     }
 
-    /// Every ported control as its picture; each opens its page.
-    fn controls_wall(&self, cx: &mut Context<Self>) -> AnyElement {
+    /// One line for how much of the catalog is ported.
+    fn progress_row(&self, cx: &Context<Self>) -> AnyElement {
         let t = cx.winui();
-        let symbol = t.symbol_font();
-        let accent_text = t.color(keys::ACCENT_TEXT_FILL_COLOR_PRIMARY_BRUSH);
-        let (hover, pressed) = (t.color(keys::SUBTLE_FILL_COLOR_SECONDARY), t.color(keys::SUBTLE_FILL_COLOR_TERTIARY));
-        let (tile, art) = if self.phone { (40., 28.) } else { (48., 32.) };
-        let this = cx.entity().downgrade();
-        let tiles = catalog::GROUPS.iter().flat_map(|g| g.items.iter().map(move |i| (g.glyph, i))).filter(|(_, i)| is_built(i.id)).map(|(glyph, i)| {
-            let this = this.clone();
-            div()
-                .id(SharedString::from(format!("wall-{}", i.id)))
-                .flex_none()
-                .size(px(tile))
-                .flex()
-                .items_center()
-                .justify_center()
-                .rounded(px(4.))
-                .cursor_pointer()
-                .hover(|d| d.bg(hover))
-                .active(|d| d.bg(pressed))
-                .tooltip(tool_tip(i.title))
-                .child(match image(i.id) {
-                    Some(im) => img(im).size(px(art)).into_any_element(),
-                    None => div().font_family(symbol.clone()).text_size(px(24.)).line_height(px(32.)).text_color(accent_text).child(glyph).into_any_element(),
-                })
-                .on_click(move |_, _, cx| {
-                    this.update(cx, |g, cx| g.navigate(i.id.into(), cx)).ok();
-                })
-        });
+        let (ported, total) = progress();
+        let pct = ported * 100 / total.max(1);
         div()
             .flex()
-            .flex_wrap()
-            .gap(px(4.))
-            .p(px(if self.phone { 8. } else { 12. }))
-            .rounded(px(8.))
+            .items_center()
+            .gap(px(16.))
+            .px(px(16.))
+            .py(px(12.))
+            .rounded(px(4.))
             .bg(t.color(keys::CARD_BACKGROUND_FILL_COLOR_DEFAULT))
             .border_1()
             .border_color(t.color(keys::CARD_STROKE_COLOR_DEFAULT))
-            .children(tiles)
+            .child(ProgressRing::new().value(pct as f64).flex_none().size(px(32.)))
+            .child(
+                div().flex().flex_col().child(body(format!("{ported} of {total} controls")).font_weight(FontWeight::SEMIBOLD)).child(
+                    div()
+                        .text_size(px(12.))
+                        .line_height(px(16.))
+                        .text_color(t.color(keys::TEXT_FILL_COLOR_SECONDARY))
+                        .child(format!("{pct}% ported")),
+                ),
+            )
             .into_any_element()
     }
 
@@ -659,16 +662,55 @@ impl Gallery {
             .py(px(12.))
             .child(body("Known limitations").font_weight(FontWeight::SEMIBOLD))
             .child(div().text_size(px(12.)).line_height(px(16.)).text_color(secondary).child("Where the controls differ from WinUI 3, and why."));
-        let sections = limitations().into_iter().map(|(title, rows)| {
-            div().flex().flex_col().gap(px(10.)).child(div().text_size(px(16.)).line_height(px(22.)).font_weight(FontWeight::SEMIBOLD).child(title)).children(
-                rows.into_iter().map(|(what, why)| {
+        let sections = limitations();
+        let this = cx.entity().downgrade();
+        let tab = self.limits_tab.min(sections.len().saturating_sub(1));
+        let tabs = SelectorBar::new("limits-tabs")
+            .items(sections.iter().map(|(title, _)| SelectorBarItem::new(title.clone())))
+            .selected_index(Some(tab))
+            .on_change({
+                let this = this.clone();
+                move |i, _, cx| {
+                    let i = *i;
+                    this.update(cx, |g, cx| {
+                        g.limits_tab = i;
+                        cx.notify();
+                    })
+                    .ok();
+                }
+            });
+        let (fill, fill_hover, stroke) =
+            (t.color(keys::CONTROL_FILL_COLOR_DEFAULT), t.color(keys::CONTROL_FILL_COLOR_SECONDARY), t.color(keys::CARD_STROKE_COLOR_DEFAULT));
+        let phone = self.phone;
+        let tiles = sections.into_iter().nth(tab).map(|(_, rows)| rows).unwrap_or_default().into_iter().enumerate().map(|(i, (what, why))| {
+            let page = limitation_page(&what);
+            let this = this.clone();
+            div()
+                .id(("limit", tab * 100 + i))
+                .flex()
+                .map(|d| if phone { d.w_full() } else { d.w(px(340.)) })
+                .gap(px(12.))
+                .p(px(12.))
+                .rounded(px(4.))
+                .bg(fill)
+                .border_1()
+                .border_color(stroke)
+                .children(page.and_then(image).map(|im| div().flex_none().child(img(im).size(px(32.)))))
+                .child(
                     div()
                         .flex()
                         .flex_col()
+                        .flex_1()
+                        .min_w_0()
+                        .gap(px(2.))
                         .child(body(what).font_weight(FontWeight::SEMIBOLD))
-                        .child(body(why).text_color(secondary))
-                }),
-            )
+                        .child(div().text_size(px(12.)).line_height(px(16.)).text_color(secondary).child(why)),
+                )
+                .when_some(page, |d, page| {
+                    d.cursor_pointer().hover(move |d| d.bg(fill_hover)).on_click(move |_, _, cx| {
+                        this.update(cx, |g, cx| g.navigate(page.into(), cx)).ok();
+                    })
+                })
         });
         Expander::new("home-limits")
             .header(header)
@@ -676,8 +718,9 @@ impl Gallery {
                 div()
                     .flex()
                     .flex_col()
-                    .gap(px(24.))
-                    .children(sections)
+                    .gap(px(16.))
+                    .child(div().mt(px(-8.)).ml(px(-12.)).child(tabs))
+                    .child(div().flex().flex_wrap().gap(px(8.)).children(tiles))
                     .child(div().flex().child(Button::new("limits-issues").icon("\u{e8a7}").label("Report a difference").navigate_uri(format!("{REPO}/issues")))),
             )
             .into_any_element()
@@ -776,7 +819,7 @@ impl Gallery {
             .child(
                 ScrollViewer::new("search-results")
                     .size_full()
-                    .child(div().px(px(gutter)).pt(px(24.)).pb(px(36.)).child(self.cards(ids, cx))),
+                    .child(div().px(px(gutter)).pt(px(24.)).pb(px(36.)).child(self.cards(ids, false, cx))),
             )
             .into_any_element()
     }
@@ -847,6 +890,12 @@ fn badge(text: &'static str, cx: &Context<Gallery>) -> gpui_kit::Div {
         .child(text)
 }
 
+fn new_badge(cx: &Context<Gallery>) -> gpui_kit::Div {
+    let t = cx.winui();
+    let accent = t.color(keys::ACCENT_FILL_COLOR_DEFAULT_BRUSH);
+    badge("New", cx).bg(accent).border_color(accent).text_color(t.color(keys::TEXT_ON_ACCENT_FILL_COLOR_PRIMARY))
+}
+
 fn section(text: impl Into<SharedString>) -> gpui_kit::Div {
     div().mt(px(28.)).mb(px(12.)).text_size(px(20.)).line_height(px(28.)).font_weight(FontWeight::SEMIBOLD).child(text.into())
 }
@@ -856,12 +905,21 @@ mod tests {
     use super::*;
 
     #[test]
+    fn the_news_are_ported_pages() {
+        assert!(NEWS.iter().all(|(id, _)| is_built(id)));
+    }
+
+    #[test]
     fn the_limitations_file_reads_as_sections_of_entries() {
         let sections = limitations();
         assert_eq!(sections.len(), 3);
         for (title, rows) in &sections {
             assert!(!rows.is_empty(), "{title} has no entries");
             assert!(rows.iter().all(|(what, why)| !what.is_empty() && !why.is_empty() && !why.contains("](")));
+        }
+        // each one is shown with its control's picture
+        for what in sections.iter().flat_map(|(_, rows)| rows.iter().map(|(what, _)| what)) {
+            assert!(limitation_page(what).is_some(), "no page for {what:?}");
         }
         assert_eq!(without_links("in the [README](README.md#controls)."), "in the README.");
     }
