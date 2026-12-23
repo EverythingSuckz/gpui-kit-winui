@@ -1,3 +1,4 @@
+use std::collections::HashSet;
 use std::rc::Rc;
 use web_time::Instant;
 
@@ -9,7 +10,7 @@ use gpui_kit::{
 use crate::ActiveWinUiTheme as _;
 use crate::{MenuFlyout, ScrollViewer};
 use crate::tokens::keys;
-use crate::visual::{CommonState, VisualState, cubic_bezier, motion_ms, track_pointer};
+use crate::visual::{CommonState, Spring, VisualState, cubic_bezier, motion_ms, track_pointer};
 
 const BACKPLATE_MARGIN: [f32; 4] = [4., 2., 4., 2.];
 const INDICATOR_SIZE: (f32, f32) = (3., 16.);
@@ -46,6 +47,7 @@ pub enum SelectionMode {
 type SelectionHandler = Rc<dyn Fn(&[usize], &mut Window, &mut App)>;
 type HeaderBuilder = Rc<dyn Fn() -> AnyElement>;
 type ItemHandler = Rc<dyn Fn(usize, &mut Window, &mut App)>;
+type ItemBuilder = Rc<dyn Fn(usize) -> AnyElement>;
 type PreviewBuilder = Rc<dyn Fn(usize) -> AnyElement>;
 type DropHandler = Rc<dyn Fn(&ListViewDrop, &mut Window, &mut App)>;
 // pointer distance from an edge that scrolls the list while dragging, and the speed there
@@ -76,6 +78,61 @@ struct DragState {
     dragging: Option<(usize, Pixels)>,
     over: Option<(usize, Pixels)>,
     edge: f32,
+}
+
+/// The rows of a list with `keyed_items`, as last drawn.
+#[derive(Default)]
+struct KeyedRows {
+    keys: Vec<ElementId>,
+    build: Option<ItemBuilder>,
+    /// Each item's row in the scroll handle.
+    rows: Rc<Vec<usize>>,
+    gone: Vec<GoneRow>,
+}
+
+/// A removed row on its way out, its slot closing under the rows below.
+struct GoneRow {
+    key: ElementId,
+    index: usize,
+    build: ItemBuilder,
+    slot: Spring,
+    full: f32,
+    /// The row it comes after.
+    after: Option<ElementId>,
+}
+
+impl KeyedRows {
+    /// Takes the new items; `height` is a row's as last laid out, if it was in view.
+    fn follow(&mut self, keys: Vec<ElementId>, build: ItemBuilder, height: impl Fn(usize) -> Option<f32>, now: Instant) {
+        self.gone.retain(|g| !g.slot.done(now));
+        if self.keys != keys {
+            let here: HashSet<&ElementId> = keys.iter().collect();
+            let mut earlier = std::mem::take(&mut self.gone);
+            earlier.retain(|g| !here.contains(&g.key));
+            let mut gone = Vec::new();
+            let mut last: Option<ElementId> = None;
+            let mut follow_on = |at: Option<&ElementId>, last: &Option<ElementId>, gone: &mut Vec<GoneRow>| {
+                let (next, rest) = std::mem::take(&mut earlier).into_iter().partition(|g: &GoneRow| g.after.as_ref() == at);
+                earlier = rest;
+                gone.extend(Vec::into_iter(next).map(|g| GoneRow { after: last.clone(), ..g }));
+            };
+            follow_on(None, &last, &mut gone);
+            for (index, key) in self.keys.iter().enumerate() {
+                if here.contains(key) {
+                    last = Some(key.clone());
+                } else if let Some(full) = self.rows.get(index).and_then(|row| height(*row))
+                    && let Some(build) = self.build.clone()
+                {
+                    let slot = Spring::at(full, now).retarget(0., now);
+                    gone.push(GoneRow { key: key.clone(), index, build, slot, full, after: last.clone() });
+                }
+                follow_on(Some(key), &last, &mut gone);
+            }
+            self.gone = gone;
+            self.keys = keys;
+        }
+        self.build = Some(build);
+    }
 }
 
 struct DragPreview {
@@ -116,6 +173,7 @@ impl gpui_kit::Render for DragPreview {
 pub struct ListView {
     id: ElementId,
     items: Vec<AnyElement>,
+    keyed: Option<(Vec<ElementId>, ItemBuilder)>,
     disabled: Vec<bool>,
     selected: Vec<usize>,
     mode: SelectionMode,
@@ -137,6 +195,7 @@ impl ListView {
         Self {
             id: id.into(),
             items: Vec::new(),
+            keyed: None,
             disabled: Vec::new(),
             selected: Vec::new(),
             mode: SelectionMode::default(),
@@ -157,6 +216,19 @@ impl ListView {
     /// The item contents, each laid out in a ListViewItem.
     pub fn items<E: IntoElement>(mut self, items: impl IntoIterator<Item = E>) -> Self {
         self.items.extend(items.into_iter().map(IntoElement::into_any_element));
+        self
+    }
+
+    /// The items by name instead of place, `build` drawing item `i`. When one is
+    /// removed it fades out while the rows below glide up. It is still drawn
+    /// then, by the `build` it was last there for, so that needs its own copy
+    /// of the data.
+    pub fn keyed_items<K: Into<ElementId>, E: IntoElement>(
+        mut self,
+        keys: impl IntoIterator<Item = K>,
+        build: impl Fn(usize) -> E + 'static,
+    ) -> Self {
+        self.keyed = Some((keys.into_iter().map(Into::into).collect(), Rc::new(move |i| build(i).into_any_element())));
         self
     }
 
@@ -269,6 +341,10 @@ fn drop_index(items: &[(f32, f32)], y: f32, gap_at: Option<(usize, f32)>) -> usi
             (top + bottom) / 2. - shift < y
         })
         .count()
+}
+
+fn item_id(list: &ElementId, key: &ElementId) -> ElementId {
+    ElementId::NamedChild(std::sync::Arc::new(list.clone()), format!("item-{key}").into())
 }
 
 /// The ListViewHeaderItem: content at 20px in its padding, a divider below.
@@ -489,7 +565,7 @@ fn indicator_height(available: f32) -> f32 {
 }
 
 impl RenderOnce for ListView {
-    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let t = cx.winui();
         let min_height = t.number(keys::LIST_VIEW_ITEM_MIN_HEIGHT);
         let min_width = t.number(keys::LIST_VIEW_ITEM_MIN_WIDTH);
@@ -518,11 +594,59 @@ impl RenderOnce for ListView {
         }
         let dragging = drag_state.read(cx).dragging.map(|(i, _)| i);
         let over = drag_state.read(cx).over;
+        let keyed_key = ElementId::NamedChild(std::sync::Arc::new(self.id.clone()), "keyed".into());
+        let keyed_state = self.keyed.is_some().then(|| window.use_keyed_state(keyed_key, cx, |_, _| KeyedRows::default()));
+        let mut item_keys = Vec::new();
+        // removed rows by the index they come before
+        let mut gone: Vec<(usize, AnyElement)> = Vec::new();
+        if let Some(((keys, build), state)) = self.keyed.take().zip(keyed_state.as_ref()) {
+            self.items = (0..keys.len()).map(|i| build(i)).collect();
+            item_keys = keys.clone();
+            let now = Instant::now();
+            let still = motion_ms(1, cx) == 0;
+            let view = handle.bounds();
+            let scroll_y = handle.offset().y;
+            let height = |row: usize| {
+                let b = handle.bounds_for_item(row).filter(|b| !still && b.bottom() + scroll_y > view.top() && b.top() + scroll_y < view.bottom())?;
+                Some(b.size.height.as_f32()).filter(|h| *h > 0.)
+            };
+            gone = state.update(cx, |s, _| {
+                s.follow(keys, build, height, now);
+                let draw = |g: &GoneRow| {
+                    let at = g.after.as_ref().and_then(|after| s.keys.iter().position(|k| k == after)).map_or(0, |i| i + 1);
+                    let slot = g.slot.value(now).clamp(0., g.full);
+                    let row = div()
+                        // the row's own id: what is in it keeps its state
+                        .id(item_id(&self.id, &g.key))
+                        .h(px(g.full))
+                        .flex()
+                        .items_center()
+                        .pl(px(CONTENT_PADDING[0]))
+                        .pr(px(CONTENT_PADDING[2]))
+                        .text_color(item_fg)
+                        .child(div().relative().flex_1().min_w_0().child((g.build)(g.index)));
+                    let slot = div()
+                        .flex_none()
+                        .relative()
+                        .h(px(slot))
+                        .overflow_hidden()
+                        .opacity(slot / g.full)
+                        .child(row)
+                        .child(div().absolute().inset_0().occlude());
+                    (at, slot.into_any_element())
+                };
+                s.gone.iter().map(draw).collect()
+            });
+            if !gone.is_empty() {
+                window.request_animation_frame();
+            }
+        }
         let item_rows: Rc<Vec<usize>> = Rc::new({
             let mut rows = Vec::with_capacity(self.items.len());
             let mut headers = self.groups.iter().peekable();
             let mut row = 0;
             for index in 0..self.items.len() {
+                row += gone.iter().filter(|(at, _)| *at == index).count();
                 while headers.next_if(|(at, _)| *at <= index).is_some() {
                     row += 1;
                 }
@@ -531,6 +655,10 @@ impl RenderOnce for ListView {
             }
             rows
         });
+
+        if let Some(state) = &keyed_state {
+            state.update(cx, |s, _| s.rows = item_rows.clone());
+        }
 
         // like ItemsStackPanel, only rows near the viewport are realized; the rest keep last frame's slot
         let skip: Vec<Option<(Pixels, Pixels)>> = {
@@ -560,7 +688,8 @@ impl RenderOnce for ListView {
                 return div().flex_none().w(w).h(h).into_any_element();
             }
             let disabled = self.disabled.get(index).copied().unwrap_or(false);
-            let item_id = ElementId::NamedChild(std::sync::Arc::new(self.id.clone()), format!("item-{index}").into());
+            let key = item_keys.get(index).cloned().unwrap_or(ElementId::Integer(index as u64));
+            let item_id = item_id(&self.id, &key);
             let visual = VisualState::of(&item_id, window, cx);
             let state = if read_only && !disabled { CommonState::Normal } else { visual.read(cx).common(disabled) };
             let is_selected = selected.contains(&index);
@@ -576,7 +705,7 @@ impl RenderOnce for ListView {
                 .bottom(px(BACKPLATE_MARGIN[3]))
                 .rounded(radius)
                 .bg(look.background);
-            let anim_key = ElementId::NamedChild(std::sync::Arc::new(self.id.clone()), format!("indicator-{index}").into());
+            let anim_key = ElementId::NamedChild(std::sync::Arc::new(self.id.clone()), format!("indicator-{key}").into());
             let anim = window.use_keyed_state(anim_key, cx, |_, _| IndicatorAnim::default());
             let now = Instant::now();
             let (opacity, grow) = anim.update(cx, |a, cx| {
@@ -721,18 +850,28 @@ impl RenderOnce for ListView {
 
         let rows: Vec<AnyElement> = rows.collect();
         let mut header_rows = Vec::with_capacity(self.groups.len());
-        let mut all: Vec<(Option<usize>, AnyElement)> = Vec::new();
+        enum Row {
+            Header(usize),
+            Item,
+            Gone,
+        }
+        let mut all: Vec<(Row, AnyElement)> = Vec::new();
+        let mut gone = gone.into_iter().peekable();
         let mut groups = self.groups.iter().enumerate().peekable();
         for (index, row) in rows.into_iter().enumerate() {
+            while let Some((_, row)) = gone.next_if(|(at, _)| *at <= index) {
+                all.push((Row::Gone, row));
+            }
             while let Some((g, (_, header))) = groups.next_if(|(_, (at, _))| *at <= index) {
                 header_rows.push(all.len());
-                all.push((Some(g), header()));
+                all.push((Row::Header(g), header()));
             }
-            all.push((None, row));
+            all.push((Row::Item, row));
         }
+        all.extend(gone.map(|(_, row)| (Row::Gone, row)));
         for (g, (_, header)) in groups {
             header_rows.push(all.len());
-            all.push((Some(g), header()));
+            all.push((Row::Header(g), header()));
         }
 
         let measure = {
@@ -777,14 +916,15 @@ impl RenderOnce for ListView {
         // while dragging, the dragged slot collapses and a gap opens where it would land
         let mut rows: Vec<AnyElement> = all
             .into_iter()
-            .map(|(group, row)| match group {
-                Some(g) => header_item(row, divider)
+            .map(|(kind, row)| match kind {
+                Row::Gone => row,
+                Row::Header(g) => header_item(row, divider)
                     .flex_none()
                     .mb(px(HEADER_MARGIN_BOTTOM))
                     // the sticky copy stands in for it
                     .when(stuck.is_some_and(|(s, _, _)| s == g), |h| h.invisible())
                     .into_any_element(),
-                None => {
+                Row::Item => {
                     let index = item;
                     item += 1;
                     let shown = match dragging {

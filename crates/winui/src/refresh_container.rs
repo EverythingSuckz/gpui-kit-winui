@@ -12,7 +12,7 @@ use gpui_kit::{
 
 use crate::ActiveWinUiTheme as _;
 use crate::tokens::keys;
-use crate::touch::{Pan, PanStep};
+use crate::touch::{Pan, PanStep, stop_fling};
 use crate::visual::{Ease, ScalarTrack};
 
 type RefreshHandler = Rc<dyn Fn(RefreshDeferral, &mut Window, &mut App)>;
@@ -363,6 +363,9 @@ impl RenderOnce for RefreshContainer {
                         });
                         let Some(refresh) = refresh else { return };
                         cx.stop_propagation();
+                        if e.touch_phase == TouchPhase::Ended {
+                            stop_fling(window, cx);
+                        }
                         if refresh {
                             request(&state, pan_refresh.as_ref(), window, cx);
                         }

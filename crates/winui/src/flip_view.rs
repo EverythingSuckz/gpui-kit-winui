@@ -12,7 +12,7 @@ use gpui_kit::{
 
 use crate::ActiveWinUiTheme as _;
 use crate::tokens::keys;
-use crate::touch::{Pan, PanStep, Samples};
+use crate::touch::{Pan, PanStep, Samples, stop_fling};
 use crate::visual::{CommonState, Ease, ScalarTrack, VisualState, motion_ms, track_pointer};
 
 type ChangeHandler = Rc<dyn Fn(&usize, &mut Window, &mut App)>;
@@ -344,6 +344,9 @@ impl RenderOnce for FlipView {
                         });
                         let Some(change) = change else { return };
                         cx.stop_propagation();
+                        if event.touch_phase == TouchPhase::Ended {
+                            stop_fling(window, cx);
+                        }
                         if let (Some(to), Some(handler)) = (change, on_change.as_ref()) {
                             handler(&to, window, cx);
                         }

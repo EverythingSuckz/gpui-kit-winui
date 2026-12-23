@@ -5,7 +5,7 @@ use std::collections::VecDeque;
 use std::time::Duration;
 use web_time::Instant;
 
-use gpui_kit::{App, DispatchPhase, Hitbox, Pixels, Point, ScrollEvent, ScrollSource, TouchDragEvent, TouchPhase, Window, px};
+use gpui_kit::{App, DispatchPhase, Hitbox, Pixels, PlatformInput, Point, ScrollEvent, ScrollSource, TouchDragEvent, TouchEvent, TouchId, TouchPhase, Window, point, px};
 
 /// Whose the current pan is, as one control sees it.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -75,6 +75,18 @@ impl Pan {
     }
 }
 
+/// Ends the fling gpui starts when a finger lifts, for a control with nothing
+/// left to move: the next touch would only stop it instead of being a tap.
+pub(crate) fn stop_fling(window: &mut Window, cx: &mut App) {
+    window.defer(cx, |window, cx| {
+        for phase in [TouchPhase::Started, TouchPhase::Cancelled] {
+            // no finger's number, and nowhere anything could take it
+            let touch = TouchEvent { id: TouchId(u64::MAX), phase, position: point(px(-1.), px(-1.)), predicted_position: None, force: None };
+            window.dispatch_event(PlatformInput::Touch(touch), cx);
+        }
+    });
+}
+
 /// Offers `hitbox` each finger that lands on it, before the page can pan with
 /// it: `f` returns true to take the finger, and then gets its moves. Moves come
 /// to every surface, so `f` has to know whether the finger is its own.
@@ -128,7 +140,7 @@ impl Samples {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use gpui_kit::{ScrollDelta, point};
+    use gpui_kit::ScrollDelta;
 
     fn event(touch_phase: TouchPhase, y: f32) -> ScrollEvent {
         ScrollEvent {

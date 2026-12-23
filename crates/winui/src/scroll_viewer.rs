@@ -14,7 +14,7 @@ use gpui_kit::{
 
 use crate::ActiveWinUiTheme as _;
 use crate::tokens::keys;
-use crate::touch::{Pan, PanStep};
+use crate::touch::{Pan, PanStep, stop_fling};
 use crate::visual::{Ease, ScalarTrack, motion_ms};
 
 // measured from WinUI Gallery (DirectManipulation): a wheel notch of 3 lines
@@ -662,6 +662,7 @@ fn scroll_by_pixels(state: Entity<ScrollState>, hitbox: Hitbox, (horizontal, ver
                 let vertically = d.y.abs() >= d.x.abs();
                 (if vertically { vertical } else { horizontal }).then_some(vertically)
             };
+            let mut coasting = false;
             let step = if event.source == ScrollSource::Touch {
                 // from an end a finger moves whatever is around the viewer
                 let step = s.pan.follow(event, over, |d| {
@@ -671,7 +672,11 @@ fn scroll_by_pixels(state: Entity<ScrollState>, hitbox: Hitbox, (horizontal, ver
                     })
                 });
                 match step? {
-                    PanStep::Drag(d) | PanStep::Release(d) | PanStep::Coast(d) => d,
+                    PanStep::Coast(d) => {
+                        coasting = d != Point::default();
+                        d
+                    }
+                    PanStep::Drag(d) | PanStep::Release(d) => d,
                     PanStep::Cancel => Point::default(),
                 }
             } else {
@@ -687,10 +692,13 @@ fn scroll_by_pixels(state: Entity<ScrollState>, hitbox: Hitbox, (horizontal, ver
             s.glide.start = None;
             s.glide_x.start = None;
             s.touch(Instant::now());
-            Some(())
+            Some(coasting && s.handle.offset() == at)
         });
-        if taken.is_some() {
+        if let Some(ran_out) = taken {
             cx.stop_propagation();
+            if ran_out {
+                stop_fling(window, cx);
+            }
             window.refresh();
         }
     });

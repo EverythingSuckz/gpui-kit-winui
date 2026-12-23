@@ -19,7 +19,7 @@ use gpui_kit::{
 
 use crate::ActiveWinUiTheme as _;
 use crate::tokens::keys;
-use crate::touch::{Pan, PanStep, Samples};
+use crate::touch::{Pan, PanStep, Samples, stop_fling};
 use crate::visual::{VisualState, track_pointer};
 
 // SwipeControl.cpp: c_ThresholdValue and c_MinimumCloseVelocity
@@ -768,6 +768,9 @@ fn input(state: Entity<SwipeState>) -> impl IntoElement {
                         s.panned = 0.;
                         s.claim(now);
                     });
+                }
+                if matches!(step, PanStep::Release(_)) {
+                    stop_fling(window, cx);
                 }
                 state.update(cx, |s, cx| {
                     match step {

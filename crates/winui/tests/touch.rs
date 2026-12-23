@@ -164,6 +164,27 @@ fn a_finger_swipes_a_row_open(cx: &mut TestAppContext) {
     assert_eq!(view.read_with(cx, |v, _| v.invoked), 1);
 }
 
+#[gpui_kit::test]
+fn one_tap_is_enough_after_a_quick_swipe(cx: &mut TestAppContext) {
+    cx.update(|cx| {
+        gpui_kit_winui::init(cx);
+        cx.set_reduce_motion(true);
+    });
+    let (view, cx) = cx.add_window_view(|_, _| Rows::default());
+    cx.update(|window, _| window.refresh());
+    let one = Finger(1);
+    one.drag((100., 30.), (240., 30.), cx);
+    // flicked, not laid to rest
+    one.send(TouchPhase::Ended, (240., 30.), cx);
+    std::thread::sleep(std::time::Duration::from_millis(100));
+    cx.update(|window, _| window.refresh());
+    cx.run_until_parked();
+    let two = Finger(2);
+    two.send(TouchPhase::Started, (30., 30.), cx);
+    two.send(TouchPhase::Ended, (30., 30.), cx);
+    assert_eq!(view.read_with(cx, |v, _| v.invoked), 1);
+}
+
 #[derive(Default)]
 struct Pulled {
     page: ScrollHandle,

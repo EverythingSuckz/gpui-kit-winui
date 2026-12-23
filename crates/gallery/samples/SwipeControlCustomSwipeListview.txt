@@ -31,7 +31,10 @@ Custom Swipe in a ListView
     </ListView.ItemTemplate>
 </ListView>
 --- rust
-ListView::new("list").h(px(300.)).items(self.items.iter().map(|name| {
+// keyed rows fade out and close up when one is removed
+let names = self.items.clone();
+ListView::new("list").h(px(300.)).keyed_items(self.items.clone(), move |i| {
+    let name = names[i].clone();
     SwipeControl::new(name.clone())
         .h(px(68.))
         .min_w(px(200.))
@@ -41,7 +44,7 @@ ListView::new("list").h(px(300.)).items(self.items.iter().map(|name| {
                 .item(SwipeItem::new("Open").icon("\u{e8c3}").background(orange).foreground(white)),
         )
         .right_items(SwipeItems::new(SwipeMode::Execute).item(
-            SwipeItem::new("Delete").icon("\u{e74d}").background(red).on_invoked(delete(name)),
+            SwipeItem::new("Delete").icon("\u{e74d}").background(red).on_invoked(delete(&name)),
         ))
-        .child(div().size_full().border_t_1().border_color(border).child(name.clone()))
-}))
+        .child(div().size_full().border_t_1().border_color(border).child(name))
+})

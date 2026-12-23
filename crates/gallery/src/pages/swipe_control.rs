@@ -129,15 +129,18 @@ impl Gallery {
             .right_items(SwipeItems::new(SwipeMode::Execute).item(archive))
             .child(caption(if archived { "Archived - Swipe Left" } else { "Swipe Left" }, border));
 
-        let list_rows: Vec<_> = rows
-            .into_iter()
-            .map(|name| {
+        let list_row = {
+            let (this, rows) = (this.clone(), rows.clone());
+            move |at: usize| {
+                let name = rows[at].clone();
                 let colored = |text: &'static str, glyph: &'static str, color: u32| {
                     SwipeItem::new(text).icon(glyph).background(Hsla::from(rgb(color))).foreground(white())
                 };
                 let delete = {
                     let (this, name) = (this.clone(), name.clone());
-                    SwipeItem::new("Delete").icon("\u{e74d}").background(Hsla::from(rgb(0xff0000))).on_invoked(move |_, cx| {
+                    let delete = SwipeItem::new("Delete").icon("\u{e74d}").background(Hsla::from(rgb(0xff0000)));
+                    // the row leaves as it is, without sliding shut first
+                    delete.behavior_on_invoked(SwipeBehaviorOnInvoked::RemainOpen).on_invoked(move |_, cx| {
                         this.update(cx, |g, cx| {
                             let state = &mut g.swipe_control;
                             if let Some(at) = state.items.iter().position(|item| *item == name) {
@@ -170,15 +173,15 @@ impl Gallery {
                     );
                 // the sample zeroes ListViewItem's padding
                 div().ml(px(-16.)).mr(px(-12.)).child(swipe)
-            })
-            .collect();
+            }
+        };
         let select = this.clone();
         let list = ListView::new("swipe-list")
             .w_full()
             .max_w(px(800.))
             .h(px(300.))
             .m(px(12.))
-            .items(list_rows)
+            .keyed_items(rows, list_row)
             .selected(selected)
             .on_selection_change(move |next, _, cx| {
                 let next = next.to_vec();
