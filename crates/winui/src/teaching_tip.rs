@@ -18,6 +18,7 @@ use crate::tokens::keys;
 use crate::visual::{Chrome, Ease, VisualState, focus_rect, motion_ms, track_pointer};
 
 // TeachingTip.h: the expand and contract animations
+const SETTLE_MS: u128 = 700;
 const OPEN_MS: u32 = 300;
 const OPEN_EASE: Ease = Ease::Bezier([0.1, 0.9, 0.2, 1.]);
 const CLOSE_MS: u32 = 200;
@@ -221,6 +222,8 @@ struct TipState {
     // only moves when the window's size changes
     anchor: Bounds<Pixels>,
     viewport: Size<Pixels>,
+    // when the tip opened or the window's size last changed
+    moved_at: Option<Instant>,
     placement: Option<TeachingTipPlacement>,
     tip: Size<Pixels>,
     hero_height: Pixels,
@@ -228,6 +231,13 @@ struct TipState {
     content_height: Pixels,
     focus: FocusHandle,
     previous_focus: Option<FocusHandle>,
+}
+
+impl TipState {
+    /// The target may still be on its way to its place, as panes and pages ease there.
+    fn settling(&self) -> bool {
+        self.moved_at.is_some_and(|at| at.elapsed().as_millis() < SETTLE_MS)
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -606,6 +616,7 @@ impl RenderOnce for TeachingTip {
             target: Bounds::default(),
             anchor: Bounds::default(),
             viewport: Size::default(),
+            moved_at: None,
             placement: None,
             tip: Size::default(),
             hero_height: px(0.),
@@ -619,12 +630,15 @@ impl RenderOnce for TeachingTip {
             let measure = canvas(
                 move |bounds, window, cx| {
                     let s = state.read(cx);
-                    if s.target != bounds || (s.open && s.viewport != window.viewport_size()) {
-                        let viewport = window.viewport_size();
+                    let viewport = window.viewport_size();
+                    if s.target != bounds || (s.open && (s.settling() || s.viewport != viewport)) {
                         state.update(cx, |s, _| {
                             s.target = bounds;
                             if s.open && s.viewport != viewport {
                                 s.viewport = viewport;
+                                s.moved_at = Some(Instant::now());
+                            }
+                            if s.open && s.settling() {
                                 s.anchor = bounds;
                                 window.request_animation_frame();
                             }
@@ -666,6 +680,7 @@ impl TeachingTip {
                 s.tip = Size::default();
                 s.anchor = s.target;
                 s.viewport = viewport;
+                s.moved_at = Some(now);
                 s.previous_focus = focused.clone();
             } else if !open && s.open {
                 s.open = false;
@@ -693,7 +708,7 @@ impl TeachingTip {
 
         // place it once its size is known
         let mut placement = s.placement;
-        if placement.is_none() && tip.width > px(0.) {
+        if (placement.is_none() || (s.settling() && is_open)) && tip.width > px(0.) && !(targeted && s.target == Bounds::default()) {
             let hero = self
                 .hero
                 .is_some()
@@ -703,11 +718,14 @@ impl TeachingTip {
             } else {
                 (viewport.width > tip.width && viewport.height > tip.height).then_some(P::Auto)
             };
+            // a tip already on screen stays there when its window gets too small
+            placement = placement.or(s.placement);
+            let first = s.placement.is_none();
             let fits = placement.is_some();
             state.update(cx, |s, _| {
                 if fits {
                     s.placement = placement;
-                    s.opened_at = Some(now);
+                    s.opened_at.get_or_insert(now);
                 } else {
                     s.open = false;
                     s.rejected = true;
@@ -719,7 +737,7 @@ impl TeachingTip {
                 }
                 return None;
             }
-            if self.light_dismiss {
+            if self.light_dismiss && first {
                 // the first button takes the focus, once it has been drawn
                 let focus = focus.clone();
                 window.defer(cx, move |window, cx| {

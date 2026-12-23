@@ -1,7 +1,7 @@
 //! Popups and accelerators, driven through gpui's headless window.
 
-use gpui_kit::{App, ClipboardItem, Context, InteractiveElement as _, IntoElement, MouseButton, ParentElement as _, Pixels, Point, Render, Styled as _, TestAppContext, VisualTestContext, Window, div, point, px};
-use gpui_kit_winui::{AppBarButton, CommandBar, MenuBar, MenuBarItem, MenuFlyout, MenuFlyoutItem, TextBlock};
+use gpui_kit::{App, ClipboardItem, Context, InteractiveElement as _, IntoElement, MouseButton, ParentElement as _, Pixels, Point, Render, Styled as _, TestAppContext, VisualTestContext, Window, canvas, div, point, px, size};
+use gpui_kit_winui::{AppBarButton, CommandBar, MenuBar, MenuBarItem, MenuFlyout, MenuFlyoutItem, TeachingTip, TextBlock};
 
 /// Popups are where they end up at once.
 fn init(cx: &mut App) {
@@ -145,4 +145,65 @@ fn a_text_menu_leaves_the_layout_alone(cx: &mut TestAppContext) {
     cx.run_until_parked();
     cx.simulate_keystrokes("ctrl-a ctrl-c");
     assert_eq!(cx.read_from_clipboard().and_then(|item| item.text()).as_deref(), Some("Some text to select"));
+}
+
+/// A tip whose target only moves the frame after the window's size changed, as beside a pane that measures itself.
+struct Tip {
+    width: Pixels,
+}
+
+impl Render for Tip {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let this = cx.entity().downgrade();
+        let probe = canvas(
+            move |_, window, cx| {
+                let width = window.viewport_size().width;
+                this.update(cx, |t, _| {
+                    if t.width != width {
+                        t.width = width;
+                        window.request_animation_frame();
+                    }
+                })
+                .ok();
+            },
+            |_, _, _, _| {},
+        );
+        div().size_full().child(probe.absolute()).child(
+            div().absolute().left(self.width / 2.).top(px(300.)).child(
+                TeachingTip::new("tip")
+                    .title("Title")
+                    .open(true)
+                    .content(div().debug_selector(|| "content".into()).w(px(100.)).h(px(20.)))
+                    .target(div().debug_selector(|| "target".into()).size(px(20.))),
+            ),
+        )
+    }
+}
+
+fn beside_its_target(cx: &mut VisualTestContext) {
+    for _ in 0..6 {
+        cx.update(|window, _| window.refresh());
+        cx.run_until_parked();
+    }
+    let (target, tip) = (cx.debug_bounds("target").unwrap(), cx.debug_bounds("content").unwrap());
+    let gap = (target.top() - tip.bottom()).max(tip.top() - target.bottom());
+    assert!(gap > px(0.) && gap < px(60.), "{target:?} {tip:?}");
+    assert!((target.center().x - tip.center().x).abs() < px(200.), "{target:?} {tip:?}");
+}
+
+#[gpui_kit::test]
+fn a_teaching_tip_open_from_the_start_finds_its_target(cx: &mut TestAppContext) {
+    cx.update(init);
+    let (_, cx) = cx.add_window_view(|_, _| Tip { width: px(0.) });
+    beside_its_target(cx);
+}
+
+#[gpui_kit::test]
+fn a_teaching_tip_follows_its_target_through_a_resize(cx: &mut TestAppContext) {
+    cx.update(init);
+    let (_, cx) = cx.add_window_view(|_, _| Tip { width: px(0.) });
+    cx.simulate_resize(size(px(1900.), px(900.)));
+    beside_its_target(cx);
+    cx.simulate_resize(size(px(700.), px(900.)));
+    beside_its_target(cx);
 }
