@@ -1,0 +1,18 @@
+--- header
+A SymbolIcon in a button
+--- xaml
+<Button Name="AcceptButton">
+    <StackPanel>
+        <SymbolIcon Symbol="Accept"/>
+        <TextBlock Text="Accept"/>
+    </StackPanel>
+</Button>
+--- rust
+Button::new("AcceptButton").child(
+    div()
+        .flex()
+        .flex_col()
+        .items_center()
+        .child(SymbolIcon::new(Symbol::Accept))
+        .child("Accept"),
+)

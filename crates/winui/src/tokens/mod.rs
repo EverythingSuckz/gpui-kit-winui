@@ -4,6 +4,7 @@
 mod generated;
 mod system;
 
+use crate::ThemeResources;
 pub use generated::keys;
 pub use system::{AccentPalette, SystemColors};
 
@@ -108,6 +109,8 @@ pub struct WinUiTheme {
     pub accent: AccentPalette,
     pub system: SystemColors,
     pub font_family: gpui_kit::SharedString,
+    /// Resources looked up before the theme's own.
+    pub resources: ThemeResources,
 }
 
 impl Global for WinUiTheme {}
@@ -119,6 +122,7 @@ impl WinUiTheme {
             accent: AccentPalette::system(),
             system: SystemColors::system(),
             font_family: system::font_family().into(),
+            resources: ThemeResources::default(),
         }
     }
 
@@ -143,7 +147,17 @@ impl WinUiTheme {
 
     /// Switches the theme and pushes it into gpui-base's tokens.
     pub fn set_variant(variant: ThemeVariant, cx: &mut App) {
-        let theme = Self::new(variant);
+        let resources = cx.try_global::<Self>().map(|theme| theme.resources.clone()).unwrap_or_default();
+        let theme = Self { resources, ..Self::new(variant) };
+        crate::base_tokens::apply(&theme, cx);
+        cx.set_global(theme);
+        cx.refresh_windows();
+    }
+
+    /// Sets the resources the whole app looks up before the theme's own, such as
+    /// [`ThemeResources::compact`]; [`crate::Resources`] does it for one part.
+    pub fn set_resources(resources: ThemeResources, cx: &mut App) {
+        let theme = Self { resources, ..Self::app(cx).clone() };
         crate::base_tokens::apply(&theme, cx);
         cx.set_global(theme);
         cx.refresh_windows();
@@ -151,6 +165,9 @@ impl WinUiTheme {
 
     /// A raw resource from the active theme dictionary.
     pub fn resource(&self, key: &str) -> Option<Resource> {
+        if let Some(resource) = self.resources.get(key) {
+            return Some(resource);
+        }
         match self.variant {
             ThemeVariant::Light => generated::light(key),
             ThemeVariant::Dark => generated::dark(key),
@@ -278,6 +295,7 @@ mod tests {
             accent: AccentPalette::WINDOWS_DEFAULT,
             system: SystemColors::HIGH_CONTRAST_BLACK,
             font_family: "Segoe UI".into(),
+            resources: ThemeResources::default(),
         }
     }
 

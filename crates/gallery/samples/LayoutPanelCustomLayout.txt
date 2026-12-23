@@ -1,0 +1,56 @@
+--- header
+LayoutPanel lets a custom Layout arrange ordinary panel children.
+--- xaml
+<LayoutPanel
+    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+    BorderThickness="1"
+    CornerRadius="8"
+    Padding="12">
+    <LayoutPanel.Layout>
+        <layouts:FeaturedTileLayout Spacing="8"/>
+    </LayoutPanel.Layout>
+
+    <Border Height="96">
+        <TextBlock Text="Featured item"/>
+    </Border>
+    <Border Height="72">
+        <TextBlock Text="Second"/>
+    </Border>
+    <Border Height="92">
+        <TextBlock Text="Third"/>
+    </Border>
+    <Border Height="80">
+        <TextBlock Text="Fourth"/>
+    </Border>
+    <Border Height="64">
+        <TextBlock Text="Fifth"/>
+    </Border>
+    <Border Height="88">
+        <TextBlock Text="Sixth"/>
+    </Border>
+    <Border Height="68">
+        <TextBlock Text="Seventh"/>
+    </Border>
+    <Border Height="76">
+        <TextBlock Text="Eighth"/>
+    </Border>
+    <Border Height="96">
+        <TextBlock Text="Ninth"/>
+    </Border>
+</LayoutPanel>
+--- rust
+// the first child across the panel, then pairs in two equal columns
+let featured = RepeaterLayout::custom(|available, count, size_of| {
+    featured_tile(available.width, count, 8., size_of)
+});
+let tile = |text, height: f32| div().h(px(height)).my_auto().p(px(12.)).child(text);
+
+LayoutPanel::new("LayoutPanel1")
+    .layout(featured)
+    .border_1()
+    .rounded(px(4.))
+    .p(px(12.))
+    .child(tile("Featured item", 96.))
+    .child(tile("Second", 72.))
+    .child(tile("Third (taller)", 92.))
+    // ... through "Ninth (taller)"

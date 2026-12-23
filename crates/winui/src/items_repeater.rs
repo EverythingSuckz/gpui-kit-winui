@@ -51,6 +51,21 @@ impl RepeaterLayout {
     pub fn custom(layout: impl Fn(Size<f32>, usize, &mut dyn FnMut(usize) -> Size<f32>) -> Arranged + 'static) -> Self {
         Self::Custom(Rc::new(layout))
     }
+
+    /// `available` is infinite where there's no limit.
+    pub(crate) fn arrange(&self, count: usize, available: Size<f32>, size_of: &mut dyn FnMut(usize) -> Size<f32>) -> Arranged {
+        match self {
+            Self::Stack { vertical, spacing } => stack(count, *vertical, *spacing, available, size_of),
+            Self::UniformGrid { min_item, min_row_spacing, min_column_spacing } => {
+                let cell = min_item.unwrap_or_else(|| if count > 0 { size_of(0) } else { size(0., 0.) });
+                uniform_grid(count, cell, *min_row_spacing, *min_column_spacing, available)
+            }
+            Self::Flow { vertical, min_item_spacing, line_spacing, alignment } => {
+                flow(count, *vertical, *min_item_spacing, *line_spacing, *alignment, available, size_of)
+            }
+            Self::Custom(layout) => layout(available, count, size_of),
+        }
+    }
 }
 
 /// A WinUI 3 ItemsRepeater: no chrome or selection, just items laid out by a
@@ -113,6 +128,7 @@ impl Styled for ItemsRepeater {
 }
 
 fn stack(count: usize, vertical: bool, spacing: f32, available: Size<f32>, size_of: &mut dyn FnMut(usize) -> Size<f32>) -> Arranged {
+    let available = available.map(|s| if s.is_finite() { s } else { 0. });
     let mut rects = Vec::with_capacity(count);
     let mut at = 0f32;
     let mut cross = 0f32;
@@ -189,7 +205,7 @@ fn flow(
     for line in &lines {
         let n = line.len() as f32;
         let natural: f32 = sizes[line.clone()].iter().map(|s| s.0).sum::<f32>() + item_spacing * (n - 1.);
-        let free = (limit - natural).max(0.);
+        let free = if limit.is_finite() { (limit - natural).max(0.) } else { 0. };
         let (lead, gap) = match alignment {
             FlowAlignment::Start => (0., item_spacing),
             FlowAlignment::Center => (free / 2., item_spacing),
@@ -249,15 +265,7 @@ impl RenderOnce for ItemsRepeater {
         let mut size_of = |i: usize| sized.as_ref().map_or(size(0., 0.), |f| f(i, window, cx));
         let arranged = match &self.layout {
             RepeaterLayout::Stack { .. } | RepeaterLayout::Flow { .. } if self.item_size.is_none() => None,
-            RepeaterLayout::Stack { vertical, spacing } => Some(stack(count, *vertical, *spacing, available, &mut size_of)),
-            RepeaterLayout::UniformGrid { min_item, min_row_spacing, min_column_spacing } => {
-                let cell = min_item.unwrap_or_else(|| if count > 0 { size_of(0) } else { size(0., 0.) });
-                Some(uniform_grid(count, cell, *min_row_spacing, *min_column_spacing, available))
-            }
-            RepeaterLayout::Flow { vertical, min_item_spacing, line_spacing, alignment } => {
-                Some(flow(count, *vertical, *min_item_spacing, *line_spacing, *alignment, available, &mut size_of))
-            }
-            RepeaterLayout::Custom(layout) => Some(layout(available, count, &mut size_of)),
+            layout => Some(layout.arrange(count, available, &mut size_of)),
         };
 
         let probe = {

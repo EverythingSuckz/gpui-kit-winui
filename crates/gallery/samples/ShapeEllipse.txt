@@ -1,0 +1,9 @@
+--- header
+Ellipse
+--- xaml
+<Ellipse Fill="SteelBlue" Height="$(Slider1)" Width="$(Slider2)" StrokeThickness="$(Slider3)" Stroke="Black"/>
+--- rust
+Ellipse::new(px($(Slider2).), px($(Slider1).))
+    .fill(rgb(0x4682b4)) // SteelBlue
+    .stroke(black())
+    .stroke_thickness(px($(Slider3).))

@@ -1,0 +1,17 @@
+--- header
+A Canvas control.
+--- xaml
+<Canvas Width="120" Height="120" Background="Gray">
+    <Rectangle Fill="Red" Canvas.Left="$(Left)" Canvas.Top="$(Top)" Canvas.ZIndex="$(Z)" />
+    <Rectangle Fill="Blue" Canvas.Left="20" Canvas.Top="20" Canvas.ZIndex="1" />
+    <Rectangle Fill="Green" Canvas.Left="40" Canvas.Top="40" Canvas.ZIndex="2" />
+    <Rectangle Fill="Yellow" Canvas.Left="60" Canvas.Top="60" Canvas.ZIndex="3" />
+</Canvas>
+--- rust
+// a Canvas is a relative div with absolute children, drawn in ZIndex order
+let mut rectangles = [($(Left)., $(Top)., $(Z), 0xff0000), (20., 20., 1, 0x0000ff), (40., 40., 2, 0x008000), (60., 60., 3, 0xffff00)];
+rectangles.sort_by_key(|r| r.2); // stable: ties keep their order
+
+div().relative().size(px(140.)).bg(rgb(0x808080)).children(
+    rectangles.map(|(left, top, _, fill)| div().absolute().left(px(left)).top(px(top)).size(px(40.)).bg(rgb(fill))),
+)

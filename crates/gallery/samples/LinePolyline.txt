@@ -1,0 +1,10 @@
+--- header
+Polyline
+--- xaml
+<Polyline Stroke="Black" StrokeThickness="$(Slider1)"
+          Points="10,100 60,40 200,40 250,100"/>
+--- rust
+let points = [(10., 100.), (60., 40.), (200., 40.), (250., 100.)];
+Polyline::new(points.map(|(x, y)| point(px(x), px(y))))
+    .stroke(black())
+    .stroke_thickness(px($(Slider1).))

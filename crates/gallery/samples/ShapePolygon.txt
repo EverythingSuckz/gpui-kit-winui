@@ -1,0 +1,11 @@
+--- header
+Polygon
+--- xaml
+<Polygon Fill="SteelBlue" Points="10,100 60,40 200,40 250,100"
+         StrokeThickness="$(Slider1)" Stroke="Black"/>
+--- rust
+let points = [(10., 100.), (60., 40.), (200., 40.), (250., 100.)];
+Polygon::new(points.map(|(x, y)| point(px(x), px(y))))
+    .fill(rgb(0x4682b4)) // SteelBlue
+    .stroke(black())
+    .stroke_thickness(px($(Slider1).))

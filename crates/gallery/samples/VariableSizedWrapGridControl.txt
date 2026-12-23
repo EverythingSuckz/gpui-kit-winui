@@ -1,0 +1,20 @@
+--- header
+A VariableSizedWrapGrid control.
+--- xaml
+<VariableSizedWrapGrid Orientation="$(Orientation)" MaximumRowsOrColumns="3" ItemHeight="44" ItemWidth="44">
+    <Rectangle Fill="Red"/>
+    <Rectangle Fill="Blue" Height="80" VariableSizedWrapGrid.RowSpan="2"/>
+    <Rectangle Fill="Green" Width="80" VariableSizedWrapGrid.ColumnSpan="2"/>
+    <Rectangle Fill="Yellow" Height="80" Width="80" VariableSizedWrapGrid.RowSpan="2" VariableSizedWrapGrid.ColumnSpan="2"/>
+</VariableSizedWrapGrid>
+--- rust
+VariableSizedWrapGrid::new("Control1")
+    .orientation(Axis::Vertical)
+    .maximum_rows_or_columns(3)
+    .item_height(44.)
+    .item_width(44.)
+    .child(div().bg(rgb(0xff0000)))
+    .child_spanned(div().h(px(80.)).bg(rgb(0x0000ff)), 2, 1)
+    .child_spanned(div().w(px(80.)).bg(rgb(0x008000)), 1, 2)
+    .child_spanned(div().w(px(80.)).h(px(80.)).bg(rgb(0xffff00)), 2, 2)
+    .w(px(400.))

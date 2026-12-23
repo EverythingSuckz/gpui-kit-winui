@@ -1,0 +1,33 @@
+--- header
+A RichTextBlock with overflow.
+--- xaml
+<Grid>
+    <Grid.ColumnDefinitions>
+        <ColumnDefinition/>
+        <ColumnDefinition/>
+        <ColumnDefinition/>
+    </Grid.ColumnDefinitions>
+    <RichTextBlock Grid.Column="0" OverflowContentTarget="{x:Bind firstOverflowContainer}" TextAlignment="Justify" Margin="12,0">
+        <Paragraph>
+            Linked text containers allow text which does not fit in one element to overflow into a different element on the page.
+            Creative use of linked text containers enables basic multicolumn support and other advanced page layouts.
+        </Paragraph>
+    <!-- Additional content not shown. -->
+    </RichTextBlock>
+    <RichTextBlockOverflow x:Name="firstOverflowContainer" OverflowContentTarget="{x:Bind secondOverflowContainer}" Grid.Column="1" Margin="12,0"/>
+    <RichTextBlockOverflow x:Name="secondOverflowContainer" Grid.Column="2" Margin="12,0"/>
+</Grid>
+--- rust
+let text = RichTextBlock::new("linked")
+    .text_alignment(TextAlignment::Justify)
+    .paragraph([LINKED_TEXT.into()]);
+// the text goes on in these, in turn
+let (second, third) = (text.overflow(), text.overflow());
+
+let column = || div().flex_1().min_w_0().h_full().px(px(12.));
+div()
+    .h(px(300.))
+    .flex()
+    .child(column().child(text))
+    .child(column().child(second))
+    .child(column().child(third))

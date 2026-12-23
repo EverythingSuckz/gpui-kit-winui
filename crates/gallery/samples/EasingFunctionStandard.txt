@@ -1,0 +1,14 @@
+--- header
+Standard Easing Function
+--- xaml
+<Storyboard x:Name="Storyboard1">
+    <DoubleAnimation Storyboard.TargetName="Translation" Storyboard.TargetProperty="X" From="0" To="200" >
+        <DoubleAnimation.EasingFunction>
+            <CircleEase EasingMode="EaseInOut" />
+        </DoubleAnimation.EasingFunction>
+    </DoubleAnimation>
+</Storyboard>
+--- rust
+let easing = Easing::new(EasingFunction::Circle).mode(EasingMode::EaseInOut);
+// on each frame of the 500ms, with t from 0 to 1
+let x = from + (to - from) * easing.ease(t);

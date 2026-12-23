@@ -1,0 +1,7 @@
+--- header
+A basic image from a local file.
+--- xaml
+<Image Source="/Assets/SampleMedia/treetops.jpg" Height="100" />
+--- rust
+// gpui's own img; the width follows from the height
+img(treetops).h(px(100.))

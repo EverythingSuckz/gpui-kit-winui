@@ -1,0 +1,12 @@
+--- header
+Compact Sizing for controls
+--- xaml
+<Page.Resources>
+    <ResourceDictionary Source="ms-appx:///Microsoft.UI.Xaml/DensityStyles/Compact.xaml" />
+</Page.Resources>
+--- rust
+// for everything inside
+Resources::new(ThemeResources::compact(), form)
+
+// or for the whole app
+WinUiTheme::set_resources(ThemeResources::compact(), cx);

@@ -1,0 +1,10 @@
+--- header
+A selectable TextBlock
+--- xaml
+<TextBlock IsTextSelectionEnabled="$(IsTextSelectionEnabled)"
+           Text="I am a selectable TextBlock with custom SelectionHighlightColor."
+           SelectionHighlightColor="DarkOrange" />
+--- rust
+TextBlock::new("I am a selectable TextBlock with custom SelectionHighlightColor.")
+    .selectable($(selectable))
+    .selection_highlight_color(rgb(0xff8c00))

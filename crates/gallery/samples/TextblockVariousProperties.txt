@@ -1,0 +1,14 @@
+--- header
+A TextBlock with various properties set.
+--- xaml
+<TextBlock Text="I am super excited to be here!" FontFamily="Arial"
+    FontSize="24" FontStyle="Italic" TextWrapping="WrapWholeWords"
+    CharacterSpacing="200" Foreground="CornflowerBlue" />
+--- rust
+TextBlock::new("I am super excited to be here!")
+    .font_family("Arial")
+    .text_size(px(24.))
+    .italic()
+    .text_color(rgb(0x6495ed))
+    .character_spacing(200.)
+    .text_wrapping(TextWrapping::WrapWholeWords)

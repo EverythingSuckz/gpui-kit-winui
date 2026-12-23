@@ -1,0 +1,13 @@
+--- header
+A Border around a TextBlock.
+--- xaml
+<Border BorderThickness="$(BorderThickness)" BorderBrush="$(BorderBrush)" Background="$(Background)">
+    <TextBlock Text="Text inside a border" FontSize="18" Foreground="Black" />
+</Border>
+--- rust
+// a Border is a div with a border; its Padding and the child's Margin are padding and margin
+div()
+    .border(px($(BorderThickness).))
+    .border_color(rgba(0x$(BorderBrushHex)))
+    .bg(rgba(0x$(BackgroundHex)))
+    .child(div().mx(px(8.)).my(px(5.)).text_size(px(18.)).text_color(rgb(0x000000)).child("Text inside a border"))

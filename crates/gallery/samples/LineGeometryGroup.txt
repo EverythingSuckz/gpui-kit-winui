@@ -1,0 +1,23 @@
+--- header
+GeometryGroup
+--- xaml
+<Path Stroke="Black" StrokeThickness="4" Fill="#CCCCFF">
+    <Path.Data>
+        <!-- Creates a composite shape from three geometries. -->
+        <GeometryGroup FillRule="EvenOdd">
+            <LineGeometry StartPoint="10,10" EndPoint="50,30" />
+            <EllipseGeometry Center="40,70" RadiusX="$(Slider1)" RadiusY="$(Slider2)" />
+            <RectangleGeometry Rect="30,55 100 30" />
+        </GeometryGroup>
+    </Path.Data>
+</Path>
+--- rust
+// even-odd, the default
+let group = GeometryGroup::new()
+    .child(Geometry::line(point(px(10.), px(10.)), point(px(50.), px(30.))))
+    .child(Geometry::ellipse(point(px(40.), px(70.)), px($(Slider1).), px($(Slider2).)))
+    .child(Geometry::rectangle(point(px(30.), px(55.)), size(px(100.), px(30.))));
+Path::new(group)
+    .fill(rgb(0xccccff))
+    .stroke(black())
+    .stroke_thickness(px(4.))

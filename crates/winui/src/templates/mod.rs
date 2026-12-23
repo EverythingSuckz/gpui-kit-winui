@@ -493,6 +493,7 @@ mod tests {
                 accent: AccentPalette::WINDOWS_DEFAULT,
                 system: SystemColors::HIGH_CONTRAST_BLACK,
                 font_family: "Segoe UI".into(),
+                resources: Default::default(),
             };
             for t in Template::all() {
                 let values = t.groups.iter().flat_map(|g| g.states).flat_map(|s| s.sets).map(|s| s.value);

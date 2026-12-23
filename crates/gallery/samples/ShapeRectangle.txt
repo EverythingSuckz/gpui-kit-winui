@@ -1,0 +1,13 @@
+--- header
+Rectangle
+--- xaml
+<Rectangle Fill="SteelBlue" Height="$(Slider1)" Width="$(Slider2)"
+           Stroke="Black" StrokeThickness="$(Slider3)"
+           RadiusY="$(Slider4)" RadiusX="$(Slider5)"/>
+--- rust
+Rectangle::new(px($(Slider2).), px($(Slider1).))
+    .radius_x(px($(Slider5).))
+    .radius_y(px($(Slider4).))
+    .fill(rgb(0x4682b4)) // SteelBlue
+    .stroke(black())
+    .stroke_thickness(px($(Slider3).))

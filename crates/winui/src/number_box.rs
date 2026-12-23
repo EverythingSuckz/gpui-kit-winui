@@ -269,8 +269,6 @@ impl NumberBox {
         self
     }
 
-    /// `SpinButtonPlacementMode="Inline"`: the up and down buttons sit in the
-    /// box, always shown, in place of the popup.
     /// `SpinButtonPlacementMode="Hidden"` (WinUI's default): no spin buttons
     /// or indicator; Up/Down and the wheel still step.
     pub fn hide_spin_buttons(mut self) -> Self {
@@ -278,6 +276,8 @@ impl NumberBox {
         self
     }
 
+    /// `SpinButtonPlacementMode="Inline"`: the up and down buttons sit in the
+    /// box, always shown, in place of the popup.
     pub fn inline_spin_buttons(mut self) -> Self {
         self.inline = true;
         self
@@ -458,10 +458,12 @@ impl RenderOnce for NumberBox {
         };
 
         let keys_state = state.clone();
+        let hidden = self.hidden;
         let mut root = div()
             .id(self.id)
             .relative()
-            .min_w(px(MIN_WIDTH))
+            // only the spin buttons ask for NumberBox's own MinWidth
+            .min_w(px(if hidden { 64. } else { MIN_WIDTH }))
             .child(
                 TextBox::new(&input)
                     .when_some(self.header, |b, header| b.header(header))

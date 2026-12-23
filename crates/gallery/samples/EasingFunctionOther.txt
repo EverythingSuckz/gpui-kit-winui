@@ -1,0 +1,14 @@
+--- header
+Other XAML Easing Functions
+--- xaml
+<Storyboard x:Name="Storyboard3">
+    <DoubleAnimation Storyboard.TargetName="Translation" Storyboard.TargetProperty="X" From="0" To="200" >
+        <DoubleAnimation.EasingFunction>
+            <$(EasingFunction)/>
+        </DoubleAnimation.EasingFunction>
+    </DoubleAnimation>
+</Storyboard>
+--- rust
+// every function with WinUI's default properties is in EasingFunction::ALL
+let easing = Easing::new(EasingFunction::Back { amplitude: 1. }).mode(EasingMode::EaseOut);
+let x = from + (to - from) * easing.ease(t);

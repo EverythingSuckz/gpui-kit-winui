@@ -1,7 +1,7 @@
 //! WinUI's `FrameworkElement.RequestedTheme`: one part of a window in another theme.
 
-use std::cell::Cell;
-use std::marker::PhantomData;
+use std::cell::RefCell;
+use std::rc::Rc;
 
 use gpui_kit::base::Theme;
 use gpui_kit::{
@@ -12,34 +12,39 @@ use gpui_kit::{
 use crate::tokens::{ActiveWinUiTheme as _, ThemeVariant, WinUiTheme, keys};
 
 thread_local! {
-    static CURRENT: Cell<Option<ThemeVariant>> = const { Cell::new(None) };
+    /// The scope being drawn, with its place in [`Scopes`].
+    static CURRENT: RefCell<Option<Scope>> = const { RefCell::new(None) };
 }
 
-/// The app's theme in each variant asked for so far.
+type Scope = (usize, Rc<WinUiTheme>);
+
+/// The themes of the scopes entered, outermost first. A scope left stays until
+/// the next at its depth takes its place.
 #[derive(Default)]
-struct Variants([Option<WinUiTheme>; 3]);
+struct Scopes(Vec<Rc<WinUiTheme>>);
 
-impl Global for Variants {}
+impl Global for Scopes {}
 
-pub(crate) fn current() -> Option<ThemeVariant> {
-    CURRENT.get()
-}
-
+/// The theme of the part being drawn, if it has its own.
 pub(crate) fn scoped(cx: &App) -> Option<&WinUiTheme> {
-    cx.try_global::<Variants>()?.0[CURRENT.get()? as usize].as_ref()
+    let depth = CURRENT.with_borrow(|scope| scope.as_ref().map(|(depth, _)| *depth))?;
+    cx.try_global::<Scopes>()?.0.get(depth).map(|theme| &**theme)
 }
 
-/// Reads of the WinUI theme give another variant until this is dropped.
+/// [`scoped`], to take along to where the scope is no more.
+pub(crate) fn current() -> Option<Rc<WinUiTheme>> {
+    CURRENT.with_borrow(|scope| scope.as_ref().map(|(_, theme)| theme.clone()))
+}
+
+/// Reads of the WinUI theme give another theme until this is dropped.
 #[must_use]
 pub struct ThemeScope {
-    before: Option<ThemeVariant>,
-    // the scope is this thread's
-    _local: PhantomData<*const ()>,
+    before: Option<Scope>,
 }
 
 impl Drop for ThemeScope {
     fn drop(&mut self) {
-        CURRENT.set(self.before);
+        CURRENT.set(self.before.take());
     }
 }
 
@@ -48,9 +53,20 @@ impl ThemeVariant {
     /// variant while the scope lives: for code that reads colours as it builds
     /// what goes into a [`RequestedTheme`].
     pub fn enter(self, cx: &mut App) -> ThemeScope {
-        let theme = WinUiTheme { variant: self, ..WinUiTheme::app(cx).clone() };
-        cx.default_global::<Variants>().0[self as usize] = Some(theme);
-        ThemeScope { before: CURRENT.replace(Some(self)), _local: PhantomData }
+        WinUiTheme { variant: self, ..cx.winui().clone() }.enter(cx)
+    }
+}
+
+impl WinUiTheme {
+    pub(crate) fn enter(self, cx: &mut App) -> ThemeScope {
+        let theme = Rc::new(self);
+        let before = CURRENT.take();
+        let depth = before.as_ref().map_or(0, |(depth, _)| depth + 1);
+        let scopes = &mut cx.default_global::<Scopes>().0;
+        scopes.truncate(depth);
+        scopes.push(theme.clone());
+        CURRENT.set(Some((depth, theme)));
+        ThemeScope { before }
     }
 }
 

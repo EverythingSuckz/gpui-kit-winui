@@ -1,0 +1,31 @@
+--- header
+A 3x3 Grid control.
+--- xaml
+<Grid
+    Width="240"
+    Height="120"
+    Background="Gray"
+    ColumnDefinitions="50, 50, 50"
+    RowDefinitions ="50, 50, 50"
+    ColumnSpacing="$(ColumnSpacing)"
+    RowSpacing="$(RowSpacing)">
+    <Rectangle Fill="Red" Grid.Column="$(Column)" Grid.Row="$(Row)" />
+    <Rectangle Fill="Blue" Grid.Row="1" />
+    <Rectangle Fill="Green" Grid.Column="1" />
+    <Rectangle Fill="Yellow" Grid.Column="1" Grid.Row="1" />
+</Grid>
+--- rust
+let rectangle = |fill: u32| div().size(px(50.)).bg(rgb(fill));
+
+Grid::new("Control1")
+    .columns([GridLength::Px(50.); 3])
+    .rows([GridLength::Px(50.); 3])
+    .column_spacing($(ColumnSpacing).)
+    .row_spacing($(RowSpacing).)
+    .w(px(240.))
+    .h(px(160.))
+    .bg(rgb(0x808080))
+    .child_at($(Row), $(Column), rectangle(0xff0000))
+    .child_at(1, 0, rectangle(0x0000ff))
+    .child_at(0, 1, rectangle(0x008000))
+    .child_at(1, 1, rectangle(0xffff00))

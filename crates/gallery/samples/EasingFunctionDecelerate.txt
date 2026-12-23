@@ -1,0 +1,14 @@
+--- header
+Decelerate Easing Function
+--- xaml
+<Storyboard x:Name="Storyboard3">
+    <DoubleAnimation Storyboard.TargetName="Translation" Storyboard.TargetProperty="X" From="0" To="200" >
+        <DoubleAnimation.EasingFunction>
+            <ExponentialEase Exponent="$(DecelerateEasingExponent)" EasingMode="EaseOut" />
+        </DoubleAnimation.EasingFunction>
+    </DoubleAnimation>
+</Storyboard>
+--- rust
+// EaseOut is the default mode
+let easing = Easing::new(EasingFunction::Exponential { exponent: 7. });
+let x = from + (to - from) * easing.ease(t);

@@ -1,0 +1,11 @@
+--- header
+Line
+--- xaml
+<Line Stroke="SteelBlue"
+      X1="$(Slider1)" Y1="$(Slider2)"
+      X2="$(Slider3)" Y2="$(Slider4)"
+      StrokeThickness="$(Slider5)"/>
+--- rust
+Line::new(px($(Slider1).), px($(Slider2).), px($(Slider3).), px($(Slider4).))
+    .stroke(rgb(0x4682b4)) // SteelBlue
+    .stroke_thickness(px($(Slider5).))

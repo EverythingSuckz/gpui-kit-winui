@@ -1,0 +1,20 @@
+--- header
+A RichTextBlock with a custom selection highlight color.
+--- xaml
+<RichTextBlock SelectionHighlightColor="Green">
+    <Paragraph>RichTextBlock provides a rich text display container that supports
+        <Run FontStyle="Italic" FontWeight="Bold">formatted text</Run>,
+        <Hyperlink NavigateUri="https://learn.microsoft.com/windows/windows-app-sdk/api/winrt/microsoft.ui.xaml.Documents.Hyperlink">hyperlinks</Hyperlink>, inline images, and other rich content.</Paragraph>
+    <Paragraph>RichTextBlock also supports a built-in overflow model.</Paragraph>
+</RichTextBlock>
+--- rust
+RichTextBlock::new("rich")
+    .selection_highlight_color(rgb(0x008000))
+    .paragraph([
+        "RichTextBlock provides a rich text display container that supports ".into(),
+        Run::new("formatted text").font_weight(FontWeight::BOLD).italic().into(),
+        ", ".into(),
+        Hyperlink::new("hyperlinks").navigate_uri(HYPERLINK_DOCS).into(),
+        ", inline images, and other rich content.".into(),
+    ])
+    .paragraph(["RichTextBlock also supports a built-in overflow model.".into()])

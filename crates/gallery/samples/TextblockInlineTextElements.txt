@@ -1,0 +1,25 @@
+--- header
+A TextBlock with inline text elements.
+--- xaml
+<TextBlock>
+    <Run FontFamily="Times New Roman" Foreground="DarkGray">Text in a TextBlock doesn't have to be a simple string.</Run>
+    <LineBreak />
+    <Span>
+        Text can be <Bold>bold</Bold>, <Italic>italic</Italic>, or <Underline>underlined</Underline>.
+    </Span>
+</TextBlock>
+--- rust
+TextBlock::new("")
+    .child(
+        Run::new("Text in a TextBlock doesn't have to be a simple string.")
+            .font_family("Times New Roman")
+            .text_color(rgb(0xa9a9a9)),
+    )
+    .line_break()
+    .child("Text can be ")
+    .child(Run::new("bold").font_weight(FontWeight::BOLD))
+    .child(", ")
+    .child(Run::new("italic").italic())
+    .child(", or ")
+    .child(Run::new("underlined").underline())
+    .child(".")

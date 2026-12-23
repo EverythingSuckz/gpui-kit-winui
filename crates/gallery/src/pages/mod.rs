@@ -25,9 +25,26 @@ pub(crate) mod pager_control;
 pub(crate) mod swipe_control;
 pub(crate) mod pivot;
 pub(crate) mod popup;
+pub(crate) mod border;
+pub(crate) mod canvas;
+pub(crate) mod grid;
+pub(crate) mod stack_panel;
+pub(crate) mod relative_panel;
+pub(crate) mod variable_sized_wrap_grid;
+pub(crate) mod wrap_panel;
+pub(crate) mod layout_panel;
+pub(crate) mod viewbox;
+pub(crate) mod text_block;
+pub(crate) mod rich_text_block;
+pub(crate) mod image;
+pub(crate) mod icon_element;
+pub(crate) mod line;
+pub(crate) mod shape;
+pub(crate) mod easing_function;
+pub(crate) mod compact_sizing;
 
 /// The files above, for the pages' links to their source.
-pub(crate) const FILES: [&str; 27] = [
+pub(crate) const FILES: [&str; 44] = [
     "info_badge",
     "info_bar",
     "progress_bar",
@@ -55,4 +72,21 @@ pub(crate) const FILES: [&str; 27] = [
     "swipe_control",
     "pivot",
     "popup",
+    "border",
+    "canvas",
+    "grid",
+    "stack_panel",
+    "relative_panel",
+    "variable_sized_wrap_grid",
+    "wrap_panel",
+    "layout_panel",
+    "viewbox",
+    "text_block",
+    "rich_text_block",
+    "image",
+    "icon_element",
+    "line",
+    "shape",
+    "easing_function",
+    "compact_sizing",
 ];

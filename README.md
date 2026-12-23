@@ -88,31 +88,31 @@ Generated from the gallery with `cargo run -p xtask -- progress`. "Not supported
 | TeachingTip | ✅ Done |
 
 </details>
-<details><summary><b>Layout</b> &nbsp;2 / 11</summary>
+<details><summary><b>Layout</b> &nbsp;11 / 11</summary>
 
 | Control | Status |
 |---|---|
-| Border | TODO |
-| Canvas | TODO |
+| Border | ✅ Done |
+| Canvas | ✅ Done |
 | Expander | ✅ Done |
-| Grid | TODO |
-| LayoutPanel | TODO |
-| RelativePanel | TODO |
+| Grid | ✅ Done |
+| LayoutPanel | ✅ Done |
+| RelativePanel | ✅ Done |
 | SplitView | ✅ Done |
-| StackPanel | TODO |
-| VariableSizedWrapGrid | TODO |
-| WrapPanel | TODO |
-| Viewbox | TODO |
+| StackPanel | ✅ Done |
+| VariableSizedWrapGrid | ✅ Done |
+| WrapPanel | ✅ Done |
+| Viewbox | ✅ Done |
 
 </details>
-<details><summary><b>Media</b> &nbsp;1 / 3</summary>
+<details><summary><b>Media</b> &nbsp;2 / 3</summary>
 
 | Control | Status |
 |---|---|
 | AnimatedVisualPlayer | Not supported by gpui |
 | Capture Element / Camera Preview | Not supported by gpui |
 | Chart | TODO |
-| Image | TODO |
+| Image | ✅ Done |
 | InkCanvas / InkToolbar | Not supported by gpui |
 | MapControl | Not supported by gpui |
 | MediaPlayerElement | Not supported by gpui |
@@ -137,14 +137,14 @@ Generated from the gallery with `cargo run -p xtask -- progress`. "Not supported
 | XamlUICommand | TODO |
 
 </details>
-<details><summary><b>Motion</b> &nbsp;0 / 1</summary>
+<details><summary><b>Motion</b> &nbsp;1 / 1</summary>
 
 | Control | Status |
 |---|---|
 | Animation interop | Not supported by gpui |
 | Composition | Not supported by gpui |
 | Connected Animation | Not supported by gpui |
-| Easing Functions | TODO |
+| Easing Functions | ✅ Done |
 | Implicit Transitions | Not supported by gpui |
 | Page Transitions | Not supported by gpui |
 | Theme Transitions | Not supported by gpui |
@@ -194,16 +194,16 @@ Generated from the gallery with `cargo run -p xtask -- progress`. "Not supported
 | ToolTip | ✅ Done |
 
 </details>
-<details><summary><b>Styles</b> &nbsp;0 / 4</summary>
+<details><summary><b>Styles</b> &nbsp;4 / 4</summary>
 
 | Control | Status |
 |---|---|
 | AcrylicBrush | Not supported by gpui |
 | AnimatedIcon | Not supported by gpui |
-| Compact Sizing | TODO |
-| IconElement | TODO |
-| Line | TODO |
-| Shape | TODO |
+| Compact Sizing | ✅ Done |
+| IconElement | ✅ Done |
+| Line | ✅ Done |
+| Shape | ✅ Done |
 | RadialGradientBrush | Not supported by gpui |
 | System Backdrops (Mica/Acrylic) | Not supported by gpui |
 | SystemBackdropElement | Not supported by gpui |
@@ -219,7 +219,7 @@ Generated from the gallery with `cargo run -p xtask -- progress`. "Not supported
 | Storage pickers | Not supported by gpui |
 
 </details>
-<details><summary><b>Text</b> &nbsp;4 / 7</summary>
+<details><summary><b>Text</b> &nbsp;6 / 7</summary>
 
 | Control | Status |
 |---|---|
@@ -227,8 +227,8 @@ Generated from the gallery with `cargo run -p xtask -- progress`. "Not supported
 | NumberBox | ✅ Done |
 | PasswordBox | ✅ Done |
 | RichEditBox | TODO |
-| RichTextBlock | TODO |
-| TextBlock | TODO |
+| RichTextBlock | ✅ Done |
+| TextBlock | ✅ Done |
 | TextBox | ✅ Done |
 
 </details>
@@ -285,4 +285,4 @@ On Windows, `scripts/cargo.ps1 <args>` runs cargo inside the MSVC environment.
 
 MIT or Apache-2.0, at your option.
 
-WinUI's theme resources ([microsoft-ui-xaml](https://github.com/microsoft/microsoft-ui-xaml)), the gallery's XAML samples, control images and media ([WinUI Gallery](https://github.com/microsoft/WinUI-Gallery)) and the progress chart's icons ([Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons)) are © Microsoft, used under the MIT license; see [`crates/winui/LICENSE-microsoft-ui-xaml`](crates/winui/LICENSE-microsoft-ui-xaml), [`crates/gallery/LICENSE-WinUI-Gallery`](crates/gallery/LICENSE-WinUI-Gallery) and [`crates/xtask/icons/LICENSE`](crates/xtask/icons/LICENSE). The browser build of the gallery draws text with [Selawik](https://github.com/microsoft/Selawik) and code with [Cascadia Mono](https://github.com/microsoft/cascadia-code) (both SIL OFL 1.1), and icons with a font built from Fluent UI System Icons (MIT); their licences sit next to them in [`crates/winui/assets/web`](crates/winui/assets/web) and [`crates/gallery/assets/web`](crates/gallery/assets/web). The PersonPicture sample's photo comes from [Microsoft Learn](https://github.com/MicrosoftDocs/windows-dev-docs) (CC BY 4.0). Not affiliated with Microsoft.
+WinUI's theme resources ([microsoft-ui-xaml](https://github.com/microsoft/microsoft-ui-xaml)), the gallery's XAML samples, control images and media ([WinUI Gallery](https://github.com/microsoft/WinUI-Gallery)) and the progress chart's icons ([Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons)) are © Microsoft, used under the MIT license; see [`crates/winui/LICENSE-microsoft-ui-xaml`](crates/winui/LICENSE-microsoft-ui-xaml), [`crates/gallery/LICENSE-WinUI-Gallery`](crates/gallery/LICENSE-WinUI-Gallery) and [`crates/xtask/icons/LICENSE`](crates/xtask/icons/LICENSE). The browser build of the gallery draws text with [Selawik](https://github.com/microsoft/Selawik) and code with [Cascadia Mono](https://github.com/microsoft/cascadia-code) (both SIL OFL 1.1), and icons with a font built from Fluent UI System Icons (MIT); their licences sit next to them in [`crates/winui/assets/web`](crates/winui/assets/web) and [`crates/gallery/assets/web`](crates/gallery/assets/web). The IconElement sample's panorama icon comes from LibreICONS (© 2018 Diemen Design, MIT). The PersonPicture sample's photo comes from [Microsoft Learn](https://github.com/MicrosoftDocs/windows-dev-docs) (CC BY 4.0). Not affiliated with Microsoft.

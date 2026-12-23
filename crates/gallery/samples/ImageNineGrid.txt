@@ -1,0 +1,10 @@
+--- header
+Nine grid images.
+--- xaml
+<Image Source="/Assets/SampleMedia/ninegrid.gif" Height="82" />
+<Image Source="/Assets/SampleMedia/ninegrid.gif" NineGrid="3,3,3,3" Height="164" />
+<Image Source="/Assets/SampleMedia/ninegrid.gif" NineGrid="30,20,30,20" Height="164" />
+--- rust
+NineGridImage::new(image.clone()).height(px(82.))
+NineGridImage::new(image.clone()).nine_grid([3., 3., 3., 3.]).height(px(164.))
+NineGridImage::new(image).nine_grid([30., 20., 30., 20.]).height(px(164.))

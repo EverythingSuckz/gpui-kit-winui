@@ -273,7 +273,13 @@ pub(crate) fn host(
         .into_any_element()
 }
 
-fn popup(owner: &ElementId, flyout: AnyFlyout, state: Entity<FlyoutState>, window: &mut Window, cx: &mut App) -> Option<AnyElement> {
+pub(crate) fn popup(
+    owner: &ElementId,
+    flyout: AnyFlyout,
+    state: Entity<FlyoutState>,
+    window: &mut Window,
+    cx: &mut App,
+) -> Option<AnyElement> {
     let now = Instant::now();
     let s = state.read(cx);
     let (open, opened_at, closed_at, height, width, trigger, focus, mut at) = (

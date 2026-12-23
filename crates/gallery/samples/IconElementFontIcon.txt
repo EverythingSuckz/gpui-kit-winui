@@ -1,0 +1,9 @@
+--- header
+A FontIcon using a glyph from a specific font family in a button
+--- xaml
+<Button Name="ExampleButton1">
+    <FontIcon FontFamily="Segoe MDL2 Assets" Glyph="&#xE790;"/>
+</Button>
+--- rust
+Button::new("ExampleButton1")
+    .child(FontIcon::new("\u{e790}").font_family("Segoe MDL2 Assets"))

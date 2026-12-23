@@ -1,0 +1,41 @@
+--- header
+A WrapPanel that can stretch its final item to fill the remaining space.
+--- xaml
+<WrapPanel
+    Width="360"
+    ItemSpacing="8"
+    ItemsStretch="$(ItemsStretch)"
+    Padding="12">
+    <Border Width="72" Padding="12,8">
+        <TextBlock Text="One"/>
+    </Border>
+    <Border Width="72" Padding="12,8">
+        <TextBlock Text="Two"/>
+    </Border>
+    <Border Width="72" Padding="12,8">
+        <TextBlock Text="Three"/>
+    </Border>
+    <Border Width="72" Padding="12,8">
+        <TextBlock Text="Four"/>
+    </Border>
+    <Border Width="72" Padding="12,8">
+        <TextBlock Text="Five"/>
+    </Border>
+    <Border Padding="12,8">
+        <TextBlock Text="Final item"/>
+    </Border>
+</WrapPanel>
+--- rust
+let item = |text| div().w(px(72.)).px(px(12.)).py(px(8.)).child(text);
+
+WrapPanel::new("Control2")
+    .item_spacing(8.)
+    .items_stretch(WrapPanelItemsStretch::Last)
+    .p(px(12.))
+    .w(px(360.))
+    .child(item("One"))
+    .child(item("Two"))
+    .child(item("Three"))
+    .child(item("Four"))
+    .child(item("Five"))
+    .child(div().px(px(12.)).py(px(8.)).child("Final item"))

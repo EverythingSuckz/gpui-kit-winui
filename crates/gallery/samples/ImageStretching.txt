@@ -1,0 +1,10 @@
+--- header
+Image stretching.
+--- xaml
+<Image Stretch="$(Stretch)" Height="100" Width="100" Source="/Assets/SampleMedia/valley.jpg" />
+--- rust
+// None, Fill and Uniform
+img(valley).size(px(100.)).object_fit(ObjectFit::None) // ObjectFit::Fill, ObjectFit::Contain
+
+// UniformToFill from the top left, as WinUI aligns it (ObjectFit::Cover centres)
+div().size(px(100.)).overflow_hidden().child(img(valley).h(px(100.)))

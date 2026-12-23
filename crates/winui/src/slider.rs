@@ -1,12 +1,12 @@
 use web_time::Instant;
 
-use gpui_kit::base::Disableable;
+use gpui_kit::base::{Disableable, ValueMapping};
 use gpui_kit::base::slider::{Slider as BaseSlider, SliderIndicator, SliderState, SliderThumb, SliderTrack};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, App, Axis, ElementId, Entity, InteractiveElement as _, IntoElement, ParentElement as _, Pixels,
+    AnyElement, App, Axis, Bounds, ElementId, Entity, InteractiveElement as _, IntoElement, ParentElement as _, Pixels,
     Refineable as _, RenderOnce, SharedString, StyleRefinement, Styled, Window,
-    deferred, div, px, relative,
+    canvas, deferred, div, fill, point, px, relative, size,
 };
 
 use crate::templates::{CONTROL, Look, Override, Overrides, Template, styles};
@@ -15,6 +15,9 @@ use crate::visual::{Chrome, Ease, VisualState, motion_ms, track_pointer, track_p
 
 const TIP_IN_MS: u32 = 167;
 const TIP_OUT_MS: u32 = 83;
+// TickBar_Partial.h
+const MIN_TICKMARK_GAP: f32 = 20.;
+
 /// Where a [`Slider`] draws its tick marks (WinUI's `TickPlacement`).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum TickPlacement {
@@ -42,6 +45,7 @@ pub struct Slider {
     tick_frequency: Option<f32>,
     tick_placement: TickPlacement,
     thumb_tool_tip: bool,
+    reversed: bool,
     disabled: bool,
     accessibility_label: Option<SharedString>,
     overrides: Overrides,
@@ -60,6 +64,7 @@ impl Slider {
             tick_frequency: None,
             tick_placement: TickPlacement::None,
             thumb_tool_tip: true,
+            reversed: false,
             disabled: false,
             accessibility_label: None,
             overrides: Overrides::default(),
@@ -86,7 +91,20 @@ impl Slider {
         self
     }
 
-    /// A tick every `frequency` units of value, drawn where `placement` says.
+    /// WinUI's `IsDirectionReversed`: the minimum sits at the right, or at the top
+    /// of a vertical slider. The state needs [`Slider::reversed_mapping`] too.
+    pub fn direction_reversed(mut self) -> Self {
+        self.reversed = true;
+        self
+    }
+
+    /// The [`SliderState::mapping`] of a slider with [`Slider::direction_reversed`].
+    pub fn reversed_mapping(min: f32, max: f32) -> ValueMapping {
+        ValueMapping::custom(move |value| (max - value) / (max - min), move |at| max - (max - min) * at)
+    }
+
+    /// A tick every `frequency` units of value, drawn where `placement` says. Ticks
+    /// closer than 20px apart are thinned out, as in WinUI.
     pub fn ticks(mut self, frequency: f32, placement: TickPlacement) -> Self {
         self.tick_frequency = Some(frequency);
         self.tick_placement = placement;
@@ -129,10 +147,16 @@ impl Styled for Slider {
     }
 }
 
-/// `value` as the thumb tool tip shows it: no trailing zeros.
-fn format_value(value: f32) -> String {
-    let s = format!("{:.2}", value);
-    s.trim_end_matches('0').trim_end_matches('.').to_string()
+/// `value` as the thumb tool tip shows it: with as many decimals as the step
+/// has, up to 4.
+fn format_value(value: f32, step: f32) -> String {
+    let digits = (0..4).find(|&n| (step * 10f32.powi(n) - (step * 10f32.powi(n)).round()).abs() < 1.0e-4).unwrap_or(4);
+    format!("{value:.*}", digits as usize)
+}
+
+/// How many `interval`s apart ticks are drawn, so they keep the minimum gap.
+fn tick_stride(interval: f32) -> usize {
+    if interval < MIN_TICKMARK_GAP { (MIN_TICKMARK_GAP / interval).ceil() as usize } else { 1 }
 }
 
 impl RenderOnce for Slider {
@@ -216,7 +240,7 @@ impl RenderOnce for Slider {
         };
 
         let s = self.state.read(cx);
-        let (min, max, value) = (s.min_value(), s.max_value(), s.value().end());
+        let (min, max, value, step) = (s.min_value(), s.max_value(), s.value().end(), s.step_value());
         let pct = s.percentage().end;
 
         let thumb_el = SliderThumb::new(&self.state)
@@ -239,36 +263,48 @@ impl RenderOnce for Slider {
                 &thumb_visual,
             ));
 
-        let ticks: Vec<AnyElement> = match self.tick_frequency.filter(|f| *f > 0. && max > min) {
-            Some(freq) if self.tick_placement != TickPlacement::None => {
-                let n = ((max - min) / freq).floor() as usize;
-                let sides: &[(Pixels, Pixels, bool)] = match self.tick_placement {
-                    TickPlacement::TopLeft => &[(pre - px(4.) - tick_len, tick_len, false)],
-                    TickPlacement::BottomRight => &[(pre + track_h + px(4.), tick_len, false)],
-                    TickPlacement::Outside => {
-                        &[(pre - px(4.) - tick_len, tick_len, false), (pre + track_h + px(4.), tick_len, false)]
+        let ticks = self.tick_frequency.filter(|f| *f > 0. && max > min).map(|frequency| {
+            let (above, below) = (pre - px(4.) - tick_len, pre + track_h + px(4.));
+            let sides: Vec<(Pixels, Pixels)> = match self.tick_placement {
+                TickPlacement::None => vec![],
+                TickPlacement::TopLeft => vec![(above, tick_len)],
+                TickPlacement::BottomRight => vec![(below, tick_len)],
+                TickPlacement::Outside => vec![(above, tick_len), (below, tick_len)],
+                TickPlacement::Inline => vec![((cross - track_h) / 2., track_h)],
+            };
+            let color = if self.tick_placement == TickPlacement::Inline { inline_tick_fill } else { tick_fill };
+            // a vertical slider's minimum is at the bottom
+            let from_end = vertical != self.reversed;
+            let count = (max - min) / frequency;
+            canvas(
+                |_, _, _| {},
+                move |bounds, _, window, _| {
+                    let along = if vertical { bounds.size.height } else { bounds.size.width };
+                    let interval = along / count;
+                    if interval <= px(0.) {
+                        return;
                     }
-                    TickPlacement::Inline => &[((cross - track_h) / 2., track_h, true)],
-                    TickPlacement::None => &[],
-                };
-                let mut out = Vec::new();
-                for i in 0..=n {
-                    let at = (i as f32 * freq) / (max - min);
-                    for &(offset, len, inline) in sides {
-                        let color = if inline { inline_tick_fill } else { tick_fill };
-                        let mark = div().absolute().bg(color);
-                        let mark = if vertical {
-                            mark.top(relative(1. - at)).h(px(1.)).w(len).left(offset)
-                        } else {
-                            mark.left(relative(at)).ml(px(-0.5)).w(px(1.)).h(len).top(offset)
-                        };
-                        out.push(mark.into_any_element());
+                    let device = window.scale_factor();
+                    let hair = px(1. / device);
+                    for i in (0..=(count + 1.0e-3) as usize).step_by(tick_stride(interval.as_f32())) {
+                        let at = interval * i as f32;
+                        let at = if from_end { along - at } else { at };
+                        for &(across, len) in &sides {
+                            let mark = if vertical {
+                                let y = px(((bounds.origin.y + at).as_f32() * device - 0.5).round() / device);
+                                Bounds::new(point(bounds.origin.x + across, y), size(len, hair))
+                            } else {
+                                let x = px(((bounds.origin.x + at).as_f32() * device - 0.5).round() / device);
+                                Bounds::new(point(x, bounds.origin.y + across), size(hair, len))
+                            };
+                            window.paint_quad(fill(mark, color));
+                        }
                     }
-                }
-                out
-            }
-            _ => Vec::new(),
-        };
+                },
+            )
+            .absolute()
+            .inset_0()
+        });
 
         let track_rect = |fill| {
             let r = div().absolute().rounded(track_radius).bg(fill);
@@ -279,10 +315,11 @@ impl RenderOnce for Slider {
             }
         };
         let track = track_rect(track_fill).when(vertical, |r| r.top(-half).bottom(-half)).when(!vertical, |r| r.left(-half).right(-half));
-        let decrease = if vertical {
-            track_rect(value_fill).bottom(-half).h(relative(pct))
-        } else {
-            track_rect(value_fill).left(-half).w(relative(pct))
+        let decrease = match (vertical, self.reversed) {
+            (true, false) => track_rect(value_fill).bottom(-half).h(relative(pct)),
+            (true, true) => track_rect(value_fill).top(-half).h(relative(1. - pct)),
+            (false, false) => track_rect(value_fill).left(-half).w(relative(pct)),
+            (false, true) => track_rect(value_fill).right(-half).w(relative(1. - pct)),
         };
 
         let shown = self.thumb_tool_tip && held && !self.disabled;
@@ -295,7 +332,7 @@ impl RenderOnce for Slider {
             window.request_animation_frame();
         }
         let tool_tip = (tip_a > 0.).then(|| {
-            let bubble = crate::tool_tip::bubble(format_value(value), cx).opacity(tip_a);
+            let bubble = crate::tool_tip::bubble(format_value(value, step), cx).opacity(tip_a);
             let anchor = div().absolute().w(px(0.)).flex().justify_center();
             let anchor = if vertical {
                 anchor.top(relative(1. - pct)).left(px(-8.)).h(px(0.)).items_center().justify_end().flex_row()
@@ -355,5 +392,24 @@ impl RenderOnce for Slider {
         root = track_pointer(root, &visual);
         root.style().refine(&self.style);
         root
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn tool_tip_has_the_steps_decimals() {
+        assert_eq!(format_value(100., 0.5), "100.0");
+        assert_eq!(format_value(8., 1.), "8");
+        assert_eq!(format_value(0.3, 0.01), "0.30");
+    }
+
+    #[test]
+    fn ticks_keep_the_minimum_gap() {
+        assert_eq!(tick_stride(8.25), 3);
+        assert_eq!(tick_stride(20.), 1);
+        assert_eq!(tick_stride(48.), 1);
     }
 }
