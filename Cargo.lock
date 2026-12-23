@@ -2747,7 +2747,7 @@ dependencies = [
 
 [[package]]
 name = "gpui-kit-winui"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "gpui-kit",
  "image",
@@ -2762,7 +2762,7 @@ dependencies = [
 
 [[package]]
 name = "gpui-kit-winui-gallery"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "gpui-kit",
  "gpui-kit-winui",
