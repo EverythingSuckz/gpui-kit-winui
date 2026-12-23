@@ -14,10 +14,9 @@ ItemsRepeater with mixed-type collection
     </ItemsRepeater.Layout>
 </ItemsRepeater>
 
-<!-- The ItemsSource is bound in the C# code-behind to an ObservableCollection called 
+<!-- The ItemsSource is a collection called 
 StringsAndInts. StringsAndInts has both string objects and integer objects. The ItemTemplate
-is a DataTemplateSelector called StringOrIntTemplateSelector, and is defined in the 
-code-behind and shown in the C# code-behind section below. The layout is a simple 
+is a DataTemplateSelector called StringOrIntTemplateSelector. The layout is a simple 
 UniformGridLayout where each item is a 200x200 square. -->
                         
 <!-- StringOrIntTemplateSelector assesses the type of an item, and returns StringDataTemplate if 

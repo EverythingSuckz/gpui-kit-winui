@@ -91,7 +91,7 @@ impl Gallery {
         let suggestions: Vec<SharedString> = match &state.hits {
             None => Vec::new(),
             Some(hits) if hits.is_empty() => vec![NO_RESULTS.into()],
-            Some(hits) => hits.iter().filter_map(|id| home::item(id)).map(|i| i.title.into()).collect(),
+            Some(hits) => hits.iter().filter_map(|id| home::title(id)).map(Into::into).collect(),
         };
         let search = AutoSuggestBox::new("Control2", &state.controls)
             .suggestions(suggestions)
@@ -130,8 +130,8 @@ impl Gallery {
             .w(px(300.));
 
         let details = state.selected.as_ref().and_then(|(id, image)| {
-            let item = home::item(id)?;
-            let subtitle = SUBTITLES.iter().find(|(key, _)| key == id).map_or("", |(_, s)| *s);
+            let (_, title, description, _) = home::entry(id)?;
+            let subtitle = SUBTITLES.iter().find(|(key, _)| key == id).map_or(description, |(_, s)| *s);
             Some(
                 div()
                     .flex()
@@ -144,7 +144,7 @@ impl Gallery {
                             .flex_col()
                             .min_w_0()
                             .ml(px(8.))
-                            .child(body(item.title).font_weight(FontWeight::SEMIBOLD))
+                            .child(body(title).font_weight(FontWeight::SEMIBOLD))
                             .child(body(subtitle)),
                     ),
             )

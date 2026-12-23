@@ -51,9 +51,21 @@ pub(crate) mod rich_edit_box;
 pub(crate) mod app_window;
 pub(crate) mod app_window_title_bar;
 pub(crate) mod windowing;
+pub(crate) mod design;
+pub(crate) mod color;
+mod color_tiles;
+pub(crate) mod geometry;
+pub(crate) mod iconography;
+pub(crate) mod spacing;
+pub(crate) mod typography;
 
 /// The files above, for the pages' links to their source.
-pub(crate) const FILES: [&str; 53] = [
+pub(crate) const FILES: [&str; 58] = [
+    "color",
+    "geometry",
+    "iconography",
+    "spacing",
+    "typography",
     "info_badge",
     "info_bar",
     "progress_bar",

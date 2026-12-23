@@ -1,0 +1,22 @@
+--- header
+Type ramp
+--- xaml
+<TextBlock Text="Caption" Style="{StaticResource CaptionTextBlockStyle}"/>
+<TextBlock Text="Body" Style="{StaticResource BodyTextBlockStyle}"/>
+<TextBlock Text="Body Strong" Style="{StaticResource BodyStrongTextBlockStyle}"/>
+<TextBlock Text="Body Large" Style="{StaticResource BodyLargeTextBlockStyle}"/>
+<TextBlock Text="Body Large Strong" Style="{StaticResource BodyLargeStrongTextBlockStyle}"/>
+<TextBlock Text="Subtitle" Style="{StaticResource SubtitleTextBlockStyle}"/>
+<TextBlock Text="Title" Style="{StaticResource TitleTextBlockStyle}"/>
+<TextBlock Text="Title Large" Style="{StaticResource TitleLargeTextBlockStyle}"/>
+<TextBlock Text="Display" Style="{StaticResource DisplayTextBlockStyle}"/>
+--- rust
+TextBlock::new("Caption").text_size(px(12.)).line_height(px(16.));
+TextBlock::new("Body").text_size(px(14.)).line_height(px(20.));
+TextBlock::new("Body Strong").text_size(px(14.)).line_height(px(20.)).font_weight(FontWeight::SEMIBOLD);
+TextBlock::new("Body Large").text_size(px(18.)).line_height(px(24.));
+TextBlock::new("Body Large Strong").text_size(px(18.)).line_height(px(24.)).font_weight(FontWeight::SEMIBOLD);
+TextBlock::new("Subtitle").text_size(px(20.)).line_height(px(28.)).font_weight(FontWeight::SEMIBOLD);
+TextBlock::new("Title").text_size(px(28.)).line_height(px(36.)).font_weight(FontWeight::SEMIBOLD);
+TextBlock::new("Title Large").text_size(px(40.)).line_height(px(52.)).font_weight(FontWeight::SEMIBOLD);
+TextBlock::new("Display").text_size(px(68.)).line_height(px(92.)).font_weight(FontWeight::SEMIBOLD);

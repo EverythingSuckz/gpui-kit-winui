@@ -173,6 +173,7 @@ GLYPHS = {
     0xE96D: ("Chevron Up", "regular"),
     0xE9D9: ("Pulse", "regular"),
     0xE0B8: ("Subtract", "regular"),
+    0xE7BA: ("Warning", "regular"),
 }
 
 

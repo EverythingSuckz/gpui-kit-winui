@@ -1,0 +1,8 @@
+--- header
+Geometry
+--- xaml
+<Grid CornerRadius="{StaticResource OverlayCornerRadius}"/>
+<Grid CornerRadius="{StaticResource ControlCornerRadius}"/>
+--- rust
+div().rounded(cx.winui().radius(keys::OVERLAY_CORNER_RADIUS));
+div().rounded(cx.winui().radius(keys::CONTROL_CORNER_RADIUS));

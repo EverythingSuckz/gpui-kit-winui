@@ -19,9 +19,8 @@ Virtualizing, scrollable list of items laid out by ItemsRepeater
 $(SampleCodeLayout2)     
                     
 <!-- The ItemTemplate is bound to a DataTemplateSelector called MyDataTemplateSelector. 
-MyDataTemplateSelector is defined in the code-behind to return the Accent DataTemplate 
-for odd-numbered-items, and returns the Normal DataTemplate for even-numbered-items 
-(shown in C# code-behind section below). The two data templates and the XAML declaration
+MyDataTemplateSelector returns the Accent DataTemplate 
+for odd-numbered-items, and returns the Normal DataTemplate for even-numbered-items. The two data templates and the XAML declaration
 of MyDataTemplateSelector are below: -->
 
 <MyDataTemplateSelector x:Key="MyDataTemplateSelector"

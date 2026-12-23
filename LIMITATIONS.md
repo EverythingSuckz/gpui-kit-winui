@@ -11,6 +11,7 @@ Where gpui-kit-winui differs from WinUI 3, and why. The gallery's home page show
 - **No radial gradients.** WinUI's RadialGradientBrush has no counterpart.
 - **Fewer languages in the browser.** The web build's font only has Latin letters, so calendars stick to those languages, and the Julian and Korean calendars show Gregorian dates.
 - **One text font in the browser.** The web build ships a single typeface without italics, so TextBlock's samples look plainer there.
+- **Fewer icons in the browser.** The web build can't ship Segoe Fluent Icons, so its Iconography page only lists the icons the gallery itself uses.
 - **One window in the browser.** Samples that open a second window only work on the desktop.
 - **No math.** gpui can't lay out formulas, so RichEditBox has no math mode: it neither shows MathML nor turns what you type into formulas.
 - **Some controls have nothing to run on.** WebView2, MapControl, InkCanvas, MediaPlayerElement, CaptureElement and Lottie animations need engines gpui doesn't have. Their gallery pages suggest alternatives.
@@ -40,6 +41,7 @@ Where gpui-kit-winui differs from WinUI 3, and why. The gallery's home page show
 - **ScrollView:** Zooms with Ctrl and the wheel or from code, not by pinching.
 - **SemanticZoom:** Can't be pinched.
 - **AnnotatedScrollBar:** No label templates and no way to cancel a scroll.
+- **Iconography:** Icons can't be copied as SVG.
 - **AppWindow:** No SetIcon. A window's place is only remembered while the app runs.
 
 ## Different on purpose

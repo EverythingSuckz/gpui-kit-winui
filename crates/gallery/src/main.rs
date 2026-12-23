@@ -36,6 +36,7 @@ use gpui_kit_winui::{
 const FONTS: [&str; 5] = ["Arial", "Comic Sans MS", "Courier New", "Segoe UI", "Times New Roman"];
 const COLOURS: [&str; 4] = ["Blue", "Green", "Red", "Yellow"];
 const CHOICES: [&str; 3] = ["Green", "Yellow", "White"];
+const ICONOGRAPHY: &str = "The icons below use Segoe Fluent Icons on Windows 11 and Segoe MDL2 Assets on Windows 10.";
 const BUILT: [&str; 84] = [
     "Button",
     "DropDownButton",
@@ -182,8 +183,11 @@ fn api_details(page: &str) -> Flyout {
 }
 
 fn docs_menu(page: &str) -> MenuFlyout {
-    let (ours, winui) = api_names(page);
     let menu = MenuFlyout::new().placement(FlyoutPlacement::Bottom);
+    if home::DESIGN.contains(&page) {
+        return menu.items(pages::design::docs(page).iter().map(|(title, url)| link(title.to_string(), url.to_string())));
+    }
+    let (ours, winui) = api_names(page);
     let menu = match home::is_built(page) {
         true => menu.item(link(format!("gpui-kit-winui API: {ours}"), format!("https://docs.rs/gpui-kit-winui/latest/gpui_kit_winui/?search={ours}"))),
         false => menu,
@@ -224,10 +228,12 @@ fn source_menu(page: &str) -> MenuFlyout {
         _ => "main".to_string(),
     };
     let blob = format!("{}/blob/main/crates", home::REPO);
-    MenuFlyout::new()
-        .placement(FlyoutPlacement::Bottom)
-        .item(link("Control source code".into(), format!("{blob}/winui/src/{control}.rs")))
-        .item(link("Sample page source code".into(), format!("{blob}/gallery/src/{sample}.rs")))
+    let menu = MenuFlyout::new().placement(FlyoutPlacement::Bottom);
+    let menu = match home::DESIGN.contains(&page) {
+        true => menu.item(link("Theme resources source code".into(), format!("{blob}/winui/src/tokens/mod.rs"))),
+        false => menu.item(link("Control source code".into(), format!("{blob}/winui/src/{control}.rs"))),
+    };
+    menu.item(link("Sample page source code".into(), format!("{blob}/gallery/src/{sample}.rs")))
 }
 
 fn message(number: usize, sent: bool) -> (String, String, bool) {
@@ -416,7 +422,7 @@ fn landscape(n: usize) -> Arc<Image> {
 fn family(name: &'static str) -> &'static str {
     if !cfg!(target_family = "wasm") {
         name
-    } else if matches!(name, "Cascadia Mono" | "Courier New") {
+    } else if matches!(name, "Cascadia Mono" | "Consolas" | "Courier New") {
         "Cascadia Mono"
     } else {
         "Selawik"
@@ -538,6 +544,9 @@ struct Gallery {
     line: pages::line::State,
     shape: pages::shape::State,
     easing_function: pages::easing_function::State,
+    color_page: pages::color::State,
+    design: pages::design::State,
+    iconography: pages::iconography::State,
     compact_sizing: pages::compact_sizing::State,
     table_view: pages::table_view::State,
     chart: pages::chart::State,
@@ -858,6 +867,49 @@ impl PageTransition {
     }
 }
 
+/// CopyButton.xaml's storyboard: the glyph shrinks out, a check pops in
+/// and holds, then the glyph comes back.
+pub(crate) fn copy_glyphs(from: impl Into<SharedString>, size: f32, copied_at: &mut Option<web_time::Instant>, window: &mut Window, cx: &App) -> AnyElement {
+    let t = cx.winui();
+    let symbol = t.symbol_font();
+    let s = copied_at.map_or(f32::MAX, |at| at.elapsed().as_secs_f32());
+    if s < 1.433 {
+        window.request_animation_frame();
+    } else {
+        *copied_at = None;
+    }
+    let ease = |a: f32, b: f32, from: f32, to: f32| {
+        let p = ((s - a) / (b - a)).clamp(0., 1.);
+        from + (to - from) * gpui_kit_winui::visual::cubic_bezier(0.33, 0., 0.67, 1., p)
+    };
+    let (link_opacity, link_scale, check_opacity, check_scale) = if s >= 1.433 {
+        (1., 1., 0., 1.)
+    } else {
+        let link_opacity = if s < 1.3 { ease(0., 0.133, 1., 0.) } else { ease(1.3, 1.433, 0., 1.) };
+        let link_scale = if s < 1.167 { ease(0., 0.133, 1., 0.273) } else { ease(1.167, 1.2, 0.273, 1.) };
+        let check_opacity = if s < 1.167 { ease(0.133, 0.267, 0., 1.) } else { ease(1.167, 1.3, 1., 0.) };
+        let check_scale = if s < 0.267 { ease(0., 0.267, 0.385, 1.146) } else { ease(0.267, 0.333, 1.146, 1.) };
+        (link_opacity, link_scale, check_opacity, check_scale)
+    };
+    let glyph = |g: SharedString, opacity: f32, scale: f32| {
+        let size = size * scale;
+        div()
+            .absolute()
+            .inset_0()
+            .flex()
+            .items_center()
+            .justify_center()
+            .opacity(opacity)
+            .child(div().font_family(symbol.clone()).text_size(px(size)).line_height(px(size)).child(g))
+    };
+    div()
+        .relative()
+        .size(px(size))
+        .child(glyph(from.into(), link_opacity, link_scale))
+        .child(glyph("\u{e73e}".into(), check_opacity, check_scale))
+        .into_any_element()
+}
+
 /// `<Flyout Placement="Bottom">`, as the split button samples set it.
 fn below<E: IntoElement>(content: impl FnOnce(FlyoutHandle, &mut Window, &mut App) -> E + 'static) -> Flyout {
     Flyout::new(content).placement(FlyoutPlacement::Bottom)
@@ -922,7 +974,7 @@ impl Gallery {
 
         let suggestions: Vec<SharedString> = match self.search_hits.is_empty() {
             true => vec!["No results found".into()],
-            false => self.search_hits.iter().filter_map(|id| home::item(id)).map(|i| i.title.into()).collect(),
+            false => self.search_hits.iter().filter_map(|id| home::title(id)).map(Into::into).collect(),
         };
         let search = div().occlude().w_full().max_w(px(580.)).child(
             AutoSuggestBox::new("controls-search", &self.search)
@@ -1024,6 +1076,7 @@ impl Gallery {
         if self.entered.0 != self.page {
             self.entered = (self.page.clone(), web_time::Instant::now(), std::mem::take(&mut self.going_back));
             self.sample_theme = None;
+            self.design = Default::default();
         }
         let ms = self.entered.1.elapsed().as_secs_f32() * 1000.;
         if self.transition != PageTransition::Suppress && ms < PageTransition::MS {
@@ -1044,49 +1097,6 @@ impl Gallery {
 }
 
 impl Gallery {
-    /// CopyButton.xaml's storyboard: the link glyph shrinks out, a check pops in
-    /// and holds, then the link comes back.
-    fn copy_glyphs(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
-        let t = cx.winui();
-        let symbol = t.symbol_font();
-        let s = self.copied_at.map_or(f32::MAX, |at| at.elapsed().as_secs_f32());
-        if s < 1.433 {
-            window.request_animation_frame();
-        } else {
-            self.copied_at = None;
-        }
-        let ease = |a: f32, b: f32, from: f32, to: f32| {
-            let p = ((s - a) / (b - a)).clamp(0., 1.);
-            from + (to - from) * gpui_kit_winui::visual::cubic_bezier(0.33, 0., 0.67, 1., p)
-        };
-        let (link_opacity, link_scale, check_opacity, check_scale) = if s >= 1.433 {
-            (1., 1., 0., 1.)
-        } else {
-            let link_opacity = if s < 1.3 { ease(0., 0.133, 1., 0.) } else { ease(1.3, 1.433, 0., 1.) };
-            let link_scale = if s < 1.167 { ease(0., 0.133, 1., 0.273) } else { ease(1.167, 1.2, 0.273, 1.) };
-            let check_opacity = if s < 1.167 { ease(0.133, 0.267, 0., 1.) } else { ease(1.167, 1.3, 1., 0.) };
-            let check_scale = if s < 0.267 { ease(0., 0.267, 0.385, 1.146) } else { ease(0.267, 0.333, 1.146, 1.) };
-            (link_opacity, link_scale, check_opacity, check_scale)
-        };
-        let glyph = |g: &'static str, opacity: f32, scale: f32| {
-            let size = 16. * scale;
-            div()
-                .absolute()
-                .inset_0()
-                .flex()
-                .items_center()
-                .justify_center()
-                .opacity(opacity)
-                .child(div().font_family(symbol.clone()).text_size(px(size)).line_height(px(size)).child(g))
-        };
-        div()
-            .relative()
-            .size(px(16.))
-            .child(glyph("\u{e71b}", link_opacity, link_scale))
-            .child(glyph("\u{e73e}", check_opacity, check_scale))
-            .into_any_element()
-    }
-
     fn page(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         let id = self.page.clone();
         if id.as_ref() == "Home" {
@@ -1105,7 +1115,8 @@ impl Gallery {
                     .map(|(_, t)| *t)
                     .or_else(|| home::section_title(&id))
                     .unwrap_or(id.as_ref());
-                (SharedString::from(title.to_string()), "".into())
+                let description = if id.as_ref() == "Iconography" { ICONOGRAPHY } else { "" };
+                (SharedString::from(title.to_string()), description.into())
             }
         };
         let theme = self.sample_theme.map(|theme| theme.enter(cx));
@@ -1194,6 +1205,11 @@ impl Gallery {
             "AppWindow" => self.app_window_samples(window, cx),
             "AppWindowTitleBar" => self.app_window_title_bar_samples(window, cx),
             "Windowing" => self.windowing_samples(window, cx),
+            "Color" => self.color_samples(window, cx),
+            "Geometry" => self.geometry_samples(cx),
+            "Iconography" => self.iconography_samples(window, cx),
+            "Spacing" => self.spacing_samples(cx),
+            "Typography" => self.typography_samples(cx),
             "Settings" => self.settings(cx),
             "All" => self.all_controls(cx),
             other if home::section_title(other).is_some() => self.section_page(other, cx),
@@ -1201,12 +1217,25 @@ impl Gallery {
         };
         drop(theme);
         let is_control = item.is_some();
+        let header = self.page_header(title, is_control, window, cx);
+        let description = (!description.is_empty()).then(|| body(description).max_w(px(1064.)).mt(px(4.)).mr(px(24.)));
+        // these scroll parts of themselves (PageScrollBehaviorHelper.SuppressHostScrolling)
+        if matches!(id.as_ref(), "Color" | "Iconography") {
+            return div()
+                .size_full()
+                .flex()
+                .flex_col()
+                .child(header)
+                .children(description.map(|d| d.flex_none().ml(self.gutter())))
+                .children(samples)
+                .into_any_element();
+        }
 
         div()
             .size_full()
             .flex()
             .flex_col()
-            .child(self.page_header(title, is_control, window, cx))
+            .child(header)
             .child(
                 ScrollViewer::new(SharedString::from(format!("page-{id}"))).flex_1().min_h_0().child(
                     div()
@@ -1222,9 +1251,7 @@ impl Gallery {
                         })
                         .px(self.gutter())
                         .pb(self.gutter())
-                        .when(!description.is_empty(), |this| {
-                            this.child(body(description).max_w(px(1064.)).mt(px(4.)).mr(px(24.)))
-                        })
+                        .children(description)
                         .children(samples),
                 ),
             )
@@ -1238,7 +1265,7 @@ impl Gallery {
     /// WinUI-Gallery's PageHeader: title with an API-details button, then
     /// Documentation/Source drop-downs and theme, copy-link and favourite.
     fn page_header(&mut self, title: SharedString, is_control: bool, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
-        let copy_glyphs = self.copy_glyphs(window, cx);
+        let copy_glyphs = copy_glyphs("\u{e71b}", 16., &mut self.copied_at, window, cx);
         let t = cx.winui();
         let symbol = t.symbol_font();
         let accent_text = t.color(keys::ACCENT_TEXT_FILL_COLOR_PRIMARY_BRUSH);
@@ -1251,6 +1278,7 @@ impl Gallery {
         let phone = self.phone;
         // a phone has no room for the drop-down labels: icons, named by tooltips
         let labelled = |b: Button, label: &'static str, phone: bool| if phone { b.tooltip(label) } else { b.label(label) };
+        let documented = is_control || home::DESIGN.contains(&page.as_ref());
         // SettingsPage centres its header and cards in a 1064 column
         let centred = self.page == "Settings";
         div()
@@ -1278,7 +1306,7 @@ impl Gallery {
                         )
                     }),
             )
-            .when(is_control, |d| {
+            .when(documented, |d| {
                 d.child(
                     div()
                         .flex()
@@ -4103,6 +4131,9 @@ fn gallery(window: &mut Window, cx: &mut App) -> Entity<Gallery> {
             line: pages::line::State::new(window, cx),
             shape: pages::shape::State::new(window, cx),
             easing_function: pages::easing_function::State::new(window, cx),
+        color_page: pages::color::State::new(window, cx),
+        design: Default::default(),
+        iconography: pages::iconography::State::new(window, cx),
             compact_sizing: pages::compact_sizing::State::new(window, cx),
             table_view: pages::table_view::State::new(window, cx),
             chart: pages::chart::State::new(window, cx),

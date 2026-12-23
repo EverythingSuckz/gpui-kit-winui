@@ -2,8 +2,8 @@ use std::rc::Rc;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, App, ElementId, FocusHandle, Hsla, InteractiveElement as _, IntoElement, ParentElement, Pixels,
-    Refineable as _, RenderOnce, StatefulInteractiveElement as _, StyleRefinement, Styled, Window, canvas, div, px,
+    AbsoluteLength, AnyElement, App, DefiniteLength, ElementId, FocusHandle, Hsla, InteractiveElement as _, IntoElement, ParentElement, Pixels,
+    Refineable as _, RenderOnce, ScrollHandle, StatefulInteractiveElement as _, StyleRefinement, Styled, Window, canvas, div, point, px,
 };
 
 use crate::ActiveWinUiTheme as _;
@@ -20,6 +20,7 @@ const CHECK_TOP: f32 = 5.;
 
 type SelectionHandler = Rc<dyn Fn(&[usize], &mut Window, &mut App)>;
 type ItemHandler = Rc<dyn Fn(usize, &mut Window, &mut App)>;
+type ItemBuilder = Rc<dyn Fn(usize, &mut Window, &mut App) -> AnyElement>;
 
 /// The `ItemsView.Layout` that places the items.
 #[derive(Clone, Debug, PartialEq)]
@@ -50,6 +51,7 @@ impl Default for ItemsLayout {
 pub struct ItemsView {
     id: ElementId,
     items: Vec<AnyElement>,
+    lazy: Option<(usize, ItemBuilder)>,
     selected: Vec<usize>,
     mode: SelectionMode,
     layout: ItemsLayout,
@@ -64,6 +66,7 @@ impl ItemsView {
         Self {
             id: id.into(),
             items: Vec::new(),
+            lazy: None,
             selected: Vec::new(),
             mode: SelectionMode::Single,
             layout: ItemsLayout::default(),
@@ -77,6 +80,13 @@ impl ItemsView {
     /// Each item's content, as its ItemContainer holds it.
     pub fn items<E: IntoElement>(mut self, items: impl IntoIterator<Item = E>) -> Self {
         self.items.extend(items.into_iter().map(IntoElement::into_any_element));
+        self
+    }
+
+    /// `count` items built only near the visible part, for lists too long to
+    /// build whole. They need an [`item_size`](Self::item_size), in a `Stack` or a `UniformGrid`.
+    pub fn lazy_items<E: IntoElement>(mut self, count: usize, build: impl Fn(usize, &mut Window, &mut App) -> E + 'static) -> Self {
+        self.lazy = Some((count, Rc::new(move |i, window, cx| build(i, window, cx).into_any_element())));
         self
     }
 
@@ -125,6 +135,9 @@ struct ViewState {
     current: Option<usize>,
     first: Option<(Pixels, Pixels)>,
     width: Pixels,
+    // top and height of the part in view, within the items
+    visible: (f32, f32),
+    scroll: ScrollHandle,
 }
 
 /// The shrink factor that fits `widths` (and the spacing between them) into
@@ -232,7 +245,7 @@ fn item_look(state: CommonState, selected: bool, cx: &App) -> ItemLook {
 }
 
 impl RenderOnce for ItemsView {
-    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let t = cx.winui();
         let radius = t.radius(keys::CONTROL_CORNER_RADIUS);
         let inner_margin = t.edges(keys::ITEM_CONTAINER_SELECTED_INNER_MARGIN)[0].as_f32();
@@ -257,20 +270,26 @@ impl RenderOnce for ItemsView {
 
         let multi = self.mode == SelectionMode::Multiple;
         let selected = Rc::new(self.selected);
-        let count = self.items.len();
+        let lazy = self.lazy;
+        let count = lazy.as_ref().map_or(self.items.len(), |(count, _)| *count);
         let state_key = ElementId::NamedChild(std::sync::Arc::new(self.id.clone()), "view".into());
         let view = window.use_keyed_state(state_key, cx, |_, cx| ViewState {
             focus: cx.focus_handle(),
             current: None,
             first: None,
             width: px(0.),
+            visible: (0., 0.),
+            scroll: ScrollHandle::new(),
         });
         let focus = view.read(cx).focus.clone();
         let keyboard_focus = focus.is_focused(window) && window.last_input_was_keyboard();
         let current = view.read(cx).current.filter(|&c| c < count);
 
         let width = view.read(cx).width.as_f32();
-        let first = view.read(cx).first;
+        let first = match self.item_size {
+            Some((w, h)) if lazy.is_some() => Some((px(w), px(h))),
+            _ => view.read(cx).first,
+        };
         let (columns, cell, lines) = match &self.layout {
             ItemsLayout::Stack { .. } | ItemsLayout::HorizontalStack { .. } => (1, None, None),
             ItemsLayout::UniformGrid { min_column_spacing, max_columns, .. } => {
@@ -296,8 +315,27 @@ impl RenderOnce for ItemsView {
         };
         let item_widths: Option<Vec<f32>> = lines.as_ref().map(|l| l.iter().flatten().copied().collect());
 
-        let mut containers: Vec<AnyElement> = Vec::with_capacity(count);
-        for (index, content) in self.items.into_iter().enumerate() {
+        let row_spacing = match &self.layout {
+            ItemsLayout::Stack { spacing } => *spacing,
+            ItemsLayout::UniformGrid { min_row_spacing, .. } => *min_row_spacing,
+            _ => 0.,
+        };
+        let stride = self.item_size.map_or(0., |(_, h)| h) + row_spacing;
+        // the rows to build: those in view and half a view more each way
+        let (skipped, items): (usize, Vec<(usize, AnyElement)>) = match &lazy {
+            None => (0, self.items.into_iter().enumerate().collect()),
+            Some(_) if width <= 0. || stride <= 0. => (0, Vec::new()),
+            Some((_, build)) => {
+                let (top, height) = view.read(cx).visible;
+                let from = ((top - height / 2.).max(0.) / stride) as usize;
+                let to = ((top + height * 1.5) / stride).ceil() as usize;
+                let range = (from * columns).min(count)..(to * columns).min(count);
+                (from, range.map(|i| (i, build(i, window, cx))).collect())
+            }
+        };
+
+        let mut containers: Vec<AnyElement> = Vec::with_capacity(items.len());
+        for (index, content) in items {
             let item_id = ElementId::NamedChild(std::sync::Arc::new(self.id.clone()), format!("item-{index}").into());
             let visual = VisualState::of(&item_id, window, cx);
             let state = visual.read(cx).common(false);
@@ -433,12 +471,25 @@ impl RenderOnce for ItemsView {
             }
         };
 
+        let is_lazy = lazy.is_some();
+        let body = match is_lazy {
+            true => div()
+                .h(px((count.div_ceil(columns.max(1)) as f32 * stride - row_spacing).max(0.)))
+                .pt(px(skipped as f32 * stride))
+                .child(body)
+                .into_any_element(),
+            false => body,
+        };
+
         let width_probe = {
             let view = view.clone();
             canvas(
                 move |bounds, window, cx| {
-                    if view.read(cx).width != bounds.size.width {
-                        view.update(cx, |s, _| s.width = bounds.size.width);
+                    let part = bounds.intersect(&window.content_mask().bounds);
+                    let visible = ((part.origin.y - bounds.origin.y).as_f32(), part.size.height.as_f32().max(0.));
+                    let s = view.read(cx);
+                    if s.width != bounds.size.width || (is_lazy && s.visible != visible) {
+                        view.update(cx, |s, _| (s.width, s.visible) = (bounds.size.width, visible));
                         window.request_animation_frame();
                     }
                 },
@@ -457,6 +508,15 @@ impl RenderOnce for ItemsView {
         let mode = self.mode;
         let on_change = self.on_selection_change.clone();
         let on_invoke = self.on_item_invoked.clone();
+        // the template scrolls the padding along with the items
+        let padding = std::mem::take(&mut self.style.padding);
+        let above = match padding.top {
+            Some(DefiniteLength::Absolute(AbsoluteLength::Pixels(top))) => top.as_f32(),
+            _ => 0.,
+        };
+        let scroll = view.read(cx).scroll.clone();
+        let mut content = div().when(!horizontal, |d| d.w_full()).child(div().relative().child(width_probe).child(body));
+        content.style().padding = padding;
         let mut root = div()
             .id(self.id.clone())
             .track_focus(&focus)
@@ -465,7 +525,8 @@ impl RenderOnce for ItemsView {
                 ScrollViewer::new(ElementId::NamedChild(std::sync::Arc::new(self.id), "scroll".into()))
                     .size_full()
                     .when(horizontal, |v| v.horizontal(true).vertical(false))
-                    .child(div().relative().when(!horizontal, |d| d.w_full()).child(width_probe).child(body)),
+                    .track_scroll(&scroll)
+                    .child(content),
             )
             .on_key_down(move |event, window, cx| {
                 if count == 0 {
@@ -498,6 +559,14 @@ impl RenderOnce for ItemsView {
                     _ => return,
                 };
                 key_view.update(cx, |s, _| s.current = Some(next));
+                if is_lazy {
+                    let top = above + (next / columns.max(1)) as f32 * stride;
+                    let (at, view) = (-scroll.offset().y.as_f32(), scroll.bounds().size.height.as_f32());
+                    let to = if top < at { top - above.min(top) } else { at.max(top + stride - row_spacing + above - view) };
+                    if to != at {
+                        scroll.set_offset(point(scroll.offset().x, px(-to)));
+                    }
+                }
                 // single and extended selection follow the keyboard
                 if matches!(mode, SelectionMode::Single | SelectionMode::Extended)
                     && let Some(handler) = on_change.as_ref()

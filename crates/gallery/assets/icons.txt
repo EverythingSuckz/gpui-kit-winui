@@ -1,0 +1,1574 @@
+e700	GlobalNavButton		menu	hamburger	line	three	symbol-icon
+e701	Wifi		wireless fidelity	connect	internet	web	connection	network	wlan	lan
+e702	Bluetooth		device	connection
+e703	Connect		device	connection
+e704	InternetSharing		network	wifi	connection	signal	wlan	lan
+e705	VPN		shield	privacy	security	lock	protection	secure
+e706	Brightness		sun	light	dark
+e707	MapPin		location	marker	destination	place	position	symbol-icon
+e708	QuietHours		night	moon
+e709	Airplane		flight	vehicle	travel
+e70a	Tablet		device	screen	physical	watch	view	video	computer	pc
+e70b	QuickNote		note	sticky note	sketch	reminder
+e70c	RememberedDevice		device	memory	trusted	saved	access
+e70d	ChevronDown		arrow	dropdown	direction	expand	contract
+e70e	ChevronUp		arrow	dropdown	direction	expand	contract	dropup
+e70f	Edit		pencil	update	create	draw	symbol-icon
+e710	Add		+	plus	addition	new	symbol-icon
+e711	Cancel		x	close	stop	exit	abort	reject	symbol-icon
+e712	More		...	dots	overflow	menu	navigation	symbol-icon	options
+e713	Settings		gear	options	cog	symbol-icon	configuration
+e714	Video		film	clip	media	content	camera	recording	capture	symbol-icon
+e715	Mail		envelope	email	delivery	message	letter	symbol-icon
+e716	People		person	user	group	team	organization	contact	guest	symbol-icon
+e717	Phone		device	mobile	small screen	cellular telephone	apple	android	symbol-icon
+e718	Pin		save	share	post	favorite	favourite	symbol-icon
+e719	Shop		collection	purchase	retail	cart	online	currency	product	symbol-icon
+e71a	Stop		control	playback	start	begin	symbol-icon	media	video	audio
+e71b	Link		link	share	web	internet	symbol-icon
+e71c	Filter		dropdown	sort	line	symbol-icon
+e71d	AllApps		plugin	square	stack	symbol-icon
+e71e	Zoom		zoom in	zoom out	magnifying glass	search	symbol-icon
+e71f	ZoomOut		zoom in	zoom out	magnifying glass	search	symbol-icon
+e720	Microphone		audio	voice	record	sound	speech	symbol-icon
+e721	Search		magnifying glass	zoom	inspect	review	symbol-icon
+e722	Camera		image	photography	picture	symbol-icon
+e723	Attach		image	photography	picture	symbol-icon
+e724	Send		paper plane	mail	message	email	symbol-icon
+e725	SendFill		paper plane	mail	message	email
+e726	WalkSolid		person	user	movement	step	pedestrian	journey	foot	way
+e727	InPrivate		private	mode	browser	person
+e728	FavoriteList		star	like	favourite
+e729	PageSolid		document	file	sheet	paper	text	symbol-icon
+e72a	Forward		arrow	next	send	right	proceed	symbol-icon
+e72b	Back		arrow	previous	return	left	rewind	symbol-icon
+e72c	Refresh		reload	update	restart	circle	sync	symbol-icon
+e72d	Share		arrow	square	forward	right	send	symbol-icon
+e72e	Lock		private	security	access	protected	safety	permission	protection	secure
+e730	ReportHacked		!	security	alert	breach	shield	warning	symbol-icon
+e731	EMI		company	building	office	enterprise	corporate	business
+e733	Blocked		blocked	cancel	stop
+e734	FavoriteStar		star	favorite	favourite	highlight	bookmark	like	symbol-icon
+e735	FavoriteStarFill		star	favorite	favourite	highlight	bookmark	like	symbol-icon
+e736	ReadingMode		read	list	content	collection	news
+e737	Favicon		logo	icon	brand	shortcut	symbol
+e738	Remove		-	delete	symbol-icon
+e739	Checkbox		selection	check	checkmark
+e73a	CheckboxComposite		selection	check	checkmark
+e73b	CheckboxFill		selection	check	checkmark
+e73c	CheckboxIndeterminate		selection	check	checkmark
+e73d	CheckboxCompositeReversed		selection	check	checkmark
+e73e	CheckMark		approval	selected
+e73f	BackToWindow		arrow	restore	window	return	symbol-icon
+e740	FullScreen		arrow	expand	maximize	view	screen	zoom	symbol-icon
+e741	ResizeTouchLarger		arrow	expand	grow	touch	increase	size
+e742	ResizeTouchSmaller		arrow	shrink	reduce	decrease	minimize	touch
+e743	ResizeMouseSmall		drag	resize	adjust	pointer	handle
+e744	ResizeMouseMedium		drag	resize	adjust	pointer	handle
+e745	ResizeMouseWide		drag	resize	adjust	pointer	handle
+e746	ResizeMouseTall		drag	resize	adjust	pointer	handle
+e747	ResizeMouseLarge		drag	resize	adjust	pointer	handle
+e748	SwitchUser		person	user	switch	profile	account	login
+e749	Print		printer	paper	copy	fax	office	ink	symbol-icon
+e74a	Up		arrow	increase	rise	symbol-icon
+e74b	Down		arrow	decrease	drop
+e74c	OEM		brand	manufacturer	original
+e74d	Delete		bin	trash	can	remove	edit	byee	symbol-icon
+e74e	Save		floppy	disk	device	old	symbol-icon
+e74f	Mute		sound	silence	volume	symbol-icon
+e750	BackSpaceQWERTY		delete	backward	remove	keyboard
+e751	ReturnKey		arrow	enter	submit	keyboard
+e752	UpArrowShiftKey		keyboard
+e753	Cloud		storage	upload	download	save	sync	remote
+e754	Flashlight		torch	lamp
+e755	RotationLock		arrow	security	access	protected	safety	permission	access	protection
+e756	CommandPrompt		terminal	console	cmd
+e759	SIPMove		sip	move
+e75a	SIPUndock		sip	undock	redock
+e75b	SIPRedock		sip	redock	taskbar	dock
+e75c	EraseTool		undo	remove	delete	eraser	rubber
+e75d	UnderscoreSpace		separation
+e75e	GripperTool		drag	handle
+e75f	Dialpad		dots	phone	call	number
+e760	PageLeft		arrow	previous	back
+e761	PageRight		arrow	next	forward
+e762	MultiSelect		checkmark	task	list	type
+e763	KeyboardLeftHanded		keyboard	type	key	device
+e764	KeyboardRightHanded		keyboard	type	key	device
+e765	KeyboardClassic		keyboard	type	key	device	digital	symbol-icon
+e766	KeyboardSplit		keyboard	type	key	device
+e767	Volume		sound	audio	level	speaker	symbol-icon
+e768	Play		control	playback	start	begin	symbol-icon	media	video	audio
+e769	Pause		control	playback	freeze	symbol-icon	media	video	audio
+e76b	ChevronLeft		arrow	dropdown	direction	expand	contract
+e76c	ChevronRight		arrow	dropdown	direction	expand	contract
+e76d	InkingTool		pen	edit	create	draw
+e76e	Emoji2		face	smiley	emote	feeling	symbol-icon
+e76f	GripperBarHorizontal		drag	handle
+e770	System		rectangle	shape
+e771	Personalize		brush	customize	color	colour
+e772	Devices		hardware	connections	peripherals	electronics	gadgets
+e773	SearchAndApps		magnifying glass	zoom	inspect	review
+e774	Globe		web	world	earth	global	symbol-icon
+e775	TimeLanguage		clock	region
+e776	EaseOfAccess		person	inclusive
+e777	UpdateRestore		arrow	refresh	recover	repair
+e778	HangUp		phone	symbol-icon
+e779	ContactInfo		person	user	details	symbol-icon
+e77a	Unpin		remove	delete	unattach	clear	disengage	symbol-icon
+e77b	Contact		person	user	symbol-icon
+e77c	Memo		voicemail	tape	playback	audio	recording	message	symbol-icon
+e77e	IncomingCall		phone	receive
+e77f	Paste		clipboard	copy	memory	symbol-icon
+e780	PhoneBook		contacts	directory	list	symbol-icon
+e781	LEDLight		light	illuminate
+e783	Error		!	exclamation	alert
+e784	GripperBarVertical		drag	handle
+e785	Unlock		security	access	protected	safety	permission	protection	secure
+e786	Slideshow		images	presentation	gallery	photos	show	symbol-icon
+e787	Calendar		time	date	planning	symbol-icon
+e788	GripperResize		triangle	drag	handle
+e789	Megaphone		announcement	shout
+e78a	Trim		cut	edit	shorten	clip	crop	symbol-icon
+e78b	NewWindow		open	launch	symbol-icon
+e78c	SaveLocal		floppy	disk	device	old	symbol-icon
+e790	Color		theme	palette	art	edit	paint	colour
+e791	DataSense		bars
+e792	SaveAs		floppy	disk	device	old
+e793	Light		brightness	sun	dark	theme	toggle
+e794	Effects	1	AI	Filters	Visuals	Rendering
+e799	AspectRatio		aspect	ratio	size
+e7a1	Contrast	1	contrast	brightness	black	white
+e7a5	DataSenseBar		bars
+e7a6	Redo		arrow	restore	forward	symbol-icon
+e7a7	Undo		arrow	revert	back	cancel	symbol-icon
+e7a8	Crop		cut	symbol-icon
+e7aa	PhotoCollection	1	photo	collection	photos	image
+e7ac	OpenWith		application	program	associate	file	choose	viewer	symbol-icon
+e7ad	Rotate		arrow	edit	create	canvas	horizontal	vertical	flip	symbol-icon
+e7b3	RedEye		blink	pupil	show	hide	password
+e7b5	SetlockScreen		symbol-icon
+e7b7	MapPin2		location	marker	destination	place	position	symbol-icon
+e7b8	Package		archive	bundle	file	collection	install
+e7ba	Warning		!	alert	exclamation	triangle	issue
+e7bc	ReadingList		read	list	content	collection	news
+e7be	Education		learning	knowledge	school	study	college	university	graduation
+e7bf	ShoppingCart		collection	purchase	retail	online	currency	product
+e7c0	Train		rail	transport	travel	track	station
+e7c1	Flag		urgent	important	look	symbol-icon
+e7c2	Move		arrow	drag	handle
+e7c3	Page		document	file	sheet	paper	text	symbol-icon
+e7c4	TaskView		document	file	sheet	paper	text
+e7c5	BrowsePhotos		magnifying glass	zoom	inspect	review	gallery	images	pictures	search	symbol-icon
+e7c6	HalfStarLeft		rating	score
+e7c7	HalfStarRight		rating	score
+e7c8	Record		circle	control	playback	wait	stop	transcribe
+e7c9	TouchPointer		arrow	interact	click	hand	symbol-icon
+e7de	LangJPN		language	kanji	japan
+e7e3	Ferry		boat	ship	ocean	travel
+e7e6	Highlight		marker	edit	draw	focus	symbol-icon
+e7e7	ActionCenterNotification		message	alert	reminder	warning	update
+e7e8	PowerButton		on	off
+e7ea	ResizeTouchNarrower		arrow
+e7eb	ResizeTouchShorter		arrow
+e7ec	DrivingMode		car
+e7ed	RingerSilent		bell	sound	mute	volume
+e7ee	OtherUser		person	symbol-icon
+e7ef	Admin		elevated	permissions	control	rights	symbol-icon
+e7f0	CC		subtitles	text	caption	speech	accessibility	symbol-icon
+e7f1	SDCard		storage	memory	external	device
+e7f2	CallForwarding		phone	handset	audio
+e7f3	SettingsDisplaySound		volume	sound	audio	device	wave	configuration
+e7f4	TVMonitor		screen	display	television	view
+e7f5	Speakers		audio	sound	volume
+e7f6	Headphone		audio	sound	volume	device
+e7f7	DeviceLaptopPic		projection	present	presentation	view	slide	lecture
+e7f8	DeviceLaptopNoPic		projection	present	presentation	view	slide	lecture
+e7f9	DeviceMonitorRightPic		projection	present	presentation	view	slide	lecture
+e7fa	DeviceMonitorLeftPic		projection	present	presentation	view	slide	lecture
+e7fb	DeviceMonitorNoPic		projection	present	presentation	view	slide	lecture
+e7fc	Game		videogame	controller
+e7fd	HorizontalTabKey		arrow	keyboard
+e800	Nav2DMapView	1	map	navigation
+e802	StreetsideSplitMinimize		view	map
+e803	StreetsideSplitExpand		view	map
+e804	Car		vehicle	transportation	drive	automobile	road
+e805	Walk		person	user	movement	step	pedestrian	journey	foot	way
+e806	Bus		vehicle	transportation	public	travel
+e809	TiltUp		angle	rotate	elevation
+e80a	TiltDown		angle	rotate	elevation
+e80b	CallControl		phone	handset	audio
+e80c	RotateMapRight		arrow	edit	create	canvas	horizontal	vertical	travel	navigation	flip
+e80d	RotateMapLeft		arrow	edit	create	canvas	horizontal	vertical	travel	navigation	flip
+e80f	Home		house	safety	location	space	wfh	symbol-icon
+e811	ParkingLocation		car	spot	space
+e812	MapCompassTop		triangle	up
+e813	MapCompassBottom		triangle	down
+e814	IncidentTriangle		!	error	warning	alert	exclamation	issue
+e815	Touch		finger	tap	gesture	screen	touchscreen
+e816	MapDirections		travel	navigation
+e819	StartPoint		map	travel	navigation
+e81a	StopPoint		map	travel	navigation
+e81b	EndPoint		flag	map	travel	navigation
+e81c	History		clock	time	arrow	back	undo	recent	circle
+e81d	Location		pin	marker	map	travel
+e81e	MapLayers		travel	navigation
+e81f	Accident		car
+e821	Work		bag	handbag	briefcase	office
+e822	Construction		person	user	work
+e823	Recent		clock	time	history	latest	new	update	symbol-icon
+e825	Bank		finance	money	account	deposit	institution
+e826	DownloadMap		travel	navigation
+e829	InkingToolFill2		draw	paint	sketch
+e82a	HighlightFill2		marker	edit	draw	focus
+e82b	EraseToolFill		undo	remove	delete	eraser	rubber
+e82c	EraseToolFill2		undo	remove	delete	eraser	rubber
+e82d	Dictionary		book	reference
+e82e	DictionaryAdd		+	plus	book	reference
+e82f	ToolTip		light	lightbulb	light	illuminate	knowledge	smart	idea
+e830	ChromeBack		arrow	back	navigate	browser
+e833	SemanticZoom	1	zoom	semantic	overview	grid	group
+e835	ProvisioningPackage		configuration	settings	configuration
+e836	AddRemoteDevice		connect	remote	pair
+e838	FolderOpen		collection	directory	file	storage
+e839	Ethernet		cable	network	connection	wired	internet
+e83a	ShareBroadband		arrow
+e83b	DirectAccess		direct	access	database
+e83c	DialUp		phone	call	number
+e83d	DefenderApp		shield	security	protection	safety
+e83e	BatteryCharging9		charge	power
+e83f	Battery10		charge	power
+e840	Pinned		save	share	post	favorite	favourite
+e841	PinFill		save	share	post	favorite	favourite
+e842	PinnedFill		save	share	post	favorite	favourite
+e843	PeriodKey		dot	keyboard	punctuation
+e844	PuncKey		symbol	keyboard	punctuation
+e845	RevToggleKey		arrow	reverse	keyboard
+e846	RightArrowKeyTime1		navigate	forward	progress
+e847	RightArrowKeyTime2		navigate	forward	progress
+e848	LeftQuote		opening	text	symbol	mark
+e849	RightQuote		ending	text	symbol	mark
+e84a	DownShiftKey		abc	lowercase
+e84b	UpShiftKey		abc	uppercase
+e84c	PuncKey0		symbol	keyboard	punctuation
+e84d	PuncKeyLeftBottom		symbol	keyboard	punctuation
+e84e	RightArrowKeyTime3		navigate	forward	progress
+e84f	RightArrowKeyTime4		navigate	forward	progress
+e850	Battery0		charge	power
+e851	Battery1		charge	power
+e852	Battery2		charge	power
+e853	Battery3		charge	power
+e854	Battery4		charge	power
+e855	Battery5		charge	power
+e856	Battery6		charge	power
+e857	Battery7		charge	power
+e858	Battery8		charge	power
+e859	Battery9		charge	power
+e85a	BatteryCharging0		power
+e85b	BatteryCharging1		power
+e85c	BatteryCharging2		power
+e85d	BatteryCharging3		power
+e85e	BatteryCharging4		power
+e85f	BatteryCharging5		power
+e860	BatteryCharging6		power
+e861	BatteryCharging7		power
+e862	BatteryCharging8		power
+e863	BatterySaver0		charge	power	eco friendly
+e864	BatterySaver1		charge	power	eco friendly
+e865	BatterySaver2		charge	power	eco friendly
+e866	BatterySaver3		charge	power	eco friendly
+e867	BatterySaver4		charge	power	eco friendly
+e868	BatterySaver5		charge	power	eco friendly
+e869	BatterySaver6		charge	power	eco friendly
+e86a	BatterySaver7		charge	power	eco friendly
+e86b	BatterySaver8		charge	power	eco friendly
+e86c	SignalBars1		network	connection
+e86d	SignalBars2		network	connection
+e86e	SignalBars3		network	connection
+e86f	SignalBars4		network	connection
+e870	SignalBars5		network	connection
+e871	SignalNotConnected		network	connection
+e872	Wifi1		wireless fidelity	connect	internet	web	connection	network	wlan	lan
+e873	Wifi2		wireless fidelity	connect	internet	web	connection	network	wlan	lan
+e874	Wifi3		wireless fidelity	connect	internet	web	connection	network	wlan	lan
+e875	MobSIMLock		security	phone	restricted
+e876	MobSIMMissing		error	phone	absent
+e877	Vibrate		phone	notification	alert	silent	alert
+e878	RoamingInternational		triangle
+e879	RoamingDomestic		triangle
+e87a	CallForwardInternational		triangle
+e87b	CallForwardRoaming		triangle
+e87c	JpnRomanji		english	Japanese	transliteration	alphabet	language
+e87d	JpnRomanjiLock		english	Japanese	transliteration	alphabet	language
+e87e	JpnRomanjiShift		english	Japanese	transliteration	alphabet	language
+e87f	JpnRomanjiShiftLock		Japanese	transliteration	alphabet	language
+e880	StatusDataTransfer		network	connection
+e881	StatusDataTransferVPN		secure	network	connection
+e882	StatusDualSIM2		number	connection	network
+e883	StatusDualSIM2VPN		secure	network	connection
+e884	StatusDualSIM1		number	network	connection
+e885	StatusDualSIM1VPN		secure	network	connection
+e886	StatusSGLTE		network	connection
+e887	StatusSGLTECell		phone	network	connection
+e888	StatusSGLTEDataVPN		secure	network	connection
+e889	StatusVPN		lock	secure	network	connection
+e88a	WifiHotspot		connection	network	share	network	wlan	lan
+e88b	LanguageKor		korean	transliteration	alphabet	language
+e88c	LanguageCht		chinese	transliteration	alphabet	language
+e88d	LanguageChs		chinese	transliteration	alphabet	language
+e88e	USB		device	universal series bus	storage	drive
+e88f	InkingToolFill		draw	paint	sketch
+e890	View		vision	see	eye	focus	look	password	symbol-icon
+e891	HighlightFill		marker	edit	draw	focus
+e892	Previous		control	playback	start	begin	symbol-icon
+e893	Next		video	skip	jump	fast forward	play	symbol-icon
+e894	Clear		x	close	cancel	delete	remove	exit	symbol-icon
+e895	Sync		arrow	update	refresh	sync	refresh	symbol-icon
+e896	Download		arrow	file	save	retrieve	transfer	symbol-icon
+e897	Help		?	question	support	guide	assistance	info	symbol-icon
+e898	Upload		file	send	transfer	cloud	symbol-icon
+e899	Emoji		face	smiley	emote	feeling	symbol-icon
+e89a	TwoPage		2	document	file	sheet	paper	text	symbol-icon
+e89b	LeaveChat		exit	leave	message	conversation	disconnect	symbol-icon
+e89c	MailForward		send	arrow	envelope	email	delivery	message	letter	symbol-icon
+e89e	RotateCamera		image	photography	picture	flip	switch	direction	symbol-icon
+e89f	ClosePane		sidebar	hide	exit	collapse	symbol-icon
+e8a0	OpenPane		sidebar	expand	menu	show	symbol-icon
+e8a1	PreviewLink		content	block	symbol-icon
+e8a2	AttachCamera		image	photography	picture	symbol-icon
+e8a3	ZoomIn		zoom out	magnifying glass	search	symbol-icon
+e8a4	Bookmarks		read	list	bullet points	formatting	symbol-icon
+e8a5	Document		page	file	sheet	paper	text	symbol-icon
+e8a6	ProtectedDocument		page	file	sheet	paper	text	secure	lock	symbol-icon
+e8a7	OpenInNewWindow		expand	external	launch	view	shortcut
+e8a8	MailFill		email	message	symbol-icon
+e8a9	ViewAll		list	browse	expand	symbol-icon
+e8aa	VideoChat		call	camera	conversation	meeting	connect	symbol-icon
+e8ab	Switch		arrow	change	swap	toggle	shift	alternate	symbol-icon
+e8ac	Rename		input	text	type	info	ui	box	form	edit	change	modify	label	update	symbol-icon
+e8ad	Go		arrow	start	move	launch	begin	symbol-icon
+e8ae	SurfaceHub		device	physical	product	screen	touch screen	presentation
+e8af	Remote		cloud	connect	device	symbol-icon
+e8b0	Click		pointer	tap	press	select	activate	choose
+e8b1	Shuffle		arrow	random	mix	rearrange	order	symbol-icon
+e8b2	Movies		cinema	entertainment	video	screen
+e8b3	SelectAll		selection	check	checkmark	check multiple	symbol-icon
+e8b4	Orientation		rotate	horizontal	vertical	symbol-icon
+e8b5	Import		arrow	upload	file	add	transfer	symbol-icon
+e8b6	ImportAll		arrow	arrow	upload	file	add	transfer	symbol-icon
+e8b7	Folder		collection	directory	file	storage	symbol-icon
+e8b8	Webcam		capture	stream	meeting	symbol-icon
+e8b9	Picture		image	photo	snapshot	portrait	frame	gallery	canvas	visual	view	symbol-icon
+e8ba	Caption		image	photo	snapshot	portrait	frame	gallery	canvas	visual	view	label	text	symbol-icon
+e8bb	ChromeClose		x	exit	cancel	shut	dismiss
+e8bc	ShowResults		list	bullet points	formatting	display	view	symbol-icon
+e8bd	Message		chat	message	text	notification	bubble	symbol-icon
+e8be	Leaf		nature	eco	environment	sustainability	green
+e8bf	CalendarDay		time	date	planning	symbol-icon
+e8c0	CalendarWeek		time	date	planning	symbol-icon
+e8c1	Characters		letters	symbols	alphabet	writing	glyphs	symbol-icon
+e8c2	MailReplyAll		envelope	email	delivery	message	respond	letter	symbol-icon
+e8c3	Read		mail	envelope	email	delivery	message	letter	symbol-icon
+e8c4	ShowBcc		email	recipient	hidden	symbol-icon
+e8c5	HideBcc		email	bcc	hide	privacy	recipient	symbol-icon
+e8c6	Cut		copy	paste	share	move	transfer	clipboard	clip	edit	trim	divide	scissors	symbol-icon
+e8c7	PaymentCard		currency	money	credit card
+e8c8	Copy		share	paste	clipboard	symbol-icon
+e8c9	Important		!	priority	highlight	urgent	attention	critical	symbol-icon
+e8ca	MailReply		envelope	email	delivery	message	respond	letter	symbol-icon
+e8cb	Sort		arrow	arrange	order	filter	organize	organise	sequence	symbol-icon
+e8cc	MobileTablet		device	screen	physical	watch	view	video	phone
+e8cd	DisconnectDrive		remove	unmount	eject	symbol-icon
+e8ce	MapDrive		network	connect	link	symbol-icon
+e8cf	ContactPresence		status	availability	online	symbol-icon
+e8d0	Priority		!	arrow	importance	urgent	priority	focus	high	symbol-icon
+e8d1	GotoToday		calendar	date	time	planning	jump	current	symbol-icon
+e8d2	Font		text	style	size	lettering	typography	symbol-icon
+e8d3	FontColor		text	style	size	lettering	typography	symbol-icon	colour
+e8d4	Contact2		person	user	symbol-icon
+e8d5	FolderFill		collection	directory	file	storage
+e8d6	Audio		music	sound	note	play	symbol-icon
+e8d7	Permissions		key	security	password	access	symbol-icon
+e8d8	DisableUpdates		arrow	settings	off	pause	symbol-icon	configuration
+e8d9	Unfavorite		star	remove	unlike	delete	symbol-icon	unfavourite
+e8da	OpenLocal		folder	directory	file	symbol-icon
+e8db	Italic		text	style	slant	font	emphasis	symbol-icon
+e8dc	Underline		text	style	font	emphasis	symbol-icon
+e8dd	Bold		text	style	strong	font	emphasis	symbol-icon
+e8de	MoveToFolder		file	organize	transfer	symbol-icon
+e8df	LikeDislike		reaction	feedback	vote	symbol-icon
+e8e0	Dislike		thumb	negative	reject	disapprove	oppose	symbol-icon
+e8e1	Like		thumb	positive	approve	favor	agree	symbol-icon
+e8e2	AlignRight		text	justify	position	symbol-icon
+e8e3	AlignCenter		text	justify	position	middle	symbol-icon
+e8e4	AlignLeft		text	justify	position	symbol-icon
+e8e5	OpenFile		document	page	view	access	symbol-icon
+e8e6	ClearSelection		check	checkmark	check multiple	symbol-icon
+e8e7	FontDecrease		text	size	smaller	reduce	adjust	symbol-icon
+e8e8	FontIncrease		text	size	larger	enlarge	adjust	symbol-icon
+e8e9	FontSize		text	adjust	symbol-icon
+e8ea	CellPhone		device	mobile	small screen	cellular telephone	apple	android	symbol-icon
+e8eb	Reshare		arrow	repost	forward	distribute	spread	symbol-icon
+e8ec	Tag		label	price	information	detail	metadata	purchase	sort	symbol-icon
+e8ed	RepeatOne		arrow	single	loop	song	track	symbol-icon
+e8ee	RepeatAll		arrow	loop	song	track	playlist	continuous	symbol-icon
+e8ef	Calculator		math	formulas	add	subtract	multiply	divde	symbol-icon
+e8f0	Directions		arrow	symbol-icon
+e8f1	Library		books	collection	library	archive	resources	symbol-icon
+e8f2	ChatBubbles		message	text	message	conversation	talk
+e8f3	PostUpdate		symbol-icon
+e8f4	NewFolder		collection	directory	file	storage	plus	new	+	symbol-icon
+e8f5	CalendarReply		time	date	planning	symbol-icon
+e8f6	UnsyncFolder		collection	directory	file	storage	disconnect	offline	remove	symbol-icon
+e8f7	SyncFolder		collection	directory	file	storage	connect	update	refresh	symbol-icon
+e8f8	BlockContact		person	user	restrict	privacy	remove	symbol-icon
+e8f9	SwitchApps		change	transition	symbol-icon
+e8fa	AddFriend		person	user	connect	social	relationship	symbol-icon
+e8fb	Accept		check	agree	approve	confirm	approve	symbol-icon
+e8fc	GoToStart		home	begin	windows	navigate	symbol-icon
+e8fd	BulletedList		organize	items	points	symbol-icon
+e8fe	Scan		camera	aperture	image	picture	symbol-icon	scanner
+e8ff	Preview		document	preview	view	file	read	page	symbol-icon
+e902	Group		person	user	people	team	crowd	community
+e904	ZeroBars		no signal	connection	lost	weak	empty	symbol-icon
+e905	OneBar		weak signal	connection	low	signal	poor	symbol-icon
+e906	TwoBars		signal	connection	fair	moderate	average	symbol-icon
+e907	ThreeBars		good signal	connection	strong	stable	high	symbol-icon
+e908	FourBars		full signal	excellent	connection	strong	maximum	symbol-icon
+e909	World		globe	earth	international	global	symbol-icon
+e90a	Comment		chat	message	mention	discussion	symbol-icon
+e90b	MusicInfo		musician	art	music	info	song	track	details	symbol-icon
+e90c	DockLeft		position	side	panel	symbol-icon
+e90d	DockRight		position	side	panel	symbol-icon
+e90e	DockBottom		position	side	panel	symbol-icon
+e90f	Repair		wrench	tool	fix	restore	correct	symbol-icon
+e910	Accounts		@	at	email	address	symbol	communication	symbol-icon
+e911	DullSound		dull	sound
+e912	Manage		bag	handbag	briefcase	control	organize	administer	oversee	handle	symbol-icon
+e913	Street		road	address	location	avenue	way	symbol-icon
+e914	Printer3D		design	model	fabricate	technology	create
+e915	RadioBullet		dot	circle
+e916	Stopwatch		time	clock	timer
+e917	Clock	1	clock	time
+e91b	Photo		image	picture	snapshot	portrait	frame	gallery	canvas	visual	view
+e91c	ActionCenter		notification	message	settings	control	quick access	system	configuration
+e91f	FullCircleMask		shape	round	border
+e921	ChromeMinimize		window	shrink	small	collapse	resize
+e922	ChromeMaximize		window	expand	full screen	enlarge	width	height	resize	fill	fit
+e923	ChromeRestore		window	resize	default	revert
+e924	Annotation		cut	edit	scissors	mark	highlight
+e925	BackSpaceQWERTYSm		delete	backward	remove	keyboard
+e926	BackSpaceQWERTYMd		delete	backward	remove	keyboard
+e927	Swipe		gesture	touch screen	mobile	tablet
+e928	Fingerprint		scan	security	hand
+e929	Handwriting		write	pen	gesture	scribble	draw
+e92c	ChromeBackToWindow		arrow	restore	return	minimize
+e92d	ChromeFullScreen		arrow	expand	maximize	window	view
+e92e	KeyboardStandard		type	key	device	hardware
+e92f	KeyboardDismiss		type	key	device	hardware	close	hide	exit
+e930	Completed		check	finished	done	achieved	success
+e931	ChromeAnnotate		cut	edit	scissors	mark	highlight
+e932	Label		edit	tag	identifier	caption	name	marker
+e933	IBeam		cursor	text	select	pointer	edit
+e934	IBeamOutline		cursor	text	select	pointer	edit
+e935	FlickDown		triangle	gesture	swipe	scroll	move
+e936	FlickUp		triangle	gesture	swipe	scroll	move
+e937	FlickLeft		triangle	gesture	swipe	scroll	navigate
+e938	FlickRight		triangle	gesture	swipe	scroll	navigate
+e939	FeedbackApp		person	user	review	response	evaluation
+e93a	MiniExpand	1	mini	expand	fullscreen
+e93c	MusicAlbum		collection	tracks	playlist
+e93e	Streaming		media	live	video	broadcast	online
+e943	Code		bracket	slash
+e944	ReturnToWindow		arrow	restore	back	minimize
+e945	LightningBolt		thunder	energy	power	electricity	shock	storm
+e946	Info		information	details	content
+e947	CalculatorMultiply		x	math	operation	symbol	arithmetic
+e948	CalculatorAddition		+	math	operation	symbol	arithmetic
+e949	CalculatorSubtract		-	math	operation	symbol	arithmetic
+e94a	CalculatorDivide		/	math	operation	symbol	arithmetic
+e94b	CalculatorSquareroot		math	operation	symbol	arithmetic
+e94c	CalculatorPercentage		%	math	operation	symbol	arithmetic
+e94d	CalculatorNegate		-	math	operation	symbol	arithmetic
+e94e	CalculatorEqualTo		=	math	operation	symbol	arithmetic
+e94f	CalculatorBackspace		math	operation	symbol	arithmetic
+e950	Component		chip	semiconductor	processor	circuit	electronics	technology	hardware
+e951	DMC		control	remote	device	access	operate
+e952	Dock		device
+e953	MultimediaDMS		server	stream	share	content
+e954	MultimediaDVR		record	video	tv	capture
+e955	MultimediaPMP		player	portable	music	device
+e956	PrintfaxPrinterFile		document	page
+e957	Sensor		device	measurement	detection	technology	input
+e958	StorageOptical		disk	media	drive
+e95a	Communications		cast	connect	wifi	share	wlan	lan
+e95b	Headset		audio	sound	volume	device	support	help
+e95d	Projector		screen	display	project	visual	presentation
+e95e	Health		heart	health	medical	care	wellness	fitness
+e95f	Wire		plug	electricity	connection	power	cord
+e960	Webcam2		camera	capture	stream	meeting
+e961	Input		keyboard	mouse	hardware
+e962	Mouse		pointer	device	input	click
+e963	Smartcard		chip	security	payment
+e964	SmartcardVirtual		virtual	security	digital	chip
+e965	MediaStorageTower		device	backup
+e966	ReturnKeySm		arrow	enter	submit	keyboard
+e967	GameConsole		device	entertainment
+e968	Network		remote	network adapter	hardware	device
+e969	StorageNetworkWireless		remote	data	connection
+e96a	StorageTape		cassette	backup	media	archival
+e96d	ChevronUpSmall		arrow	direction	navigation
+e96e	ChevronDownSmall		arrow	direction	navigation
+e96f	ChevronLeftSmall		arrow	direction	navigation
+e970	ChevronRightSmall		arrow	direction	navigation
+e971	ChevronUpMed		arrow	direction	navigation
+e972	ChevronDownMed		arrow	direction	navigation
+e973	ChevronLeftMed		arrow	direction	navigation
+e974	ChevronRightMed		arrow	direction	navigation
+e975	Devices2		hardware	connections	peripherals	electronics	gadgets
+e976	ExpandTile		maximize	view	window
+e977	PC1		computer	personal	device	desktop	technology
+e978	PresenceChicklet		stop	pause	end	cease	interrupt
+e979	PresenceChickletVideo		camera	image	photography	picture
+e97a	Reply		arrow	respond	answer	return
+e97b	SetTile		arrow	symbol-icon
+e97c	Type		type	orientation	rotate	square	rectangle
+e97d	Korean		language	Korean	hangul	alphabet
+e97e	HalfAlpha		letter	character	symbol
+e97f	FullAlpha		letter	character	symbol
+e980	Key12On		language	Korean	hangul
+e981	ChineseChangjie		input	method	characters
+e982	QWERTYOn		chinese
+e983	QWERTYOff		chinese	english
+e984	ChineseQuick		character	language
+e985	Japanese		Kanji	character	language
+e986	FullHiragana		japanese	character	language
+e987	FullKatakana		japanese	character	language
+e988	HalfKatakana		japanese	character	language
+e989	ChineseBoPoMoFo		character	language
+e98a	ChinesePinyin		character	language
+e98f	ConstructionCone		warning	caution	barrier
+e990	XboxOneConsole		device	videogame	game	symbol-icon
+e992	Volume0		sound	audio	level	speaker
+e993	Volume1		sound	audio	level	speaker
+e994	Volume2		sound	audio	level	speaker
+e995	Volume3		sound	audio	level	speaker
+e996	BatteryUnknown		charge	power	status
+e998	WifiAttentionOverlay		!	warning	wireless fidelity	connect	internet	web	connection	network	wlan	lan
+e99a	Robot		automation	machine	technology	AI	Artificial	intelligence
+e99c	SidePanelOpen	1	side	panel	pane	open	sidebar	expand
+e9a1	TapAndSend		hand	touch	gesture	physical	paper plane	mail	message
+e9a3	TextBulletListSquareSparkle	1	text	bullet	list	square	sparkle	ai
+e9a4	TextBulletListSquare	1	text	bullet	list	square	check
+e9a6	FitPage		resize	view	adjust
+e9a8	PasswordKeyShow		reveal	security	visibility	protection	access
+e9a9	PasswordKeyHide		conceal	security	visibility	protection	access
+e9aa	BidiLtr		text	left	direction	language	alignment
+e9ab	BidiRtl		text	right	direction	language	alignment
+e9ac	ForwardSm		arrow	next	send	right	proceed
+e9ad	CommaKey		`	punctuation	symbol	character	keyboard
+e9ae	DashKey		-	punctuation	symbol	character	keyboard
+e9af	DullSoundKey		japanese
+e9b0	HalfDullSound		japanese
+e9b1	RightDoubleQuote		"	punctuation	key	symbol	character	keyboard
+e9b2	LeftDoubleQuote		"	punctuation	key	symbol	character	keyboard
+e9b3	PuncKeyRightBottom		.	,
+e9b4	PuncKey1		@	&	#	punctuation	symbol	character	keyboard
+e9b5	PuncKey2		\	|	/	punctuation	symbol	character	keyboard
+e9b6	PuncKey3		+	=	-	punctuation	symbol	character	keyboard
+e9b7	PuncKey4		.	*	&	punctuation	symbol	character	keyboard
+e9b8	PuncKey5		<	^	>	punctuation	symbol	character	keyboard
+e9b9	PuncKey6		~	punctuation	symbol	character	keyboard
+e9ba	PuncKey9		:	;	_	punctuation	symbol	character	keyboard
+e9bb	PuncKey7		$	¥	punctuation	symbol	character	keyboard
+e9bc	PuncKey8		x	×	÷	math	punctuation	symbol	character	keyboard
+e9ca	Frigid		temperature	thermometer	measurement	heat
+e9ce	Unknown		?	question	uncertain
+e9d2	AreaChart		graph	data	visual	analysis	statistics	representation
+e9d5	CheckList		tasks	items	organize	progress	completion
+e9d9	Diagnostic		analysis	assessment	evaluation	rate	heart	beat
+e9e3	ArrowExpand	1	arrow	expand	enlarge	fullscreen	grow
+e9e9	Equalizer		sound	audio	music	volume
+e9f3	Process		arrow	workflow	operation
+e9f5	Processing		settings	workflow	operation	configuration
+e9f9	ReportDocument		summary	file	analysis
+ea07	CinematicFraming	1	cinematic	framing	camera	video	crop
+ea0c	VideoSolid		camera	image	photography	picture
+ea0d	MixedMediaBadge		shield	window
+ea14	DisconnectDisplay		screen	monitor	remove
+ea18	Shield		security	protection	safety
+ea1a	PageAdd	1	page	add	new	document	plus	file
+ea1f	Info2		information	details	content
+ea21	ActionCenterAsterisk		*	notification	alert
+ea24	Beta		symbol	letter	math
+ea35	SaveCopy		floppy	floppy disk	device	old
+ea37	List		text	line	view	symbol-icon
+ea38	Asterisk		*	star	symbol	wildcard	mark	notation
+ea39	ErrorBadge		x	warning	alert	problem	notification
+ea3a	CircleRing		shape	geometry
+ea3b	CircleFill		shape	geometry
+ea3c	MergeCall		arrow	combine	conference	phone
+ea3d	PrivateCall		arrow	secure	confidential	phone
+ea3f	Record2		circle	control	playback	wait	stop	transcribe
+ea40	AllAppsMirrored		plugin	square	stack
+ea41	BookmarksMirrored		read	list	bullet points	formatting
+ea42	BulletedListMirrored		organize	items	points
+ea43	CallForwardInternationalMirrored		triangle
+ea44	CallForwardRoamingMirrored		triangle
+ea47	ChromeBackMirrored		arrow	back	navigate	browser
+ea48	ClearSelectionMirrored		check	checkmark	check multiple
+ea49	ClosePaneMirrored		sidebar	hide	exit	collapse
+ea4a	ContactInfoMirrored		person	user	details
+ea4b	DockRightMirrored		position	side	panel
+ea4c	DockLeftMirrored		position	side	panel
+ea4e	ExpandTileMirrored		maximize	view	window
+ea4f	GoMirrored		arrow	start	move	launch	begin
+ea50	GripperResizeMirrored		triangle	drag	handle
+ea51	HelpMirrored		?	question	support	guide	assistance	info
+ea52	ImportMirrored		arrow	upload	file	add	transfer
+ea53	ImportAllMirrored		arrow	upload	file	add	transfer
+ea54	LeaveChatMirrored		exit	leave	message	conversation	disconnect
+ea55	ListMirrored		text	line	view
+ea56	MailForwardMirrored		send	arrow	envelope	email	delivery	message	letter
+ea57	MailReplyMirrored		envelope	email	delivery	message	respond	letter
+ea58	MailReplyAllMirrored		envelope	email	delivery	message	respond	letter
+ea5b	OpenPaneMirrored		sidebar	expand	menu	show
+ea5c	OpenWithMirrored		application	program	associate	file	choose	viewer
+ea5e	ParkingLocationMirrored		car	spot	space
+ea5f	ResizeMouseMediumMirrored		drag	resize	adjust	pointer	handle
+ea60	ResizeMouseSmallMirrored		drag	resize	adjust	pointer	handle
+ea61	ResizeMouseTallMirrored		drag	resize	adjust	pointer	handle
+ea62	ResizeTouchNarrowerMirrored		arrow	drag	resize	adjust	pointer	handle
+ea63	SendMirrored		paper plane	mail	message	email
+ea64	SendFillMirrored		paper plane	mail	message	email
+ea65	ShowResultsMirrored		list	bullet points	formatting	display	view
+ea69	Media		audio	video	content	entertainment	streaming
+ea6a	SyncError		arrow	!	failure	problem	update
+ea6b	GetHelpApp	1	help	support	question	app	assistance
+ea6c	Devices3		hardware	connections	peripherals	electronics	gadgets
+ea79	SlowMotionOn		playback	video	effect	speed
+ea80	Lightbulb		light	illuminate	knowledge	smart	idea	tip
+ea81	StatusCircle		indicator	circle	check	signal
+ea82	StatusTriangle		indicator	warning	alert
+ea83	StatusError		x	problem	failure	alert
+ea84	StatusWarning		!	caution	alert	attention
+ea85	VolumeDisabled		volume	disabled	audio	speaker
+ea86	Puzzle		piece	game	solution	challenge
+ea89	CalendarSolid		time	date	planning
+ea8a	HomeSolid		house	safety	location	space	wfh
+ea8b	ParkingLocationSolid		car	spot	space
+ea8c	ContactSolid		person	user	details
+ea8d	ConstructionSolid		person	user	work
+ea8e	AccidentSolid		car
+ea8f	Ringer		bell	notification	alert
+ea90	PDF		document	file	portable	format	view
+ea91	ThoughtBubble		cloud	idea	concept	conversation
+ea92	HeartBroken		love	emotion	sadness	dislike
+ea93	BatteryCharging10		power
+ea94	BatterySaver9		charge	power	eco friendly
+ea95	BatterySaver10		charge	power	eco friendly
+ea97	CallForwardingMirrored		phone	handset	audio
+ea98	MultiSelectMirrored		checkmark	task	list	type
+ea99	Broom		sweep	clean	brush
+eaa1	SignalBarsAni1	1	signal	bars	ani1
+eaa2	SignalBarsAni2	1	signal	bars	ani2
+eaa3	SignalBarsAni3	1	signal	bars	ani3
+eaa4	EthernetAni1	1	ethernet	ani1	internet	connectivity
+eaa5	WifiAni1	1	wifi	ani1	connectivity
+eaa8	WifiAni2	1	wifi	ani2	connectivity
+eaaa	EmojiEdit	1	emoji	edit	smiley
+eaae	SurfaceTypecover	1	surface	typecover	keyboard
+eab7	ChatSparkle	1	chat	sparkle	ai
+eabb	CellFlowVertical	1	cell	flow	vertical	wireframe
+eabc	WindowsStudioEffects	1	windows	studio	effects	ai
+eabe	PortraitBlur	1	portrait	blur	filter	photo	video
+eac2	ForwardCall		arrow	phone
+eac7	DesktopLeafTwo	1	desktop	leaf	two	computer	pc	device	energy
+ead4	Emojiplay	1	emoji	play
+ead5	EmojiBrush	1	emoji	brush
+ead6	EyeTracking	1	eye	tracking	hello	identity
+ead7	EyeTrackingText	1	eye	tracking	text	identity
+ead8	LiveCaptionsSparkle	1	live	captions	sparkle	ai
+eadf	Trackers		check	monitor	progress	list
+eafc	Market		arrow	stocks	finance	trading	investment
+eb05	PieSingle		chart	graph	data	visual	analysis	statistics	representation
+eb0f	StockUp		arrow	increase	growth	rise	market
+eb11	StockDown		arrow	decrease	decline	fall	market
+eb17	MobBatteryUnknownCharging	1	mob	battery	unknown	charging	empty
+eb19	ClicktoDoOff	1	clickto	do	off	ai	selection
+eb1a	BatteryUnknownCharging	1	battery	unknown	charging	empty
+eb1d	ClicktoDo	1	clickto	do	ai	rectangle	selection
+eb25	Glasses2	1	glasses	read
+eb33	StatusSquareOuter	1	status	square	outer	rectangle
+eb34	StatusSquarePause	1	status	square	pause
+eb3b	GenericApp	1	generic	app	widget	application	title bar	window
+eb3c	Design		ruler	triangle	measurement	drafting	geometry	sketch	precision
+eb41	Website		web	internet	site	online	page
+eb42	Drop		water	liquid	spill	paint
+eb44	Radar		signal	tracking	detection	monitoring
+eb47	BusSolid		vehicle	transportation	public	travel
+eb48	FerrySolid		boat	ship	ocean	travel
+eb49	StartPointSolid		map	travel	navigation
+eb4a	StopPointSolid		map	travel	navigation
+eb4b	EndPointSolid		flag	map	travel	navigation
+eb4c	AirplaneSolid		flight	vehicle	travel
+eb4d	TrainSolid		rail	transport	travel	track	station
+eb4e	WorkSolid		bag	handbag	briefcase	office
+eb4f	ReminderFill		light	illuminate	knowledge	smart	idea	tip	alert	notification	task	prompt
+eb50	Reminder		light	illuminate	knowledge	smart	idea	tip	alert	notification	task	prompt
+eb51	Heart		love	emotion	like
+eb52	HeartFill		love	emotion	like
+eb55	EthernetError		x	network	connection	cable
+eb56	EthernetWarning		!	network	connection	cable
+eb57	StatusConnecting1		network	connection	loading
+eb58	StatusConnecting2		network	connection	loading
+eb59	StatusUnsecure		warning	connection	risk	alert	shield
+eb5a	WifiError0		x	connection	failed	network	wlan	lan
+eb5b	WifiError1		x	connection	failed	network	wlan	lan
+eb5c	WifiError2		x	connection	failed	network	wlan	lan
+eb5d	WifiError3		x	connection	failed	network	wlan	lan
+eb5e	WifiError4		x	connection	failed	network	wlan	lan
+eb5f	WifiWarning0		!	signal	connection	alert	network	wlan	lan
+eb60	WifiWarning1		!	signal	connection	alert	network	wlan	lan
+eb61	WifiWarning2		!	signal	connection	alert	network	wlan	lan
+eb62	WifiWarning3		!	signal	connection	alert	network	wlan	lan
+eb63	WifiWarning4		!	signal	connection	alert	network	wlan	lan
+eb66	Devices4		hardware	connections	peripherals	electronics	gadgets
+eb67	NUIIris		eye	password
+eb68	NUIFace		emoji	smiley
+eb77	GatewayRouter		network	connection	internet
+eb78	SummarizeSparkle	1	summarize	sparkle	ai
+eb7e	EditMirrored		pencil	update	create	draw
+eb82	NUIFPStartSlideHand		nuifp	start	slide	hand
+eb83	NUIFPStartSlideAction		nuifp	start	slide	action
+eb84	NUIFPContinueSlideHand		nuifp	continue	slide	hand
+eb85	NUIFPContinueSlideAction		nuifp	continue	slide	action
+eb86	NUIFPRollRightHand		nuifp	roll	right	hand
+eb87	NUIFPRollRightHandAction		nuifp	roll	right	hand	action
+eb88	NUIFPRollLeftHand		nuifp	roll	left	hand
+eb89	NUIFPRollLeftAction		nuifp	roll	left	action
+eb8a	NUIFPPressHand		nuifp	press	hand
+eb8b	NUIFPPressAction		nuifp	press	action
+eb8c	NUIFPPressRepeatHand		nuifp	press	repeat	hand
+eb8d	NUIFPPressRepeatAction		nuifp	press	repeat	action
+eb90	StatusErrorFull		x	problem	failure	alert
+eb91	TaskViewExpanded		overview	window
+eb95	Certificate		diploma	education	ribbon
+eb96	BackSpaceQWERTYLg		delete	backward	remove	keyboard
+eb97	ReturnKeyLg		arrow	enter	submit	keyboard
+eb9d	FastForward		video	speed	arrow
+eb9e	Rewind		control	playback	back
+eb9f	Photo2		image	picture	snapshot	portrait	frame	gallery	canvas	visual	view
+eba0	MobBattery0		phone	charge	power
+eba1	MobBattery1		phone	charge	power
+eba2	MobBattery2		phone	charge	power
+eba3	MobBattery3		phone	charge	power
+eba4	MobBattery4		phone	charge	power
+eba5	MobBattery5		phone	charge	power
+eba6	MobBattery6		phone	charge	power
+eba7	MobBattery7		phone	charge	power
+eba8	MobBattery8		phone	charge	power
+eba9	MobBattery9		phone	charge	power
+ebaa	MobBattery10		phone	charge	power
+ebab	MobBatteryCharging0		phone	charge	power
+ebac	MobBatteryCharging1		phone	charge	power
+ebad	MobBatteryCharging2		phone	charge	power
+ebae	MobBatteryCharging3		phone	charge	power
+ebaf	MobBatteryCharging4		phone	charge	power
+ebb0	MobBatteryCharging5		phone	charge	power
+ebb1	MobBatteryCharging6		phone	charge	power
+ebb2	MobBatteryCharging7		phone	charge	power
+ebb3	MobBatteryCharging8		phone	charge	power
+ebb4	MobBatteryCharging9		phone	charge	power
+ebb5	MobBatteryCharging10		phone	charge	power
+ebb6	MobBatterySaver0		phone	charge	power	eco friendly
+ebb7	MobBatterySaver1		phone	charge	power	eco friendly
+ebb8	MobBatterySaver2		phone	charge	power	eco friendly
+ebb9	MobBatterySaver3		phone	charge	power	eco friendly
+ebba	MobBatterySaver4		phone	charge	power	eco friendly
+ebbb	MobBatterySaver5		phone	charge	power	eco friendly
+ebbc	MobBatterySaver6		phone	charge	power	eco friendly
+ebbd	MobBatterySaver7		phone	charge	power	eco friendly
+ebbe	MobBatterySaver8		phone	charge	power	eco friendly
+ebbf	MobBatterySaver9		phone	charge	power	eco friendly
+ebc0	MobBatterySaver10		phone	charge	power	eco friendly
+ebc3	DictionaryCloud		book	reference	storage	upload	download	save	sync	remote
+ebc4	ResetDrive		storage	reboot	refresh
+ebc5	VolumeBars		sound	level	audio
+ebc6	Project		present	presentation	view	slide	lecture
+ebc8	SystemInPrivate	1	system	in	private
+ebc9	SystemInPrivateFilled	1	system	in	private	filled
+ebd2	AdjustHologram		3D	cube	projection	virtual	illusion	tech	interactive
+ebd3	CloudDownload		storage	upload	save	sync	remote
+ebd4	MobWifiCallBars		signal	network	wlan	lan
+ebd5	MobWifiCall0		bars	signal	network	connection	communication	phone	wlan	lan
+ebd6	MobWifiCall1		bars	signal	network	connection	communication	phone	wlan	lan
+ebd7	MobWifiCall2		bars	signal	network	connection	communication	phone	wlan	lan
+ebd8	MobWifiCall3		bars	signal	network	connection	communication	phone	wlan	lan
+ebd9	MobWifiCall4		bars	signal	network	connection	communication	phone	wlan	lan
+ebda	Family		people	person	user
+ebdb	LockFeedback		message
+ebde	DeviceDiscovery		search	scan	connect	network	pair
+ebe6	WindDirection		weather	compass	forecast	breeze	navigation
+ebe7	RightArrowKeyTime0		navigate	forward	progress
+ebe8	Bug		error	debug	issue	problem	glitch	software	report	code
+ebfc	TabletMode		touchscreen	convertible	device
+ebfd	StatusCircleLeft		indicator	progress
+ebfe	StatusTriangleLeft		indicator	progress	alert	warning
+ebff	StatusErrorLeft		x	indicator	progress	problem	issue
+ec00	StatusWarningLeft		!	indicator	progress	caution	attention
+ec02	MobBatteryUnknown		charge	power	status	phone
+ec05	NetworkTower		signal	cell	communication	coverage	internet
+ec06	CityNext		building	skyline	urban	metropolis	architecture	downtown
+ec07	CityNext2		building	skyline	urban	metropolis	architecture	downtown
+ec08	Courthouse		law	government	justice	court	legal	building
+ec09	Groceries		groceries	bag
+ec0a	Sustainable		leaf	green	power	eco friendly	renewable
+ec0b	BuildingEnergy		sustainability	efficiency	green	power	eco friendly	renewable
+ec11	ToggleFilled		switch	on	active
+ec12	ToggleBorder		switch	off	inactive
+ec13	SliderThumb		control	handle	adjust
+ec14	ToggleThumb		circle	switch	knob	control
+ec15	MiracastLogoSmall		wireless	display	screen
+ec16	MiracastLogoLarge		wireless	display	screen
+ec19	PLAP		lock	key	security	access	safety	permission	access	protection	password
+ec1b	Badge		badge	award	achievement	medal	recognition
+ec1e	SignalRoaming		triangle	network	coverage	mobile
+ec20	MobileLocked		security	phone	device	protection	restricted
+ec24	InsiderHubApp		announcement	beta	program	preview	early access
+ec25	PersonalFolder		user	documents	files	storage	private	directory
+ec26	HomeGroup		network	sharing	devices	chemical	formaldehyde
+ec27	MyNetwork		connection	devices	shared	local
+ec31	KeyboardFull		keyboard	type	key	device
+ec32	Cafe		coffee	cup	restaurant	beverage	break	snack
+ec34	FormatText		format	text	font
+ec37	MobSignal1		bar	network	coverage	cellular
+ec38	MobSignal2		bar	network	coverage	cellular
+ec39	MobSignal3		bar	network	coverage	cellular
+ec3a	MobSignal4		bar	network	coverage	cellular
+ec3b	MobSignal5		bar	network	coverage	cellular
+ec3c	MobWifi1		wireless fidelity	connect	internet	web	connection	network	wlan	lan
+ec3d	MobWifi2		wireless fidelity	connect	internet	web	connection	network	wlan	lan
+ec3e	MobWifi3		wireless fidelity	connect	internet	web	connection	network	wlan	lan
+ec3f	MobWifi4		wireless fidelity	connect	internet	web	connection	network	wlan	lan
+ec40	MobAirplane		flight	vehicle	travel
+ec41	MobBluetooth		device	connection
+ec42	MobActionCenter		message	notification
+ec43	MobLocation		pin	marker	map	travel
+ec44	MobWifiHotspot		connection	network	share	network	wlan	lan
+ec45	LanguageJpn		japanese	Kanji	character	language
+ec46	MobQuietHours		moon	night
+ec47	MobDrivingMode		car
+ec48	SpeedOff		disabled	inactive	pause	performance
+ec49	SpeedMedium		average	moderate	balance	performance
+ec4a	SpeedHigh		fast	quick	maximum	performance
+ec4e	ThisPC		computer	device	files	explorer	desktop
+ec4f	MusicNote		concert	musician	art	event
+ec50	FileExplorer		application	manager	browser	documents	folder
+ec51	FileExplorerApp		application	manager	browser	documents	folder
+ec52	LeftArrowKeyTime0		navigation	previous	rewind
+ec54	MicOff		microphone	mute	audio	silent	disabled
+ec55	MicSleep		microphone	audio	idle	standby	inactive
+ec56	MicError		x	microphone	audio	issue	fault	problem
+ec57	PlaybackRate1x		normal	speed	video	audio	standard
+ec58	PlaybackRateOther		normal	speed	video	audio	standard
+ec59	CashDrawer		register	money	payment	transaction	pointofsale
+ec5a	BarcodeScanner		inventory	product	retail	checkout	pointofsale
+ec5b	ReceiptPrinter		paper	receiptpaper	transaction	purchase	sale	pointofsale
+ec5c	MagStripeReader		card	payment	swipe	transaction
+ec61	CompletedSolid		check	finished	done	achieved	success
+ec64	CompanionApp		check
+ec6c	Favicon2		logo	icon	brand	shortcut	symbol
+ec6d	SwipeRevealArt		swipe	reveal	art
+ec71	MicOn		microphone	audio	active	sound	enabled	recording
+ec72	MicClipping		microphone	audio	distortion	overload	volume	peak
+ec74	TabletSelected		device	touchscreen	display	checked
+ec75	MobileSelected		phone	smartphone	device	checked
+ec76	LaptopSelected		notebook	device	portable	checked
+ec77	TVMonitorSelected		selected	display	screen	checked
+ec7a	DeveloperTools		debugging	coding	software
+ec7e	MobCallForwarding		phone	handset	audio
+ec7f	MobCallForwardingMirrored		phone	handset	audio
+ec80	BodyCam		camera	body	recording	security
+ec81	PoliceCar		vehicle	emergency	law
+ec83	UpdateStatusDot2	1	update	status	dot2
+ec87	Draw		edit	create	pencil
+ec88	DrawSolid		edit	create	pencil
+ec8a	LowerBrightness		sun	day
+ec8f	ScrollUpDown		navigate	vertical	move
+ec91	Uninstall	1	uninstall	app	application
+ec92	DateTime		planning
+ec94	HoloLens		augmented	reality	mixed	virtual	headset
+ec9c	CloudNotSynced	1	cloud	not	synced	cancel
+eca5	Tiles		grid	layout	dashboard	pattern
+eca7	PartyLeader		person	user	Badge
+ecaa	AppIconDefault		application
+ecad	Calories		fire
+ecaf	POI		Point	Interest	location	landmark	destination	map
+ecb9	BandBattery0		charge	power
+ecba	BandBattery1		charge	power
+ecbb	BandBattery2		charge	power
+ecbc	BandBattery3		charge	power
+ecbd	BandBattery4		charge	power
+ecbe	BandBattery5		charge	power
+ecbf	BandBattery6		charge	power
+ecc4	AddSurfaceHub		+	device	physical	product	screen	touch screen	presentation
+ecc5	DevUpdate		arrow	clock	time
+ecc6	Unit		ruler
+ecc8	AddTo		+	new	create
+ecc9	RemoveFrom		-	delete
+ecca	RadioBtnOff		dot	circle
+eccb	RadioBtnOn		dot	circle	selected
+eccc	RadioBullet2		dot	circle
+eccd	ExploreContent		+	discover	browse	navigate
+ece4	Blocked2		-	rejected	ignored	aborted
+ece7	ScrollMode		movement	vertical	navigate
+ece8	ZoomMode		+	-	shrink	scale
+ece9	PanMode		window	view	layout	section
+ecf0	WiredUSB		USB	cable	connection	port
+ecf1	WirelessUSB		USB	bluetooth	connection	adapter	port
+ecf3	USBSafeConnect		USB	secure	connect	protection
+ecf6	ClearClipboard	1	clipboard	clear	delete	paste	copy
+ed0c	ActionCenterNotificationMirrored		message	alert	reminder	warning	update
+ed0d	ActionCenterMirrored		message	notification	chat
+ed0e	SubscriptionAdd		+
+ed10	ResetDevice		factoryreset	reboot	restore	restart	settings	configuration
+ed11	SubscriptionAddMirrored		+
+ed14	QRCode		scanner	barcode	matrix
+ed15	Feedback		person	user
+ed1a	Hide		eye	password	conceal	view	privacy
+ed1e	Subtitles		caption	text	dialogue	speech	language	cc
+ed1f	SubtitlesAudio		caption	text	dialogue	speech	language	cc
+ed21	RestartUpdate2	1	restart	update	refresh
+ed25	OpenFolderHorizontal		collection	directory	file	storage
+ed28	CalendarMirrored		time	date	planning
+ed2a	MobeSIM		mobile	network	cellular	status
+ed2b	MobeSIMNoProfile		mobile	network	cellular	status
+ed2c	MobeSIMLocked		mobile	network	cellular	status
+ed2d	MobeSIMBusy		mobile	network	cellular	status
+ed2e	SignalError		x	SIM	mobile	network	cellular	status
+ed2f	StreamingEnterprise		media	live	video	online	work	business
+ed30	Headphone0		audio	sound	volume	device
+ed31	Headphone1		audio	sound	volume	device
+ed32	Headphone2		audio	sound	volume	device
+ed33	Headphone3		audio	sound	volume	device
+ed35	Apps		applications
+ed37	SearchSparkle	1	search	sparkle	looking glass
+ed39	KeyboardBrightness		keyboard	light	control	adjust
+ed3a	KeyboardLowerBrightness		keyboard	light	control	adjust
+ed3c	SkipBack10		number	seek	time	navigation	media	video
+ed3d	SkipForward30		number	seek	time	navigation	media	video
+ed41	TreeFolderFolder		collection	directory	file	storage
+ed42	TreeFolderFolderFill		collection	directory	file	storage
+ed43	TreeFolderFolderOpen		collection	directory	file	storage
+ed44	TreeFolderFolderOpenFill		collection	directory	file	storage
+ed47	MultimediaDMP		device	playback	streaming	content	network
+ed4c	KeyboardOneHanded		typing	compact	mobile	input	ergonomic
+ed4d	Narrator		accessibility	voice	audio	screen	reader	text	assistive
+ed53	EmojiTabPeople		face	expressions	emotions	human
+ed54	EmojiTabSmilesAnimals		face	smiley	cute	pets	happy
+ed55	EmojiTabCelebrationObjects		balloon	party	objects	festive	joy
+ed56	EmojiTabFoodPlants		pizza	meals
+ed57	EmojiTabTransitPlaces		car	places	travel	locations	journey
+ed58	EmojiTabSymbols		shapes	icons	signs	patterns
+ed59	EmojiTabTextSmiles		faces	emotions	characters
+ed5a	EmojiTabFavorites		clock	saved	liked	common	favourite
+ed5b	EmojiSwatch		circle	colors	colours	palette	emoji	design
+ed5c	ConnectApp		pair	devices
+ed5d	CompanionDeviceFramework		lock	connection	integration
+ed5e	Ruler		measure	length	straight	tool	precision
+ed5f	FingerInking		touch	draw	handwriting	ink	gesture
+ed60	StrokeErase		delete	drawing	line	correction	eraser	rubber
+ed61	PointErase		remove	spot	dot	edit	eraser	rubber
+ed62	ClearAllInk		reset	erase	drawing	eraser	rubber
+ed63	Pencil		write	draw	sketch	tool	creative
+ed64	Marker		highlight	color	colour	draw	ink	tool
+ed65	InkingCaret		text	cursor	writing
+ed66	InkingColorOutline		circle	border	outline	draw	colour
+ed67	InkingColorFill		circle	ink	paint	design	colour
+ed6a	CloseForeground	1	close	window	title bar	caption	dismiss
+ed6b	MaximizeForeground	1	maximize	window	title bar	caption
+ed6c	MinimizeForeground	1	minimize	window	title bar	caption
+ed6d	Snapbottom	1	snap	layout	window	bottom	multitasking
+ed6e	Snaptop	1	snap	layout	window	top	multitasking
+ed6f	Snaptopright	1	snap	layout	window	top	right	corner	multitasking
+ed70	Snaptopleft	1	snap	layout	window	top	left	corner	multitasking
+ed71	Snapleft	1	snap	layout	window	left	multitasking
+ed72	Snapright	1	snap	layout	window	right	multitasking
+ed73	Snapbottomright	1	snap	layout	window	bottom	right	corner	multitasking
+ed74	Snapbottomleft	1	snap	layout	window	bottom	left	corner	multitasking
+eda2	HardDrive		storage	disk	data	backup	memory
+eda3	NetworkAdapter		connection	Wifi	Ethernet	internet	device	wlan	lan
+eda4	Touchscreen		display	interactive	tablet
+eda5	NetworkPrinter		print	wireless	office	device
+eda6	CloudPrinter		online	remote	document
+eda7	KeyboardShortcut		keys	command
+eda8	BrushSize		draw	tool	paint	editing
+eda9	NarratorForward		accessibility	voice	audio	screen	reader	text	assistive
+edaa	NarratorForwardMirrored		accessibility	voice	audio	screen	reader	text	assistive
+edab	SyncBadge12		arrow	update	refresh	sync	refresh
+edac	RingerBadge12		bell	notification	alert
+edad	AsteriskBadge12		*	star	symbol	wildcard	mark	notation
+edae	ErrorBadge12		x	warning	alert	problem	notification
+edaf	CircleRingBadge12		shape	geometry
+edb0	CircleFillBadge12		shape	geometry
+edb1	ImportantBadge12		!	priority	highlight	urgent	attention	critical
+edb3	MailBadge12		envelope	email	delivery	message	letter
+edb4	PauseBadge12		control	playback	freeze
+edb5	PlayBadge12		control	playback	start	begin
+edc6	PenWorkspace		inking	drawing	stylus	workspace
+edd5	CaretLeft8		triangle
+edd6	CaretRight8		triangle
+edd7	CaretUp8		triangle
+edd8	CaretDown8		triangle
+edd9	CaretLeftSolid8		triangle
+edda	CaretRightSolid8		triangle
+eddb	CaretUpSolid8		triangle
+eddc	CaretDownSolid8		triangle
+ede0	Strikethrough		strikethrough	text	font
+ede1	Export		arrow	share	save	transfer	download	output
+ede2	ExportMirrored		arrow	share	save	transfer	download	output
+ede3	ButtonMenu		navigation	hamburger	line	three	options
+ede4	CloudSearch		data	online	storage	magnifying glass	zoom	inspect	review
+ede5	PinyinIMELogo		pinyin	ime	logo
+edfb	CalligraphyPen		writing	ink	art	design	brush	stylus
+ee1a	FolderSearch	1	folder	search	find	directory	explorer
+ee1b	RecordStop	1	record	stop	recording	capture	media
+ee35	ReplyMirrored		arrow	respond	answer	return
+ee3f	LockscreenDesktop		desktop	security	privacy
+ee40	TaskViewSettings		multitasking	management	configuration
+ee41	FullHiraganaPrivateMode	1	full	hiragana	private	mode	shield
+ee42	FullKatakanaPrivateMode	1	full	katakana	private	mode	shield
+ee43	HalfAlphaPrivateMode	1	half	alpha	private	mode	shield
+ee44	HalfKatakanaPrivateMode	1	half	katakana	private	mode	shield
+ee45	FullAlphaPrivateMode	1	full	alpha	private	mode	shield
+ee47	MiniExpand2Mirrored		maximize	maximise	view	minimize	minimise	document
+ee49	MiniContract2Mirrored		collapse	view	minimize	minimise	document
+ee4a	Play36		control	playback	start	begin
+ee4d	DualScreen2	1	dual	screen	monitor	display	multiple
+ee4e	Snap3Left	1	snap	layout	window	three	columns	multitasking
+ee4f	Snap4	1	snap	layout	window	four	quadrants	grid	multitasking
+ee50	Taskview2	1	task view	windows	desktop	multitasking	switch
+ee51	CaptureRecord	1	capture	record	recording	video	screen
+ee56	PenPalette		color	colour	drawing	art
+ee57	GuestUser		person	login
+ee63	SettingsBattery		power	charge	configuration
+ee64	TaskbarPhone		mobile	connect	device
+ee65	LockScreenGlance		display	quickview	preview	eye
+ee6f	GenericScan		device	document	scanner
+ee71	ImageExport		picture	share	save
+ee77	WifiEthernet		network	connection	internet	wlan	lan
+ee79	ActionCenterQuiet		night	moon
+ee7a	ActionCenterQuietNotification		night	moon
+ee7e	FIDOPasskey	1	fido	passkey
+ee92	TrackersMirrored		check	monitor	progress	list
+ee93	DateTimeMirrored		clock	planning
+ee94	Wheel		wheel	database	circle
+ee95	StopSolid	1	stop	solid	square	rectangle	filled
+eea0	RAM	1	ram	memory	device
+eea1	CPU	1	cpu	processor
+eea3	VirtualMachineGroup		cloud	computing
+eeca	ButtonView2		interface	UI	toggle
+ef15	PenWorkspaceMirrored		inking	drawing	stylus	workspace
+ef16	PenPaletteMirrored		color	colour	drawing	art
+ef17	StrokeEraseMirrored		delete	drawing	line	correction	eraser	rubber
+ef18	PointEraseMirrored		remove	spot	dot	edit	eraser	rubber
+ef19	ClearAllInkMirrored		reset	erase	drawing	eraser	rubber
+ef1f	BackgroundToggle		switch	mode	settings	configuration
+ef20	Marquee		capture	screenshot	screen	snapshot	image
+ef2c	ChromeCloseContrast		x	exit	cancel	shut	dismiss
+ef2d	ChromeMinimizeContrast		-	window	shrink	small	collapse	resize	minimise
+ef2e	ChromeMaximizeContrast		window	expand	full screen	enlarge	width	height	resize	fill	fit	maximise
+ef2f	ChromeRestoreContrast		window	resize	default	revert
+ef31	TrafficLight		signal	control	stop	road
+ef3b	Replay		arrow	repeat
+ef3c	Eyedropper		color	colour	picker	sample	paint	tool
+ef3d	LineDisplay		screen	output	visual	price	checkout	transaction	purchase	receipt
+ef3e	PINPad		payment	transaction	security	card
+ef3f	SignatureCapture		authentication	verification	agreement	document
+ef40	ChipCardCreditCardReader		payment	transaction	secure	banking
+ef42	MarketDown		arrow	decrease	decline	fall	stock
+ef58	PlayerSettings		person	user	configuration
+ef60	TextEdit	1	text	edit	font
+ef6b	LandscapeOrientation		screen	display	view	horizontal	wide
+ef90	Flow		movement	stream	direction	process	continuity	sequence	fluid
+ef91	PauseDurationVoice	1	pause	duration	voice	clock	time
+efa5	Touchpad		input	gesture	control	navigation	interface	trackpad	device
+efa9	Speech		person	user	audio	talking
+efda	AppIconDefaultAdd	1	app	icon	default	add	application
+efff	CRMScheduleReports	1	crm	schedule	reports
+f000	KnowledgeArticle		page	document
+f003	Relationship		data	link	connection	association	schema	model	structure	dependency
+f012	ZipFolder		compress	archive	zip	package	file	storage	extract
+f034	Widget	1	widget	app	card
+f035	WidgetGear	1	widget	gear	settings
+f036	WidgetAdd	1	widget	add
+f03d	PasteSparkle	1	paste	sparkle	ai	clipboard
+f03e	AdvancedPaste	1	advanced	paste	clipboard
+f06c	PortraitLight	1	portrait	light	filter	photo	video
+f080	DefaultAPN		network	settings	connection	mobile	provider	internet	configuration
+f081	UserAPN		person	network	settings	connection	mobile	provider	internet	configuration
+f085	DoublePinyin		alphabet	translation
+f08a	DefenderApp2	1	defender	security	shield	protection	app
+f08c	BlueLight		brightness	sun	dark
+f08d	CaretSolidLeft		triangle
+f08e	CaretSolidDown		triangle
+f08f	CaretSolidRight		triangle
+f090	CaretSolidUp		triangle
+f093	ButtonA		button	a	controller	xbox
+f094	ButtonB		button	b	controller	xbox
+f095	ButtonY		button	y	controller	xbox
+f096	ButtonX		button x	controller	xbox
+f0ad	ArrowUp8		arrow	up
+f0ae	ArrowDown8		arrow	down
+f0af	ArrowRight8		arrow	right
+f0b0	ArrowLeft8		arrow	left
+f0b2	QuarentinedItems		security	protection	virus	malware	threat	files	safety
+f0b3	QuarentinedItemsMirrored		security	protection	virus	malware	threat	files	safety
+f0b4	Protractor		measurement	angle	geometry	tool	math
+f0b5	ChecklistMirrored		tasks	items	organize	progress	completion
+f0b6	StatusCircle7		indicator	circle	check	signal
+f0b7	StatusCheckmark7		verification	confirmation	success	approval	completed	done
+f0b8	StatusErrorCircle7		x	problem	failure	alert
+f0b9	Connected		network	connection	online	linked	paired	access	communication	status
+f0c5	WindowsUpdate	1	update	windows	sync	refresh	download
+f0c6	PencilFill		write	draw	sketch	tool	creative
+f0c7	CalligraphyFill		writing	ink	pen	art	design	brush	stylus
+f0ca	QuarterStarLeft		rating	score	evaluation	feedback	review
+f0cb	QuarterStarRight		rating	score	evaluation	feedback	review
+f0cc	ThreeQuarterStarLeft		rating	score	evaluation	feedback	review
+f0cd	ThreeQuarterStarRight		rating	score	evaluation	feedback	review
+f0ce	QuietHoursBadge12		moon	night
+f0d2	BackMirrored		arrow	previous	return	left	rewind
+f0d3	ForwardMirrored		arrow	next	send	right	proceed
+f0d5	ChromeBackContrast		arrow	back	navigate	browser
+f0d6	ChromeBackContrastMirrored		arrow	back	navigate	browser
+f0d7	ChromeBackToWindowContrast		arrow	back	navigate	browser
+f0d8	ChromeFullScreenContrast		arrow	expand	maximize	maximise	window	view
+f0e2	GridView		layout	design	display	structure	applications	menu	apps	programs
+f0e3	ClipboardList		copy	paste	data	items	records
+f0e4	ClipboardListMirrored		copy	paste	data	items	records
+f0e5	OutlineQuarterStarLeft		rating	score	evaluation	feedback	review
+f0e6	OutlineQuarterStarRight		rating	score	evaluation	feedback	review
+f0e7	OutlineHalfStarLeft		rating	score	evaluation	feedback	review
+f0e8	OutlineHalfStarRight		rating	score	evaluation	feedback	review
+f0e9	OutlineThreeQuarterStarLeft		rating	score	evaluation	feedback	review
+f0ea	OutlineThreeQuarterStarRight		rating	score	evaluation	feedback	review
+f0eb	SpatialVolume0		volume	sound	audio	mute
+f0ec	SpatialVolume1		volume	sound	audio	low
+f0ed	SpatialVolume2		volume	sound	audio	medium
+f0ee	SpatialVolume3		volume	sound	audio	hight
+f0ef	ApplicationGuard		defender	shield	security	protection	safety
+f0f6	ProjectToDeviceSettings	1	project	cast	device	display	settings	wireless
+f0f7	OutlineStarLeftHalf		rating	score	evaluation	feedback	review
+f0f8	OutlineStarRightHalf		rating	score	evaluation	feedback	review
+f0f9	ChromeAnnotateContrast		rating	score	evaluation	feedback	review
+f0fb	DefenderBadge12		shield	security	protection	safety
+f103	DetachablePC		device	laptop	tablet	removable	portable	screen
+f106	PageList	1	page	list	document	lines	file
+f108	LeftStick		controller	gamepad	joystick	input	navigation	buttons	gaming
+f109	RightStick		controller	gamepad	joystick	input	navigation	buttons	gaming
+f10a	TriggerLeft		controller	gamepad	joystick	input	navigation	buttons	gaming
+f10b	TriggerRight		controller	gamepad	joystick	input	navigation	buttons	gaming
+f10c	BumperLeft		controller	gamepad	joystick	input	navigation	buttons	gaming
+f10d	BumperRight		controller	gamepad	joystick	input	navigation	buttons	gaming
+f10e	Dpad		controller	gamepad	joystick	input	navigation	buttons	gaming
+f110	EnglishPunctuation		symbol	character	keyboard
+f111	ChinesePunctuation		symbol	character	keyboard
+f112	ReadOutLoud	1	read	out	loud
+f117	ProjectToDevice	1	project	device	share	screen
+f119	HMD		headset	VR	virtual	display	device
+f11b	CtrlSpatialRight		ctrl	spatial	right	controller
+f120	TaskManagerApp	1	task	manager	app	performance
+f126	PaginationDotOutline10		circle
+f127	PaginationDotSolid10		circle
+f128	StrokeErase2		delete	drawing	line	correction	eraser	rubber
+f129	SmallErase		delete	drawing	correction	eraser	rubber
+f12a	LargeErase		delete	drawing	correction	eraser	rubber
+f12b	FolderHorizontal		collection	directory	file	storage
+f12e	MicrophoneListening		audio	active	sound	enabled	recording
+f12f	StatusExclamationCircle7		!	indicator	progress	caution	attention
+f131	Video360		immersive	VR	panorama
+f133	GiftboxOpen		present	unpack
+f136	StatusCircleOuter		status	circle	outer	filled
+f137	StatusCircleInner		status	circle	inner	filled
+f138	StatusCircleRing		status	circle	ring
+f139	StatusTriangleOuter		status	triangle	outer	filled
+f13a	StatusTriangleInner		status	triangle	inner	filled
+f13b	StatusTriangleExclamation		!	indicator	progress	caution	attention
+f13c	StatusCircleExclamation		!	indicator	progress	caution	attention
+f13d	StatusCircleErrorX		x	problem	failure	alert
+f13e	StatusCircleCheckmark		verification	confirmation	success	approval	completed	done
+f13f	StatusCircleInfo		information	details	content
+f140	StatusCircleBlock		restrict	stop	cancel	end
+f141	StatusCircleBlock2		restrict
+f142	StatusCircleQuestionMark		?	help	support	guide	assistance	info
+f143	StatusCircleSync		arrow
+f146	Dial1		number
+f147	Dial2		number
+f148	Dial3		number
+f149	Dial4		number
+f14a	Dial5		number
+f14b	Dial6		number
+f14c	Dial7		number
+f14d	Dial8		number
+f14e	Dial9		number
+f14f	Dial10		number
+f150	Dial11		number
+f151	Dial12		number
+f152	Dial13		number
+f153	Dial14		number
+f154	Dial15		number
+f155	Dial16		number
+f156	DialShape1		stack	overlap	levels	structure
+f157	DialShape2		pyramid	3D	geometry	structure
+f158	DialShape3		cube	3D	geometry	block
+f159	DialShape4		octahedron	3D	geometry	shape	polygon
+f15f	ClosedCaptionsInternational		text	dialogue	speech	language	cc	subtitles
+f160	Emoji3	1	emoji	smiley	face	happy	emoticon
+f161	TollSolid		payment	road	fee	bridge
+f163	TrafficCongestionSolid		car	jam	road	delay
+f164	ExploreContentSingle		+	discover	browse	navigate
+f165	CollapseContent		-	shrink	small	hide	resize
+f166	CollapseContentSingle		-	shrink	small	hide	resize
+f167	InfoSolid		information	details	content
+f168	GroupList		items	collection	organization
+f169	CaretBottomRightSolidCenter8		triangle
+f16a	ProgressRingDots		loading	indicator	status	waiting
+f16b	Checkbox14		selection	check	checkmark
+f16c	CheckboxComposite14		selection	check	checkmark
+f16d	CheckboxIndeterminateCombo14		selection	check	checkmark
+f16e	CheckboxIndeterminateCombo		selection	check	checkmark
+f175	StatusPause7		halted	interrupted	delay	standby
+f178	StatusDiamondOuter	1	status	diamond	outer
+f179	StatusDiamondInner	1	status	diamond	inner
+f17f	CharacterAppearance		font	style	text	lettering	typography
+f180	Lexicon		person	user	book
+f182	ScreenTime		clock	monitor	usage	device
+f191	HeadlessDevice		server	device	remote	management	network
+f193	NetworkSharing		printer	folder	connection
+f196	Beaker	1	beaker	test	experiment	lab
+f19d	EyeGaze		focus	tracking	vision
+f19e	ToggleLeft		switch	off	inactive
+f19f	ToggleRight		switch	off	inactive
+f1a2	FullView	1	full	view	fullscreen	expand	maximize
+f1ad	WindowsInsider		program	beta	preview
+f1b1	PowerButtonUpdate2	1	power	button	update	shutdown
+f1b9	LassoSparkle	1	lasso	sparkle	ai	selection
+f1ba	SquareSparkle	1	square	sparkle	ai	selection
+f1bb	TextCursor2	1	text	cursor	mouse
+f1be	Lasso	1	lasso	selection
+f1cb	ChromeSwitch		arrow	change	swap	toggle	shift	alternate
+f1cc	ChromeSwitchContast		arrow	change	swap	toggle	shift	alternate
+f1d4	TranslateSparkle	1	translate	sparkle	ai	language
+f1d5	RefineSparkle	1	refine	sparkle	ai	list
+f1d6	ReformatSparkle	1	reformat	sparkle	ai	grid
+f1d8	StatusCheckmark		verification	confirmation	success	approval	completed	done
+f1d9	StatusCheckmarkLeft		verification	confirmation	success	approval	completed	done
+f1db	MobQuietHoursSolid	1	quiet hours	focus	do not disturb	moon	night	mobile
+f1e8	LeafTwo	1	leaf	energy	battery
+f207	GridviewGroup	1	gridview	group	grid	selection
+f20c	KeyboardLeftAligned		position	layout	left-align	design
+f20d	KeyboardRightAligned		position	layout	right-align	design
+f210	KeyboardSettings		preferences	adjust	controls	configuration	customization	configuration
+f211	NetworkPhysical		connection	hardware	cable	data	wireless
+f22c	IOT		internet	devices	network	automation	sensors	connectivity	smart	chemical	formaldehyde
+f22e	UnknownMirrored		?	question	uncertain
+f232	GridViewSmall	1	grid	view	small	square
+f240	PhoneSoundOff	1	phone	mobile	sound	mute	silent	off
+f246	ViewDashboard		interface	data	visualization	monitoring
+f259	ExploitProtectionSettings		security	configuration	defense
+f260	KeyboardNarrow		compact	size	layout	space-saving	design
+f261	Keyboard12Key		numeric	layout	compact	keypad	numbers
+f26b	KeyboardDock		attachment	mount	position	connection	setup
+f26c	KeyboardUndock		detachment	release	disconnection	mobile
+f26d	KeyboardLeftDock		attachment	position	alignment	setup
+f26e	KeyboardRightDock		attachment	position	alignment	setup
+f270	Ear		hearing	sound	audio	earphone	listening
+f271	PointerHand		cursor	click	select	interaction	gesture	touch
+f272	Bullseye		goal	target	objective	achievement	focus	precision	aim	success
+f277	ActionFramework	1	action	framework	ai
+f27c	Earbudsingle	1	earbuds	audio
+f27f	HearingAid	1	hearing	aid
+f285	MobSnooze	1	mob	snooze
+f28b	DocumentApproval		page	file	sheet	paper	text	verification	confirmation	success	approval	completed	done
+f2a3	MobNotificationBell	1	mob	notification	bell
+f2a5	MobNotificationBellFilled	1	mob	notification	bell	filled
+f2a8	MobSnoozeFilled	1	mob	snooze	filled
+f2ae	CubeWithDashedOutline	1	cube	3d	dashed	outline	object	box
+f2b7	LocaleLanguage		region	localization	translation	culture	setting	preferences
+f2c1	CameraArrowUp	1	camera	arrow	up	upload	share	photo
+f2c7	BulletedList2	1	bulleted	list
+f2c8	BulletedList2Mirrored	1	bulleted	list	mirrored
+f2ce	FolderList	1	folder	list	directory	explorer	files
+f2d9	CirclePause	1	circle	pause	stop
+f305	Restart3	1	restart	reboot	refresh
+f32a	PassiveAuthentication		security	verification	identity	login	access	privacy	checkmark
+f353	Emoji4	1	emoji	add
+f354	ColorSolid		palette	theme	colour
+f384	NetworkOffline		connection	status	signal
+f385	NetworkConnected		connection	status	online	signal
+f386	NetworkConnectedCheckmark		connection	status	online	signal
+f39b	NFCBadge	1	nfc	badge	connectivity
+f3b1	SignOut		logout	exit	disconnect	leave	account	session	user
+f3bf	LikeSolid	1	like	solid
+f3c0	DislikeSolid	1	dislike	solid
+f3cc	StatusInfo		information	details	content
+f3cd	StatusInfoLeft		information	details	content
+f3e2	NearbySharing		transfer	devices	connect	send	bluetooth
+f3e7	CtrlSpatialLeft		ctrl	spatial	left	controller
+f404	InteractiveDashboard		interface	data	visualization	monitoring
+f405	DeclineCall		phone	reject	phone	communication	hang up	contact
+f406	ClippingTool		cut	scissors	crop	capture	screenshot	screen	snapshot	image
+f407	RectangularClipping		capture	screenshot	screen	snapshot	image
+f408	FreeFormClipping		capture	screenshot	screen	snapshot	image
+f40b	FindMyPhone	1	find	phone	mobile	locate	device	location
+f413	CopyTo		share	paste	clipboard
+f427	IDBadge		person	user
+f429	ChatAdd	1	chat	add	new	message	conversation	plus
+f42f	SpeedHigh2	1	speed	high	speedometer
+f432	BatterySaver	1	battery	saver
+f439	DynamicLock		private	security	access	protected	safety	permission	access	protection
+f45e	PenTips		stylus	writing	touch	input	tool
+f45f	PenTipsMirrored		stylus	writing	touch	input	tool
+f460	HWPJoin		combine	merge	stroke
+f461	HWPInsert		insert	add	place	input
+f462	HWPStrikeThrough		delete	edit	mark
+f463	HWPScratchOut		erase	remove	delete	correction	eraser	rubber
+f464	HWPSplit		divide	separate	line
+f465	HWPNewLine		enter	continue	paragraph	space
+f466	HWPOverwrite		replace	modify	edit	correction
+f470	PhoneResumeAlert	1	phone	resume	alert
+f473	MobWifiWarning1		!	connection	network	share	network	wlan	lan
+f474	MobWifiWarning2		!	connection	network	share	network	wlan	lan
+f475	MobWifiWarning3		!	connection	network	share	network	wlan	lan
+f476	MobWifiWarning4		!	connection	network	share	network	alert	exclamation	triangle	issue	wlan	lan
+f47f	MicLocationCombo		microphone	audio
+f49a	Globe2		world	earth	international	global
+f4a5	SpecialEffectSize		stars	shine	twinkle	glitter	sparkle	glow	magic	AI
+f4a9	GIF		animation	image	loop	graphic	motion	picture	media
+f4aa	Sticker2		emoji	expression	decoration	image	note	sticky	smiley	face
+f4bd	Snooze	1	snooze	alarm	alert	mute
+f4be	SurfaceHubSelected		checked	device	physical	product	screen	touch screen	presentation
+f4bf	HoloLensSelected		augmented	reality	mixed	virtual	headset	checked
+f4c0	Earbud		sound	audio	music	volume
+f4c3	MixVolumes		sound	audio	music	Equalizer
+f539	SpeakerShare	1	speaker	share	audio	sound	volume
+f53f	GrammarOptions	1	grammar	options	spelling	proofing	text	writing
+f540	Safe		security	protection	lock	fireproof	valuable	bank
+f54c	Agents	1	agents	ai	copilot	assistant	bot
+f552	LaptopSecure		protection	shield	security	device	privacy
+f56d	PrintDefault		checked	printer	document	settings	paper	output	device	configuration
+f56e	PageMirrored		document	file	sheet	paper	text
+f56f	LandscapeOrientationMirrored		screen	display	view	horizontal	wide
+f570	ColorOff		palette	theme	colour
+f571	PrintAllPages		printer	document	settings	paper	output	device	configuration
+f572	PrintCustomRange		printer	document	settings	paper	output	device	configuration
+f573	PageMarginPortraitNarrow		layout	document	balanced
+f574	PageMarginPortraitNormal		layout	document	balanced
+f575	PageMarginPortraitModerate		layout	document	balanced
+f576	PageMarginPortraitWide		layout	document	balanced
+f577	PageMarginLandscapeNarrow		layout	document	balanced
+f578	PageMarginLandscapeNormal		layout	document	balanced
+f579	PageMarginLandscapeModerate		layout	document	balanced
+f57a	PageMarginLandscapeWide		layout	document	balanced
+f57b	CollateLandscape		document	pages	layout	orientation	printing
+f57c	CollatePortrait		document	pages	layout	orientation	printing
+f57d	CollatePortraitSeparated		document	pages	layout	orientation	printing
+f57e	DuplexLandscapeOneSided		printing	pages	layout	orientation
+f57f	DuplexLandscapeOneSidedMirrored		printing	pages	layout	orientation
+f580	DuplexLandscapeTwoSidedLongEdge		printing	pages	layout	orientation
+f581	DuplexLandscapeTwoSidedLongEdgeMirrored		printing	pages	layout	orientation
+f582	DuplexLandscapeTwoSidedShortEdge		printing	pages	layout	orientation
+f583	DuplexLandscapeTwoSidedShortEdgeMirrored		printing	pages	layout	orientation
+f584	DuplexPortraitOneSided		printing	pages	layout	orientation
+f585	DuplexPortraitOneSidedMirrored		printing	pages	layout	orientation
+f586	DuplexPortraitTwoSidedLongEdge		printing	pages	layout	orientation
+f587	DuplexPortraitTwoSidedLongEdgeMirrored		printing	pages	layout	orientation
+f588	DuplexPortraitTwoSidedShortEdge		printing	pages	layout	orientation
+f589	DuplexPortraitTwoSidedShortEdgeMirrored		printing	pages	layout	orientation
+f58a	PPSOneLandscape		printing	pages	layout	orientation
+f58b	PPSTwoLandscape		printing	pages	layout	orientation
+f58c	PPSTwoPortrait		printing	pages	layout	orientation
+f58d	PPSFourLandscape		printing	pages	layout	orientation
+f58e	PPSFourPortrait		pages	printing	layout	orientation
+f58f	HolePunchOff		pages	printing	layout	orientation
+f590	HolePunchPortraitLeft		binding	document	paper	office
+f591	HolePunchPortraitRight		binding	document	paper	office
+f592	HolePunchPortraitTop		binding	document	paper	office
+f593	HolePunchPortraitBottom		binding	document	paper
+f594	HolePunchLandscapeLeft		binding	document	paper
+f595	HolePunchLandscapeRight		binding	document	paper
+f596	HolePunchLandscapeTop		binding	document	paper
+f597	HolePunchLandscapeBottom		binding	document	paper
+f598	StaplingOff		binding	document	paper
+f599	StaplingPortraitTopLeft		binding	document	paper
+f59a	StaplingPortraitTopRight		binding	document	paper
+f59b	StaplingPortraitBottomRight		binding	document	paper
+f59c	StaplingPortraitTwoLeft		binding	document	paper
+f59d	StaplingPortraitTwoRight		binding	document	paper
+f59e	StaplingPortraitTwoTop		binding	document	paper
+f59f	StaplingPortraitTwoBottom		binding	document	paper
+f5a0	StaplingPortraitBookBinding		binding	document	paper
+f5a1	StaplingLandscapeTopLeft		binding	document	paper
+f5a2	StaplingLandscapeTopRight		binding	document	paper
+f5a3	StaplingLandscapeBottomLeft		binding	document	paper
+f5a4	StaplingLandscapeBottomRight		binding	document	paper
+f5a5	StaplingLandscapeTwoLeft		binding	document	paper
+f5a6	StaplingLandscapeTwoRight		binding	document	paper
+f5a7	StaplingLandscapeTwoTop		binding	document	paper
+f5a8	StaplingLandscapeTwoBottom		binding	document	paper
+f5a9	StaplingLandscapeBookBinding		binding	document	paper
+f5aa	StatusDataTransferRoaming		connection	mobile	network	signal
+f5ab	MobSIMError		x	problem	failure	alert
+f5ac	CollateLandscapeSeparated		document	pages	layout	orientation	printing
+f5ad	PPSOnePortrait		printing	pages	layout	orientation
+f5ae	StaplingPortraitBottomLeft		binding	document	paper
+f5b0	PlaySolid		control	playback	start	begin
+f5b4	ShieldLock	1	shield	lock
+f5b5	Chess	1	chess	game
+f5ca	POILocationFound	1	poi	location	found
+f5e7	RepeatOff		arrow	audio	music	playback	control	media
+f5ed	Set		configuration	settings	option	control	adjustment
+f5ee	SetSolid		configuration	settings	option	control	adjustment
+f5ef	FuzzyReading		blurred	unclear	vision	focus	interpretation
+f5f2	VerticalBattery0		charge	power
+f5f3	VerticalBattery1		charge	power
+f5f4	VerticalBattery2		charge	power
+f5f5	VerticalBattery3		charge	power
+f5f6	VerticalBattery4		charge	power
+f5f7	VerticalBattery5		charge	power
+f5f8	VerticalBattery6		charge	power
+f5f9	VerticalBattery7		charge	power
+f5fa	VerticalBattery8		charge	power
+f5fb	VerticalBattery9		charge	power
+f5fc	VerticalBattery10		charge	power
+f5fd	VerticalBatteryCharging0		charge	power
+f5fe	VerticalBatteryCharging1		charge	power
+f5ff	VerticalBatteryCharging2		charge	power
+f600	VerticalBatteryCharging3		charge	power
+f601	VerticalBatteryCharging4		charge	power
+f602	VerticalBatteryCharging5		charge	power
+f603	VerticalBatteryCharging6		charge	power
+f604	VerticalBatteryCharging7		charge	power
+f605	VerticalBatteryCharging8		charge	power
+f606	VerticalBatteryCharging9		charge	power
+f607	VerticalBatteryCharging10		charge	power
+f608	VerticalBatteryUnknown		charge	power	status
+f618	SIMError		problem	connection	mobile	network	issue
+f619	SIMMissing		absent	connection	mobile	network	problem
+f61a	SIMLock		security	mobile	network	protection	restriction
+f61b	eSIM		virtual	SIM	mobile	connection	network	technology
+f61c	eSIMNoProfile		missing	mobile	network	connection	problem
+f61d	eSIMLocked		security	mobile	network	restriction	protection
+f61e	eSIMBusy		active	mobile	network	connection	status
+f61f	NoiseCancelation		sound	quiet	audio	filter	technology
+f620	NoiseCancelationOff		sound	quiet	audio	filter	technology
+f623	MusicSharing		audio	streaming	sound	media	connect
+f624	MusicSharingOff		audio	streaming	sound	media	disconnect
+f63c	CircleShapeSolid		circle	shape	solid
+f657	WifiCallBars		signal	network	connection	communication	wlan	lan
+f658	WifiCall0		bars	signal	network	connection	communication	wlan	lan
+f659	WifiCall1		bars	signal	network	connection	communication	wlan	lan
+f65a	WifiCall2		bars	signal	network	connection	communication	wlan	lan
+f65b	WifiCall3		bars	signal	network	connection	communication	wlan	lan
+f65c	WifiCall4		bars	signal	network	connection	communication	wlan	lan
+f67b	Pen	1	pen	ink	write
+f683	TextSelect	1	text	select
+f684	TextNavigate	1	text	navigate	pan
+f698	PinyinIMELogo2	1	pinyin	ime
+f69b	UserRemove	1	user	remove	person	cancel
+f69e	CHTLanguageBar		input	keyboard	settings	switch	selection	configuration
+f6a9	ComposeMode		create	writing	email	message	text	draft
+f6b8	ExpressiveInputEntry		heart
+f6ba	EmojiTabMoreSymbols		keyboard	expression	characters	emoticons	input
+f6c4	PhoneScreen	1	phone	screen	device	share
+f6c5	AlertUrgent	1	alert	urgent	alarm	notification
+f6c6	PhoneDesktop	1	phone	desktop	pc	computer	device
+f6c7	PenSparkle	1	pen	sparkle	ai	write
+f6fa	WebSearch		browser	internet	query	find	explore	online
+f712	Kiosk		machine	interactive	self service	display	screen	stand	service
+f714	RTTLogo		telecommunication	relay	service	call
+f715	VoiceCall		phone	communication	phone	audio	telephone	talk	voicechat
+f716	GoToMessage		chat	notification	communication	app	jump	shortcut
+f71a	ReturnToCall		arrow	communication	phone	resume	connect	audio	ongoing
+f71c	StartPresenting		share	screen	display	show	presentation	startshare
+f71d	StopPresenting		share	screen	end	presentation	finish	shareend
+f71e	ProductivityMode		focus	efficiency	work	task	performance	organization
+f736	WarningSolid	1	warning	solid	error
+f738	SetHistoryStatus		clock	update	record	track	log	change
+f739	SetHistoryStatus2		clock	update	record	track	log	change
+f73d	Keyboardsettings20		preferences	adjust	controls	configuration	customization
+f73e	OneHandedRight20		keyboard	phone	gesture	adjustment	mode	easy
+f73f	OneHandedLeft20		keyboard	phone	gesture	adjustment	mode	easy
+f740	Split20		keyboard	phone	gesture	adjustment	mode	easy
+f741	Full20		keyboard	phone	gesture	adjustment	mode	easy
+f742	Handwriting20		pen	input	write	stylus	note	draw	sketch
+f743	ChevronLeft20		arrow	direction	navigation
+f744	ChevronLeft32		arrow	direction	navigation
+f745	ChevronRight20		arrow	direction	navigation
+f746	ChevronRight32		arrow	direction	navigation
+f760	ShieldTask	1	shield	task	check
+f763	Event12		calendar	date	schedule	meeting	reminder	occasion	activity
+f781	MicOff2		microphone	mute	audio	silent	disabled
+f785	DeliveryOptimization		network	update	performance	data	speed	efficiency
+f78a	CancelMedium		x	close	stop	exit	abort	reject
+f78b	SearchMedium		magnifying glass	zoom	inspect	review
+f78c	AcceptMedium		check	agree	approve	confirm	approve
+f78d	RevealPasswordMedium		security	visibility	protection	access
+f7ad	DeleteWord		remove	text	edit	backspace	typing	content
+f7ae	DeleteWordFill		remove	text	edit	backspace	typing	content
+f7af	DeleteLines		remove	text	edit	backspace	content	clear
+f7b0	DeleteLinesFill		remove	text	edit	backspace	content	clear
+f7b1	InstertWords		text	add	edit	content	typing	keyboard
+f7b2	InstertWordsFill		text	add	edit	content	typing	keyboard
+f7b3	JoinWords		combine	text	merge	edit	content	typing
+f7b4	JoinWordsFill		combine	text	merge	edit	content	typing
+f7b5	OverwriteWords		text	replace	edit	content	typing	keyboard
+f7b6	OverwriteWordsFill		text	replace	edit	content	typing	keyboard
+f7b7	AddNewLine		text	insert	edit	content	paragraph
+f7b8	AddNewLineFill		text	insert	edit	content	paragraph
+f7b9	OverwriteWordsKorean		text	replace	edit	content	typing
+f7ba	OverwriteWordsFillKorean		text	replace	edit	content	typing
+f7bb	EducationIcon		pencil	write
+f7db	LearningTools	1	learning	tools	book
+f7ec	Task	1	task	clipboard
+f7ed	WindowSnipping		screenshot	capture	image	edit	select	tool
+f7ee	VideoCapture		record	camera	film	content	media	capture
+f809	StatusSecured		lock	security	protected	safe	encrypted	access
+f83b	NarratorApp		accessibility	voice	screen reader	assistive	text to speech	reading
+f83d	PowerButtonUpdate		on	off	restart	settings	system	computer	device	configuration
+f83e	RestartUpdate		arrow	refresh	system	refresh	reboot	settings	install	software	configuration
+f83f	UpdateStatusDot		notification	install	progress	indicator	software
+f847	Eject		remove	disk	media	device	hardware	storage	button
+f87b	Spelling		check	text	correction	language	grammar	proofreading	editor
+f87c	SpellingKorean		check	text	correction	language	grammar	proofreading	editor
+f87d	SpellingSerbian		check	text	correction	language	grammar	proofreading	editor
+f87e	SpellingChinese		abc	check	text	correction	language	grammar	proofreading	editor
+f89a	FolderSelect		file	directory	choose	browse	system	storage
+f8a5	SmartScreen		protection	security	filter	safe	web	browser
+f8a6	ExploitProtection		security	vulnerability	threat	shield	software	defense
+f8aa	AddBold		+	plus	addition	new
+f8ab	SubtractBold		-
+f8ac	BackSolidBold		arrow	previous	return	left	rewind
+f8ad	ForwardSolidBold		arrow	next	send	right	proceed
+f8ae	PauseBold		control	playback	freeze
+f8af	ClickSolid		pointer	tap	press	select	activate	choose
+f8b0	SettingsSolid		gear	options	cog	configuration
+f8b1	MicrophoneSolidBold		audio	voice	record	sound	speech
+f8b2	SpeechSolidBold		person	user	audio	talking
+f8b3	ClickedOutLoudSolidBold		sound	audio	action	press	interaction	notification
+f8b4	CopilotVoice	1	copilot	voice	ai	microphone	audio
+f8c0	VPNOverlay	1	vpn
+f8c1	VPNRoamingOverly	1	vpn	roaming
+f8c2	WifiVPN3	1	wifi	vpn
+f8c3	WifiVPN4	1	wifi	vpn
+f8c4	WifiVPN5	1	wifi	vpn
+f8c5	SignalBarsVPN2	1	signal	bars	vpn
+f8c6	SignalBarsVPN3	1	signal	bars	vpn
+f8c7	SignalBarsVPN4	1	signal	bars	vpn
+f8c8	SignalBarsVPN5	1	signal	bars	vpn
+f8c9	SignalBarsVPNRoaming3	1	signal	bars	vpn	roaming
+f8ca	SignalBarsVPNRoaming4	1	signal	bars	vpn	roaming
+f8cb	SignalBarsVPNRoaming5	1	signal	bars	vpn	roaming
+f8cc	EthernetVPN	1	ethernet	vpn	internet	computer	pc

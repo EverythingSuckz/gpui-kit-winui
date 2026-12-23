@@ -11,23 +11,6 @@ A content dialog without a default button.
         <CheckBox Content="Upload your content to the cloud."/>
     </StackPanel>
 </Page>
-
-<!-- C# -->
-private async void ShowDialogNoDefault_Click(object sender, RoutedEventArgs e)
-{
-    ContentDialog dialog = new ContentDialog();
-
-    // XamlRoot must be set in the case of a ContentDialog running in a Desktop app
-    dialog.XamlRoot = this.XamlRoot;
-    dialog.Title = "Replace file?";
-    dialog.PrimaryButtonText = "Replace";
-    dialog.SecondaryButtonText = "Keep";
-    dialog.CloseButtonText = "Cancel";
-    dialog.DefaultButton = ContentDialogButton.None;
-    dialog.Content = new ContentDialogContent();
-
-    var result = await dialog.ShowAsync();
-}
 --- rust
 // one state per dialog, kept by the view: cx.new(ContentDialogState::new)
 cx.subscribe(&self.dialog, |this, _, e: &ContentDialogClosed, cx| {

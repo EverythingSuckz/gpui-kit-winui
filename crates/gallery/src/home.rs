@@ -5,11 +5,11 @@ use std::sync::{Arc, OnceLock};
 
 use gpui_kit::{
     AnyElement, Context, FontWeight, Window, point, Image, ImageFormat, IntoElement, ParentElement, SharedString, Styled, div, img,
-    linear_color_stop, linear_gradient, prelude::*, px, relative,
+    linear_color_stop, linear_gradient, prelude::*, px,
 };
 use gpui_kit_winui::templates::{CONTROL, Override};
 use gpui_kit_winui::{
-    ActiveWinUiTheme as _, Button, ButtonVariants as _, Expander, InfoBar, NavItem, NavigationView, PaneDisplayMode, ProgressRing, ScrollBarVisibility, ScrollViewer,
+    ActiveWinUiTheme as _, Button, ButtonVariants as _, Expander, InfoBar, NavItem, NavigationView, PaneDisplayMode, ScrollBarVisibility, ScrollViewer,
     tokens::keys, tool_tip,
 };
 
@@ -21,7 +21,7 @@ pub(crate) const REPO: &str = "https://github.com/EverythingSuckz/gpui-kit-winui
 const LINKS: [(&str, &str, &str, &str); 6] = [
     ("Getting started", "API docs and a first window with gpui-kit-winui.", "\u{e7be}", "https://docs.rs/gpui-kit-winui"),
     ("Design", "Guidelines and toolkits for building Windows apps.", "\u{e790}", "https://learn.microsoft.com/windows/apps/design/"),
-    ("On GitHub", "Source, issues and the port's progress.", "\u{e943}", REPO),
+    ("On GitHub", "Source, issues and releases.", "\u{e943}", REPO),
     ("crates.io", "Add gpui-kit-winui to a Cargo project.", "\u{e7b8}", "https://crates.io/crates/gpui-kit-winui"),
     ("GPUI Kit", "The components this kit styles.", "\u{e8f1}", "https://github.com/longbridge/gpui-kit"),
     ("WinUI Gallery", "The app this gallery mirrors, page by page.", "\u{e8a9}", "https://github.com/microsoft/WinUI-Gallery"),
@@ -47,6 +47,9 @@ pub(crate) const OTHER_PAGES: [(&str, &str); 15] = [
     ("AccessibilityColorContrast", "Color contrast"),
 ];
 
+/// The Design pages, all built.
+pub(crate) const DESIGN: [&str; 5] = ["Color", "Geometry", "Iconography", "Spacing", "Typography"];
+
 /// The nav's parents outside the catalog and the pages under each.
 const NAV_SECTIONS: [(&str, &str, &str, std::ops::Range<usize>); 3] =
     [("Fundamentals", "Fundamentals", "\u{e8f1}", 0..7), ("Design", "Design", "\u{eb3c}", 7..12), ("Accessibility", "Accessibility", "\u{e776}", 12..15)];
@@ -57,7 +60,7 @@ pub(crate) fn section_title(id: &str) -> Option<&'static str> {
 }
 
 /// Title, description and fallback glyph of any page a card can open.
-fn entry(id: &str) -> Option<(&'static str, &'static str, &'static str, &'static str)> {
+pub(crate) fn entry(id: &str) -> Option<(&'static str, &'static str, &'static str, &'static str)> {
     if let Some(g) = catalog::GROUPS.iter().find(|g| g.items.iter().any(|i| i.id == id)) {
         let i = g.items.iter().find(|i| i.id == id)?;
         return Some((i.id, i.title, i.description, g.glyph));
@@ -71,7 +74,15 @@ fn entry(id: &str) -> Option<(&'static str, &'static str, &'static str, &'static
         "Typography" => "\u{e8d2}",
         _ => NAV_SECTIONS.iter().find(|s| s.3.contains(&n)).map_or("\u{e822}", |s| s.2),
     };
-    Some((OTHER_PAGES[n].0, OTHER_PAGES[n].1, "", glyph))
+    let description = match id {
+        "Color" => "Balanced color design creates clarity and aesthetic harmony.",
+        "Geometry" => "Clear geometric design ensures visual coherence and structure.",
+        "Iconography" => "Icons are a visual design language that can be used to communicate information quickly and effectively.",
+        "Spacing" => "Thoughtful spacing design enhances readability and flow.",
+        "Typography" => "Typography design guides attention with intuitive fonts and hierarchy.",
+        _ => "",
+    };
+    Some((OTHER_PAGES[n].0, OTHER_PAGES[n].1, description, glyph))
 }
 
 fn items() -> impl Iterator<Item = &'static catalog::Item> {
@@ -80,6 +91,11 @@ fn items() -> impl Iterator<Item = &'static catalog::Item> {
 
 pub(crate) fn item(id: &str) -> Option<&'static catalog::Item> {
     items().find(|i| i.id == id)
+}
+
+/// The title of a page the search can find.
+pub(crate) fn title(id: &str) -> Option<&'static str> {
+    item(id).map(|i| i.title).or_else(|| DESIGN.into_iter().find(|d| *d == id))
 }
 
 /// Page id prefix of a search results page (`Search:list`).
@@ -91,14 +107,17 @@ pub(crate) const SEARCH_PAGE: &str = "Search:";
 pub(crate) fn search(text: &str) -> Vec<&'static str> {
     let lower = text.to_lowercase();
     let tokens: Vec<&str> = lower.split(' ').collect();
-    let mut hits: Vec<&'static catalog::Item> =
-        items().filter(|i| tokens.iter().all(|t| i.title.to_lowercase().contains(t))).collect();
-    hits.sort_by_key(|i| (!i.title.to_lowercase().starts_with(&lower), i.title.to_lowercase()));
-    hits.into_iter().map(|i| i.id).collect()
+    let mut hits: Vec<(&'static str, String)> = items()
+        .map(|i| (i.id, i.title.to_lowercase()))
+        .chain(DESIGN.map(|id| (id, id.to_lowercase())))
+        .filter(|(_, title)| tokens.iter().all(|t| title.contains(t)))
+        .collect();
+    hits.sort_by_key(|(_, title)| (!title.starts_with(&lower), title.clone()));
+    hits.into_iter().map(|(id, _)| id).collect()
 }
 
 pub(crate) fn is_built(id: &str) -> bool {
-    BUILT.contains(&id)
+    BUILT.contains(&id) || DESIGN.contains(&id)
 }
 
 /// LIMITATIONS.md's sections, each with its `- **what** why` entries.
@@ -137,7 +156,7 @@ fn progress() -> (usize, usize) {
     (BUILT.len(), total)
 }
 
-fn cached(key: &'static str, format: ImageFormat, bytes: &'static [u8]) -> Arc<Image> {
+pub(crate) fn cached(key: &'static str, format: ImageFormat, bytes: &'static [u8]) -> Arc<Image> {
     static CACHE: OnceLock<std::sync::Mutex<HashMap<&'static str, Arc<Image>>>> = OnceLock::new();
     let mut cache = CACHE.get_or_init(Default::default).lock().unwrap_or_else(|e| e.into_inner());
     cache.entry(key).or_insert_with(|| Arc::new(Image::from_bytes(format, bytes.to_vec()))).clone()
@@ -421,7 +440,14 @@ impl Gallery {
             .when(picked.is_empty(), |d| d.child(body(empty).text_color(secondary)))
             .when(!picked.is_empty(), |d| d.child(self.cards(picked, cx)));
 
-        let built_section = div().flex().flex_col().child(section("Port progress")).child(self.progress_card(cx)).child(div().mt(px(12.)).child(self.limits(cx)));
+        let (ported, total) = progress();
+        let ported = if ported < total { format!("{ported} of {total} controls ported") } else { format!("{total} controls, ready to use") };
+        let built_section = div()
+            .flex()
+            .flex_col()
+            .child(section(ported))
+            .child(self.controls_wall(cx))
+            .child(div().mt(px(12.)).flex().flex_col().gap(px(4.)).child(self.missing(cx)).child(self.limits(cx)));
 
         let page = ScrollViewer::new("page-Home")
             .flex_1()
@@ -537,164 +563,90 @@ impl Gallery {
             .into_any_element()
     }
 
-    /// Ported, left and not possible, per catalog group; each chip opens its page.
-    fn progress_card(&self, cx: &mut Context<Self>) -> AnyElement {
+    /// Every ported control as its picture; each opens its page.
+    fn controls_wall(&self, cx: &mut Context<Self>) -> AnyElement {
         let t = cx.winui();
-        let (ported, total) = progress();
         let symbol = t.symbol_font();
-        let primary = t.color(keys::TEXT_FILL_COLOR_PRIMARY);
-        let secondary = t.color(keys::TEXT_FILL_COLOR_SECONDARY);
-        let tertiary = t.color(keys::TEXT_FILL_COLOR_TERTIARY);
-        let accent = t.color(keys::ACCENT_FILL_COLOR_DEFAULT_BRUSH);
         let accent_text = t.color(keys::ACCENT_TEXT_FILL_COLOR_PRIMARY_BRUSH);
-        let track = t.color(keys::CONTROL_STRONG_STROKE_COLOR_DEFAULT);
-        let divider = t.color(keys::DIVIDER_STROKE_COLOR_DEFAULT);
-        let chip_fill = t.color(keys::CONTROL_FILL_COLOR_DEFAULT);
-        let chip_stroke = t.color(keys::CONTROL_STROKE_COLOR_DEFAULT);
-        let chip_hover = t.color(keys::CONTROL_FILL_COLOR_SECONDARY);
-        let phone = self.phone;
-        let pct = ported * 100 / total.max(1);
-        let impossible = items().filter(|i| more_pages::unsupported(i.id).is_some()).count();
+        let (hover, pressed) = (t.color(keys::SUBTLE_FILL_COLOR_SECONDARY), t.color(keys::SUBTLE_FILL_COLOR_TERTIARY));
+        let (tile, art) = if self.phone { (40., 28.) } else { (48., 32.) };
         let this = cx.entity().downgrade();
-        let glyph = |g: &'static str, size: f32| div().flex_none().font_family(symbol.clone()).text_size(px(size)).line_height(px(size)).child(g);
-        // WinUI's ProgressBar: a 1px track under a 3px indicator
-        let bar = |fraction: f32| {
+        let tiles = catalog::GROUPS.iter().flat_map(|g| g.items.iter().map(move |i| (g.glyph, i))).filter(|(_, i)| is_built(i.id)).map(|(glyph, i)| {
+            let this = this.clone();
             div()
-                .relative()
-                .h(px(3.))
-                .w_full()
-                .child(div().absolute().top(px(1.)).left_0().right_0().h(px(1.)).bg(track))
-                .child(div().absolute().top_0().left_0().h(px(3.)).w(relative(fraction)).rounded(px(1.5)).bg(accent))
-        };
-
-        // on a phone the button wraps below the ring and the summary
-        let header = div()
-            .flex()
-            .when(phone, |d| d.flex_wrap())
-            .items_center()
-            .gap(px(20.))
-            .pb(px(20.))
-            .child(
-                div()
-                    .relative()
-                    .flex_none()
-                    .size(px(72.))
-                    .child(ProgressRing::new().value(pct as f64).size_full())
-                    .child(
-                        div()
-                            .absolute()
-                            .inset_0()
-                            .flex()
-                            .items_center()
-                            .justify_center()
-                            .text_size(px(16.))
-                            .font_weight(FontWeight::SEMIBOLD)
-                            .child(format!("{pct}%")),
-                    ),
-            )
-            .child(
-                div()
-                    .flex()
-                    .flex_col()
-                    .flex_1()
-                    .min_w(px(if phone { 180. } else { 0. }))
-                    .gap(px(2.))
-                    .child(div().text_size(px(20.)).line_height(px(28.)).font_weight(FontWeight::SEMIBOLD).child(format!("{ported} of {total} controls ported")))
-                    .child(
-                        body(format!("{} left to port • {impossible} more need something gpui doesn't have, or aren't needed with it.", total - ported))
-                            .text_color(secondary),
-                    ),
-            )
-            .child(Button::new("progress-github").icon("\u{e8a7}").label("Follow on GitHub").navigate_uri(format!("{REPO}#controls")));
-
-        let groups = catalog::GROUPS.iter().map(|g| {
-            let possible = g.items.iter().filter(|i| more_pages::unsupported(i.id).is_none()).count();
-            let done = g.items.iter().filter(|i| is_built(i.id)).count();
-            let chips = g.items.iter().map(|i| {
-                let this = this.clone();
-                let built = is_built(i.id);
-                let unsupported = more_pages::unsupported(i.id).is_some();
-                let chip = div()
-                    .id(SharedString::from(format!("chip-{}", i.id)))
-                    .flex()
-                    .items_center()
-                    .gap(px(6.))
-                    .h(px(26.))
-                    .px(px(10.))
-                    .rounded(px(13.))
-                    .border_1()
-                    .text_size(px(12.))
-                    .line_height(px(16.))
-                    .cursor_pointer()
-                    .hover(move |d| d.bg(chip_hover))
-                    .on_click(move |_, _, cx| {
-                        this.update(cx, |g, cx| g.navigate(i.id.into(), cx)).ok();
-                    });
-                let chip = if built {
-                    chip.bg(chip_fill).border_color(chip_stroke).text_color(primary).child(glyph("\u{e73e}", 10.).text_color(accent_text))
-                } else if unsupported {
-                    chip.border_color(divider).text_color(tertiary).tooltip(tool_tip("Needs something gpui doesn't have yet"))
-                } else {
-                    chip.border_color(chip_stroke).text_color(secondary)
-                };
-                let title = div().child(i.title);
-                chip.child(if unsupported { title.line_through() } else { title })
-            });
-            div()
+                .id(SharedString::from(format!("wall-{}", i.id)))
+                .flex_none()
+                .size(px(tile))
                 .flex()
-                .when(phone, |d| d.flex_col())
-                .gap(px(if phone { 12. } else { 24. }))
-                .py(px(16.))
-                .border_t_1()
-                .border_color(divider)
-                .child(
-                    div()
-                        .flex()
-                        .flex_col()
-                        .flex_none()
-                        .map(|d| if phone { d.w_full() } else { d.w(px(200.)) })
-                        .gap(px(8.))
-                        .child(
-                            div()
-                                .flex()
-                                .items_center()
-                                .gap(px(8.))
-                                .child(glyph(g.glyph, 16.))
-                                .child(div().flex_1().text_size(px(14.)).line_height(px(19.)).font_weight(FontWeight::SEMIBOLD).child(g.title))
-                                .child(div().text_size(px(12.)).text_color(secondary).child(format!("{done}/{possible}"))),
-                        )
-                        .child(bar(done as f32 / possible.max(1) as f32)),
-                )
-                .child(div().flex().flex_wrap().flex_1().min_w_0().gap(px(6.)).children(chips))
+                .items_center()
+                .justify_center()
+                .rounded(px(4.))
+                .cursor_pointer()
+                .hover(|d| d.bg(hover))
+                .active(|d| d.bg(pressed))
+                .tooltip(tool_tip(i.title))
+                .child(match image(i.id) {
+                    Some(im) => img(im).size(px(art)).into_any_element(),
+                    None => div().font_family(symbol.clone()).text_size(px(24.)).line_height(px(32.)).text_color(accent_text).child(glyph).into_any_element(),
+                })
+                .on_click(move |_, _, cx| {
+                    this.update(cx, |g, cx| g.navigate(i.id.into(), cx)).ok();
+                })
         });
-
-        let legend = |dot: gpui_kit::Div, text: &'static str| div().flex().items_center().gap(px(6.)).child(dot).child(text);
-        let legend = div()
-            .flex()
-            .flex_wrap()
-            .gap_x(px(20.))
-            .gap_y(px(8.))
-            .pt(px(16.))
-            .border_t_1()
-            .border_color(divider)
-            .text_size(px(12.))
-            .text_color(secondary)
-            .child(legend(glyph("\u{e73e}", 10.).text_color(accent_text), "Ported"))
-            .child(legend(div().size(px(10.)).rounded(px(5.)).border_1().border_color(chip_stroke), "Not yet"))
-            .child(legend(div().w(px(10.)).h(px(1.)).bg(tertiary), "Needs something gpui doesn't have"));
-
         div()
             .flex()
-            .flex_col()
-            .p(px(if phone { 16. } else { 24. }))
+            .flex_wrap()
+            .gap(px(4.))
+            .p(px(if self.phone { 8. } else { 12. }))
             .rounded(px(8.))
             .bg(t.color(keys::CARD_BACKGROUND_FILL_COLOR_DEFAULT))
             .border_1()
             .border_color(t.color(keys::CARD_STROKE_COLOR_DEFAULT))
-            .child(header)
-            .children(groups)
-            .child(legend)
+            .children(tiles)
             .into_any_element()
+    }
+
+    /// The catalog's pages gpui can't host yet, folded; each page says why.
+    fn missing(&self, cx: &mut Context<Self>) -> AnyElement {
+        let t = cx.winui();
+        let secondary = t.color(keys::TEXT_FILL_COLOR_SECONDARY);
+        let this = cx.entity().downgrade();
+        let count = items().filter(|i| more_pages::unsupported(i.id).is_some()).count();
+        let header = div()
+            .flex()
+            .flex_col()
+            .py(px(12.))
+            .child(body("Not here yet").font_weight(FontWeight::SEMIBOLD))
+            .child(
+                div()
+                    .text_size(px(12.))
+                    .line_height(px(16.))
+                    .text_color(secondary)
+                    .child(format!("{count} pages from WinUI Gallery that need something gpui doesn't have, or that gpui does its own way.")),
+            );
+        let groups = catalog::GROUPS.iter().filter_map(|g| {
+            let links: Vec<_> = g
+                .items
+                .iter()
+                .filter(|i| more_pages::unsupported(i.id).is_some())
+                .map(|i| {
+                    let this = this.clone();
+                    Button::new(SharedString::from(format!("missing-{}", i.id))).hyperlink().label(i.title).on_click(move |_, _, cx| {
+                        this.update(cx, |g, cx| g.navigate(i.id.into(), cx)).ok();
+                    })
+                })
+                .collect();
+            (!links.is_empty()).then(|| {
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap(px(4.))
+                    .child(body(g.title).font_weight(FontWeight::SEMIBOLD))
+                    // the links' own padding would set them in from the title
+                    .child(div().flex().flex_wrap().ml(px(-11.)).children(links))
+            })
+        });
+        Expander::new("home-missing").header(header).child(div().flex().flex_col().gap(px(16.)).children(groups)).into_any_element()
     }
 
     /// LIMITATIONS.md, folded.
