@@ -1,0 +1,10 @@
+--- header
+DesktopAcrylicController
+--- rust
+fn set_acrylic(use_acrylic_thin: bool, window: &Window) -> SystemBackdrop {
+    let backdrop = if use_acrylic_thin { SystemBackdrop::DesktopAcrylicThin } else { SystemBackdrop::DesktopAcrylicBase };
+    if backdrop.apply(window) { backdrop } else { SystemBackdrop::None }
+}
+
+// in the root's render: the kind's tint, which turns solid while the window is inactive
+div().size_full().bg(self.backdrop.fill(window, cx))

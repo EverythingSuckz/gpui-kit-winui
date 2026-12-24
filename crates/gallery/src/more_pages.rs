@@ -125,11 +125,9 @@ pub fn unsupported(id: &str) -> Option<&'static str> {
         "StandardUICommand" | "XamlUICommand" => {
             "Not needed: these bundle a label, icon, shortcut and handler for XAML. Share a function that builds the button or menu item, or use gpui's actions and key bindings."
         }
-        "Clipboard" => "gpui alternative: cx.write_to_clipboard and cx.read_from_clipboard.",
-        "StoragePickers" => "gpui alternative: cx.prompt_for_paths and cx.prompt_for_new_path open the system file dialogs.",
         "ContentIsland" => "Not applicable: content islands host XAML content in other UI frameworks.",
-        "SystemBackdrops" | "SystemBackdropElement" => {
-            "gpui alternative: WindowBackgroundAppearance gives the window Mica or blur, as this gallery's window uses."
+        "SystemBackdropElement" => {
+            "Not implemented: gpui can't put a material behind only part of a window. SystemBackdrop gives the whole window Mica or acrylic."
         }
         "Acrylic" | "RadialGradientBrush" => "Not implemented: gpui has no in-window backdrop blur or radial gradients.",
         _ => return None,

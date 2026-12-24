@@ -1,0 +1,13 @@
+--- header
+Clipboard history and roaming options
+--- rust
+use windows::ApplicationModel::DataTransfer::{Clipboard, ClipboardContentOptions, DataPackage};
+
+let package = DataPackage::new()?;
+package.SetText(&HSTRING::from("Text with clipboard options"))?;
+
+let options = ClipboardContentOptions::new()?;
+options.SetIsAllowedInHistory(true)?;
+options.SetIsRoamable(true)?;
+
+Clipboard::SetContentWithOptions(&package, &options)?;

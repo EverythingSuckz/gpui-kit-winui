@@ -174,6 +174,7 @@ GLYPHS = {
     0xE9D9: ("Pulse", "regular"),
     0xE0B8: ("Subtract", "regular"),
     0xE7BA: ("Warning", "regular"),
+    0xF89A: ("Folder Open", "regular"),
 }
 
 
@@ -188,6 +189,26 @@ def fetch_svg(folder, style):
         except urllib.error.HTTPError:
             continue
     sys.exit(f"no 16 or 20px {style} svg for {folder}")
+
+
+# the control draws its own circle under these
+BARE = {0xF13F}
+
+
+def without_ring(ops):
+    """The contours that aren't the icon's ring, which spans all of it."""
+    contours = []
+    for op in ops:
+        if op[0] == "moveTo":
+            contours.append([])
+        contours[-1].append(op)
+    widths = []
+    for contour in contours:
+        pen = BoundsPen(None)
+        for name, args in contour:
+            getattr(pen, name)(*args)
+        widths.append(pen.bounds[2] - pen.bounds[0])
+    return [op for contour, width in zip(contours, widths) if width < max(widths) / 2 for op in contour]
 
 
 def used_codepoints(root):
@@ -232,6 +253,8 @@ def main():
             # svg is y-down; flip it, then fit its bounds into the segoe glyph's box, centred
             rec = RecordingPen()
             SVGPath.fromstring(svg.encode()).draw(TransformPen(rec, (1, 0, 0, -1, 0, 0)))
+            if cp in BARE:
+                rec.value = without_ring(rec.value)
             bp = BoundsPen(None)
             rec.replay(bp)
             x0, y0, x1, y1 = bp.bounds

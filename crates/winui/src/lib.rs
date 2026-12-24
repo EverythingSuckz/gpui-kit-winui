@@ -91,6 +91,7 @@ mod annotated_scroll_bar;
 mod semantic_zoom;
 mod rich_edit_box;
 mod app_window;
+mod storage_pickers;
 mod text_block;
 mod density;
 pub mod shapes;
@@ -115,7 +116,7 @@ pub use combo_box::{ComboBox, Select};
 pub use color_picker::{ColorChanged, ColorPicker, ColorPickerState, ColorSpectrumShape};
 #[cfg(feature = "toggles")]
 pub use radio::{Radio, RadioButton};
-pub use backdrop::{BACKDROP, sync_window_frame};
+pub use backdrop::{BACKDROP, SystemBackdrop, sync_window_frame, sync_window_frame_to};
 pub use expander::Expander;
 pub use flyout::{AnyFlyout, Flyout, FlyoutHandle, FlyoutPlacement};
 pub use menu_flyout::{MenuFlyout, MenuFlyoutEntry, MenuFlyoutItem, MenuFlyoutSubItem, RadioMenuFlyoutItem, SplitMenuFlyoutItem, ToggleMenuFlyoutItem};
@@ -185,6 +186,7 @@ pub use annotated_scroll_bar::*;
 pub use semantic_zoom::*;
 pub use rich_edit_box::*;
 pub use app_window::*;
+pub use storage_pickers::*;
 pub use tool_tip::{ToolTip, ToolTipPlacement, tool_tip};
 #[cfg(feature = "inputs")]
 pub use text_box::TextBox;

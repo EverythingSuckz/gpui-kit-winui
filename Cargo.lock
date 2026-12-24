@@ -2749,12 +2749,15 @@ dependencies = [
 name = "gpui-kit-winui"
 version = "0.5.0"
 dependencies = [
+ "futures-channel",
  "gpui-kit",
  "image",
  "jiff 1.1.1",
  "js-sys",
  "raw-window-handle",
  "wasm-bindgen",
+ "wasm-bindgen-futures",
+ "web-sys",
  "web-time",
  "windows 0.62.2",
  "windows-collections 0.3.2",
@@ -2764,13 +2767,18 @@ dependencies = [
 name = "gpui-kit-winui-gallery"
 version = "0.5.0"
 dependencies = [
+ "futures-channel",
  "gpui-kit",
  "gpui-kit-winui",
+ "image",
  "js-sys",
  "time",
  "wasm-bindgen",
+ "wasm-bindgen-futures",
  "web-sys",
  "web-time",
+ "windows 0.62.2",
+ "windows-collections 0.3.2",
 ]
 
 [[package]]

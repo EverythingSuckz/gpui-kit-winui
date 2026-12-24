@@ -120,3 +120,6 @@ pub(crate) const FILES: [&str; 58] = [
     "app_window_title_bar",
     "windowing",
 ];
+pub(crate) mod clipboard;
+pub(crate) mod storage_pickers;
+pub(crate) mod system_backdrops;

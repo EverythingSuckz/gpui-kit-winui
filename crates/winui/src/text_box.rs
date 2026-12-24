@@ -53,7 +53,8 @@ impl TextBox {
         state
     }
 
-    /// [`TextBox::state`] for a multi-line box.
+    /// [`TextBox::state`] for a multi-line box. Fill it with `set_value`: a
+    /// `default_value` comes too late, the (empty) text is already laid out.
     pub fn textarea_state(window: &mut Window, cx: &mut Context<TextareaState>) -> TextareaState {
         let mut state = TextareaState::new(window, cx);
         state.prewrap(gpui_kit::font(cx.winui().font_family.clone()), px(14.), px(4096.), cx);

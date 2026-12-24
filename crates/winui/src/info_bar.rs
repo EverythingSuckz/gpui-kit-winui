@@ -401,7 +401,12 @@ impl RenderOnce for InfoBar {
         });
 
         let content_left = pad_left + if self.icon_visible { icon_size + icon_right } else { 0. };
-        let content = (!self.content.is_empty()).then(|| div().pl(px(content_left)).children(self.content));
+        // with nothing above it the content takes the panel's place (NoBannerContent)
+        let (panel, content) = match self.content {
+            content if content.is_empty() => (panel, None),
+            content if count == 0 => (div().flex_1().min_w_0().self_center().children(content), None),
+            content => (panel, Some(div().pl(px(content_left)).children(content))),
+        };
         div()
             .flex()
             .flex_col()

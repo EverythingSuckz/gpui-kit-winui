@@ -1,0 +1,29 @@
+--- header
+Pick a file and display its thumbnail
+--- xaml
+<StackPanel Spacing="8" Orientation="Horizontal">
+    <StackPanel Spacing="8">
+        <Button x:Name="PickFileForThumbnailButton" Content="Pick a file" Click="PickFileForThumbnailButton_Click"/>
+        <TextBlock x:Name="ThumbnailDetailsTextBlock" Text="No file picked" TextWrapping="Wrap"/>
+    </StackPanel>
+    <Border Width="160" Height="160" Background="{ThemeResource SubtleFillColorTertiaryBrush}"
+            CornerRadius="4" HorizontalAlignment="Left">
+        <Image x:Name="ThumbnailImage" Stretch="Uniform" AutomationProperties.Name="File thumbnail"/>
+    </Border>
+</StackPanel>
+--- rust
+// the windows crate: the thumbnail Explorer shows for a picked file
+use windows::Storage::FileProperties::{ThumbnailMode, ThumbnailOptions};
+use windows::Storage::{StorageFile, Streams::DataReader};
+
+async fn thumbnail(file: &PickedFile, size: u32) -> windows::core::Result<Image> {
+    let file = StorageFile::GetFileFromPathAsync(&HSTRING::from(file.path()))?.await?;
+    // some modes fail for some files: PicturesView of a .txt file, say
+    let mode = ThumbnailMode::$(Mode);
+    let thumbnail = file.GetThumbnailAsync(mode, size, ThumbnailOptions::UseCurrentScale)?.await?;
+    let format = ImageFormat::from_mime_type(&thumbnail.ContentType()?.to_string()).unwrap_or(ImageFormat::Png);
+    let reader = DataReader::CreateDataReader(&thumbnail)?;
+    let mut bytes = vec![0; reader.LoadAsync(thumbnail.Size()? as u32)?.await? as usize];
+    reader.ReadBytes(&mut bytes)?;
+    Ok(Image::from_bytes(format, bytes)) // drawn with img(Arc::new(image))
+}

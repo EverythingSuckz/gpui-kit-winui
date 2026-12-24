@@ -1,0 +1,27 @@
+--- header
+Backdrop types
+--- xaml
+<!-- Mica -->
+<Window.SystemBackdrop>
+    <MicaBackdrop/>
+</Window.SystemBackdrop>
+
+<!-- Mica Alt -->
+<Window.SystemBackdrop>
+    <MicaBackdrop Kind="BaseAlt"/>
+</Window.SystemBackdrop>
+
+<!-- Acrylic -->
+<Window.SystemBackdrop>
+    <DesktopAcrylicBackdrop/>
+</Window.SystemBackdrop>
+--- rust
+// Mica needs only the window's options, and a root with no background of its own
+let options = WindowOptions { window_background: BACKDROP, ..Default::default() };
+
+// for the others, or to change it later; false if this Windows doesn't have it
+let supported = SystemBackdrop::MicaAlt.apply(window);
+let supported = SystemBackdrop::DesktopAcrylic.apply(window);
+
+// acrylic also needs its tint, in the root's render
+div().size_full().bg(SystemBackdrop::DesktopAcrylic.fill(window, cx))

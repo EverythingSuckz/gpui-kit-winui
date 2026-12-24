@@ -1,0 +1,17 @@
+--- header
+Paste text from the Clipboard
+--- xaml
+<Button Content="Paste Text from the Clipboard" Click="PasteText_Click"/>
+--- rust
+// works in a browser too, where read_from_clipboard can't
+let read = cx.read_from_clipboard_async();
+cx.spawn(async move |this, cx| {
+    if let Ok(Some(item)) = read.await {
+        this.update(cx, |view, cx| {
+            view.pasted = item.text();
+            cx.notify();
+        })
+        .ok();
+    }
+})
+.detach();

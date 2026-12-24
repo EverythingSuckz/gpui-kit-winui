@@ -26,7 +26,7 @@ impl State {
     }
 }
 
-fn rainier() -> Arc<Image> {
+pub(crate) fn rainier() -> Arc<Image> {
     static IMAGE: OnceLock<Arc<Image>> = OnceLock::new();
     IMAGE.get_or_init(|| Arc::new(Image::from_bytes(ImageFormat::Jpeg, include_bytes!("../../assets/rainier.jpg").to_vec()))).clone()
 }

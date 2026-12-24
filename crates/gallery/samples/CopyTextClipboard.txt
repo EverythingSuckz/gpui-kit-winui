@@ -1,0 +1,8 @@
+--- header
+Copy text to the Clipboard
+--- xaml
+<Button Content="Copy Text to the Clipboard" Click="CopyText_Click"/>
+--- rust
+Button::new("copy")
+    .label("Copy Text to the Clipboard")
+    .on_click(|_, _, cx| cx.write_to_clipboard(ClipboardItem::new_string("Copy this text".into())))

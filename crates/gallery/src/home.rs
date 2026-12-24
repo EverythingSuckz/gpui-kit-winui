@@ -4,16 +4,16 @@ use std::collections::HashMap;
 use std::sync::{Arc, OnceLock};
 
 use gpui_kit::{
-    AnyElement, Context, FontWeight, Window, point, Image, ImageFormat, IntoElement, ParentElement, SharedString, Styled, div, img,
+    AnyElement, App, Bounds, Context, Corners, FontWeight, Pixels, RenderImage, Window, canvas, point, Image, ImageFormat, IntoElement, ParentElement, SharedString, Styled, div, img,
     linear_color_stop, linear_gradient, prelude::*, px,
 };
 use gpui_kit_winui::templates::{CONTROL, Override};
 use gpui_kit_winui::{
     ActiveWinUiTheme as _, Button, ButtonVariants as _, Expander, InfoBar, NavItem, NavigationView, PaneDisplayMode, ProgressRing, ScrollBarVisibility, ScrollViewer, SelectorBar,
-    SelectorBarItem, tokens::keys, tool_tip,
+    SelectorBarItem, tokens::{ThemeVariant, keys}, tool_tip,
 };
 
-use crate::{BUILT, Gallery, body, catalog, control_images::control_image, logo, more_pages};
+use crate::{BUILT, Gallery, body, catalog, control_images::control_image, home_acrylic, logo, more_pages};
 
 pub(crate) const REPO: &str = "https://github.com/EverythingSuckz/gpui-kit-winui";
 
@@ -159,6 +159,8 @@ fn limitation_page(what: &str) -> Option<&'static str> {
         "One text font in the browser" => "TextBlock",
         "Fewer icons in the browser" | "Iconography" => "IconElement",
         "One window in the browser" => "Windowing",
+        "The browser's own file pickers" => "StoragePickers",
+        "System backdrops" => "SystemBackdrops",
         "No math" => "RichEditBox",
         "Some controls have nothing to run on" => "WebView2",
         "Shapes" => "Shape",
@@ -342,9 +344,49 @@ impl Gallery {
         let tile_bg = t.color(keys::ACRYLIC_BACKGROUND_FILL_COLOR_DEFAULT_BRUSH);
         let (stroke, stroke_hover) = (t.color(keys::CONTROL_STROKE_COLOR_DEFAULT), t.color(keys::CONTROL_STROKE_COLOR_SECONDARY));
         let (subtle_hover, subtle_pressed) = (t.color(keys::SUBTLE_FILL_COLOR_SECONDARY), t.color(keys::SUBTLE_FILL_COLOR_TERTIARY));
+        let header = move |width: f32| home_acrylic::Header { width, backdrop: (backdrop, backdrop_end), photo_opacity, page: page_bg, dark };
+        let under = home_acrylic::Under::default();
+        // high contrast has no acrylic
+        let photo = (t.variant != ThemeVariant::HighContrast).then(|| header_photo().use_render_image(window, cx)).flatten();
+        let made = window.use_keyed_state("home-acrylic", cx, |_, _| None::<(home_acrylic::Header, Arc<RenderImage>)>);
+        let make = {
+            let under = under.clone();
+            canvas(
+                move |bounds, window, cx| {
+                    let Some(photo) = photo else { return };
+                    let header = header(bounds.size.width.as_f32());
+                    let last = made.read(cx).clone();
+                    let image = match last {
+                        Some((of, image)) if of == header => image,
+                        last => {
+                            let Some(image) = home_acrylic::render(&photo, &header) else { return };
+                            made.update(cx, |made, _| *made = Some((header, image.clone())));
+                            if let Some((_, old)) = last {
+                                cx.drop_image(old, Some(window));
+                            }
+                            image
+                        }
+                    };
+                    *under.borrow_mut() = Some((bounds, image));
+                },
+                |_, _, _, _| {},
+            )
+            .absolute()
+            .inset_0()
+        };
+        let acrylic = || {
+            let under = under.clone();
+            let paint = move |bounds: Bounds<Pixels>, _: (), window: &mut Window, _: &mut App| {
+                if let Some((header, image)) = under.borrow().clone() {
+                    // fails only if the atlas can't take the image
+                    let _ = window.paint_image(bounds, header, Corners::all(px(8.)), image, 0, false);
+                }
+            };
+            canvas(|_, _, _| (), paint).absolute().inset_0()
+        };
         // Tile.xaml: an acrylic card holding a HyperlinkButton, whose hover/pressed fill and border show over it
         let link = |i: usize, (title, description, glyph, url): (&'static str, &'static str, &'static str, &'static str)| {
-            div().flex_none().w(px(232.)).h(px(172.)).rounded(px(8.)).bg(tile_bg).child(
+            div().relative().flex_none().w(px(232.)).h(px(172.)).rounded(px(8.)).bg(tile_bg).child(acrylic()).child(
                 div()
                     .id(("home-link", i))
                     .relative()
@@ -382,12 +424,13 @@ impl Gallery {
         let hero = div()
             .relative()
             .flex_none()
-            .h(px(400.))
+            .h(px(home_acrylic::HEIGHT))
             .overflow_hidden()
+            .child(make)
             .child(div().absolute().inset_0().bg(linear_gradient(180., linear_color_stop(backdrop, 0.), linear_color_stop(backdrop_end, 1.))))
             .child(img(header_photo()).absolute().top(px(-100.)).left_0().w_full().h(px(500.)).object_fit(gpui_kit::ObjectFit::Cover).opacity(photo_opacity))
-            .child(div().absolute().top(px(300.)).left_0().right_0().h(px(40.)).bg(linear_gradient(180., linear_color_stop(clear, 0.), linear_color_stop(page_bg, 1.))))
-            .child(div().absolute().top(px(340.)).left_0().right_0().bottom_0().bg(page_bg))
+            .child(div().absolute().top(px(home_acrylic::FADE.0)).left_0().right_0().h(px(home_acrylic::FADE.1 - home_acrylic::FADE.0)).bg(linear_gradient(180., linear_color_stop(clear, 0.), linear_color_stop(page_bg, 1.))))
+            .child(div().absolute().top(px(home_acrylic::FADE.1)).left_0().right_0().bottom_0().bg(page_bg))
             .child(
                 div()
                     .absolute()

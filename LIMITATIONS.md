@@ -5,7 +5,7 @@ Where gpui-kit-winui differs from WinUI 3, and why. The gallery's home page show
 ## Missing in gpui
 
 - **Popups stay inside the window.** gpui has no popup windows on Windows, so menus, flyouts, tooltips and combo box lists can't reach past the window's edge as WinUI's do. They flip, shift or scroll to fit.
-- **No acrylic.** gpui can't blur what is behind an element, so menus and flyouts use WinUI's solid fallback colours. The window itself does get Mica.
+- **No acrylic.** gpui can't blur what is behind an element, so menus and flyouts use WinUI's solid fallback colours, and there is no SystemBackdropElement. The window itself does get Mica or acrylic.
 - **Elements can't be scaled.** Zoom animations lay the control out at each size instead, so a SemanticZoom's items are built by a function that is given the scale. In a TeachingTip, your own content and hero image are cut to the growing tip rather than shrunk.
 - **Viewbox:** Content is built again for each scale, so you give it a function instead of an element. With Fill, text keeps its proportions.
 - **No radial gradients.** WinUI's RadialGradientBrush has no counterpart.
@@ -13,11 +13,13 @@ Where gpui-kit-winui differs from WinUI 3, and why. The gallery's home page show
 - **One text font in the browser.** The web build ships a single typeface without italics, so TextBlock's samples look plainer there.
 - **Fewer icons in the browser.** The web build can't ship Segoe Fluent Icons, so its Iconography page only lists the icons the gallery itself uses.
 - **One window in the browser.** Samples that open a second window only work on the desktop.
+- **The browser's own file pickers.** On the web they only take the file types, and a saved file is a download. Copying files, and the clipboard's history and roaming options, need Windows.
 - **No math.** gpui can't lay out formulas, so RichEditBox has no math mode: it neither shows MathML nor turns what you type into formulas.
 - **Some controls have nothing to run on.** WebView2, MapControl, InkCanvas, MediaPlayerElement, CaptureElement and Lottie animations need engines gpui doesn't have. Their gallery pages suggest alternatives.
 
 ## Not done yet
 
+- **System backdrops:** Windows draws them, so their tint and opacity can't be changed. Acrylic is tinted to look like WinUI's, but over pure black or white it is a little off, and Thin is paler in the light theme.
 - **TabView:** Tabs can't be torn out into a window of their own or dragged between windows, and can't be disabled.
 - **MenuBar:** No Alt access keys. Arrow keys, Enter and Escape work.
 - **ContentDialog:** Content taller than the window doesn't scroll, and there are no Closing or button-click deferrals.

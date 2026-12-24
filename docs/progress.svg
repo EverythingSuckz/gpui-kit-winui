@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="720" height="392" viewBox="0 0 720 392">
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="416" viewBox="0 0 720 416">
 <style>text{font-family:'Segoe UI',-apple-system,Helvetica,Arial,sans-serif;fill:#8c959f}.h{font-size:16px;font-weight:600}.l{font-size:13px}.n{font-size:12px}.d,.i{fill:#2B8AE0}.t{fill:#8c959f;fill-opacity:.35}</style>
-<text class="h" x="0" y="22">84 of 84 controls ported (100%)</text>
+<text class="h" x="0" y="22">87 of 87 controls ported (100%)</text>
 <g class="i" transform="translate(0 51) scale(0.8)">
 <path d="M6 3C4.34315 3 3 4.34315 3 6V14C3 15.6569 4.34315 17 6 17H14C15.6569 17 17 15.6569 17 14V6C17 4.34315 15.6569 3 14 3H6ZM4 6C4 4.89543 4.89543 4 6 4H14C15.1046 4 16 4.89543 16 6V14C16 15.1046 15.1046 16 14 16H6C4.89543 16 4 15.1046 4 14V6ZM13.8536 7.85355C14.0488 7.65829 14.0488 7.34171 13.8536 7.14645C13.6583 6.95118 13.3417 6.95118 13.1464 7.14645L8.5 11.7929L6.85355 10.1464C6.65829 9.95118 6.34171 9.95118 6.14645 10.1464C5.95118 10.3417 5.95118 10.6583 6.14645 10.8536L8.14645 12.8536C8.34171 13.0488 8.65829 13.0488 8.85355 12.8536L13.8536 7.85355Z"/>
 </g>
@@ -133,26 +133,34 @@
 <rect class="d" x="208" y="316" width="14" height="14" rx="3"><title>IconElement</title></rect>
 <rect class="d" x="226" y="316" width="14" height="14" rx="3"><title>Line</title></rect>
 <rect class="d" x="244" y="316" width="14" height="14" rx="3"><title>Shape</title></rect>
-<text class="n" x="268" y="327">4 / 4</text>
+<rect class="d" x="262" y="316" width="14" height="14" rx="3"><title>System Backdrops (Mica/Acrylic)</title></rect>
+<text class="n" x="286" y="327">5 / 5</text>
 <g class="i" transform="translate(0 339) scale(0.8)">
+<path d="M4 2C2.89543 2 2 2.89543 2 4V13C2 14.1046 2.89543 15 4 15H7V17H5.5C5.22386 17 5 17.2239 5 17.5C5 17.7761 5.22386 18 5.5 18H14.5C14.7761 18 15 17.7761 15 17.5C15 17.2239 14.7761 17 14.5 17H13V15H16C17.1046 15 18 14.1046 18 13V4C18 2.89543 17.1046 2 16 2H4ZM12 15V17H8V15H12ZM3 4C3 3.44772 3.44772 3 4 3H16C16.5523 3 17 3.44772 17 4V13C17 13.5523 16.5523 14 16 14H4C3.44772 14 3 13.5523 3 13V4Z"/>
+</g>
+<text class="l" x="24" y="351">System</text>
+<rect class="d" x="190" y="340" width="14" height="14" rx="3"><title>Clipboard</title></rect>
+<rect class="d" x="208" y="340" width="14" height="14" rx="3"><title>Storage pickers</title></rect>
+<text class="n" x="232" y="351">2 / 2</text>
+<g class="i" transform="translate(0 363) scale(0.8)">
 <path d="M6.00059 2C6.2068 2.00001 6.39185 2.12661 6.46658 2.3188L8.89716 8.56965C8.90012 8.57674 8.90291 8.58392 8.90554 8.59118L9.07527 9.0277L8.54852 10.4324L8.09325 9.26151H3.90726L2.96613 11.6812C2.86603 11.9386 2.57625 12.0661 2.31889 11.966C2.06153 11.8659 1.93404 11.5761 2.03414 11.3188L3.09501 8.59113C3.09764 8.58388 3.10043 8.57671 3.10338 8.56961L5.53458 2.31876C5.60932 2.12657 5.79439 1.99999 6.00059 2ZM4.29619 8.26151H7.70441L6.00051 3.87951L4.29619 8.26151ZM12.467 5.32118C12.3927 5.12714 12.2061 4.99928 11.9983 5C11.7906 5.00073 11.6049 5.12988 11.5319 5.32444L7.15357 17L6.50013 17C6.22399 17 6.00013 17.2239 6.00012 17.5C6.00012 17.7761 6.22397 18 6.50011 18L7.49054 18C7.49686 18.0002 7.50316 18.0002 7.50946 18L8.50011 18.0001C8.77625 18.0001 9.00012 17.7762 9.00012 17.5001C9.00013 17.2239 8.77628 17.0001 8.50013 17.0001L8.22156 17.0001L9.34658 14H14.72L15.8687 16.9993L15.5001 16.9993C15.224 16.9993 15.0001 17.2231 15.0001 17.4993C15.0001 17.7754 15.224 17.9993 15.5001 17.9993L17.5001 17.9993C17.7763 17.9993 18.0001 17.7755 18.0001 17.4993C18.0001 17.2232 17.7763 16.9993 17.5001 16.9993L16.9395 16.9993L12.467 5.32118ZM14.337 13H9.72158L12.005 6.91088L14.337 13Z"/>
 </g>
-<text class="l" x="24" y="351">Text</text>
-<rect class="d" x="190" y="340" width="14" height="14" rx="3"><title>AutoSuggestBox</title></rect>
-<rect class="d" x="208" y="340" width="14" height="14" rx="3"><title>NumberBox</title></rect>
-<rect class="d" x="226" y="340" width="14" height="14" rx="3"><title>PasswordBox</title></rect>
-<rect class="d" x="244" y="340" width="14" height="14" rx="3"><title>RichEditBox</title></rect>
-<rect class="d" x="262" y="340" width="14" height="14" rx="3"><title>RichTextBlock</title></rect>
-<rect class="d" x="280" y="340" width="14" height="14" rx="3"><title>TextBlock</title></rect>
-<rect class="d" x="298" y="340" width="14" height="14" rx="3"><title>TextBox</title></rect>
-<text class="n" x="322" y="351">7 / 7</text>
-<g class="i" transform="translate(0 363) scale(0.8)">
+<text class="l" x="24" y="375">Text</text>
+<rect class="d" x="190" y="364" width="14" height="14" rx="3"><title>AutoSuggestBox</title></rect>
+<rect class="d" x="208" y="364" width="14" height="14" rx="3"><title>NumberBox</title></rect>
+<rect class="d" x="226" y="364" width="14" height="14" rx="3"><title>PasswordBox</title></rect>
+<rect class="d" x="244" y="364" width="14" height="14" rx="3"><title>RichEditBox</title></rect>
+<rect class="d" x="262" y="364" width="14" height="14" rx="3"><title>RichTextBlock</title></rect>
+<rect class="d" x="280" y="364" width="14" height="14" rx="3"><title>TextBlock</title></rect>
+<rect class="d" x="298" y="364" width="14" height="14" rx="3"><title>TextBox</title></rect>
+<text class="n" x="322" y="375">7 / 7</text>
+<g class="i" transform="translate(0 387) scale(0.8)">
 <path d="M4.5 2C3.11929 2 2 3.11929 2 4.5V12.5C2 13.8807 3.11929 15 4.5 15H12.5C13.8807 15 15 13.8807 15 12.5V4.5C15 3.11929 13.8807 2 12.5 2H4.5ZM3 12.5V6H14V12.5C14 13.3284 13.3284 14 12.5 14H4.5C3.67157 14 3 13.3284 3 12.5ZM3 5V4.5C3 3.67157 3.67157 3 4.5 3H12.5C13.3284 3 14 3.67157 14 4.5V5H3ZM7.4998 18C6.29032 18 5.28144 17.1411 5.0498 16H6.08515C6.29107 16.5826 6.84669 17 7.4998 17H13.9998C15.6566 17 16.9998 15.6569 16.9998 14V7.50001C16.9998 6.8469 16.5824 6.29128 15.9998 6.08536V5.05002C17.1409 5.28165 17.9998 6.29053 17.9998 7.50001V14C17.9998 16.2091 16.2089 18 13.9998 18H7.4998Z"/>
 </g>
-<text class="l" x="24" y="375">Windowing</text>
-<rect class="d" x="190" y="364" width="14" height="14" rx="3"><title>AppWindow</title></rect>
-<rect class="d" x="208" y="364" width="14" height="14" rx="3"><title>AppWindowTitleBar</title></rect>
-<rect class="d" x="226" y="364" width="14" height="14" rx="3"><title>TitleBar</title></rect>
-<rect class="d" x="244" y="364" width="14" height="14" rx="3"><title>Window</title></rect>
-<text class="n" x="268" y="375">4 / 4</text>
+<text class="l" x="24" y="399">Windowing</text>
+<rect class="d" x="190" y="388" width="14" height="14" rx="3"><title>AppWindow</title></rect>
+<rect class="d" x="208" y="388" width="14" height="14" rx="3"><title>AppWindowTitleBar</title></rect>
+<rect class="d" x="226" y="388" width="14" height="14" rx="3"><title>TitleBar</title></rect>
+<rect class="d" x="244" y="388" width="14" height="14" rx="3"><title>Window</title></rect>
+<text class="n" x="268" y="399">4 / 4</text>
 </svg>

@@ -1,0 +1,23 @@
+--- header
+Pick multiple files
+--- xaml
+<StackPanel Spacing="8">
+    <Button x:Name="PickMultipleFilesButton" Content="Pick multiple files" Click="PickMultipleFilesButton_Click"/>
+    <TextBlock x:Name="PickedMultipleFilesTextBlock" Text="No files picked"/>
+</StackPanel>
+--- rust
+let picked = FileOpenPicker::new()$(FileType)
+    .commit_button_text("$(CommitButtonText)")
+    .suggested_start_location(PickerLocationId::$(SuggestedStartLocation))
+    .pick_multiple_files(window, cx);
+cx.spawn(async move |this, cx| {
+    // empty when the user cancels
+    let files = picked.await.unwrap_or_default();
+    let lines: Vec<String> = files.iter().map(|file| format!("- Picked: {}", file.path().display())).collect();
+    this.update(cx, |view, cx| {
+        view.picked = lines.join("\n");
+        cx.notify();
+    })
+    .ok();
+})
+.detach();

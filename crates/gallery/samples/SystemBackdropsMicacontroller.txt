@@ -1,0 +1,10 @@
+--- header
+MicaController
+--- rust
+fn set_mica(use_mica_alt: bool, window: &Window) -> SystemBackdrop {
+    let backdrop = if use_mica_alt { SystemBackdrop::MicaAlt } else { SystemBackdrop::Mica };
+    if backdrop.apply(window) { backdrop } else { SystemBackdrop::None }
+}
+
+// in the root's render: clear over Mica, the theme's plain color without it
+div().size_full().bg(self.backdrop.fill(window, cx))

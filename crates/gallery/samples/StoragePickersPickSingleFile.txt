@@ -1,0 +1,24 @@
+--- header
+Pick single file
+--- xaml
+<StackPanel Spacing="8">
+    <Button x:Name="PickSingleFileButton" Content="Pick a single file" Click="PickSingleFileButton_Click"/>
+    <TextBlock x:Name="PickedSingleFileTextBlock" Text="No file picked"/>
+</StackPanel>
+--- rust
+let picked = FileOpenPicker::new()$(FileType)
+    .commit_button_text("$(CommitButtonText)")
+    .suggested_start_location(PickerLocationId::$(SuggestedStartLocation))
+    .pick_single_file(window, cx);
+cx.spawn(async move |this, cx| {
+    let text = match picked.await {
+        Ok(Some(file)) => format!("Picked: {}", file.path().display()),
+        _ => "No file selected.".to_string(),
+    };
+    this.update(cx, |view, cx| {
+        view.picked = text;
+        cx.notify();
+    })
+    .ok();
+})
+.detach();

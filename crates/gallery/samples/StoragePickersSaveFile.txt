@@ -1,0 +1,24 @@
+--- header
+Save file
+--- xaml
+<StackPanel Spacing="8">
+    <TextBox x:Name="FileContentTextBox" Header="File content" TextWrapping="Wrap" AcceptsReturn="True"
+                Width="500" Height="200" Text="Hello, WinUI!" IsSpellCheckEnabled="False" />
+    <Button x:Name="SaveFileButton" Content="Save a file" Click="SaveFileButton_Click" />
+    <TextBlock x:Name="SavedFileTextBlock" Grid.Column="1" Text="No file saved" />
+</StackPanel>
+--- rust
+let picked = FileSavePicker::new()$(FileTypes)
+    .default_file_extension("$(DefaultFileExtension)")
+    .suggested_file_name("$(SuggestedFileName)")
+    .commit_button_text("$(CommitButtonText)")
+    .suggested_start_location(PickerLocationId::$(SuggestedStartLocation))$(SuggestedFolder)
+    .pick_save_file(window, cx);
+cx.spawn(async move |_, cx| {
+    if let Ok(Some(file)) = picked.await {
+        // a download in the browser
+        let written = cx.update(|cx| file.write("Hello, WinUI!", cx));
+        written.await.ok();
+    }
+})
+.detach();

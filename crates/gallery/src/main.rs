@@ -6,6 +6,7 @@ mod catalog;
 mod control_images;
 mod highlight;
 mod home;
+mod home_acrylic;
 mod more_pages;
 mod pages;
 mod pull_to_refresh_page;
@@ -37,7 +38,10 @@ const FONTS: [&str; 5] = ["Arial", "Comic Sans MS", "Courier New", "Segoe UI", "
 const COLOURS: [&str; 4] = ["Blue", "Green", "Red", "Yellow"];
 const CHOICES: [&str; 3] = ["Green", "Yellow", "White"];
 const ICONOGRAPHY: &str = "The icons below use Segoe Fluent Icons on Windows 11 and Segoe MDL2 Assets on Windows 10.";
-const BUILT: [&str; 84] = [
+const BUILT: [&str; 87] = [
+    "Clipboard",
+    "StoragePickers",
+    "SystemBackdrops",
     "Button",
     "DropDownButton",
     "HyperlinkButton",
@@ -557,6 +561,8 @@ struct Gallery {
     app_window: pages::app_window::State,
     app_window_title_bar: pages::app_window_title_bar::State,
     windowing: pages::windowing::State,
+    clipboard: pages::clipboard::State,
+    storage_pickers: pages::storage_pickers::State,
     grid_basic_sel: Vec<usize>,
     grid_basic_click: Option<usize>,
     grid_spacing: [Entity<NumberBoxState>; 3],
@@ -1205,6 +1211,9 @@ impl Gallery {
             "AppWindow" => self.app_window_samples(window, cx),
             "AppWindowTitleBar" => self.app_window_title_bar_samples(window, cx),
             "Windowing" => self.windowing_samples(window, cx),
+            "Clipboard" => self.clipboard_samples(window, cx),
+            "StoragePickers" => self.storage_pickers_samples(window, cx),
+            "SystemBackdrops" => self.system_backdrops_samples(window, cx),
             "Color" => self.color_samples(window, cx),
             "Geometry" => self.geometry_samples(cx),
             "Iconography" => self.iconography_samples(window, cx),
@@ -1292,10 +1301,10 @@ impl Gallery {
                     .items_end()
                     .gap(px(4.))
                     .when(centred, |d| d.w_full().max_w(px(1064.)))
-                    .child(div().text_size(px(28.)).line_height(px(36.)).font_weight(FontWeight::SEMIBOLD).child(title))
+                    .child(div().min_w_0().text_size(px(28.)).line_height(px(36.)).font_weight(FontWeight::SEMIBOLD).child(title))
                     .when(is_control, |d| {
                         d.child(
-                            Button::new("api-details").subtle().p(px(4.)).mb(px(3.)).tooltip("API details").flyout(api_details(&page)).child(
+                            Button::new("api-details").subtle().flex_none().p(px(4.)).mb(px(3.)).tooltip("API details").flyout(api_details(&page)).child(
                                 div()
                                     .font_family(symbol.clone())
                                     .text_size(px(14.))
@@ -4138,6 +4147,8 @@ fn gallery(window: &mut Window, cx: &mut App) -> Entity<Gallery> {
             app_window: pages::app_window::State::new(window, cx),
             app_window_title_bar: pages::app_window_title_bar::State::new(window, cx),
             windowing: pages::windowing::State::new(window, cx),
+            clipboard: pages::clipboard::State::new(window, cx),
+            storage_pickers: pages::storage_pickers::State::new(window, cx),
             app_bar_button: Default::default(),
         page: url_page::initial().unwrap_or_else(|| "Home".into()).into(),
         history: Vec::new(),

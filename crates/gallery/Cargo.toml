@@ -11,13 +11,23 @@ web-time = "1"
 gpui-kit-winui.workspace = true
 gpui-kit = { workspace = true, features = ["gpui-pre"] }
 time = { version = "0.3", features = ["local-offset"] }
+futures-channel = "0.3"
+image = { version = "0.25", default-features = false }
+
+# the Clipboard and Storage pickers pages, for what gpui has no call for
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = ["ApplicationModel_DataTransfer", "Foundation_Collections", "Storage_FileProperties", "Storage_Streams"] }
+windows-collections = "0.3"
 
 [target.'cfg(target_family = "wasm")'.dependencies]
 # OffsetDateTime::now_utc reads the clock through js Date in the browser
 time = { version = "0.3", features = ["wasm-bindgen"] }
 # the page lives in the URL hash (#ListView), so pages can be linked
-web-sys = { version = "0.3", features = ["Event", "EventTarget", "Location", "Window"] }
+web-sys = { version = "0.3", features = ["Blob", "BlobPropertyBag", "Clipboard", "ClipboardItem", "Event", "EventTarget", "Location", "Navigator", "Window"] }
 wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+# browsers take pictures to the clipboard as PNG only
+image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
 # decodes the hash (a search page holds the query text)
 js-sys = "0.3"
 

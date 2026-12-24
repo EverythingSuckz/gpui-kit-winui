@@ -1,0 +1,21 @@
+--- header
+Copy and paste an image
+--- rust
+let picture = Image::from_bytes(ImageFormat::Jpeg, include_bytes!("rainier.jpg").to_vec());
+cx.write_to_clipboard(ClipboardItem::new_image(&picture));
+
+// and back
+let read = cx.read_from_clipboard_async();
+cx.spawn(async move |this, cx| {
+    let Ok(Some(item)) = read.await else { return };
+    let picture = item.into_entries().find_map(|entry| match entry {
+        ClipboardEntry::Image(image) => Some(Arc::new(image)),
+        _ => None,
+    });
+    this.update(cx, |view, cx| {
+        view.pasted_image = picture; // drawn with img(picture)
+        cx.notify();
+    })
+    .ok();
+})
+.detach();

@@ -194,7 +194,7 @@ Generated from the gallery with `cargo run -p xtask -- progress`. "Not ported" o
 | ToolTip | ✅ Done |
 
 </details>
-<details><summary><b>Styles</b> &nbsp;4 / 4</summary>
+<details><summary><b>Styles</b> &nbsp;5 / 5</summary>
 
 | Control | Status |
 |---|---|
@@ -205,18 +205,18 @@ Generated from the gallery with `cargo run -p xtask -- progress`. "Not ported" o
 | Line | ✅ Done |
 | Shape | ✅ Done |
 | RadialGradientBrush | Not ported |
-| System Backdrops (Mica/Acrylic) | Not ported |
+| System Backdrops (Mica/Acrylic) | ✅ Done |
 | SystemBackdropElement | Not ported |
 | ThemeShadow | Not ported |
 
 </details>
-<details><summary><b>System</b> &nbsp;0 / 0</summary>
+<details><summary><b>System</b> &nbsp;2 / 2</summary>
 
 | Control | Status |
 |---|---|
-| Clipboard | Not ported |
+| Clipboard | ✅ Done |
 | ContentIsland | Not ported |
-| Storage pickers | Not ported |
+| Storage pickers | ✅ Done |
 
 </details>
 <details><summary><b>Text</b> &nbsp;7 / 7</summary>

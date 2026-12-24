@@ -1,0 +1,22 @@
+--- header
+Other clipboard operations
+--- rust
+use windows::ApplicationModel::DataTransfer::Clipboard;
+use windows::Foundation::EventHandler;
+
+// Show available formats on the clipboard
+for format in Clipboard::GetContent()?.AvailableFormats()? {
+    println!("{format}");
+}
+
+// Clear the clipboard
+Clipboard::Clear()?;
+
+// Register for clipboard content changes
+let token = Clipboard::ContentChanged(&EventHandler::new(|_, _| {
+    println!("changed");
+    Ok(())
+}))?;
+
+// Stop
+Clipboard::RemoveContentChanged(token)?;

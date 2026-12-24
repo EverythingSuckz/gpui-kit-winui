@@ -7,10 +7,10 @@ use gpui_kit::{
     AnyElement, AnyWindowHandle, App, AppContext as _, Bounds, Context, DevicePixels, Entity, FocusHandle, InteractiveElement as _,
     IntoElement, ParentElement as _, Pixels, Render, Size, Styled as _, Window, WindowBounds, WindowOptions, div, point, px, size,
 };
-use gpui_kit_winui::tokens::keys;
+use gpui_kit_winui::tokens::{ThemeVariant, keys};
 use gpui_kit_winui::{
     ActiveWinUiTheme as _, AppWindow, AppWindowTitleBar, BACKDROP, Button, InfoBar, InfoBarSeverity, NumberBox, NumberBoxState,
-    OverlappedPresenter, SizeLimits, titlebar_options,
+    OverlappedPresenter, RequestedTheme, SizeLimits, titlebar_options,
 };
 
 use crate::{Gallery, body, sample};
@@ -25,11 +25,14 @@ pub(crate) struct SampleWindow {
     content: Content,
     focus: FocusHandle,
     escape_closes: bool,
+    theme: Rc<Cell<Option<ThemeVariant>>>,
 }
 
 impl Render for SampleWindow {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        gpui_kit_winui::sync_window_frame(window, cx);
+        let variant = self.theme.get().unwrap_or(cx.winui().variant);
+        gpui_kit_winui::sync_window_frame_to(variant, window, cx);
+        let _scope = variant.enter(cx);
         let content = (self.content)(window, cx);
         let theme = cx.winui();
         let escape_closes = self.escape_closes;
@@ -48,7 +51,7 @@ impl Render for SampleWindow {
                     window.remove_window();
                 }
             })
-            .child(content)
+            .child(RequestedTheme::new(self.theme.get(), content))
     }
 }
 
@@ -58,6 +61,7 @@ pub(crate) struct Opening {
     setup: Setup,
     content: Content,
     escape_closes: bool,
+    theme: Rc<Cell<Option<ThemeVariant>>>,
 }
 
 /// A sample window with the system's title bar, centred over `from`.
@@ -83,6 +87,7 @@ pub(crate) fn sample_window(
         setup: Box::new(|_, _| {}),
         content: Box::new(content),
         escape_closes: false,
+        theme: Rc::default(),
     }
 }
 
@@ -97,13 +102,19 @@ impl Opening {
         self
     }
 
+    /// The window's own theme; None is the app's.
+    pub(crate) fn theme(mut self, theme: Rc<Cell<Option<ThemeVariant>>>) -> Self {
+        self.theme = theme;
+        self
+    }
+
     /// Opens it; `opened` runs on the gallery once it is there.
     pub(crate) fn open(
         self,
         cx: &mut Context<Gallery>,
         opened: impl FnOnce(&mut Gallery, AnyWindowHandle, Entity<SampleWindow>, &mut Context<Gallery>) + 'static,
     ) {
-        let Opening { options, setup, content, escape_closes } = self;
+        let Opening { options, setup, content, escape_closes, theme } = self;
         let gallery = cx.entity();
         // gpui draws a window as it opens it, and the content may read the gallery, which this call is updating
         App::defer(cx, move |cx| {
@@ -114,7 +125,7 @@ impl Opening {
                     cx.observe(&watched, |_, _, cx| cx.notify()).detach();
                     let focus = cx.focus_handle();
                     window.focus(&focus, cx);
-                    SampleWindow { content, focus, escape_closes }
+                    SampleWindow { content, focus, escape_closes, theme }
                 })
             });
             cx.spawn(async move |cx| match task.await {
