@@ -9,7 +9,7 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, AvailableSpace, Bounds, Element, ElementId, Entity, FontWeight, GlobalElementId, Hsla, InspectorElementId,
     InteractiveElement as _, IntoElement, LayoutId, MouseButton, ParentElement as _, Pixels, Refineable as _, RenderOnce, SharedString, Size,
-    StatefulInteractiveElement as _, Style, Styled as _, Window, div, point, px, size,
+    StatefulInteractiveElement as _, Style, Styled as _, Window, point, px, size,
 };
 
 use super::columns::{self, Track};
@@ -23,6 +23,7 @@ use crate::text_box::TextBox;
 use crate::tokens::keys;
 use crate::visual::{CommonState, Ease, Spring, VisualState, chevron, focus_rect, motion_ms, track_pointer};
 use crate::{ActiveWinUiTheme as _, tool_tip};
+use crate::zoom::div;
 
 /// The line of a 14px TextBlock.
 pub(super) const LINE: f32 = 19.;
@@ -350,10 +351,10 @@ impl<T: 'static> Layout<T> {
 
     /// Lays cells out: frozen ones pinned, the rest cut off where they'd run under them.
     /// `moves` is whether the row itself scrolls (the header doesn't).
-    fn strip(&self, scrolled: f32, moves: bool, mut cell: impl FnMut(usize) -> gpui_kit::Div) -> Vec<AnyElement> {
+    fn strip(&self, scrolled: f32, moves: bool, mut cell: impl FnMut(usize) -> crate::zoom::Div) -> Vec<AnyElement> {
         let pinned = self.edges[self.frozen];
         let (stay, slide) = if moves { (scrolled, 0.) } else { (0., -scrolled) };
-        let at = |d: gpui_kit::Div, i: usize, left: f32| {
+        let at = |d: crate::zoom::Div, i: usize, left: f32| {
             d.absolute().top_0().bottom_0().left(px(self.edges[i] + left)).w(px(self.edges[i + 1] - self.edges[i])).into_any_element()
         };
         let mut cells: Vec<AnyElement> = (0..self.frozen).map(|i| at(cell(i), i, stay)).collect();
@@ -401,7 +402,7 @@ impl<T: 'static> Layout<T> {
             .into_any_element()
     }
 
-    fn header_cell(&self, i: usize, separator: Hsla, window: &mut Window, cx: &mut App) -> gpui_kit::Div {
+    fn header_cell(&self, i: usize, separator: Hsla, window: &mut Window, cx: &mut App) -> crate::zoom::Div {
         let column = self.column(i);
         let id = self.table.child_id(format!("header-{}", column.id));
         let visual = VisualState::of(&id, window, cx);
@@ -703,7 +704,7 @@ impl<T: 'static> Layout<T> {
     }
 
     #[allow(clippy::too_many_arguments)]
-    fn cell(&self, i: usize, row: &Row, item: usize, lead: f32, line: Option<Hsla>, window: &mut Window, cx: &mut App) -> gpui_kit::Div {
+    fn cell(&self, i: usize, row: &Row, item: usize, lead: f32, line: Option<Hsla>, window: &mut Window, cx: &mut App) -> crate::zoom::Div {
         let column = self.column(i);
         let item = &self.table.items[item];
         let s = self.state.read(cx);

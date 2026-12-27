@@ -6,12 +6,13 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     App, Bounds, ElementId, InteractiveElement as _, IntoElement, MouseButton, ParentElement as _, Pixels,
     Refineable as _, RenderOnce, SharedString, StatefulInteractiveElement as _, StyleRefinement, Styled, Window,
-    canvas, div, px,
+    canvas, px,
 };
 
 use crate::ActiveWinUiTheme as _;
 use crate::templates::{Look, Template, styles};
 use crate::tokens::keys;
+use crate::zoom::div;
 
 type ChangeHandler = Rc<dyn Fn(&Option<f32>, &mut Window, &mut App)>;
 

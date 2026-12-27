@@ -16,7 +16,7 @@ use gpui_kit::{
     ElementInputHandler, Entity, EntityInputHandler, EventEmitter, FocusHandle, Focusable, FontStyle, FontWeight, GlobalElementId, Hitbox,
     HitboxBehavior, Hsla, InspectorElementId, InteractiveElement as _, IntoElement, KeyDownEvent, LayoutId, LineLayout, MouseButton,
     MouseDownEvent, MouseMoveEvent, MouseUpEvent, ParentElement as _, Pixels, Point, Refineable as _, RenderOnce, ScrollHandle,
-    SharedString, Size, Style, StyleRefinement, Styled, Task, TextRun, UTF16Selection, WeakEntity, Window, div, fill, point, px, relative,
+    SharedString, Size, Style, StyleRefinement, Styled, Task, TextRun, UTF16Selection, WeakEntity, Window, fill, point, px, relative,
     rgb, size,
 };
 
@@ -27,6 +27,8 @@ use crate::{
     AppBarButton, AppBarCommand, AppBarToggleButton, CommandBarFlyout, CommandBarFlyoutPlacement, CommandBarFlyoutState, FlyoutShowMode,
     ScrollViewer,
 };
+use crate::zoom_text::Glyph;
+use crate::zoom::{Pen, div};
 
 const BORDER: &str = "BorderElement";
 const CONTENT: &str = "ContentElement";
@@ -2051,6 +2053,7 @@ struct TextElement {
 struct Frame {
     layout: Rc<TextLayout>,
     hitbox: Hitbox,
+    pen: Pen,
 }
 
 impl Element for TextElement {
@@ -2108,6 +2111,7 @@ impl Element for TextElement {
         Frame {
             layout,
             hitbox: window.insert_hitbox(bounds, HitboxBehavior::Normal),
+            pen: Pen::new(),
         }
     }
 
@@ -2122,7 +2126,7 @@ impl Element for TextElement {
         cx: &mut App,
     ) {
         if self.disabled {
-            paint_text(&frame.layout, bounds.origin, &self.palette, &Marks::default(), window);
+            paint_text(&frame.layout, bounds.origin, &self.palette, &Marks::default(), frame.pen, window, cx);
             return;
         }
         let state = self.state.clone();
@@ -2138,10 +2142,10 @@ impl Element for TextElement {
         };
         let caret = (focused && s.caret_shown && !s.read_only).then(|| frame.layout.caret(s.editor.head, s.at_end));
         let blinking = focused && !s.read_only;
-        paint_text(&frame.layout, bounds.origin, &self.palette, &marks, window);
+        paint_text(&frame.layout, bounds.origin, &self.palette, &marks, frame.pen, window, cx);
         if let Some((x, y, height)) = caret {
             let at = bounds.origin + point(px(x), px(y));
-            window.paint_quad(fill(Bounds::new(at, size(px(CARET_WIDTH), px(height))), self.palette.text));
+            frame.pen.quad(fill(Bounds::new(at, size(px(CARET_WIDTH), px(height))), self.palette.text), window);
         }
         if blinking {
             state.update(cx, |s, cx| s.keep_blinking(cx));
@@ -2176,21 +2180,21 @@ struct Marks {
     composing: Option<Range<usize>>,
 }
 
-fn paint_text(layout: &TextLayout, origin: Point<Pixels>, palette: &Palette, marks: &Marks, window: &mut Window) {
+fn paint_text(layout: &TextLayout, origin: Point<Pixels>, palette: &Palette, marks: &Marks, pen: Pen, window: &mut Window, cx: &App) {
     let visible = window.content_mask().bounds;
     for (block, line) in layout.lines() {
         let at = origin + point(px(0.), px(line.top));
-        if at.y > visible.bottom() || at.y + px(line.height) < visible.top() {
+        if pen.at(at).y > visible.bottom() || pen.at(at).y + px(line.height * pen.scale()) < visible.top() {
             continue;
         }
-        paint_backgrounds(block, line, at, palette, marks, window);
-        paint_glyphs(block, line, at, palette, marks, window);
-        paint_decorations(block, line, at, palette, marks, window);
+        paint_backgrounds(block, line, at, palette, marks, pen, window);
+        paint_glyphs(block, line, at, palette, marks, pen, window, cx);
+        paint_decorations(block, line, at, palette, marks, pen, window);
     }
 }
 
 /// Fills the part of `range` (document offsets) that is on a line.
-fn fill_range(block: &Block, line: &Line, at: Point<Pixels>, range: &Range<usize>, color: Hsla, window: &mut Window) {
+fn fill_range(block: &Block, line: &Line, at: Point<Pixels>, range: &Range<usize>, color: Hsla, pen: Pen, window: &mut Window) {
     let from = range.start.saturating_sub(block.start).max(line.range.start);
     let to = range.end.saturating_sub(block.start).min(line.range.end);
     let last_line = line.range.end == block.paragraph.text.len();
@@ -2203,25 +2207,22 @@ fn fill_range(block: &Block, line: &Line, at: Point<Pixels>, range: &Range<usize
     if takes_break {
         right += BREAK_WIDTH;
     }
-    window.paint_quad(fill(
-        Bounds::new(at + point(px(left), px(0.)), size(px(right - left), px(line.height))),
-        color,
-    ));
+    pen.quad(fill(Bounds::new(at + point(px(left), px(0.)), size(px(right - left), px(line.height))), color), window);
 }
 
-fn paint_backgrounds(block: &Block, line: &Line, at: Point<Pixels>, palette: &Palette, marks: &Marks, window: &mut Window) {
+fn paint_backgrounds(block: &Block, line: &Line, at: Point<Pixels>, palette: &Palette, marks: &Marks, pen: Pen, window: &mut Window) {
     let mut start = block.start;
     for run in &block.paragraph.runs {
         if let Some(color) = run.format.background {
-            fill_range(block, line, at, &(start..start + run.len), color, window);
+            fill_range(block, line, at, &(start..start + run.len), color, pen, window);
         }
         start += run.len;
     }
     for range in &marks.highlights {
-        fill_range(block, line, at, range, palette.highlight, window);
+        fill_range(block, line, at, range, palette.highlight, pen, window);
     }
     if let Some(selection) = marks.selection.as_ref().filter(|s| !s.is_empty()) {
-        fill_range(block, line, at, selection, palette.selection, window);
+        fill_range(block, line, at, selection, palette.selection, pen, window);
     }
 }
 
@@ -2235,7 +2236,9 @@ fn color_of(format: &CharacterFormat, offset: usize, palette: &Palette, marks: &
     }
 }
 
-fn paint_glyphs(block: &Block, line: &Line, at: Point<Pixels>, palette: &Palette, marks: &Marks, window: &mut Window) {
+#[allow(clippy::too_many_arguments)]
+fn paint_glyphs(block: &Block, line: &Line, at: Point<Pixels>, palette: &Palette, marks: &Marks, pen: Pen, window: &mut Window, cx: &App) {
+    let mut glyphs = Vec::new();
     let baseline = at + point(px(-line.x0), px(line.baseline));
     for segment in &block.shaped.segments {
         let Some(shaped) = &segment.shaped else {
@@ -2250,21 +2253,23 @@ fn paint_glyphs(block: &Block, line: &Line, at: Point<Pixels>, palette: &Palette
                 if !line.range.contains(&col) {
                     continue;
                 }
-                let place = baseline + point(px(segment.x), px(0.)) + glyph.position;
-                let painted = if glyph.is_emoji {
-                    window.paint_emoji(place, run.font_id, glyph.id, shaped.font_size)
-                } else {
-                    let color = color_of(block.paragraph.format_at(col), block.start + col, palette, marks);
-                    window.paint_glyph(place, run.font_id, glyph.id, shaped.font_size, color)
-                };
-                painted.ok();
+                glyphs.push(Glyph {
+                    font: run.font_id,
+                    id: glyph.id,
+                    at: baseline + point(px(segment.x), px(0.)) + glyph.position,
+                    size: shaped.font_size,
+                    color: color_of(block.paragraph.format_at(col), block.start + col, palette, marks),
+                    emoji: glyph.is_emoji,
+                });
             }
         }
     }
+    let width = block.shaped.x_at(line.range.end) - line.x0;
+    pen.glyphs(glyphs, Bounds::new(at, size(px(width), px(line.height))), window, cx);
 }
 
 /// Underlines, strikethroughs and the line under a composition.
-fn paint_decorations(block: &Block, line: &Line, at: Point<Pixels>, palette: &Palette, marks: &Marks, window: &mut Window) {
+fn paint_decorations(block: &Block, line: &Line, at: Point<Pixels>, palette: &Palette, marks: &Marks, pen: Pen, window: &mut Window) {
     let mut rule = |from: usize, to: usize, below: f32, color: Hsla| {
         let (from, to) = (from.max(line.range.start), to.min(line.range.end));
         if from >= to {
@@ -2273,7 +2278,7 @@ fn paint_decorations(block: &Block, line: &Line, at: Point<Pixels>, palette: &Pa
         let left = block.shaped.x_at(from) - line.x0;
         let width = block.shaped.x_at(to) - line.x0 - left;
         let top = at + point(px(left), px((line.baseline + below).round()));
-        window.paint_quad(fill(Bounds::new(top, size(px(width), px(1.))), color));
+        pen.quad(fill(Bounds::new(top, size(px(width), px(1.))), color), window);
     };
     let mut col = 0;
     for run in &block.paragraph.runs {

@@ -4,7 +4,7 @@ use std::collections::HashMap;
 use std::sync::{Arc, OnceLock};
 
 use gpui_kit::{
-    AnyElement, App, Bounds, Context, Corners, FontWeight, Pixels, RenderImage, Window, canvas, point, Image, ImageFormat, IntoElement, ParentElement, SharedString, Styled, div, img,
+    AnyElement, App, Bounds, Context, Corners, FontWeight, Pixels, RenderImage, Window, canvas, point, Image, ImageFormat, IntoElement, ParentElement, SharedString, Styled, img,
     linear_color_stop, linear_gradient, prelude::*, px,
 };
 use gpui_kit_winui::templates::{CONTROL, Override};
@@ -14,6 +14,7 @@ use gpui_kit_winui::{
 };
 
 use crate::{BUILT, Gallery, body, catalog, control_images::control_image, home_acrylic, logo, more_pages};
+use gpui_kit_winui::zoom::{self, div};
 
 pub(crate) const REPO: &str = "https://github.com/EverythingSuckz/gpui-kit-winui";
 
@@ -164,6 +165,9 @@ fn limitation_page(what: &str) -> Option<&'static str> {
         "No math" => "RichEditBox",
         "Some controls have nothing to run on" => "WebView2",
         "Shapes" => "Shape",
+        "Page Transitions" => "PageTransition",
+        "Theme Transitions" => "ThemeTransition",
+        "Connected Animation" => "ConnectedAnimation",
         // "DatePicker and TimePicker"
         _ => what.split(' ').next()?,
     };
@@ -316,7 +320,7 @@ impl Gallery {
                     .ok();
                 })
         };
-        let side = |d: gpui_kit::Div| d.absolute().top_0().bottom_0().flex().items_center().pb(px(16.));
+        let side = |d: zoom::Div| d.absolute().top_0().bottom_0().flex().items_center().pb(px(16.));
         div()
             .relative()
             .child(ScrollViewer::new("home-links").horizontal(true).vertical(false).horizontal_bar(ScrollBarVisibility::Hidden).track_scroll(&handle).flex().child(content))
@@ -375,14 +379,18 @@ impl Gallery {
             .inset_0()
         };
         let acrylic = || {
-            let under = under.clone();
-            let paint = move |bounds: Bounds<Pixels>, _: (), window: &mut Window, _: &mut App| {
-                if let Some((header, image)) = under.borrow().clone() {
+            let (under, laid_out) = (under.clone(), under.clone());
+            let paint = move |_: Bounds<Pixels>, at: [Bounds<Pixels>; 2], window: &mut Window, _: &mut App| {
+                if let Some((_, image)) = under.borrow().clone() {
                     // fails only if the atlas can't take the image
-                    let _ = window.paint_image(bounds, header, Corners::all(px(8.)), image, 0, false);
+                    let _ = window.paint_image(at[0], at[1], Corners::all(px(8.)), image, 0, false);
                 }
             };
-            canvas(|_, _, _| (), paint).absolute().inset_0()
+            let place = move |bounds: Bounds<Pixels>, _: &mut Window, _: &mut App| {
+                let header = laid_out.borrow().as_ref().map_or(bounds, |(header, _)| *header);
+                [bounds, header].map(|b| zoom::place(b).0)
+            };
+            canvas(place, paint).absolute().inset_0()
         };
         // Tile.xaml: an acrylic card holding a HyperlinkButton, whose hover/pressed fill and border show over it
         let link = |i: usize, (title, description, glyph, url): (&'static str, &'static str, &'static str, &'static str)| {
@@ -592,8 +600,7 @@ impl Gallery {
                     .hover(|d| d.bg(card_hover))
                     .cursor_pointer()
                     .child(div().flex_none().size(px(48.)).child(art))
-                    .child(
-                        div()
+                    .child(div()
                             .flex()
                             .flex_col()
                             .flex_1()
@@ -615,8 +622,7 @@ impl Gallery {
                                     .overflow_hidden()
                                     .text_color(secondary)
                                     .child(description),
-                            ),
-                    )
+                            ))
                     .on_click(move |_, _, cx| {
                         this.update(cx, |g, cx| g.navigate(id.into(), cx)).ok();
                     })
@@ -640,15 +646,13 @@ impl Gallery {
             .border_1()
             .border_color(t.color(keys::CARD_STROKE_COLOR_DEFAULT))
             .child(ProgressRing::new().value(pct as f64).flex_none().size(px(32.)))
-            .child(
-                div().flex().flex_col().child(body(format!("{ported} of {total} controls")).font_weight(FontWeight::SEMIBOLD)).child(
+            .child(div().flex().flex_col().child(body(format!("{ported} of {total} controls")).font_weight(FontWeight::SEMIBOLD)).child(
                     div()
                         .text_size(px(12.))
                         .line_height(px(16.))
                         .text_color(t.color(keys::TEXT_FILL_COLOR_SECONDARY))
                         .child(format!("{pct}% ported")),
-                ),
-            )
+                ))
             .into_any_element()
     }
 
@@ -915,7 +919,7 @@ impl Gallery {
 
 /// A caption-size tag. WinUI has no chip or tag control (InfoBadge only holds
 /// a dot, number or icon), so it's built from the theme's control colours.
-fn badge(text: &'static str, cx: &Context<Gallery>) -> gpui_kit::Div {
+fn badge(text: &'static str, cx: &Context<Gallery>) -> zoom::Div {
     let t = cx.winui();
     div()
         .flex_none()
@@ -933,13 +937,13 @@ fn badge(text: &'static str, cx: &Context<Gallery>) -> gpui_kit::Div {
         .child(text)
 }
 
-fn new_badge(cx: &Context<Gallery>) -> gpui_kit::Div {
+fn new_badge(cx: &Context<Gallery>) -> zoom::Div {
     let t = cx.winui();
     let accent = t.color(keys::ACCENT_FILL_COLOR_DEFAULT_BRUSH);
     badge("New", cx).bg(accent).border_color(accent).text_color(t.color(keys::TEXT_ON_ACCENT_FILL_COLOR_PRIMARY))
 }
 
-fn section(text: impl Into<SharedString>) -> gpui_kit::Div {
+fn section(text: impl Into<SharedString>) -> zoom::Div {
     div().mt(px(28.)).mb(px(12.)).text_size(px(20.)).line_height(px(28.)).font_weight(FontWeight::SEMIBOLD).child(text.into())
 }
 

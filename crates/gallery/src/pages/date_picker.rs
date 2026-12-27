@@ -1,7 +1,8 @@
-use gpui_kit::{AnyElement, Context, ParentElement as _, Styled as _, Window, div};
+use gpui_kit::{AnyElement, Context, ParentElement as _, Styled as _, Window};
 use gpui_kit_winui::{Date, DatePicker};
 
 use crate::{Gallery, sample};
+use gpui_kit_winui::zoom::div;
 
 /// State the page's samples keep between frames.
 pub(crate) struct State {

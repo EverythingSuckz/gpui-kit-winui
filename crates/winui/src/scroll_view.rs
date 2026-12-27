@@ -10,13 +10,14 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, AppContext as _, Bounds, Context, DispatchPhase, ElementId, Entity, FocusHandle, HitboxBehavior,
     InteractiveElement as _, IntoElement, KeyDownEvent, MouseButton, MouseDownEvent, ParentElement, Pixels, Refineable as _,
-    RenderOnce, ScrollEvent, ScrollHandle, StyleRefinement, Styled, Window, canvas, div, point, px,
+    RenderOnce, ScrollEvent, ScrollHandle, StyleRefinement, Styled, Window, canvas, point, px,
 };
 
 use crate::ActiveWinUiTheme as _;
 use crate::tokens::keys;
 use crate::visual::{Ease, focus_rect, motion_ms};
 use crate::{ScrollBarVisibility, ScrollViewer};
+use crate::zoom::div;
 
 // ScrollPresenter.h: s_offsetsChange* and s_zoomFactorChange*
 const OFFSETS_MS_PER_PIXEL: f32 = 5.;

@@ -1,10 +1,11 @@
 use gpui_kit::{
     App, FontWeight, ImageSource, IntoElement, ObjectFit, ParentElement as _, Pixels, Refineable as _, RenderOnce, SharedString,
-    StyleRefinement, Styled, StyledImage as _, Window, div, img, px,
+    StyleRefinement, Styled, StyledImage as _, Window, img, px,
 };
 
 use crate::ActiveWinUiTheme as _;
 use crate::tokens::keys;
+use crate::zoom::div;
 
 /// Segoe Fluent Icons "Contact" and "People".
 const CONTACT_GLYPH: &str = "\u{e77b}";
@@ -204,7 +205,8 @@ impl RenderOnce for PersonPicture {
                     .flex()
                     .items_center()
                     .justify_center()
-                    .child(content),
+                    .child(content)
+                    ,
             );
         }
         root.style().refine(&self.style);

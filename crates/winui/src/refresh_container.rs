@@ -7,13 +7,14 @@ use web_time::Instant;
 use gpui_kit::{
     AnyElement, App, Bounds, DispatchPhase, ElementId, Entity, HitboxBehavior, Hsla, InteractiveElement as _, IntoElement, MouseButton, MouseDownEvent,
     MouseMoveEvent, MouseUpEvent, ParentElement, PathBuilder, Pixels, Refineable as _, RenderOnce, ScrollEvent, ScrollHandle, StyleRefinement,
-    Styled, TouchPhase, WeakEntity, Window, canvas, div, point, px,
+    Styled, TouchPhase, WeakEntity, Window, canvas, point, px,
 };
 
 use crate::ActiveWinUiTheme as _;
 use crate::tokens::keys;
 use crate::touch::{Pan, PanStep, stop_fling};
 use crate::visual::{Ease, ScalarTrack};
+use crate::zoom::div;
 
 type RefreshHandler = Rc<dyn Fn(RefreshDeferral, &mut Window, &mut App)>;
 
@@ -244,8 +245,8 @@ impl RenderOnce for RefreshContainer {
         let indicator = match self.indicator {
             Some(custom) => div().opacity(opacity).child(custom).into_any_element(),
             None => canvas(
-                |_, _, _| (),
-                move |bounds, _, window, _| paint_refresh_glyph(bounds, 20. * scale, angle, foreground.opacity(opacity), window),
+                |bounds, _, _| crate::zoom::place(bounds),
+                move |_, (bounds, zoom), window, _| paint_refresh_glyph(bounds, 20. * scale * zoom, angle, foreground.opacity(opacity), window),
             )
             .size(px(INDICATOR))
             .into_any_element(),

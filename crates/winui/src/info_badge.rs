@@ -1,9 +1,10 @@
 use gpui_kit::{
-    App, Hsla, IntoElement, ParentElement as _, Refineable as _, RenderOnce, SharedString, StyleRefinement, Styled, Window, div, px,
+    App, Hsla, IntoElement, ParentElement as _, Refineable as _, RenderOnce, SharedString, StyleRefinement, Styled, Window, px,
 };
 
 use crate::ActiveWinUiTheme as _;
 use crate::tokens::keys;
+use crate::zoom::div;
 
 /// The colour style of an InfoBadge: WinUI's `…InfoBadgeStyle` families.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

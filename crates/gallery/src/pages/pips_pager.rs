@@ -1,7 +1,8 @@
-use gpui_kit::{AnyElement, App, Context, IntoElement, ObjectFit, ParentElement, Styled, StyledImage as _, WeakEntity, div, img, px};
+use gpui_kit::{AnyElement, App, Context, IntoElement, ObjectFit, ParentElement, Styled, StyledImage as _, WeakEntity, img, px};
 use gpui_kit_winui::{ComboBox, FlipView, PipsPager, PipsPagerButtonVisibility, PipsPagerWrapMode};
 
 use crate::{Gallery, landscape, sample};
+use gpui_kit_winui::zoom::div;
 
 /// State the page's samples keep between frames.
 #[derive(Default)]

@@ -137,18 +137,18 @@ Generated from the gallery with `cargo run -p xtask -- progress`. "Not ported" o
 | XamlUICommand | Not ported |
 
 </details>
-<details><summary><b>Motion</b> &nbsp;1 / 1</summary>
+<details><summary><b>Motion</b> &nbsp;6 / 6</summary>
 
 | Control | Status |
 |---|---|
 | Animation interop | Not ported |
 | Composition | Not ported |
-| Connected Animation | Not ported |
+| Connected Animation | ✅ Done |
 | Easing Functions | ✅ Done |
-| Implicit Transitions | Not ported |
-| Page Transitions | Not ported |
-| Theme Transitions | Not ported |
-| ParallaxView | Not ported |
+| Implicit Transitions | ✅ Done |
+| Page Transitions | ✅ Done |
+| Theme Transitions | ✅ Done |
+| ParallaxView | ✅ Done |
 
 </details>
 <details><summary><b>Navigation</b> &nbsp;5 / 5</summary>

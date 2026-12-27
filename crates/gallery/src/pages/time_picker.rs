@@ -1,7 +1,8 @@
-use gpui_kit::{AnyElement, Context, ParentElement as _, Styled as _, Window, div, px};
+use gpui_kit::{AnyElement, Context, ParentElement as _, Styled as _, Window, px};
 use gpui_kit_winui::{ClockIdentifier, Time, TimePicker};
 
 use crate::{Gallery, sample};
+use gpui_kit_winui::zoom::div;
 
 /// State the page's samples keep between frames.
 pub(crate) struct State {

@@ -1,0 +1,18 @@
+--- header
+Use the RepositionThemeTransition to react to layout changes.
+--- xaml
+<Rectangle x:Name="RightRectangle" Fill="Blue" >
+    <Rectangle.Transitions>
+        <TransitionCollection>
+            <RepositionThemeTransition />
+        </TransitionCollection>
+    </Rectangle.Transitions>
+</Rectangle>
+--- rust
+let mut panel = ChildrenTransitions::new("panel").flex().reposition(RepositionThemeTransition::default());
+panel = panel.child("left", square(0xff0000));
+if self.show_middle {
+    panel = panel.child("middle", square(0x008000));
+}
+// when the middle one goes, this one glides over
+panel = panel.child("right", square(0x0000ff));

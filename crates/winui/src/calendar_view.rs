@@ -11,9 +11,9 @@ use web_time::Instant;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    App, Bounds, DispatchPhase, Div, ElementId, Entity, FocusHandle, FontWeight, HitboxBehavior, Hsla,
+    App, Bounds, DispatchPhase, ElementId, Entity, FocusHandle, FontWeight, HitboxBehavior, Hsla,
     InteractiveElement as _, IntoElement, ParentElement, Pixels, RenderOnce, ScrollEvent, ScrollSource, SharedString, Stateful,
-    StatefulInteractiveElement as _, Styled, Window, canvas, div, px,
+    StatefulInteractiveElement as _, Styled, Window, canvas, px,
 };
 
 use crate::ActiveWinUiTheme as _;
@@ -21,6 +21,7 @@ use crate::globalization::{Calendar, CalendarIdentifier, today, user_language};
 use crate::tokens::keys;
 use crate::touch::Pan;
 use crate::visual::{Ease, focus_rect, motion_ms};
+use crate::zoom::{Div, div};
 
 /// Which days a [`CalendarView`] lets the user select.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

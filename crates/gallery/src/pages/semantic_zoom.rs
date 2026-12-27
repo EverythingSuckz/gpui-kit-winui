@@ -1,9 +1,10 @@
 use std::sync::Arc;
 
-use gpui_kit::{AnyElement, Context, FontWeight, IntoElement, ParentElement, Styled, Window, div, px};
+use gpui_kit::{AnyElement, Context, FontWeight, IntoElement, ParentElement, Styled, Window, px};
 use gpui_kit_winui::{SemanticZoom, SemanticZoomGroup};
 
 use crate::{Gallery, body, sample};
+use gpui_kit_winui::zoom::div;
 
 // every item is as large as the first: 300 of text and its margins, three lines
 const ITEM_SIZE: (f32, f32) = (324., 69.);

@@ -12,13 +12,14 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, AppContext as _, Bounds, ElementId, Entity, FocusHandle, FontWeight, Hsla, Image, InteractiveElement as _, IntoElement,
     KeyDownEvent, MouseButton, ParentElement as _, PathBuilder, Pixels, Refineable as _, RenderOnce, ScrollEvent, SharedString,
-    StatefulInteractiveElement as _, StyleRefinement, Styled, Window, canvas, div, img, point, px,
+    StatefulInteractiveElement as _, StyleRefinement, Styled, Window, canvas, img, point, px,
 };
 
 use crate::templates::{CONTROL, Look, Template, styles};
 use crate::tokens::keys;
 use crate::visual::{CommonState, Ease, ScalarTrack, Spring, VisualState, focus_rect, motion_ms, track_pointer};
 use crate::{ActiveWinUiTheme as _, MenuFlyout, tool_tip};
+use crate::zoom::{Pen, div};
 
 // TabView.cpp's c_scrollAmount
 const SCROLL_AMOUNT: f32 = 50.;
@@ -491,7 +492,7 @@ fn button_colors(style: &str, common: CommonState, cx: &App) -> (Look<'static>, 
     (look, background, foreground)
 }
 
-fn glyph_box(look: &Look, glyph: &'static str, background: Hsla, foreground: Hsla, cx: &App) -> gpui_kit::Div {
+fn glyph_box(look: &Look, glyph: &'static str, background: Hsla, foreground: Hsla, cx: &App) -> crate::zoom::Div {
     let size = look.px(CONTROL, "FontSize");
     div()
         .relative()
@@ -764,15 +765,15 @@ impl gpui_kit::Render for TabDragPreview {
 
 /// The selected tab's outward-curving bottom corners (`UpdateTabGeometry`) and
 /// the border arcs over them, outside the tab's own box.
-fn paint_flares(tab: Bounds<Pixels>, fill: Hsla, stroke: Hsla, window: &mut Window) {
-    let r = px(FLARE);
+fn paint_flares((tab, scale): (Bounds<Pixels>, f32), fill: Hsla, stroke: Hsla, window: &mut Window) {
+    let r = px(FLARE * scale);
     let radii = point(r, r);
     let none = px(0.);
     let bottom = tab.bottom();
     for right in [false, true] {
         let edge = if right { tab.right() } else { tab.left() };
         // x is measured outwards from the tab's edge
-        let at = |x: f32, y: f32| point(if right { edge + px(x) } else { edge - px(x) }, bottom - r + px(y));
+        let at = |x: f32, y: f32| point(if right { edge + px(x * scale) } else { edge - px(x * scale) }, bottom - r + px(y * scale));
         let mut shape = PathBuilder::fill();
         shape.move_to(at(0., 0.));
         shape.arc_to(radii, none, false, !right, at(FLARE, FLARE));
@@ -1277,10 +1278,10 @@ impl RenderOnce for TabView {
             let bounds = selected_bounds.clone();
             let (fill, stroke) = (selected_fill.opacity(selected_fade), line.opacity(selected_fade));
             canvas(
-                |_, _, _| {},
-                move |_, _, window, _| {
+                |_, _, _| Pen::new(),
+                move |_, pen, window, _| {
                     if let Some(tab) = bounds.get() {
-                        paint_flares(tab, fill, stroke, window);
+                        paint_flares((pen.bounds(tab), pen.scale()), fill, stroke, window);
                     }
                 },
             )

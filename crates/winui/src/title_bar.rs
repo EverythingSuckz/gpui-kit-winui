@@ -4,13 +4,14 @@ use web_time::Instant;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, Bounds, ElementId, InteractiveElement as _, IntoElement, ParentElement, Pixels, RenderOnce,
-    SharedString, StatefulInteractiveElement as _, Styled, TitlebarOptions, Window, WindowControlArea, canvas, deferred, div, hsla,
+    SharedString, StatefulInteractiveElement as _, Styled, TitlebarOptions, Window, WindowControlArea, canvas, deferred, hsla,
     px, rgb,
 };
 
 use crate::ActiveWinUiTheme as _;
 use crate::tokens::keys;
 use crate::visual::{CommonState, VisualState, motion_ms, track_pointer};
+use crate::zoom::div;
 
 type Handler = Rc<dyn Fn(&mut Window, &mut App)>;
 

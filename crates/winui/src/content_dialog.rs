@@ -5,14 +5,15 @@ use web_time::Instant;
 use gpui_kit::base::Dialog;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, App, BoxShadow, Context, Div, ElementId, Entity, EventEmitter, FocusHandle, FontWeight, Hsla, InteractiveElement as _,
-    IntoElement, MouseButton, ParentElement, Pixels, RenderOnce, SharedString, Styled as _, Window, div, point, px,
+    AnyElement, App, BoxShadow, Context, ElementId, Entity, EventEmitter, FocusHandle, FontWeight, Hsla, InteractiveElement as _,
+    IntoElement, MouseButton, ParentElement, Pixels, RenderOnce, SharedString, Styled as _, Window, point, px,
 };
 
 use crate::templates::{CONTROL, Look, Template, styles};
 use crate::tokens::keys;
 use crate::visual::{Chrome, motion_ms};
 use crate::{Button, ButtonVariants as _};
+use crate::zoom::{Div, div};
 
 // ContentDialogOpenCloseThemeTransition::s_OpacityChangeDuration, linear both ways;
 // its 1.05 scale can't be done in gpui

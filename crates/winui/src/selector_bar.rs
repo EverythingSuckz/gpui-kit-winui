@@ -9,12 +9,13 @@ use web_time::Instant;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     App, ClickEvent, ElementId, InteractiveElement as _, IntoElement, ParentElement, RenderOnce, SharedString,
-    StatefulInteractiveElement as _, Styled, Window, div, px,
+    StatefulInteractiveElement as _, Styled, Window, px,
 };
 
 use crate::ActiveWinUiTheme as _;
 use crate::tokens::keys;
 use crate::visual::{CommonState, Ease, ScalarTrack, VisualState, motion_ms, track_pointer};
+use crate::zoom::div;
 
 type ChangeHandler = Rc<dyn Fn(&usize, &mut Window, &mut App)>;
 
@@ -184,7 +185,8 @@ impl RenderOnce for SelectorBar {
                     .h(px(pill_h))
                     .rounded(px(1.))
                     .bg(pill_target)
-                    .opacity(pill_opacity),
+                    .opacity(pill_opacity)
+                    ,
             );
             let element = div().id(id).relative().flex().flex_col().child(content).child(pill_row);
             let element = track_pointer(element, &visual).when(!item.disabled, |d| {

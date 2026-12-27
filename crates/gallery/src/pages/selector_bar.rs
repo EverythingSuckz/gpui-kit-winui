@@ -1,7 +1,8 @@
-use gpui_kit::{AnyElement, App, Context, Div, FontWeight, Hsla, IntoElement, ParentElement, Styled, WeakEntity, Window, div, px, rgb};
+use gpui_kit::{AnyElement, App, Context, FontWeight, Hsla, IntoElement, ParentElement, Styled, WeakEntity, Window, px, rgb};
 use gpui_kit_winui::{ActiveWinUiTheme as _, ItemsLayout, ItemsView, SelectorBar, SelectorBarItem, tokens::keys};
 
-use crate::{Gallery, PageTransition, body, sample};
+use crate::{Gallery, Slide, body, sample};
+use gpui_kit_winui::zoom::{Div, div};
 
 /// State the page's samples keep between frames.
 #[derive(Default)]
@@ -10,7 +11,7 @@ pub(crate) struct State {
     /// Page1 is selected at first (IsSelected).
     page: usize,
     /// When the frame last navigated, and which way it slid.
-    navigated: Option<(web_time::Instant, PageTransition)>,
+    navigated: Option<(web_time::Instant, Slide)>,
     /// Pink is selected at first.
     collection: usize,
 }
@@ -53,11 +54,10 @@ impl Gallery {
         let (dx, alpha) = match self.selector_bar.navigated {
             Some((at, way)) => {
                 let ms = at.elapsed().as_secs_f32() * 1000.;
-                if ms < PageTransition::MS {
+                if ms < Slide::MS {
                     window.request_animation_frame();
                 }
-                let (dx, _, alpha) = way.frame(ms, false);
-                (dx, alpha)
+                way.frame(ms)
             }
             None => (0., 1.),
         };
@@ -82,7 +82,7 @@ impl Gallery {
                                 let i = *i;
                                 update(&this, cx, |s| {
                                     // SelectorBar2_SelectionChanged: FromRight going forward, FromLeft going back
-                                    let way = if i > s.page { PageTransition::FromRight } else { PageTransition::FromLeft };
+                                    let way = if i > s.page { Slide::FromRight } else { Slide::FromLeft };
                                     s.navigated = Some((web_time::Instant::now(), way));
                                     s.page = i;
                                 })

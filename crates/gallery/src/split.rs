@@ -9,13 +9,13 @@ use std::rc::Rc;
 
 use gpui_kit::base::input::{InputState, TextareaState};
 use gpui_kit::{
-    AnyElement, App, AppContext as _, AvailableSpace, Bounds, ContentMask, Context, Div, Element, ElementId, Entity, EntityId, Global,
+    AnyElement, App, AppContext as _, AvailableSpace, Bounds, ContentMask, Context, Element, ElementId, Entity, EntityId, Global,
     GlobalElementId, InspectorElementId, IntoElement, LayoutId, ParentElement as _, Pixels, Point, Position, Render, Style, StyleRefinement,
-    Styled as _, Subscription, WeakEntity, Window, canvas, div,
-};
+    Styled as _, Subscription, WeakEntity, Window, canvas, };
 use gpui_kit_winui::{ColorPickerState, NumberBoxState, RequestedTheme, SliderState};
 
 use crate::Gallery;
+use gpui_kit_winui::zoom::{Div, div};
 
 /// Where something drawn elsewhere belongs: its bounds and clip.
 pub type Slot = Rc<Cell<Option<(Bounds<Pixels>, ContentMask<Pixels>)>>>;
@@ -128,10 +128,9 @@ pub struct Layer {
 
 impl Render for Layer {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let (lifts, opacity, theme) =
-            self.gallery.read_with(cx, |g, _| (g.lifts.clone(), g.page_opacity, g.sample_theme)).unwrap_or_default();
+        let (lifts, theme) = self.gallery.read_with(cx, |g, _| (g.lifts.clone(), g.sample_theme)).unwrap_or_default();
         let lifts = lifts.borrow();
-        div().absolute().opacity(opacity).children(lifts.iter().map(|(slot, build)| {
+        div().absolute().children(lifts.iter().map(|(slot, build)| {
             let child = RequestedTheme::new(theme, build()).into_any_element();
             Portal::new(slot, move |bounds, _| placed(bounds, child).into_any_element())
         }))

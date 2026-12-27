@@ -2,10 +2,11 @@
 use std::sync::Arc;
 
 use gpui_kit::prelude::*;
-use gpui_kit::{AnyElement, Context, Entity, Image, ImageFormat, ObjectFit, SharedString, Window, div, img, px};
+use gpui_kit::{AnyElement, Context, Entity, Image, ImageFormat, ObjectFit, SharedString, Window, img, px};
 use gpui_kit_winui::{AnimatedImage, AnimatedImageState, Button, NineGridImage, RadioButton};
 
 use crate::{Gallery, body, sample, scenery};
+use gpui_kit_winui::zoom::div;
 
 const STRETCHES: [&str; 4] = ["None", "Fill", "Uniform", "UniformToFill"];
 

@@ -3,8 +3,8 @@ use web_time::Instant;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, App, Bounds, BoxShadow, Div, ElementId, Entity, FocusHandle, Hsla, InteractiveElement as _, IntoElement,
-    ParentElement as _, Pixels, Point, Styled as _, Window, anchored, canvas, deferred, div, point, px,
+    AnyElement, App, Bounds, BoxShadow, ElementId, Entity, FocusHandle, Hsla, InteractiveElement as _, IntoElement,
+    ParentElement as _, Pixels, Point, Styled as _, Window, anchored, canvas, deferred, point, px,
 };
 
 use crate::ActiveWinUiTheme as _;
@@ -12,6 +12,7 @@ use crate::menu_flyout::{self, MenuFlyout, MenuState};
 use crate::templates::{CONTROL, Look, Template, styles};
 use crate::tokens::keys;
 use crate::visual::{Ease, POPUP, motion_ms, on_deactivate};
+use crate::zoom::{Div, div};
 
 // MenuPopupThemeTransition (dxaml LayoutTransition_partial.cpp): the menu
 // slides in from half its height inside its final clip, and fades to close

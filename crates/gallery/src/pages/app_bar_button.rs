@@ -2,11 +2,12 @@ use std::sync::{Arc, OnceLock};
 
 use gpui_kit::{
     AnyElement, App, ClickEvent, Context, Image, ImageFormat, IntoElement, ParentElement, PathBuilder, Styled, WeakEntity, Window, canvas,
-    div, img, point, px,
+    img, point, px,
 };
 use gpui_kit_winui::{AppBarButton, AppBarSeparator, AppBarToggleButton, CommandBar, Flyout, TextBox};
 
 use crate::{Gallery, family, sample};
+use gpui_kit_winui::zoom::{self, div};
 
 /// State the page's samples keep between frames.
 pub(crate) struct State {
@@ -29,9 +30,9 @@ impl Default for State {
 fn path_icon() -> impl IntoElement {
     const SIZE: f32 = 20.;
     canvas(
-        |_, _, _| {},
-        |bounds, _, window, _| {
-            let scale = SIZE / 24.;
+        |bounds, _, _| zoom::place(bounds),
+        |_, (bounds, zoom), window, _| {
+            let scale = SIZE / 24. * zoom;
             let at = |x: f32, y: f32| bounds.origin + point(px(x * scale), px(y * scale));
             let mut path = PathBuilder::fill();
             path.move_to(at(20., 20.));

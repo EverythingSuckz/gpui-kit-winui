@@ -1,6 +1,6 @@
 //! WinUI's SplitView.
 use gpui_kit::prelude::*;
-use gpui_kit::{AnyElement, Context, Entity, FontWeight, SharedString, Window, div, px, rgb};
+use gpui_kit::{AnyElement, Context, Entity, FontWeight, SharedString, Window, px, rgb};
 use gpui_kit_winui::tokens::keys;
 use gpui_kit_winui::{
     ActiveWinUiTheme as _, ComboBox, ListView, Slider, SliderEvent, SliderState, SplitView, SplitViewDisplayMode, SplitViewPanePlacement,
@@ -8,6 +8,7 @@ use gpui_kit_winui::{
 };
 
 use crate::{Gallery, sample};
+use gpui_kit_winui::zoom::div;
 
 /// NavLinks, with the glyphs of their `Symbol` values.
 const NAV_LINKS: [(&str, &str); 4] = [("People", "\u{e125}"), ("Globe", "\u{e12b}"), ("Message", "\u{e15f}"), ("Mail", "\u{e119}")];

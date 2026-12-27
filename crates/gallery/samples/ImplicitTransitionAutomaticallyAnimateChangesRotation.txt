@@ -1,0 +1,14 @@
+--- header
+Automatically animate changes to Rotation
+--- xaml
+<!-- Automatically animate changes to Rotation -->
+<Rectangle x:Name="rectangle" Width="50" Height="50" Rotation="0" >
+    <Rectangle.RotationTransition>
+        <ScalarTransition />
+    </Rectangle.RotationTransition>
+</Rectangle>
+--- rust
+// self.rotation = $(Rotation);
+let rotation = ScalarTransition::default().animate("rotation", self.rotation, window, cx);
+// gpui turns no elements, so the square is a path with turned corners
+canvas(|_, _, _| (), move |bounds, _, window, _| paint_square(bounds, rotation, window)).size(px(50.))

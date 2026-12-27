@@ -1,9 +1,10 @@
-use gpui_kit::{AnyElement, Context, FontWeight, ImageFormat, IntoElement, ParentElement as _, Styled, div, img, px};
+use gpui_kit::{AnyElement, Context, FontWeight, ImageFormat, IntoElement, ParentElement as _, Styled, img, px};
 use gpui_kit_winui::tokens::keys;
 use gpui_kit_winui::{ActiveWinUiTheme as _, RequestedTheme, ScrollViewer};
 
 use super::design::{caption, heading, row, swatch};
 use crate::{Gallery, body, home};
+use gpui_kit_winui::zoom::div;
 
 const INTRO: [&str; 2] = [
     "The use of consistently sized spacing and gutters semantically groups an experience into separate components. These values map to our rounded corner logic and together help create a cohesive and usable layout. A best practice in design is to use a 4px grid. This means that any spacing or sizing should be a multiple of 4. This helps to create a consistent and harmonious layout and these values are easy to scale.",

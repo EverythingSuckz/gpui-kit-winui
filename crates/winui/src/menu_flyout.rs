@@ -5,9 +5,8 @@ use web_time::Instant;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, App, Bounds, Context, DispatchPhase, Div, ElementId, Entity, InteractiveElement as _, IntoElement, MouseMoveEvent,
-    ParentElement as _, Pixels, Point, SharedString, StatefulInteractiveElement as _, Styled as _, Task, TextRun, Window, canvas, div,
-    font, point, px,
+    AnyElement, App, Bounds, Context, DispatchPhase, ElementId, Entity, InteractiveElement as _, IntoElement, MouseMoveEvent,
+    ParentElement as _, Pixels, Point, SharedString, StatefulInteractiveElement as _, Styled as _, Task, TextRun, Window, canvas, font, point, px,
 };
 
 use crate::ActiveWinUiTheme as _;
@@ -15,6 +14,7 @@ use crate::flyout::{FlyoutPlacement, FlyoutState, LINE, Surface, close, device_b
 use crate::templates::{CONTROL, Look, Template, styles};
 use crate::tokens::keys;
 use crate::visual::{VisualState, focus_rect, track_pointer};
+use crate::zoom::{Div, div};
 
 // CascadingMenuHelper: m_subMenuOverlapPixels and DefaultMenuShowDelay
 const SUB_OVERLAP: f32 = 4.;

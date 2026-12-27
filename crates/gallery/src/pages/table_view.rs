@@ -6,8 +6,8 @@ use std::time::Duration;
 use gpui_kit::base::input::InputState;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, App, AppContext as _, Context, Div, Entity, FontWeight, IntoElement, ParentElement, SharedString, Styled, Task, WeakEntity,
-    Window, div, px,
+    AnyElement, App, AppContext as _, Context, Entity, FontWeight, IntoElement, ParentElement, SharedString, Styled, Task, WeakEntity,
+    Window, px,
 };
 use gpui_kit_winui::tokens::keys;
 use gpui_kit_winui::{
@@ -17,6 +17,7 @@ use gpui_kit_winui::{
 };
 
 use crate::{Gallery, body, sample};
+use gpui_kit_winui::zoom::{Div, div};
 
 const PAGE: &str = "TableView";
 const COPY: &str = "\u{e8c8}";

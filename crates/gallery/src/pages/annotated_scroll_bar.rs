@@ -1,12 +1,13 @@
 //! WinUI Gallery's AnnotatedScrollBar page.
 use gpui_kit::prelude::*;
-use gpui_kit::{AnyElement, Context, Entity, Hsla, SharedString, Window, div, px, rgb, size};
+use gpui_kit::{AnyElement, Context, Entity, Hsla, SharedString, Window, px, rgb, size};
 use gpui_kit_winui::{
     AnnotatedScrollBar, AnnotatedScrollBarLabel, ItemsRepeater, RepeaterLayout, ScrollBarVisibility, ScrollView, ScrollViewState, Slider,
     SliderState,
 };
 
 use crate::{Gallery, body, sample};
+use gpui_kit_winui::zoom::div;
 
 // AzureCount and the rest, with Colors' values
 const SECTIONS: [(&str, u32, usize); 5] =

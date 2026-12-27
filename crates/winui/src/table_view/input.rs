@@ -3,9 +3,9 @@
 use std::rc::Rc;
 
 use gpui_kit::{
-    AnyElement, App, AppContext as _, DispatchPhase, Div, Entity, Focusable as _, HitboxBehavior, InteractiveElement, IntoElement, KeyDownEvent, MouseButton,
+    AnyElement, App, AppContext as _, DispatchPhase, Entity, Focusable as _, HitboxBehavior, InteractiveElement, IntoElement, KeyDownEvent, MouseButton,
     MouseDownEvent, MouseMoveEvent, MouseUpEvent, ParentElement as _, Pixels, Point, SharedString, Stateful,
-    StatefulInteractiveElement as _, Styled as _, TouchPhase, Window, canvas, div, px,
+    StatefulInteractiveElement as _, Styled as _, TouchPhase, Window, canvas, px,
 };
 
 use super::draw::{self, Layout};
@@ -18,6 +18,7 @@ use crate::text_box::TextBox;
 use crate::tokens::keys;
 use crate::touch::on_touch_drag;
 use crate::{ActiveWinUiTheme as _, flyout};
+use crate::zoom::{Div, div};
 
 type State = Entity<TableViewState>;
 

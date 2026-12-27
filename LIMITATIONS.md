@@ -7,6 +7,8 @@ Where gpui-kit-winui differs from WinUI 3, and why. The gallery's home page show
 - **Popups stay inside the window.** gpui has no popup windows on Windows, so menus, flyouts, tooltips and combo box lists can't reach past the window's edge as WinUI's do. They flip, shift or scroll to fit.
 - **No acrylic.** gpui can't blur what is behind an element, so menus and flyouts use WinUI's solid fallback colours, and there is no SystemBackdropElement. The window itself does get Mica or acrylic.
 - **Elements can't be scaled.** Zoom animations lay the control out at each size instead, so a SemanticZoom's items are built by a function that is given the scale. In a TeachingTip, your own content and hero image are cut to the growing tip rather than shrunk.
+- **Page Transitions:** Common grows and shrinks a page from its left edge, where WinUI turns it like a door: gpui can't tilt what it draws.
+- **Connected Animation:** What flies is drawn by a function that is given the size and scale, not a picture of the element.
 - **Viewbox:** Content is built again for each scale, so you give it a function instead of an element. With Fill, text keeps its proportions.
 - **No radial gradients.** WinUI's RadialGradientBrush has no counterpart.
 - **Fewer languages in the browser.** The web build's font only has Latin letters, so calendars stick to those languages, and the Julian and Korean calendars show Gregorian dates.
@@ -52,6 +54,9 @@ Where gpui-kit-winui differs from WinUI 3, and why. The gallery's home page show
 - **SemanticZoom:** The group names light up under the pointer, since clicking one opens it. WinUI Gallery's don't.
 - **TabView:** Tabs open and close in one continuous movement, with their neighbours and the add button. WinUI fades a tab first and moves the rest afterwards.
 - **PagerControl:** The current page is underlined from the start. WinUI's underline only appears once you change the page. The numbers glide to their new places; WinUI swaps them and moves only the underline.
+- **Connected Animation:** What flies never turns see-through halfway, and Gravity goes straight there with a shadow. WinUI's dips on the way, which looks like a bounce.
+- **Page Transitions:** A page grows and shrinks in a zoom only if it is built with `gpui_kit_winui::zoom::div`, as all the controls are. gpui's own `div` keeps its size, and so do crossed-out text and a text box with the focus.
+- **Theme Transitions:** Rows close the gap as soon as one is removed. WinUI's wait a moment first.
 - **Pivot:** The underline glides to the header you pick. In WinUI it jumps there halfway through the change of content.
 - **NavigationView:** When the app changes the page itself, the menu opens its group, scrolls to it and glides the highlight there. WinUI leaves the opening and scrolling to the app. The arrow beside a group is a button of its own that only opens and closes it; in WinUI it belongs to the row and selects the page too.
 - **Chart:** The first and last bars are drawn whole, where WinUI cuts them in half, and dates sit on their own day; WinUI's are a day early.

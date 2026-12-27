@@ -1,9 +1,10 @@
-use gpui_kit::{AnyElement, Context, ImageFormat, IntoElement, ParentElement as _, Styled, div, img, px};
+use gpui_kit::{AnyElement, Context, ImageFormat, IntoElement, ParentElement as _, Styled, img, px};
 use gpui_kit_winui::tokens::keys;
 use gpui_kit_winui::{ActiveWinUiTheme as _, RichTextBlock, Run, ScrollViewer};
 
 use super::design::{CopyButton, caption, heading, row, swatch};
 use crate::{Gallery, body, family, home, sample};
+use gpui_kit_winui::zoom::div;
 
 const INTRO: &str = "Geometry describes the shape, size and position of UI elements on screen. These fundamental design elements help experiences feel coherent across the entire design system. WinUI uses three levels of rounding depending on what UI component is being rounded and how that component is arranged relative to neighboring elements. You can reference built-in corner radii styles using: ";
 const ROWS: [(&str, &str, &str); 3] = [

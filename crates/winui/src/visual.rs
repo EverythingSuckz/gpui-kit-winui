@@ -273,10 +273,10 @@ pub(crate) fn on_deactivate(owner: &ElementId, window: &mut Window, cx: &mut App
 /// WinUI's focus rect as an overlay for a control whose own fill is see-through
 /// (a shadow ring would show through it). `margin` is how far it reaches out of
 /// the parent on each side: left, top, right, bottom.
-pub(crate) fn focus_rect(margin: [gpui_kit::Pixels; 4], radius: gpui_kit::Pixels, cx: &App) -> gpui_kit::Div {
+pub(crate) fn focus_rect(margin: [gpui_kit::Pixels; 4], radius: gpui_kit::Pixels, cx: &App) -> crate::zoom::Div {
     use crate::ActiveWinUiTheme as _;
     use crate::tokens::keys;
-    use gpui_kit::{ParentElement as _, Styled as _, div, px};
+    use gpui_kit::{ParentElement as _, Styled as _, px};
     let theme = cx.winui();
     let [l, t, r, b] = margin;
     div()
@@ -392,8 +392,8 @@ pub struct Chrome {
 }
 
 impl Chrome {
-    pub fn layers(self) -> Vec<gpui_kit::Div> {
-        use gpui_kit::{div, px};
+    pub fn layers(self) -> Vec<crate::zoom::Div> {
+        use gpui_kit::px;
         let [l, t, r, b] = self.widths;
         let fill = if self.inner_fill {
             div().absolute().left(l).top(t).right(r).bottom(b).rounded(self.radius - t).bg(self.fill)
@@ -424,8 +424,9 @@ impl Chrome {
 pub fn chevron(turn: f32, size: gpui_kit::Pixels, color: Hsla) -> impl IntoElement {
     let em = size.as_f32();
     gpui_kit::canvas(
-        |_, _, _| {},
-        move |bounds, _, window, _| {
+        |bounds, _, _| crate::zoom::place(bounds),
+        move |_, (bounds, scale), window, _| {
+            let em = em * scale;
             let options = gpui_kit::StrokeOptions {
                 line_width: em / 16.,
                 line_cap: gpui_kit::LineCap::Round,
@@ -463,6 +464,7 @@ enum Gear {
 // AnimatedSettingsVisualSource's gear (four nested rings: teeth, cutout, hub,
 // hole), centred, in 1/16 em; Lottie draws the curves as control, control, end
 use Gear::{C, L, M, Z};
+use crate::zoom::div;
 #[allow(clippy::approx_constant)]
 const GEAR: &[Gear] = &[
     M(-6.979, -2.258),
@@ -564,8 +566,9 @@ const GEAR: &[Gear] = &[
 pub fn settings_gear(degrees: f32, size: gpui_kit::Pixels, color: Hsla) -> impl IntoElement {
     let em = size.as_f32();
     gpui_kit::canvas(
-        |_, _, _| {},
-        move |bounds, _, window, _| {
+        |bounds, _, _| crate::zoom::place(bounds),
+        move |_, (bounds, scale), window, _| {
+            let em = em * scale;
             let (sin, cos) = degrees.to_radians().sin_cos();
             let at = |x: f32, y: f32| {
                 let scale = em / 16.;

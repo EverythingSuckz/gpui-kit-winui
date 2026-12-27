@@ -3,10 +3,11 @@
 
 use gpui_kit::{
     AnyElement, App, AvailableSpace, Bounds, ContentMask, Element, ElementId, GlobalElementId, InspectorElementId, IntoElement as _, LayoutId, ParentElement as _,
-    Pixels, Refineable as _, Size, Style, StyleRefinement, Styled as _, Window, div, point, px, size,
+    Pixels, Refineable as _, Size, Style, StyleRefinement, Styled as _, Window, point, px, size,
 };
 
 use crate::Arranged;
+use crate::zoom::{Look, Pen, div, zooming};
 
 /// A child's desired size in the space offered; `None` offers as much as it wants.
 pub(crate) type Measure<'a> = dyn FnMut(usize, Size<Option<f32>>) -> Size<f32> + 'a;
@@ -23,6 +24,8 @@ pub(crate) struct Panel {
     /// The children's sizes with all the space they want, once measured.
     natural: Vec<Option<Size<Pixels>>>,
     arrange: Arrange,
+    // taken from the style in a page that zooms
+    look: Option<Look>,
 }
 
 impl Panel {
@@ -38,7 +41,7 @@ impl Panel {
         let natural = vec![None; children.len()];
         let children =
             children.into_iter().map(|child| div().size_full().grid().grid_cols(1).grid_rows(1).child(child).into_any_element()).collect();
-        Self { id, style, children, natural, arrange: Box::new(arrange) }
+        Self { id, style, children, natural, arrange: Box::new(arrange), look: None }
     }
 
     fn arrange(&mut self, space: Size<Option<f32>>, window: &mut Window, cx: &mut App) -> Arranged {
@@ -63,7 +66,7 @@ impl Element for Panel {
     /// The size the panel was arranged for.
     type RequestLayoutState = Size<Option<f32>>;
     /// What the panel cuts its children to.
-    type PrepaintState = Option<ContentMask<Pixels>>;
+    type PrepaintState = (Option<ContentMask<Pixels>>, Pen);
 
     fn id(&self) -> Option<ElementId> {
         Some(self.id.clone())
@@ -80,6 +83,9 @@ impl Element for Panel {
         window: &mut Window,
         cx: &mut App,
     ) -> (LayoutId, Self::RequestLayoutState) {
+        if zooming() {
+            self.look = Some(Look::take(&mut self.style, window));
+        }
         // text wraps in the width the panel had last frame: this frame's isn't known yet
         let last = id.and_then(|id| window.with_element_state(id, |last: Option<Size<f32>>, _| (last, last.unwrap_or_default())));
         let space = match last {
@@ -128,14 +134,15 @@ impl Element for Panel {
         }
         // XAML's layout clip: only a panel with more in it than fits cuts it off
         let overflows = arranged.extent.width > inner.width + 0.5 || arranged.extent.height > inner.height + 0.5;
-        let clip = overflows.then_some(ContentMask { bounds });
+        let pen = Pen::new();
+        let clip = overflows.then(|| pen.mask(bounds));
         window.with_content_mask(clip, |window| {
             for (child, rect) in self.children.iter_mut().zip(&arranged.rects) {
                 child.layout_as_root(rect.size.map(|s| AvailableSpace::Definite(px(s))), window, cx);
                 child.prepaint_at(origin + rect.origin.map(px), window, cx);
             }
         });
-        clip
+        (clip, pen)
     }
 
     fn paint(
@@ -144,18 +151,25 @@ impl Element for Panel {
         _: Option<&InspectorElementId>,
         bounds: Bounds<Pixels>,
         _: &mut Self::RequestLayoutState,
-        clip: &mut Self::PrepaintState,
+        (clip, pen): &mut Self::PrepaintState,
         window: &mut Window,
         cx: &mut App,
     ) {
         let mut style = Style::default();
         style.refine(&self.style);
-        style.paint(bounds, window, cx, |window, cx| {
+        let at = pen.bounds(bounds);
+        if let Some(look) = &self.look {
+            look.paint_back(at, pen.scale(), window);
+        }
+        style.paint(at, window, cx, |window, cx| {
             window.with_content_mask(*clip, |window| {
                 for child in &mut self.children {
                     child.paint(window, cx);
                 }
             });
         });
+        if let Some(look) = &self.look {
+            look.paint_border(at, pen.scale(), window);
+        }
     }
 }

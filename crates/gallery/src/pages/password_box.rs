@@ -1,8 +1,9 @@
 use gpui_kit::base::input::{InputEvent, InputState};
-use gpui_kit::{AnyElement, AppContext as _, Context, Entity, ParentElement, SharedString, Styled, Subscription, Window, div, px};
+use gpui_kit::{AnyElement, AppContext as _, Context, Entity, ParentElement, SharedString, Styled, Subscription, Window, px};
 use gpui_kit_winui::{Checkbox, PasswordBox, PasswordRevealMode};
 
 use crate::{Gallery, output, sample};
+use gpui_kit_winui::zoom::div;
 
 /// State the page's samples keep between frames.
 pub(crate) struct State {

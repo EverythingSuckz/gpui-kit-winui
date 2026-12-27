@@ -13,12 +13,13 @@ use std::time::Duration;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, DevicePixels, ElementId, Hsla, InteractiveElement as _, IntoElement, ParentElement as _, RenderOnce,
-    SharedString, Size, Styled as _, Window, WindowAppearance, WindowControlArea, div, hsla, px, rgb,
+    SharedString, Size, Styled as _, Window, WindowAppearance, WindowControlArea, hsla, px, rgb,
 };
 
 use crate::ActiveWinUiTheme as _;
 use crate::tokens::{ThemeVariant, keys};
 use crate::visual::{CommonState, VisualState, track_pointer};
+use crate::zoom::div;
 
 const WS_POPUP: u32 = 0x8000_0000;
 const WS_CAPTION: u32 = 0x00c0_0000;

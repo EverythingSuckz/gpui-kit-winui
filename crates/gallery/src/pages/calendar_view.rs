@@ -1,9 +1,10 @@
 //! WinUI's CalendarView.
 
-use gpui_kit::{AnyElement, App, Context, IntoElement, ParentElement, SharedString, Styled, WeakEntity, Window, div, px};
+use gpui_kit::{AnyElement, App, Context, IntoElement, ParentElement, SharedString, Styled, WeakEntity, Window, px};
 use gpui_kit_winui::{CalendarIdentifier, CalendarView, CalendarViewSelectionMode, CheckBox, ComboBox};
 
 use crate::{Gallery, sample};
+use gpui_kit_winui::zoom::div;
 
 /// State the page's samples keep between frames.
 pub(crate) struct State {

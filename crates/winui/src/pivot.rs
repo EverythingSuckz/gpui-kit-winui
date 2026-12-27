@@ -11,12 +11,13 @@ use gpui_kit::{
     AnyElement, App, Bounds, ClickEvent, ElementId, Entity, FocusHandle, Font, FontWeight, Hsla,
     InteractiveElement as _, IntoElement, KeyDownEvent, MouseButton, ParentElement, Pixels,
     Refineable as _, RenderOnce, ShapedLine, SharedString, StatefulInteractiveElement as _,
-    StyleRefinement, Styled, TextRun, Window, canvas, div, point, px,
+    StyleRefinement, Styled, TextRun, Window, canvas, point, px,
 };
 
 use crate::ActiveWinUiTheme as _;
 use crate::tokens::keys;
 use crate::visual::{CommonState, Ease, Spring, VisualState, focus_rect, motion_ms, track_pointer};
+use crate::zoom::{Pen, div};
 
 type ChangeHandler = Rc<dyn Fn(&usize, &mut Window, &mut App)>;
 
@@ -388,24 +389,9 @@ impl Header {
         }
     }
 
-    fn paint(&self, bounds: Bounds<Pixels>, size: f32, color: Hsla, window: &mut Window) {
-        let baseline = bounds.top()
-            + (bounds.size.height - self.line.ascent - self.line.descent) / 2.
-            + self.line.ascent;
-        for run in &self.line.runs {
-            for glyph in run.glyphs.iter() {
-                let origin = point(
-                    bounds.left() + glyph.position.x - self.bearing,
-                    baseline + glyph.position.y,
-                );
-                let painted = if glyph.is_emoji {
-                    window.paint_emoji(origin, run.font_id, glyph.id, px(size))
-                } else {
-                    window.paint_glyph(origin, run.font_id, glyph.id, px(size), color)
-                };
-                painted.ok();
-            }
-        }
+    fn paint(&self, bounds: Bounds<Pixels>, color: Hsla, pen: Pen, window: &mut Window, cx: &App) {
+        let origin = bounds.origin - point(self.bearing, px(0.));
+        pen.line(&self.line, Bounds::new(origin, bounds.size), color, window, cx);
     }
 }
 
@@ -666,8 +652,8 @@ impl RenderOnce for Pivot {
             let header = headers[i].clone();
             let text_width = header.text_width;
             let text = canvas(
-                |_, _, _| (),
-                move |bounds, _, window, _| header.paint(bounds, header_size, color, window),
+                |_, _, _| Pen::new(),
+                move |bounds, pen, window, cx| header.paint(bounds, color, pen, window, cx),
             )
             .absolute()
             .left(pad_l)

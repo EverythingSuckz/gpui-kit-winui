@@ -1,9 +1,10 @@
 //! WinUI's CalendarDatePicker.
 
-use gpui_kit::{AnyElement, Context, ParentElement, Styled, Window, div};
+use gpui_kit::{AnyElement, Context, ParentElement, Styled, Window};
 use gpui_kit_winui::CalendarDatePicker;
 
 use crate::{Gallery, sample};
+use gpui_kit_winui::zoom::div;
 
 impl Gallery {
     pub(crate) fn calendar_date_picker_samples(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> Vec<AnyElement> {

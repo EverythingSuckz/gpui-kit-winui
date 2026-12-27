@@ -5,14 +5,15 @@ use std::time::Duration;
 use gpui_kit::base::input::InputState;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, App, AppContext as _, ClickEvent, ClipboardEntry, ClipboardItem, ClipboardReadError, Context, Div, Entity, Image,
-    ObjectFit, ParentElement as _, SharedString, Styled as _, StyledImage as _, Task, Window, div, img, px,
+    AnyElement, App, AppContext as _, ClickEvent, ClipboardEntry, ClipboardItem, ClipboardReadError, Context, Entity, Image,
+    ObjectFit, ParentElement as _, SharedString, Styled as _, StyledImage as _, Task, Window, img, px,
 };
 use gpui_kit_winui::tokens::keys;
 use gpui_kit_winui::{ActiveWinUiTheme as _, Button, RichEditBox, RichEditState, TextBox, ToggleSwitch};
 
 use crate::pages::command_bar_flyout::rainier;
 use crate::{Gallery, body, sample};
+use gpui_kit_winui::zoom::{Div, div};
 
 // tests click everything, and the clipboard is the developer's own
 #[cfg(all(windows, not(test)))]

@@ -8,14 +8,14 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, Bounds, DispatchPhase, ElementId, Entity, Hitbox, HitboxBehavior, InteractiveElement as _,
     IntoElement, MouseButton, MouseMoveEvent, MouseUpEvent, ParentElement, Pixels, Refineable as _, RenderOnce,
-    ScrollEvent, ScrollHandle, ScrollSource, StatefulInteractiveElement as _, StyleRefinement, Styled, Window, canvas, div,
-    Point, point, px,
+    ScrollEvent, ScrollHandle, ScrollSource, StatefulInteractiveElement as _, StyleRefinement, Styled, Window, canvas, Point, point, px,
 };
 
 use crate::ActiveWinUiTheme as _;
 use crate::tokens::keys;
 use crate::touch::{Pan, PanStep, stop_fling};
 use crate::visual::{Ease, ScalarTrack, motion_ms};
+use crate::zoom::div;
 
 // measured from WinUI Gallery (DirectManipulation): a wheel notch of 3 lines
 // scrolls 15% of the viewport, easing out over 220ms

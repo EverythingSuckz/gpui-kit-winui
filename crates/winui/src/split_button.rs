@@ -4,13 +4,14 @@ use std::sync::Arc;
 use gpui_kit::base::{self, Disableable};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, App, Div, ElementId, InteractiveElement as _, IntoElement, ParentElement, Pixels, Refineable as _,
-    RenderOnce, SharedString, StatefulInteractiveElement as _, StyleRefinement, Styled, Window, div, px,
+    AnyElement, App, ElementId, InteractiveElement as _, IntoElement, ParentElement, Pixels, Refineable as _,
+    RenderOnce, SharedString, StatefulInteractiveElement as _, StyleRefinement, Styled, Window, px,
 };
 
 use crate::templates::{CONTROL, Look, Override, Overrides, Template, styles};
 use crate::tokens::{Stroke, keys};
 use crate::visual::{VisualState, track_pointer};
+use crate::zoom::{Div, div, inside};
 
 type ClickHandler = Rc<dyn Fn(&mut Window, &mut App)>;
 type ToggleHandler = Rc<dyn Fn(&bool, &mut Window, &mut App)>;
@@ -248,9 +249,9 @@ fn render(b: SplitButton, toggle: Option<(bool, Option<ToggleHandler>)>, window:
         .text_size(font_size)
         .line_height(px(19.))
         .text_color(primary_fg)
-        .when(b.disabled, |p| p.bg(disabled_fill))
+        .when(b.disabled, |p| p.child(div().absolute().inset_0().rounded_tl(radius).rounded_bl(radius).bg(disabled_fill)))
         .focus_visible(|s| s.shadow(focus))
-        .children(b.children);
+        .children(inside(b.children));
     let primary_button = track_pointer(primary_button, &primary);
 
     let toggle_flyout = flyout.clone();
@@ -300,7 +301,8 @@ fn render(b: SplitButton, toggle: Option<(bool, Option<ToggleHandler>)>, window:
                 .right(secondary_w)
                 .rounded_tl(radius)
                 .rounded_bl(radius)
-                .bg(primary_bg),
+                .bg(primary_bg)
+                ,
         )
         .child(div().absolute().top_0().bottom_0().right(secondary_w).w(px(1.)).bg(divider))
         .child(
@@ -312,7 +314,8 @@ fn render(b: SplitButton, toggle: Option<(bool, Option<ToggleHandler>)>, window:
                 .w(secondary_w)
                 .rounded_tr(radius)
                 .rounded_br(radius)
-                .bg(secondary_bg),
+                .bg(secondary_bg)
+                ,
         )
         .child(primary_button)
         .child(div().flex_none().w(px(1.)))

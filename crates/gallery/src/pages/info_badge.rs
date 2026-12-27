@@ -1,10 +1,11 @@
-use gpui_kit::{AnyElement, AppContext as _, Context, Entity, IntoElement, ParentElement as _, SharedString, Styled as _, Window, div, px, rgb};
+use gpui_kit::{AnyElement, AppContext as _, Context, Entity, IntoElement, ParentElement as _, SharedString, Styled as _, Window, px, rgb};
 use gpui_kit_winui::{
     Button, ComboBox, InfoBadge, InfoBadgeStyle, NavItem, NavigationView, NumberBox, NumberBoxChanged, NumberBoxState, PaneDisplayMode,
     ToggleSwitch,
 };
 
 use crate::{Gallery, sample};
+use gpui_kit_winui::zoom::div;
 
 const STYLES: [(&str, InfoBadgeStyle); 4] = [
     ("Attention", InfoBadgeStyle::Attention),

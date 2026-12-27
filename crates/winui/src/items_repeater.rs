@@ -2,8 +2,9 @@ use std::rc::Rc;
 
 use gpui_kit::{
     AnyElement, App, Bounds, ElementId, InteractiveElement as _, IntoElement, ParentElement, Pixels, Refineable as _, RenderOnce,
-    Size, StyleRefinement, Styled, Window, canvas, div, point, px, size,
+    Size, StyleRefinement, Styled, Window, canvas, point, px, size,
 };
+use crate::zoom::div;
 
 type ItemBuilder = Rc<dyn Fn(usize, &mut Window, &mut App) -> AnyElement>;
 type ItemSize = Rc<dyn Fn(usize, &mut Window, &mut App) -> Size<f32>>;

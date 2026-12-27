@@ -10,13 +10,14 @@ use std::sync::Arc;
 
 use gpui_kit::{
     AnyElement, App, ElementId, Entity, Hsla, InteractiveElement as _, IntoElement, ParentElement as _, Pixels, Refineable as _,
-    RenderOnce, SharedString, StyleRefinement, Styled, Subscription, Window, div, px,
+    RenderOnce, SharedString, StyleRefinement, Styled, Subscription, Window, px,
 };
 
 use crate::list_view::SelectionMode;
 use crate::menu_flyout::MenuFlyout;
 use crate::tokens::keys;
 use crate::{ActiveWinUiTheme as _, flyout};
+use crate::zoom::div;
 
 pub use columns::TableViewColumnWidth;
 pub use state::{SortDirection, TableViewState};

@@ -6,13 +6,14 @@ use gpui_kit::base::input::{Input, InputEditorStyle, InputState, Textarea, Texta
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, Context, ElementId, Entity, EntityId, FocusHandle, Focusable as _, InteractiveElement as _, IntoElement, MouseButton,
-    ParentElement, Refineable as _, RenderOnce, SharedString, StatefulInteractiveElement as _, StyleRefinement, Styled, Window, canvas, div, px,
+    ParentElement, Refineable as _, RenderOnce, SharedString, StatefulInteractiveElement as _, StyleRefinement, Styled, Window, canvas, px,
 };
 
 use crate::ActiveWinUiTheme as _;
 use crate::templates::{CONTROL, Look, Override, Overrides, Template, styles};
 use crate::tokens::keys;
 use crate::visual::{Chrome, CommonState, VisualState, motion_ms, track_pointer};
+use crate::zoom::{Div, div, zooming};
 
 const BORDER: &str = "BorderElement";
 const CONTENT: &str = "ContentElement";
@@ -234,6 +235,16 @@ impl RenderOnce for TextBox {
             }
         };
 
+        let editor = if zooming() && !focused {
+            let (value, hint) = match &self.state {
+                Field::Single(state) => (state.read(cx).value(), state.read(cx).presentation().placeholder().clone()),
+                Field::Multi(state) => (state.read(cx).value(), state.read(cx).presentation().placeholder().clone()),
+            };
+            stand_in(editor, value, (hint, placeholder), multi).into_any_element()
+        } else {
+            editor
+        };
+
         let chrome = Chrome { fill, stroke, widths, radius, inner_fill };
         let focus_on_press = focus.clone();
         let field = div()
@@ -277,8 +288,25 @@ impl RenderOnce for TextBox {
     }
 }
 
+/// Shows the text in an `editor`, or its placeholder, while its page zooms: the
+/// editor can't draw itself larger or smaller.
+pub(crate) fn stand_in(editor: AnyElement, value: SharedString, (hint, color): (SharedString, gpui_kit::Hsla), wraps: bool) -> Div {
+    let empty = value.is_empty();
+    div().relative().child(div().invisible().child(editor)).child(
+        div()
+            .absolute()
+            .inset_0()
+            .overflow_hidden()
+            // the editor wraps its text this far before the end
+            .when(wraps, |d| d.right(px(10.)))
+            .when(!wraps, |d| d.whitespace_nowrap())
+            .when(empty, |d| d.text_color(color))
+            .child(if empty { hint } else { value }),
+    )
+}
+
 /// The cross that empties the box, as typing would.
-fn delete_button(id: ElementId, input: Entity<InputState>, window: &mut Window, cx: &mut App) -> gpui_kit::Stateful<gpui_kit::Div> {
+fn delete_button(id: ElementId, input: Entity<InputState>, window: &mut Window, cx: &mut App) -> gpui_kit::Stateful<Div> {
     let visual = VisualState::of(&id, window, cx);
     let t = cx.winui();
     let (bg, border, fg) = match visual.read(cx).common(false) {

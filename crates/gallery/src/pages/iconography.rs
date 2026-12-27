@@ -5,15 +5,15 @@ use gpui_kit::base::input::InputState;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, AppContext as _, Context, Entity, HighlightStyle, InteractiveElement as _, IntoElement, ParentElement as _, SharedString,
-    StatefulInteractiveElement as _, Styled, StyledText, Window, div, px,
+    StatefulInteractiveElement as _, Styled, Window, px,
 };
 use gpui_kit_winui::tokens::keys;
-use gpui_kit_winui::{
-    ActiveWinUiTheme as _, AutoSuggestBox, FontIcon, ItemsLayout, ItemsView, RequestedTheme, ScrollViewer, Symbol, TextBox, tool_tip,
+use gpui_kit_winui::{ActiveWinUiTheme as _, AutoSuggestBox, FontIcon, ItemsLayout, ItemsView, RequestedTheme, ScrollViewer, Symbol, TextBox, tool_tip,
 };
 
 use super::design::{CopyButton, caption};
 use crate::{Gallery, body, family, highlight};
+use gpui_kit_winui::zoom::{self, div};
 
 const FLUENT_ONLY: &str = "This icon is only available in Segoe Fluent Icons (the default icon font on Windows 11). On Windows 10, Segoe MDL2 Assets doesn't have it.";
 
@@ -103,7 +103,7 @@ fn code(label: &'static str, text: String, rust: Option<bool>, cx: &App) -> impl
                             .line_height(px(17.))
                             .children(lines.into_iter().map(|(line, runs)| {
                                 let runs = runs.into_iter().map(|(r, color)| (r, HighlightStyle { color: Some(color), ..Default::default() }));
-                                StyledText::new(line).with_highlights(runs)
+                                zoom::text(line, runs)
                             })),
                     ),
                 )

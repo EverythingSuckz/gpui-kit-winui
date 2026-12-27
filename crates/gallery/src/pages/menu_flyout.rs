@@ -1,9 +1,10 @@
-use gpui_kit::{AnyElement, App, Context, ParentElement as _, SharedString, Styled as _, WeakEntity, Window, div, px};
+use gpui_kit::{AnyElement, App, Context, ParentElement as _, SharedString, Styled as _, WeakEntity, Window, px};
 use gpui_kit_winui::{
     AppBarButton, Button, MenuFlyout, MenuFlyoutItem, MenuFlyoutSubItem, RadioMenuFlyoutItem, SplitMenuFlyoutItem, ToggleMenuFlyoutItem,
 };
 
 use crate::{Gallery, body, sample};
+use gpui_kit_winui::zoom::div;
 
 /// State the page's samples keep between frames.
 pub(crate) struct State {

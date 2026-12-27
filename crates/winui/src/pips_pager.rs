@@ -7,13 +7,14 @@ use web_time::Instant;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     App, Axis, ElementId, FocusHandle, InteractiveElement as _, IntoElement, MouseButton, ParentElement, Pixels,
-    Refineable as _, RenderOnce, SharedString, StatefulInteractiveElement as _, StyleRefinement, Styled, Window, div, px,
+    Refineable as _, RenderOnce, SharedString, StatefulInteractiveElement as _, StyleRefinement, Styled, Window, px,
 };
 
 use crate::ActiveWinUiTheme as _;
 use crate::visual::focus_rect;
 use crate::tokens::keys;
 use crate::visual::{CommonState, Ease, ScalarTrack, VisualState, motion_ms, track_pointer};
+use crate::zoom::div;
 
 type ChangeHandler = Rc<dyn Fn(&usize, &mut Window, &mut App)>;
 
@@ -217,7 +218,7 @@ fn palette(cx: &App, vertical: bool) -> Palette {
 }
 
 /// One navigation button; disabled ones take no clicks.
-fn nav_button(id: ElementId, glyph: &'static str, enabled: bool, p: &Palette, window: &mut Window, cx: &mut App) -> gpui_kit::Stateful<gpui_kit::Div> {
+fn nav_button(id: ElementId, glyph: &'static str, enabled: bool, p: &Palette, window: &mut Window, cx: &mut App) -> gpui_kit::Stateful<crate::zoom::Div> {
     let visual = VisualState::of(&id, window, cx);
     let state = visual.read(cx).common(!enabled);
     let (bg, fg) = match state {

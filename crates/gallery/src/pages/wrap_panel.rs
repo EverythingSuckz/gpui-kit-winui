@@ -1,12 +1,13 @@
 //! WinUI's WrapPanel.
 use gpui_kit::prelude::*;
-use gpui_kit::{AnyElement, Axis, Context, Div, Entity, SharedString, Window, div, px};
+use gpui_kit::{AnyElement, Axis, Context, Entity, SharedString, Window, px};
 use gpui_kit_winui::tokens::keys;
 use gpui_kit_winui::{
     ActiveWinUiTheme as _, RadioButton, Slider, SliderEvent, SliderState, TickPlacement, ToggleSwitch, WrapPanel, WrapPanelItemsStretch,
 };
 
 use crate::{Gallery, sample};
+use gpui_kit_winui::zoom::{Div, div};
 
 /// The first sample's items and their `MinWidth`.
 const ITEMS: [(&str, f32); 10] = [

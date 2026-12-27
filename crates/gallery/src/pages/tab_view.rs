@@ -2,9 +2,9 @@ use std::collections::HashSet;
 use std::sync::Arc;
 
 use gpui_kit::{
-    AnyElement, App, AppContext as _, Bounds, Context, Div, FontWeight, Hsla, Image, ImageFormat, InteractiveElement as _, IntoElement,
+    AnyElement, App, AppContext as _, Bounds, Context, FontWeight, Hsla, Image, ImageFormat, InteractiveElement as _, IntoElement,
     KeyDownEvent, ParentElement as _, Pixels, Render, SharedString, Size, Styled, WeakEntity, Window, WindowBounds, WindowControlArea,
-    WindowOptions, div, point, TaskExt as _, prelude::FluentBuilder as _, px, rgb, size,
+    WindowOptions, point, TaskExt as _, prelude::FluentBuilder as _, px, rgb, size,
 };
 use gpui_kit_winui::tokens::{AccentShade, Paint, Source, keys};
 use gpui_kit_winui::{
@@ -13,6 +13,7 @@ use gpui_kit_winui::{
 };
 
 use crate::{Gallery, body, sample};
+use gpui_kit_winui::zoom::{Div, div};
 
 /// Symbol.Document, Placeholder, Home and MusicInfo.
 const DOCUMENT: &str = "\u{e130}";

@@ -4,12 +4,13 @@ use web_time::Instant;
 
 use gpui_kit::{
     App, Bounds, Hsla, IntoElement, ParentElement as _, PathBuilder, Pixels, Refineable as _, RenderOnce, StyleRefinement,
-    Styled, Window, canvas, div, point, px,
+    Styled, Window, canvas, point, px,
 };
 
 use crate::ActiveWinUiTheme as _;
 use crate::tokens::keys;
 use crate::visual::cubic_bezier;
+use crate::zoom::div;
 
 const SIZE: f32 = 32.;
 // the Lottie's 80x80 visual: a radius 35 ellipse stroked 7.5 wide, stretched
@@ -77,8 +78,8 @@ impl RenderOnce for ProgressRing {
         let elapsed = START.get_or_init(Instant::now).elapsed().as_secs_f32();
         let mut root = div().flex_none().w(px(SIZE)).h(px(SIZE)).child(
             canvas(
-                |_, _, _| (),
-                move |bounds: Bounds<Pixels>, _, window, _| {
+                |bounds, _, _| crate::zoom::place(bounds).0,
+                move |_, bounds: Bounds<Pixels>, window, _| {
                     if !active {
                         return;
                     }

@@ -6,12 +6,13 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, Axis, Bounds, ElementId, Entity, InteractiveElement as _, IntoElement, ParentElement as _, Pixels,
     Refineable as _, RenderOnce, SharedString, StyleRefinement, Styled, Window,
-    canvas, deferred, div, fill, point, px, relative, size,
+    canvas, deferred, fill, point, px, relative, size,
 };
 
 use crate::templates::{CONTROL, Look, Override, Overrides, Template, styles};
 use crate::tokens::keys;
 use crate::visual::{Chrome, Ease, VisualState, motion_ms, track_pointer, track_press};
+use crate::zoom::{Pen, div};
 
 const TIP_IN_MS: u32 = 167;
 const TIP_OUT_MS: u32 = 83;
@@ -277,8 +278,8 @@ impl RenderOnce for Slider {
             let from_end = vertical != self.reversed;
             let count = (max - min) / frequency;
             canvas(
-                |_, _, _| {},
-                move |bounds, _, window, _| {
+                |_, _, _| Pen::new(),
+                move |bounds, pen, window, _| {
                     let along = if vertical { bounds.size.height } else { bounds.size.width };
                     let interval = along / count;
                     if interval <= px(0.) {
@@ -297,7 +298,7 @@ impl RenderOnce for Slider {
                                 let x = px(((bounds.origin.x + at).as_f32() * device - 0.5).round() / device);
                                 Bounds::new(point(x, bounds.origin.y + across), size(hair, len))
                             };
-                            window.paint_quad(fill(mark, color));
+                            pen.quad(fill(mark, color), window);
                         }
                     }
                 },
@@ -314,13 +315,17 @@ impl RenderOnce for Slider {
                 r.h(track_h).top((cross - track_h) / 2.)
             }
         };
-        let track = track_rect(track_fill).when(vertical, |r| r.top(-half).bottom(-half)).when(!vertical, |r| r.left(-half).right(-half));
+        let track = track_rect(track_fill)
+            .when(vertical, |r| r.top(-half).bottom(-half))
+            .when(!vertical, |r| r.left(-half).right(-half))
+            ;
         let decrease = match (vertical, self.reversed) {
             (true, false) => track_rect(value_fill).bottom(-half).h(relative(pct)),
             (true, true) => track_rect(value_fill).top(-half).h(relative(1. - pct)),
             (false, false) => track_rect(value_fill).left(-half).w(relative(pct)),
             (false, true) => track_rect(value_fill).right(-half).w(relative(1. - pct)),
         };
+        let decrease = decrease;
 
         let shown = self.thumb_tool_tip && held && !self.disabled;
         let (tip_ms, tip_now) = (motion_ms(if shown { TIP_IN_MS } else { TIP_OUT_MS }, cx), Instant::now());

@@ -7,13 +7,14 @@ use gpui_kit::base::{self, Disableable, Selectable};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, BoxShadow, ClickEvent, ElementId, Entity, Hsla, InteractiveElement, IntoElement, MouseButton, ParentElement,
-    Pixels, Refineable as _, RenderOnce, SharedString, StyleRefinement, Styled, Window, div, point, px,
+    Pixels, Refineable as _, RenderOnce, SharedString, StyleRefinement, Styled, Window, point, px,
 };
 
 use gpui_kit::StatefulInteractiveElement as _;
 use crate::ActiveWinUiTheme as _;
 use crate::templates::{CONTROL, Look, Override, Overrides, Template, styles};
 use crate::visual::{Chrome, CommonState, VisualState, motion_ms, track_pointer};
+use crate::zoom::div;
 
 type ClickHandler = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 

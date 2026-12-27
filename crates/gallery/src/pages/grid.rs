@@ -1,9 +1,10 @@
 use gpui_kit::{
-    AnyElement, AppContext as _, Context, Div, Entity, IntoElement as _, ParentElement as _, Styled as _, Window, div, px, rgb,
+    AnyElement, AppContext as _, Context, Entity, IntoElement as _, ParentElement as _, Styled as _, Window, px, rgb,
 };
 use gpui_kit_winui::{Grid, GridLength, Slider, SliderEvent, SliderState, TickPlacement};
 
 use crate::{Gallery, body, sample};
+use gpui_kit_winui::zoom::{Div, div};
 
 /// A vertical slider with `IsDirectionReversed` under its header, `height` tall together.
 pub(super) fn reversed_slider(id: &'static str, header: &'static str, state: &Entity<SliderState>, height: f32, ticks: TickPlacement) -> Div {

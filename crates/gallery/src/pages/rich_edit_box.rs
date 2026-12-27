@@ -1,6 +1,6 @@
 use gpui_kit::base::input::{InputEvent, InputState};
 use gpui_kit::{
-    AnyElement, App, AppContext as _, Context, Entity, IntoElement, ParentElement as _, SharedString, Styled as _, Window, div, px, rgb,
+    AnyElement, App, AppContext as _, Context, Entity, IntoElement, ParentElement as _, SharedString, Styled as _, Window, px, rgb,
 };
 use gpui_kit_winui::tokens::keys;
 use gpui_kit_winui::{
@@ -9,6 +9,7 @@ use gpui_kit_winui::{
 };
 
 use crate::{Gallery, body, family, sample};
+use gpui_kit_winui::zoom::div;
 
 const NO_MATH: &str = "Math mode isn't supported: gpui-kit-winui has no math renderer, so this box edits ordinary text.";
 const NEPTM: &str = "https://www.unicode.org/notes/tn28/";

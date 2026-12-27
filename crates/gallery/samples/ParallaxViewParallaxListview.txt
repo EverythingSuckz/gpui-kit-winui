@@ -1,0 +1,24 @@
+--- header
+Parallax on a ListView
+--- xaml
+<Grid>
+    <ParallaxView Source="{Binding ElementName=listView}" VerticalShift="500">
+        <Image Source="ms-appx:///Assets/SampleMedia/cliff.jpg" />
+    </ParallaxView>
+    <ListView x:Name="listView" ItemsSource="{x:Bind Items}">
+        <ListView.Header>
+            <TextBlock Text="Scroll the list to see parallaxing of image" />
+        </ListView.Header>
+    </ListView>
+</Grid>
+--- rust
+// in the view: list: ScrollHandle::new()
+div()
+    .relative()
+    .child(ParallaxView::new("parallaxView", picture).source(&self.list).vertical_shift(500.))
+    .child(ListView::new("listView").absolute().inset_0().track_scroll(&self.list).header(header).items(items))
+
+// drawn at the size it is given, or larger; a SmoothImage glides
+fn picture(size: Size<Pixels>, _: &mut Window, _: &mut App) -> SmoothImage {
+    SmoothImage::new("cliff", cliff(), size.height * 1.5, size.height)
+}

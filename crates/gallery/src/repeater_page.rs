@@ -1,12 +1,13 @@
 //! The ItemsRepeater page: WinUI-Gallery's ItemsRepeaterPage samples.
 
-use gpui_kit::{AnyElement, Context, Div, FontWeight, Hsla, IntoElement, ParentElement, SharedString, Size, Styled, div, prelude::*, px, rgb, size};
+use gpui_kit::{AnyElement, Context, FontWeight, Hsla, IntoElement, ParentElement, SharedString, Size, Styled, prelude::*, px, rgb, size};
 use gpui_kit_winui::{
     ActiveWinUiTheme as _, Arranged, Button, ComboBox, FlowAlignment, ItemsRepeater, RadioButton, RepeaterLayout, ScrollViewer, Slider, TextBox,
     templates::Override, tokens::keys,
 };
 
 use super::{Gallery, body, sample};
+use gpui_kit_winui::zoom::{Div, div};
 
 /// ItemsRepeaterPage's MaxLength: a bar's full length.
 pub const MAX_LENGTH: f32 = 425.;

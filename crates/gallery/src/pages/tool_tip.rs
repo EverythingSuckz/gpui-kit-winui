@@ -4,12 +4,13 @@ use std::sync::{Arc, OnceLock};
 
 use gpui_kit::{
     AnyElement, Bounds, Context, Image, ImageFormat, InteractiveElement as _, ParentElement, Pixels,
-    StatefulInteractiveElement as _, Styled, Window, canvas, div, img, px,
+    StatefulInteractiveElement as _, Styled, Window, canvas, img, px,
 };
 use gpui_kit_winui::{Button, ToolTip, ToolTipPlacement, tool_tip};
 use web_time::Duration;
 
 use crate::{Gallery, body, sample};
+use gpui_kit_winui::zoom::div;
 
 // ToolTipService's mouse delay: twice SPI_GETMOUSEHOVERTIME
 const SHOW_DELAY: Duration = Duration::from_millis(800);

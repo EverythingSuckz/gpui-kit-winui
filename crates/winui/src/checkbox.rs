@@ -8,11 +8,12 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, Bounds, ClickEvent, ElementId, Hsla, InteractiveElement as _, IntoElement, LineCap, LineJoin, ParentElement,
     PathBuilder, PathStyle, Pixels, Point, Refineable as _, RenderOnce, SharedString, StrokeOptions, StyleRefinement,
-    Styled, Window, canvas, div, point, px,
+    Styled, Window, canvas, point, px,
 };
 
 use crate::templates::{CONTROL, Look, Override, Overrides, Template, styles};
 use crate::visual::{Ease, ScalarTrack, VisualState, motion_ms, track_pointer};
+use crate::zoom::div;
 
 type ChangeHandler = Rc<dyn Fn(&bool, &mut Window, &mut App)>;
 
@@ -202,8 +203,7 @@ impl RenderOnce for Checkbox {
             .line_height(px(19.))
             .focus_visible(|s| s.shadow(focus_ring))
             .child(
-                div().flex().items_center().child(
-                    div()
+                div().flex().items_center().child(div()
                         .relative()
                         .size(box_size)
                         .rounded(box_radius)
@@ -217,8 +217,7 @@ impl RenderOnce for Checkbox {
                                 .top(glyph_top - box_stroke_w)
                                 .size(box_size)
                                 .child(checkmark(glyph, glyph_color, box_size)),
-                        ),
-                ),
+                        )),
             )
             .child(
                 div()
@@ -298,8 +297,8 @@ impl ScalarTrack {
 
 fn checkmark(glyph: Glyph, color: Hsla, size: Pixels) -> impl IntoElement {
     canvas(
-        |_, _, _| {},
-        move |bounds: Bounds<Pixels>, _, window, _| {
+        |bounds, _, _| crate::zoom::place(bounds),
+        move |_, (bounds, scale): (Bounds<Pixels>, f32), window, _| {
             let (path, offset_y, start, end): (&[(f32, f32)], f32, f32, f32) = match glyph {
                 Glyph::None => return,
                 Glyph::Check { start, end } => (&CHECK_PATH, CHECK_OFFSET_Y, start, end),
@@ -308,7 +307,7 @@ fn checkmark(glyph: Glyph, color: Hsla, size: Pixels) -> impl IntoElement {
             if end <= start {
                 return;
             }
-            let fit = f32::from(size) / LOTTIE_SIZE;
+            let fit = f32::from(size) * scale / LOTTIE_SIZE;
             let to_px = |(x, y): (f32, f32)| -> Point<Pixels> {
                 let shape = (x * SHAPE_SCALE + 24., y * SHAPE_SCALE + offset_y);
                 let root = ((shape.0 - 24.) * ROOT_SCALE + 24., (shape.1 - 24.) * ROOT_SCALE + 24.);

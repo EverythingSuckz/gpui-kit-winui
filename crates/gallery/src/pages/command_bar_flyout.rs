@@ -4,11 +4,12 @@ use std::sync::{Arc, OnceLock};
 
 use gpui_kit::{
     AnyElement, AppContext as _, Bounds, Context, Entity, Image, ImageFormat, InteractiveElement as _, IntoElement as _, MouseButton,
-    ParentElement as _, Pixels, Styled as _, Window, canvas, div, img, px,
+    ParentElement as _, Pixels, Styled as _, Window, canvas, img, px,
 };
 use gpui_kit_winui::{AppBarButton, Button, CommandBarFlyout, CommandBarFlyoutPlacement, CommandBarFlyoutState, FlyoutShowMode};
 
 use crate::{Gallery, body, sample};
+use gpui_kit_winui::zoom::div;
 
 /// State the page's samples keep between frames.
 pub(crate) struct State {

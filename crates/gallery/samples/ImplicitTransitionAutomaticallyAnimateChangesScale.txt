@@ -1,0 +1,14 @@
+--- header
+Automatically animate changes to Scale
+--- xaml
+<!-- Automatically animate changes to Scale -->
+<Rectangle x:Name="rectangle" Width="50" Height="50" Scale="1,1,1" >
+    <Rectangle.ScaleTransition>
+        <Vector3Transition />
+    </Rectangle.ScaleTransition>
+</Rectangle>
+--- rust
+// self.scale = [$(Scale); 3];
+let transition = Vector3Transition { components: [$(Components)], ..Default::default() };
+let [x, y, _] = transition.animate("scale", self.scale, window, cx);
+div().w(px(50. * x)).h(px(50. * y)).bg(accent)

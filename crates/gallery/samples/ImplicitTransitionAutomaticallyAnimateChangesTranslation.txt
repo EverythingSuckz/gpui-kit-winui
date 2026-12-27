@@ -1,0 +1,14 @@
+--- header
+Automatically animate changes to Translation
+--- xaml
+<!-- Automatically animate changes to Translation -->
+<Rectangle x:Name="rectangle" Width="50" Height="50" Translation="0,0,0" >
+    <Rectangle.TranslationTransition>
+        <Vector3Transition />
+    </Rectangle.TranslationTransition>
+</Rectangle>
+--- rust
+// self.translation = [$(Translation); 3];
+let transition = Vector3Transition { components: [$(Components)], ..Default::default() };
+let [x, y, _] = transition.animate("translation", self.translation, window, cx);
+div().relative().left(px(x)).top(px(y)).size(px(50.)).bg(accent)

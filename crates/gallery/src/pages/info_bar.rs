@@ -1,7 +1,8 @@
-use gpui_kit::{AnyElement, App, Context, IntoElement, ParentElement, Styled, WeakEntity, div, px};
+use gpui_kit::{AnyElement, App, Context, IntoElement, ParentElement, Styled, WeakEntity, px};
 use gpui_kit_winui::{Button, ButtonVariants as _, CheckBox, ComboBox, InfoBar, InfoBarSeverity};
 
 use crate::{Gallery, sample};
+use gpui_kit_winui::zoom::div;
 
 const SEVERITIES: [&str; 4] = ["Informational", "Success", "Warning", "Error"];
 const SEVERITY_VALUES: [InfoBarSeverity; 4] = [

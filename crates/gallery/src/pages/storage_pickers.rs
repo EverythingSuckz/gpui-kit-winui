@@ -5,8 +5,8 @@ use std::sync::Arc;
 
 use gpui_kit::base::input::{InputState, TextareaState};
 use gpui_kit::{
-    AnyElement, App, AppContext as _, Context, Div, Entity, FontWeight, Image, ImageFormat, IntoElement as _, ObjectFit, ParentElement as _,
-    SharedString, Styled as _, StyledImage as _, Window, div, img, px,
+    AnyElement, App, AppContext as _, Context, Entity, FontWeight, Image, ImageFormat, IntoElement as _, ObjectFit, ParentElement as _,
+    SharedString, Styled as _, StyledImage as _, Window, img, px,
 };
 use gpui_kit_winui::tokens::keys;
 use gpui_kit_winui::{
@@ -15,6 +15,7 @@ use gpui_kit_winui::{
 };
 
 use crate::{Gallery, body, sample};
+use gpui_kit_winui::zoom::{Div, div};
 
 /// A browser's own picker has none of the dialog's options but the file types.
 const WEB: bool = cfg!(target_family = "wasm");

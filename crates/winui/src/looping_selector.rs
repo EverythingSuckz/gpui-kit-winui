@@ -9,15 +9,16 @@ use web_time::Instant;
 use gpui_kit::base;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, App, Bounds, BoxShadow, DispatchPhase, Div, ElementId, Entity, FocusHandle, Hsla, InteractiveElement as _, IntoElement,
+    AnyElement, App, Bounds, BoxShadow, DispatchPhase, ElementId, Entity, FocusHandle, Hsla, InteractiveElement as _, IntoElement,
     KeyDownEvent, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, ParentElement as _, Pixels, ScrollDelta, ScrollEvent,
-    SharedString, StatefulInteractiveElement as _, StyleRefinement, Styled, Window, anchored, canvas, deferred, div, point, px,
+    SharedString, StatefulInteractiveElement as _, StyleRefinement, Styled, Window, anchored, canvas, deferred, point, px,
 };
 
 use crate::ActiveWinUiTheme as _;
 use crate::flyout::device_border;
 use crate::tokens::keys;
 use crate::visual::{Chrome, Ease, POPUP, VisualState, focus_rect, motion_ms, on_deactivate, track_pointer};
+use crate::zoom::{Div, div};
 
 // {Date,Time}PickerFlyoutPresenterItemHeight and ...HighlightHeight
 const ITEM: f32 = 40.;

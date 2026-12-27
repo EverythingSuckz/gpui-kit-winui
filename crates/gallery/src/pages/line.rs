@@ -1,11 +1,12 @@
 use gpui_kit::base::slider::{SliderEvent, SliderState};
 use gpui_kit::{
-    AnyElement, AppContext as _, Context, Entity, IntoElement, ParentElement as _, Styled, Window, black, div, point, px, rgb, size,
+    AnyElement, AppContext as _, Context, Entity, IntoElement, ParentElement as _, Styled, Window, black, point, px, rgb, size,
 };
 use gpui_kit_winui::shapes::{Geometry, GeometryGroup, Line, Path, Polyline};
 use gpui_kit_winui::{Slider, ToggleSwitch};
 
 use crate::{Gallery, body, sample};
+use gpui_kit_winui::zoom::div;
 
 /// State the page's samples keep between frames.
 pub(crate) struct State {

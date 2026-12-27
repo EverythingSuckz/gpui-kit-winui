@@ -3,10 +3,11 @@
 use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 
-use gpui_kit::{AnyElement, Context, Image, ImageFormat, IntoElement, ParentElement, Styled, div, img, px};
+use gpui_kit::{AnyElement, Context, Image, ImageFormat, IntoElement, ParentElement, Styled, img, px};
 use gpui_kit_winui::{ActiveWinUiTheme as _, ListView, RefreshContainer, RefreshDeferral, tokens::keys};
 
 use super::{Gallery, sample};
+use gpui_kit_winui::zoom::div;
 
 pub fn controls() -> Vec<String> {
     "AcrylicBrush ColorPicker NavigationView ParallaxView PersonPicture PullToRefreshPage RatingsControl RevealBrush TreeView"

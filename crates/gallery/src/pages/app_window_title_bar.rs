@@ -2,7 +2,7 @@
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, AnyWindowHandle, App, AppContext as _, Context, Entity, IntoElement as _,
-    ParentElement as _, Pixels, Rgba, SharedString, Size, Styled as _, WeakEntity, Window, div, px, rgb, size,
+    ParentElement as _, Pixels, Rgba, SharedString, Size, Styled as _, WeakEntity, Window, px, rgb, size,
 };
 use gpui_kit_winui::templates::{CONTROL, Override};
 use gpui_kit_winui::{
@@ -13,6 +13,7 @@ use gpui_kit_winui::{
 
 use crate::pages::windowing::{Opening, WEB_NOTE, centred, sample_window};
 use crate::{Gallery, body, sample};
+use gpui_kit_winui::zoom::div;
 
 // the two columns of the sample's options, with their starting colours
 const COLORS: [(&str, u32); 12] = [
@@ -101,7 +102,7 @@ fn title_bar_colors(c: [Rgba; 12]) -> AppWindowTitleBarColors {
     }
 }
 
-fn message(text: &'static str) -> gpui_kit::Div {
+fn message(text: &'static str) -> gpui_kit_winui::zoom::Div {
     centred().child(div().m(px(20.)).text_size(px(16.)).line_height(px(21.)).text_center().child(text))
 }
 

@@ -10,7 +10,7 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     Anchor, AnyElement, App, Bounds, BoxShadow, ElementId, Entity, FocusHandle, Hsla, InteractiveElement as _, IntoElement, Keystroke,
     MouseButton, ParentElement, Pixels, Refineable as _, RenderOnce, SharedString, StatefulInteractiveElement as _, StyleRefinement,
-    Styled, TextRun, Window, anchored, canvas, deferred, div, point, px,
+    Styled, TextRun, Window, anchored, canvas, deferred, point, px,
 };
 
 use crate::ActiveWinUiTheme as _;
@@ -18,6 +18,7 @@ use crate::app_bar_button::{self, COMPACT_HEIGHT, MIN_HEIGHT, keyboard_click};
 use crate::tokens::keys;
 use crate::visual::{CommonState, Ease, ScalarTrack, VisualState, focus_rect, motion_ms, track_pointer};
 use crate::{AppBarButton, AppBarSeparator, AppBarToggleButton};
+use crate::zoom::div;
 
 // ControlNormalAnimationDuration opens, ControlFastAnimationDuration closes, both ControlFastOutSlowInKeySpline.
 const OPEN_MS: u32 = 250;

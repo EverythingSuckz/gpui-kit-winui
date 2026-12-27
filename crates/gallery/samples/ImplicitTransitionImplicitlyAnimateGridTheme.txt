@@ -1,0 +1,21 @@
+--- header
+Implicitly animate when the Grid's theme changes
+--- xaml
+<Grid x:Name="ThemeExampleGrid" Background="{ThemeResource SolidBackgroundFillColorBaseBrush}" >
+    <Grid.BackgroundTransition>
+        <BrushTransition />
+    </Grid.BackgroundTransition>
+    <StackPanel Margin="12" Spacing="6">
+        <TextBlock Text="Lorem Ipsum" Style="{ThemeResource SubtitleTextBlockStyle}" />
+        <TextBlock Text="The background of this grid animates when the theme changes." TextWrapping="WrapWholeWords" />
+        <Button Content="Action" />
+        <CheckBox Content="Option" />
+    </StackPanel>
+</Grid>
+--- rust
+let background = {
+    let _theme = self.theme.enter(cx);
+    cx.winui().color(keys::SOLID_BACKGROUND_FILL_COLOR_BASE_BRUSH)
+};
+let background = BrushTransition::default().animate("grid", background, window, cx);
+RequestedTheme::new(self.theme, div().bg(background).child(content))

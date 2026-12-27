@@ -28,6 +28,7 @@ The gallery also builds for the browser: `pwsh scripts/web.ps1 -Serve` writes `t
 - Match WinUI exactly. Read the control's XAML template and theme resources (and the microsoft-ui-xaml C++ source for behaviour and animation timings) rather than guessing. Compare against the installed WinUI 3 Gallery (`winui3gallery://item/<Page>`); at the same display scale the pixels line up 1:1.
 - Read colours and sizes through the template (`templates::Look`) or theme keys (`cx.winui().color(keys::...)`), not literals. Only numbers WinUI hardcodes in code get constants, with a comment naming where they come from.
 - gpui `div()` is block layout and adjacent vertical margins collapse: lists whose rows carry WinUI item margins need `.flex().flex_col()`.
+- Use `crate::zoom::div` (`gpui_kit_winui::zoom::div` in the gallery) in place of gpui's: it follows a page that zooms. A canvas places what it draws with `zoom::place` or `Pen`, coloured text goes through `zoom::text`, and plain text in a gpui-base element needs a `div` round it.
 - Comments: lowercase `//`, only when the reason isn't obvious from the code. Public items get a short `///`.
 - A new gallery page goes in `crates/gallery/src` and ports the matching WinUI Gallery page's samples, options panel included.
 

@@ -3,7 +3,7 @@ use std::rc::Rc;
 
 use gpui_kit::{
     AnyElement, App, AppContext as _, Context, Entity, FontWeight, IntoElement, ParentElement, SharedString, Styled, WeakEntity, Window,
-    div, px, rgb, rgba,
+    px, rgb, rgba,
 };
 use gpui_kit_winui::{
     BarOrientation, Button, CategorySortKey, CategorySortOrder, Chart, ChartAxis, ChartGridLines, ChartSeries, Checkbox, ComboBox,
@@ -12,6 +12,7 @@ use gpui_kit_winui::{
 };
 
 use crate::{Gallery, body, sample};
+use gpui_kit_winui::zoom::div;
 
 const MONTHS: [&str; 6] = ["January", "February", "March", "April", "May", "June"];
 const ORIENTATIONS: [(&str, BarOrientation); 2] = [("Vertical", BarOrientation::Vertical), ("Horizontal", BarOrientation::Horizontal)];
@@ -152,7 +153,7 @@ fn series_box(this: &WeakEntity<Gallery>, id: &'static str, label: &'static str,
     })
 }
 
-fn options() -> gpui_kit::Div {
+fn options() -> gpui_kit_winui::zoom::Div {
     div().flex().flex_col().items_start().gap(px(12.))
 }
 

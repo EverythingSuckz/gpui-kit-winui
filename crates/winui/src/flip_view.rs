@@ -7,13 +7,14 @@ use web_time::Instant;
 use gpui_kit::{
     AnyElement, App, Axis, Bounds, DispatchPhase, ElementId, FocusHandle, Hitbox, HitboxBehavior, InteractiveElement as _,
     IntoElement, MouseButton, ParentElement, Pixels, Point, Refineable as _, RenderOnce, ScrollEvent, ScrollSource,
-    StatefulInteractiveElement as _, StyleRefinement, Styled, TouchPhase, Window, canvas, div, px, relative,
+    StatefulInteractiveElement as _, StyleRefinement, Styled, TouchPhase, Window, canvas, px, relative,
 };
 
 use crate::ActiveWinUiTheme as _;
 use crate::tokens::keys;
 use crate::touch::{Pan, PanStep, Samples, stop_fling};
 use crate::visual::{CommonState, Ease, ScalarTrack, VisualState, motion_ms, track_pointer};
+use crate::zoom::div;
 
 type ChangeHandler = Rc<dyn Fn(&usize, &mut Window, &mut App)>;
 
@@ -137,7 +138,7 @@ fn nav_button(
     size: (f32, f32),
     cx: &mut App,
     window: &mut Window,
-) -> (gpui_kit::Stateful<gpui_kit::Div>, gpui_kit::Entity<VisualState>) {
+) -> (gpui_kit::Stateful<crate::zoom::Div>, gpui_kit::Entity<VisualState>) {
     let visual = VisualState::of(&id, window, cx);
     let state = visual.read(cx).common(false);
     let t = cx.winui();

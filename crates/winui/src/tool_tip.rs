@@ -4,7 +4,7 @@ use std::rc::Rc;
 
 use gpui_kit::{
     AnyView, App, AppContext as _, Bounds, Context, IntoElement, ParentElement as _, Pixels, Point, Render, SharedString, Styled, Task,
-    TextRun, Window, div, font, px,
+    TextRun, Window, font, px,
 };
 use web_time::{Duration, Instant};
 
@@ -12,6 +12,7 @@ use crate::ActiveWinUiTheme as _;
 use crate::templates::{CONTROL, Look, Template, styles};
 use crate::tokens::WinUiTheme;
 use crate::visual::motion_ms;
+use crate::zoom::div;
 
 // the ToolTip's open fade (FadeInThemeAnimation)
 const FADE_MS: u32 = 167;
@@ -227,7 +228,7 @@ impl Render for ToolTipView {
 }
 
 /// A `DefaultToolTipStyle` bubble around `text`.
-pub(crate) fn bubble(text: impl Into<SharedString>, cx: &App) -> gpui_kit::Div {
+pub(crate) fn bubble(text: impl Into<SharedString>, cx: &App) -> crate::zoom::Div {
     let tip = Template::get(styles::DEFAULT_TOOL_TIP_STYLE).expect("tool tip template");
     let tip = Look::new(tip, &[], None, cx);
     let [pl, pt, pr, pb] = tip.edges(CONTROL, "Padding");

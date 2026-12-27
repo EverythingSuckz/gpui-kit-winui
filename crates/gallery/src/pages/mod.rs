@@ -123,3 +123,8 @@ pub(crate) const FILES: [&str; 58] = [
 pub(crate) mod clipboard;
 pub(crate) mod storage_pickers;
 pub(crate) mod system_backdrops;
+pub(crate) mod connected_animation;
+pub(crate) mod implicit_transition;
+pub(crate) mod page_transition;
+pub(crate) mod parallax_view;
+pub(crate) mod theme_transition;

@@ -8,7 +8,7 @@ use gpui_kit::base;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, AppContext as _, ElementId, Entity, InteractiveElement as _, IntoElement, ParentElement, Refineable as _,
-    RenderOnce, SharedString, StatefulInteractiveElement as _, StyleRefinement, Styled, Subscription, Window, div, px,
+    RenderOnce, SharedString, StatefulInteractiveElement as _, StyleRefinement, Styled, Subscription, Window, px,
 };
 
 use crate::ActiveWinUiTheme as _;
@@ -16,6 +16,7 @@ use crate::templates::{CONTROL, Look, Override, Template, styles};
 use crate::tokens::keys;
 use crate::visual::{Spring, VisualState, track_pointer};
 use crate::{Button, ComboBox, NumberBox, NumberBoxChanged, NumberBoxState};
+use crate::zoom::div;
 
 type ChangeHandler = Rc<dyn Fn(&usize, &mut Window, &mut App)>;
 
@@ -333,11 +334,7 @@ fn nav_button(
         .flex_none()
         .w(px(40.))
         .h(px(40.))
-        .flex()
-        .items_center()
-        .justify_center()
         .rounded(look.px(CONTROL, "CornerRadius"))
-        .bg(look.color("RootGrid", "Background"))
         .text_color(look.color("Content", "Foreground"))
         .font_family(look.theme.symbol_font())
         .text_size(px(14.))
@@ -346,7 +343,16 @@ fn nav_button(
             let ring = crate::button::focus_ring(cx);
             |s| s.shadow(ring)
         })
-        .child(glyph);
+        .child(
+            div()
+                .size_full()
+                .flex()
+                .items_center()
+                .justify_center()
+                .rounded(look.px(CONTROL, "CornerRadius"))
+                .bg(look.color("RootGrid", "Background"))
+                .child(glyph),
+        );
     let button = track_pointer(button, &visual);
     // a disabled button shows no tool tip
     button.when(!disabled, |b| b.tooltip(crate::tool_tip(name))).into_any_element()

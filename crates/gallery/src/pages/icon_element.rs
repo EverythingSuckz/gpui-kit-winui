@@ -1,10 +1,11 @@
 use std::sync::{Arc, OnceLock};
 
-use gpui_kit::{AnyElement, Context, Image, ImageFormat, IntoElement, ParentElement as _, Styled, Window, div, px};
+use gpui_kit::{AnyElement, Context, Image, ImageFormat, IntoElement, ParentElement as _, Styled, Window, px};
 use gpui_kit_winui::shapes::Geometry;
 use gpui_kit_winui::{ActiveWinUiTheme as _, BitmapIcon, Button, Checkbox, FontIcon, ImageIcon, PathIcon, Symbol, SymbolIcon};
 
 use crate::{Gallery, body, sample};
+use gpui_kit_winui::zoom::div;
 
 /// State the page's samples keep between frames.
 pub(crate) struct State {

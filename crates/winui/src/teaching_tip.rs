@@ -8,7 +8,7 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, Bounds, BoxShadow, Corners, ElementId, Entity, FocusHandle, FontWeight, Hsla, InteractiveElement as _, IntoElement,
     ParentElement as _, PathBuilder, Pixels, Point, RenderOnce, SharedString, Size, StatefulInteractiveElement as _, Styled as _, Window,
-    anchored, base, canvas, deferred, div, point, px,
+    anchored, base, canvas, deferred, point, px,
 };
 use web_time::Instant;
 
@@ -16,6 +16,7 @@ use crate::Button;
 use crate::templates::{CONTROL, Look, Template, styles};
 use crate::tokens::keys;
 use crate::visual::{Chrome, Ease, VisualState, focus_rect, motion_ms, track_pointer};
+use crate::zoom::div;
 
 // TeachingTip.h: the expand and contract animations
 const SETTLE_MS: u128 = 700;

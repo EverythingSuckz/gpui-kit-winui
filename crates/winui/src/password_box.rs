@@ -4,9 +4,9 @@ use web_time::Instant;
 use gpui_kit::base::input::{Copy, Cut, Input, InputEditorStyle, InputState, Paste};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    App, Bounds, ContentMask, Context, ElementId, Entity, Focusable as _, Hsla, InteractiveElement as _, IntoElement, MouseButton,
+    App, Bounds, Context, ElementId, Entity, Focusable as _, Hsla, InteractiveElement as _, IntoElement, MouseButton,
     ParentElement, Pixels, Refineable as _, RenderOnce, SharedString, StyleRefinement, Styled,
-    TextAlign, TextRun, Window, canvas, div, font, point, px, size,
+    TextRun, Window, canvas, font, point, px, size,
 };
 
 use crate::ActiveWinUiTheme as _;
@@ -14,6 +14,8 @@ use crate::templates::{CONTROL, Look, Override, Overrides, Template, styles};
 use crate::text_box::TextBox;
 use crate::tokens::keys;
 use crate::visual::{Chrome, CommonState, VisualState, motion_ms, track_pointer};
+use crate::text_box::stand_in;
+use crate::zoom::{Pen, div, zooming};
 
 // here because lib.rs re-exports this module whole
 
@@ -283,8 +285,8 @@ impl RenderOnce for PasswordBox {
         let overlay = mask.as_ref().map(|(_, text)| {
             let (state, text, family) = (self.state.clone(), text.clone(), family.clone());
             canvas(
-                |_, _, _| {},
-                move |bounds, _, window, cx| {
+                |_, _, _| Pen::new(),
+                move |bounds, pen, window, cx| {
                     let Some(start) = state.read(cx).range_to_bounds(&(0..0)) else {
                         return;
                     };
@@ -295,18 +297,18 @@ impl RenderOnce for PasswordBox {
                         let snap = |v: Pixels| px((v.as_f32() * scale).round() / scale);
                         let diameter = snap(diameter);
                         let top = snap(start.origin.y + start.size.height / 2. + drop - diameter / 2.);
-                        window.with_content_mask(Some(ContentMask { bounds }), |window| {
+                        window.with_content_mask(Some(pen.mask(bounds)), |window| {
                             for i in 0..text.chars().count() {
                                 let at = point(snap(start.origin.x + advance * i as f32 + left), top);
-                                window.paint_quad(gpui_kit::fill(Bounds::new(at, size(diameter, diameter)), fg).corner_radii(diameter / 2.));
+                                pen.quad(gpui_kit::fill(Bounds::new(at, size(diameter, diameter)), fg).corner_radii(diameter / 2.), window);
                             }
                         });
                         return;
                     }
                     let runs = [run(&text, family.clone(), fg)];
                     let line = window.text_system().shape_line(text.clone(), font_size, &runs, None);
-                    window.with_content_mask(Some(ContentMask { bounds }), |window| {
-                        line.paint(start.origin, start.size.height, TextAlign::Left, None, window, cx).ok();
+                    window.with_content_mask(Some(pen.mask(bounds)), |window| {
+                        pen.line(&line, Bounds::new(start.origin, size(line.width, start.size.height)), fg, window, cx);
                     });
                 },
             )
@@ -316,6 +318,13 @@ impl RenderOnce for PasswordBox {
             .size_full()
         });
 
+        let input = Input::new(&self.state).into_any_element();
+        let input = if zooming() && !focused && mask.is_none() {
+            let (value, hint) = (self.state.read(cx).value(), self.state.read(cx).presentation().placeholder().clone());
+            stand_in(input, value, (hint, placeholder), false).into_any_element()
+        } else {
+            input
+        };
         let editor = div()
             .relative()
             .flex_1()
@@ -328,7 +337,7 @@ impl RenderOnce for PasswordBox {
                 div()
                     .relative()
                     .when_some(mask.as_ref(), |d, (size, _)| d.text_size(*size).text_color(Hsla::transparent_black()))
-                    .child(Input::new(&self.state))
+                    .child(input)
                     .children(overlay),
             );
 

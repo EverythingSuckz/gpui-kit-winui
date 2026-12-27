@@ -1,9 +1,10 @@
 //! WinUI's VariableSizedWrapGrid.
 use gpui_kit::prelude::*;
-use gpui_kit::{AnyElement, Axis, Context, SharedString, Window, div, px, rgb};
+use gpui_kit::{AnyElement, Axis, Context, SharedString, Window, px, rgb};
 use gpui_kit_winui::{RadioButton, VariableSizedWrapGrid};
 
 use crate::{Gallery, sample};
+use gpui_kit_winui::zoom::div;
 
 /// State the page's samples keep between frames.
 pub(crate) struct State {

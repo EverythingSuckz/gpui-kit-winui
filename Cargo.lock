@@ -2755,6 +2755,7 @@ dependencies = [
  "jiff 1.1.1",
  "js-sys",
  "raw-window-handle",
+ "swash",
  "wasm-bindgen",
  "wasm-bindgen-futures",
  "web-sys",

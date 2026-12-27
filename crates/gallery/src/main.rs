@@ -22,26 +22,32 @@ use std::sync::Arc;
 
 use gpui_kit::base::input::{InputEvent, InputState, TextareaState};
 use gpui_kit::{
-    AnyElement, App, Bounds, Context, ElementId, Corners, Div, Entity, FontWeight, HighlightStyle, Hsla, Image, ImageFormat, IntoElement,
-    ParentElement, Render, SharedString, Styled, StyledText, WeakEntity, Window, WindowBounds, WindowOptions, div, img, prelude::*,
+    AnyElement, App, Bounds, Context, ElementId, Corners, Entity, FontWeight, HighlightStyle, Hsla, Image, ImageFormat, IntoElement,
+    ParentElement, Render, SharedString, Styled, WeakEntity, Window, WindowBounds, WindowOptions, img, prelude::*,
     ObjectFit, Pixels, ScrollHandle, point, px, rgb, size,
 };
 use gpui_kit_winui::{
     ActiveWinUiTheme as _, AutoSuggestBox, TextChangeReason, Button, ButtonVariants as _, Checkbox, ColorPicker, ColorPickerState, ColorSpectrumShape, ComboBox,
-    Expander, FlipView, SettingsCard, SettingsExpander, WinUiTheme, Flyout, FlyoutHandle, FlyoutPlacement, GridView, ItemsLayout, ItemsView, ListView, MenuFlyout, MenuFlyoutItem, NavItem, NavigationView, NumberBox,
+    Expander, FlipView, SettingsCard, SettingsExpander, WinUiTheme, Flyout, FlyoutHandle, FlyoutPlacement, Frame, FrameState, GridView, ItemsLayout, ItemsView, ListView, MenuFlyout, MenuFlyoutItem, NavItem, NavigationTransition, NavigationView, NumberBox,
     NumberBoxChanged, NumberBoxState, ProgressRing, RadioButton, RatingControl, RequestedTheme, RepeatButton, ScrollViewer, Slider,
     SelectionMode, SliderState, SplitButton, TextBox, ThemeVariant, TreeDrop, TreeView, TreeViewNode, TickPlacement, TitleBar, ToggleButton, ToggleSplitButton, ToggleSwitch,
     templates::Override, titlebar_options, tokens::keys,
 };
+use gpui_kit_winui::zoom::{self, Div, div};
 
 const FONTS: [&str; 5] = ["Arial", "Comic Sans MS", "Courier New", "Segoe UI", "Times New Roman"];
 const COLOURS: [&str; 4] = ["Blue", "Green", "Red", "Yellow"];
 const CHOICES: [&str; 3] = ["Green", "Yellow", "White"];
 const ICONOGRAPHY: &str = "The icons below use Segoe Fluent Icons on Windows 11 and Segoe MDL2 Assets on Windows 10.";
-const BUILT: [&str; 87] = [
+const BUILT: [&str; 92] = [
     "Clipboard",
     "StoragePickers",
     "SystemBackdrops",
+    "PageTransition",
+    "ThemeTransition",
+    "ImplicitTransition",
+    "ConnectedAnimation",
+    "ParallaxView",
     "Button",
     "DropDownButton",
     "HyperlinkButton",
@@ -563,6 +569,11 @@ struct Gallery {
     windowing: pages::windowing::State,
     clipboard: pages::clipboard::State,
     storage_pickers: pages::storage_pickers::State,
+    page_transition: pages::page_transition::State,
+    theme_transition: pages::theme_transition::State,
+    implicit_transition: pages::implicit_transition::State,
+    connected_animation: pages::connected_animation::State,
+    parallax_view: pages::parallax_view::State,
     grid_basic_sel: Vec<usize>,
     grid_basic_click: Option<usize>,
     grid_spacing: [Entity<NumberBoxState>; 3],
@@ -629,7 +640,8 @@ struct Gallery {
     list_modes: Vec<usize>,
     list_mode: usize,
     page: SharedString,
-    history: Vec<SharedString>,
+    /// The pages been to, and the way between them.
+    frame: Entity<FrameState<SharedString>>,
     pane_open: bool,
     favourites: Vec<SharedString>,
     links_scroll: ScrollHandle,
@@ -639,11 +651,11 @@ struct Gallery {
     theme_system: bool,
     /// The page's samples in another theme than the app's (the header's theme button).
     sample_theme: Option<ThemeVariant>,
-    /// The page on screen, when it came in, and whether by Back, for its entrance.
-    entered: (SharedString, web_time::Instant, bool),
-    /// The next page change is a Back.
-    going_back: bool,
-    transition: PageTransition,
+    /// When the page came in.
+    entered: web_time::Instant,
+    /// `entered` and `sample_theme` of the page before, while that one leaves.
+    left: (web_time::Instant, Option<ThemeVariant>),
+    transition: NavigationTransition,
     /// The Home page shows favourites rather than what's new.
     home_favourites: bool,
     /// The section picked in the Home page's Known limitations.
@@ -665,7 +677,8 @@ struct Gallery {
     views: Option<split::Views>,
     page_slot: split::Slot,
     lifts: split::Lifts,
-    page_opacity: f32,
+    /// A page transition is running.
+    navigating: bool,
     button_disabled: bool,
     button_output: Option<SharedString>,
     button2_output: Option<SharedString>,
@@ -709,10 +722,24 @@ struct Gallery {
 impl Gallery {
     fn navigate(&mut self, page: SharedString, cx: &mut Context<Self>) {
         if page != self.page {
-            self.history.push(std::mem::replace(&mut self.page, page));
-            url_page::set(&self.page);
-            cx.notify();
+            self.frame.update(cx, |frame, cx| frame.navigate(page, self.transition, cx));
+            self.turned(cx);
         }
+    }
+
+    fn go_back(&mut self, cx: &mut Context<Self>) {
+        if self.frame.update(cx, |frame, cx| frame.go_back(cx)) {
+            self.turned(cx);
+        }
+    }
+
+    /// Takes over the frame's new page.
+    fn turned(&mut self, cx: &mut Context<Self>) {
+        self.page = self.frame.read(cx).page().clone();
+        self.left = (std::mem::replace(&mut self.entered, web_time::Instant::now()), self.sample_theme.take());
+        self.design = Default::default();
+        url_page::set(&self.page);
+        cx.notify();
     }
 }
 
@@ -754,11 +781,9 @@ mod url_page {
             let _ = app.update(|cx| {
                 this.update(cx, |g, cx| {
                     if g.page.as_ref() == page {
-                    } else if g.history.last().is_some_and(|last| last.as_ref() == page) {
-                        // the browser's Back: unwind, and play the transition backwards
-                        g.page = g.history.pop().unwrap_or_default();
-                        g.going_back = true;
-                        cx.notify();
+                    } else if g.frame.read(cx).back_stack().last().is_some_and(|last| last.as_ref() == page) {
+                        // the browser's Back
+                        g.go_back(cx);
                     } else {
                         g.navigate(page.into(), cx);
                     }
@@ -836,40 +861,35 @@ impl Render for Gallery {
     }
 }
 
-/// The Frame's NavigationTransitionInfo for a new page.
-#[derive(Clone, Copy, PartialEq)]
-enum PageTransition {
-    /// EntranceNavigationTransitionInfo, the Frame's default: up from below, fading in.
-    Entrance,
-    /// SlideNavigationTransitionInfo FromRight.
+/// The page transitions to pick from in Settings. Common and Continuum aren't
+/// among them: they zoom so far that a page of controls, which can't, would show it.
+const TRANSITIONS: [(NavigationTransition, &str); 5] = [
+    (NavigationTransition::Entrance, "Entrance"),
+    (NavigationTransition::DrillIn, "DrillIn"),
+    (NavigationTransition::SlideFromRight, "Slide from Right"),
+    (NavigationTransition::SlideFromLeft, "Slide from Left"),
+    (NavigationTransition::Suppress, "Suppress"),
+];
+
+/// How a sample's content comes in when its SelectorBar moves on.
+#[derive(Clone, Copy)]
+enum Slide {
     FromRight,
-    /// SlideNavigationTransitionInfo FromLeft.
     FromLeft,
-    /// SuppressNavigationTransitionInfo.
-    Suppress,
 }
 
-impl PageTransition {
-    const ALL: [(Self, &'static str); 4] = [
-        (Self::Entrance, "Bottom to top"),
-        (Self::FromRight, "Right to left"),
-        (Self::FromLeft, "Left to right"),
-        (Self::Suppress, "None"),
-    ];
+impl Slide {
     const MS: f32 = 400.;
     const FADE_MS: f32 = 150.;
 
-    /// Offset (x, y) and opacity `ms` into the transition; Back plays it the other way.
-    fn frame(self, ms: f32, back: bool) -> (f32, f32, f32) {
-        let (dx, dy) = match self {
-            Self::Entrance => (0., 140.),
-            Self::FromRight => (200., 0.),
-            Self::FromLeft => (-200., 0.),
-            Self::Suppress => return (0., 0., 1.),
+    /// Offset and opacity `ms` in.
+    fn frame(self, ms: f32) -> (f32, f32) {
+        let from = match self {
+            Self::FromRight => 200.,
+            Self::FromLeft => -200.,
         };
-        let (dx, dy) = if back { (-dx, -dy) } else { (dx, dy) };
         let left = 1. - gpui_kit_winui::visual::cubic_bezier(0.1, 0.9, 0.2, 1., (ms / Self::MS).min(1.));
-        (dx * left, dy * left, (ms / Self::FADE_MS).min(1.))
+        (from * left, (ms / Self::FADE_MS).min(1.))
     }
 }
 
@@ -924,7 +944,8 @@ fn below<E: IntoElement>(content: impl FnOnce(FlyoutHandle, &mut Window, &mut Ap
 impl Gallery {
     /// `build`'s animation in `place`: while it runs, [`split::Layer`] draws it there, so its frames leave the page alone.
     fn lifted(&self, running: bool, place: Div, build: impl Fn() -> AnyElement + 'static) -> Div {
-        if !running {
+        // on a page that comes or goes it has to move along
+        if !running || self.navigating {
             return place.child(build());
         }
         let slot = split::Slot::default();
@@ -1019,21 +1040,13 @@ impl Gallery {
                 .w_full(),
         );
 
-        let can_go_back = !self.history.is_empty();
+        let can_go_back = self.frame.read(cx).can_go_back();
         let title_bar = TitleBar::new("gpui-kit-winui Gallery")
             .icon(img(logo()).size(px(16.)));
         let title_bar = if !can_go_back { title_bar } else { title_bar.on_back({
                 let this = this.clone();
                 move |_, cx| {
-                    this.update(cx, |g, cx| {
-                        if let Some(prev) = g.history.pop() {
-                            g.going_back = true;
-                            url_page::set(&prev);
-                            g.page = prev;
-                            cx.notify();
-                        }
-                    })
-                    .ok();
+                    this.update(cx, |g, cx| g.go_back(cx)).ok();
                 }
             }) }
             .on_pane_toggle(act(&this, |g| g.pane_open = !g.pane_open))
@@ -1075,30 +1088,29 @@ impl Gallery {
             .into_any_element()
     }
 
-    /// The page on screen, with its entrance transition.
+    /// The page on screen, or the two of a transition.
     fn render_page(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         self.narrow = window.viewport_size().width < px(740.);
         self.phone = window.viewport_size().width < px(641.);
-        if self.entered.0 != self.page {
-            self.entered = (self.page.clone(), web_time::Instant::now(), std::mem::take(&mut self.going_back));
-            self.sample_theme = None;
-            self.design = Default::default();
-        }
-        let ms = self.entered.1.elapsed().as_secs_f32() * 1000.;
-        if self.transition != PageTransition::Suppress && ms < PageTransition::MS {
-            window.request_animation_frame();
-        }
-        let (dx, dy, opacity) = self.transition.frame(ms, self.entered.2);
-        self.page_opacity = opacity;
         self.lifts.borrow_mut().clear();
-        div()
-            .relative()
-            .size_full()
-            .left(px(dx))
-            .top(px(dy))
-            .opacity(opacity)
-            .child(self.page(window, cx))
-            .into_any_element()
+        let this = cx.entity().downgrade();
+        Frame::new("pages", &self.frame, move |page, _, window, cx| {
+            this.update(cx, |g, cx| g.draw(page, window, cx)).unwrap_or_else(|_| gpui_kit::Empty.into_any_element())
+        })
+        .into_any_element()
+    }
+
+    /// A page of the frame: the one on show, or the one that leaves, as it was.
+    fn draw(&mut self, page: &SharedString, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
+        self.navigating = self.frame.read(cx).is_navigating();
+        if *page == self.page {
+            return self.page(window, cx);
+        }
+        let now = (std::mem::replace(&mut self.page, page.clone()), self.entered, self.sample_theme);
+        (self.entered, self.sample_theme) = self.left;
+        let leaving = self.page(window, cx);
+        (self.page, self.entered, self.sample_theme) = now;
+        leaving
     }
 }
 
@@ -1214,6 +1226,11 @@ impl Gallery {
             "Clipboard" => self.clipboard_samples(window, cx),
             "StoragePickers" => self.storage_pickers_samples(window, cx),
             "SystemBackdrops" => self.system_backdrops_samples(window, cx),
+            "PageTransition" => self.page_transition_samples(window, cx),
+            "ThemeTransition" => self.theme_transition_samples(cx),
+            "ImplicitTransition" => self.implicit_transition_samples(window, cx),
+            "ConnectedAnimation" => self.connected_animation_samples(window, cx),
+            "ParallaxView" => self.parallax_view_samples(cx),
             "Color" => self.color_samples(window, cx),
             "Geometry" => self.geometry_samples(cx),
             "Iconography" => self.iconography_samples(window, cx),
@@ -1227,7 +1244,9 @@ impl Gallery {
         drop(theme);
         let is_control = item.is_some();
         let header = self.page_header(title, is_control, window, cx);
-        let description = (!description.is_empty()).then(|| body(description).max_w(px(1064.)).mt(px(4.)).mr(px(24.)));
+        let description = (!description.is_empty()).then(|| {
+            div().text_size(px(14.)).line_height(px(19.)).max_w(px(1064.)).mt(px(4.)).mr(px(24.)).child(description)
+        });
         // these scroll parts of themselves (PageScrollBehaviorHelper.SuppressHostScrolling)
         if matches!(id.as_ref(), "Color" | "Iconography") {
             return div()
@@ -1303,16 +1322,14 @@ impl Gallery {
                     .when(centred, |d| d.w_full().max_w(px(1064.)))
                     .child(div().min_w_0().text_size(px(28.)).line_height(px(36.)).font_weight(FontWeight::SEMIBOLD).child(title))
                     .when(is_control, |d| {
-                        d.child(
-                            Button::new("api-details").subtle().flex_none().p(px(4.)).mb(px(3.)).tooltip("API details").flyout(api_details(&page)).child(
+                        d.child(Button::new("api-details").subtle().flex_none().p(px(4.)).mb(px(3.)).tooltip("API details").flyout(api_details(&page)).child(
                                 div()
                                     .font_family(symbol.clone())
                                     .text_size(px(14.))
                                     .line_height(px(14.))
                                     .text_color(accent_text)
                                     .child("\u{e946}"),
-                            ),
-                        )
+                            ))
                     }),
             )
             .when(documented, |d| {
@@ -1333,8 +1350,7 @@ impl Gallery {
                         )
                         // it themes the samples, so a page without any has none
                         .when(home::is_built(&page), |d| {
-                            d.child(
-                                Button::new("page-theme")
+                            d.child(Button::new("page-theme")
                                     .h(px(32.))
                                     .tooltip("Toggle theme")
                                     .mr(px(4.))
@@ -1349,12 +1365,10 @@ impl Gallery {
                                             })
                                             .ok();
                                         }
-                                    }),
-                            )
+                                    }))
                             .child(div().w(px(1.)).h(px(20.)).mx(px(2.)).bg(divider))
                         })
-                        .child(
-                            Button::new("copy-link")
+                        .child(Button::new("copy-link")
                                 .h(px(32.))
                                 .mx(px(4.))
                                 .px(px(11.))
@@ -1371,10 +1385,8 @@ impl Gallery {
                                         })
                                         .ok();
                                     }
-                                }),
-                        )
-                        .child(
-                            ToggleButton::new("favourite")
+                                }))
+                        .child(ToggleButton::new("favourite")
                                 .h(px(32.))
                                 .ml(px(4.))
                                 .checked(favourite)
@@ -1390,8 +1402,7 @@ impl Gallery {
                                         cx.notify();
                                     })
                                     .ok();
-                                }),
-                        ),
+                                })),
                 )
             })
             .into_any_element()
@@ -1508,7 +1519,7 @@ impl Gallery {
                                             let runs = runs.into_iter().map(|(r, color)| {
                                                 (r, HighlightStyle { color: Some(color), ..Default::default() })
                                             });
-                                            div().whitespace_nowrap().child(StyledText::new(line).with_highlights(runs))
+                                            div().whitespace_nowrap().child(zoom::text(line, runs))
                                         },
                                     )),
                                 ),
@@ -3113,7 +3124,7 @@ impl Gallery {
             });
         }
         let bold_line = |bold: &'static str, rest: &'static str| {
-            div().child(StyledText::new(format!("{bold} {rest}")).with_highlights([(
+            div().child(zoom::text(format!("{bold} {rest}"), [(
                 0..bold.len(),
                 HighlightStyle { font_weight: Some(FontWeight::BOLD), ..Default::default() },
             )]))
@@ -3332,7 +3343,7 @@ impl Gallery {
             _ => SelectionMode::Single,
         };
         let bold = |b: &'static str, rest: &'static str| {
-            div().text_size(px(14.)).line_height(px(19.)).child(StyledText::new(format!("{b} {rest}")).with_highlights([(
+            div().text_size(px(14.)).line_height(px(19.)).child(zoom::text(format!("{b} {rest}"), [(
                 0..b.len(),
                 HighlightStyle { font_weight: Some(FontWeight::BOLD), ..Default::default() },
             )]))
@@ -3903,17 +3914,17 @@ impl Gallery {
         let transition = SettingsCard::new("set-transition")
             .icon("\u{e7c4}")
             .header("Page transition")
-            .description("How a page comes in when you open it")
+            .description("How one page gives way to the next")
             .child(
                 ComboBox::new("set-transition-combo")
-                    .items(PageTransition::ALL.map(|(_, name)| name))
-                    .selected_index(PageTransition::ALL.iter().position(|(t, _)| *t == self.transition))
+                    .items(TRANSITIONS.map(|(_, name)| name))
+                    .selected_index(TRANSITIONS.iter().position(|(t, _)| *t == self.transition))
                     .on_change({
                         let this = this.clone();
                         move |i: &usize, _, cx| {
                             let i = *i;
                             this.update(cx, |g, cx| {
-                                g.transition = PageTransition::ALL[i].0;
+                                g.transition = TRANSITIONS[i].0;
                                 cx.notify();
                             })
                             .ok();
@@ -4149,9 +4160,14 @@ fn gallery(window: &mut Window, cx: &mut App) -> Entity<Gallery> {
             windowing: pages::windowing::State::new(window, cx),
             clipboard: pages::clipboard::State::new(window, cx),
             storage_pickers: pages::storage_pickers::State::new(window, cx),
+            page_transition: pages::page_transition::State::new(window, cx),
+            theme_transition: pages::theme_transition::State::new(),
+            implicit_transition: pages::implicit_transition::State::new(window, cx),
+            connected_animation: pages::connected_animation::State::new(cx),
+            parallax_view: pages::parallax_view::State::new(cx),
             app_bar_button: Default::default(),
         page: url_page::initial().unwrap_or_else(|| "Home".into()).into(),
-        history: Vec::new(),
+        frame: cx.new(|_| FrameState::new(url_page::initial().unwrap_or_else(|| "Home".into()).into())),
         pane_open: true,
         favourites: Vec::new(),
         links_scroll: ScrollHandle::new(),
@@ -4159,9 +4175,9 @@ fn gallery(window: &mut Window, cx: &mut App) -> Entity<Gallery> {
         copied_at: None,
         theme_system: true,
         sample_theme: None,
-        entered: (SharedString::default(), web_time::Instant::now(), false),
-        going_back: false,
-        transition: PageTransition::Entrance,
+        entered: web_time::Instant::now(),
+        left: (web_time::Instant::now(), None),
+        transition: NavigationTransition::Entrance,
         home_favourites: false,
         limits_tab: 0,
         search,
@@ -4175,7 +4191,7 @@ fn gallery(window: &mut Window, cx: &mut App) -> Entity<Gallery> {
         views: None,
         page_slot: Default::default(),
         lifts: Default::default(),
-        page_opacity: 1.,
+        navigating: false,
         button_disabled: false,
         button_output: None,
         button2_output: None,

@@ -5,7 +5,7 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, AppContext as _, Bounds, ElementId, Entity, FocusHandle, Hsla, InteractiveElement as _, IntoElement,
     ParentElement, Pixels, Refineable as _, RenderOnce, SharedString, StatefulInteractiveElement as _, StyleRefinement, Styled,
-    Window, canvas, div, px,
+    Window, canvas, px,
 };
 
 use crate::ActiveWinUiTheme as _;
@@ -13,6 +13,7 @@ use crate::checkbox::Checkbox;
 use crate::list_view::SelectionMode;
 use crate::tokens::keys;
 use crate::visual::{CommonState, VisualState, track_pointer};
+use crate::zoom::div;
 
 const INDENT: f32 = 16.;
 // ExpandCollapseChevron: 14 either side of a 12px glyph box (8px glyph, padding 2)

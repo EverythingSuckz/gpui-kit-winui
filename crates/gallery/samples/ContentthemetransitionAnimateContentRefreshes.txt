@@ -1,0 +1,14 @@
+--- header
+Use ContentThemeTransition to animate content refreshes.
+--- xaml
+<ListView>
+    <ListView.ItemContainerTransitions>
+        <TransitionCollection>
+            <ContentThemeTransition />
+        </TransitionCollection>
+    </ListView.ItemContainerTransitions>
+</ListView>
+--- rust
+let items = self.items.clone();
+// a new version animates the change
+ContentTransition::new("content", self.version, move || ListView::new("ContentList").items(items.clone()))

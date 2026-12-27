@@ -8,7 +8,7 @@ use web_time::Instant;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, Bounds, ElementId, Entity, FontWeight, InteractiveElement as _, IntoElement, MouseButton, ParentElement,
-    Pixels, RenderOnce, ScrollHandle, SharedString, StatefulInteractiveElement as _, Styled, Window, canvas, div, point, px,
+    Pixels, RenderOnce, ScrollHandle, SharedString, StatefulInteractiveElement as _, Styled, Window, canvas, point, px,
 };
 
 use crate::ActiveWinUiTheme as _;
@@ -16,6 +16,7 @@ use crate::flyout::{self, AnyFlyout, Flyout};
 use crate::{ScrollViewer, tool_tip};
 use crate::tokens::keys;
 use crate::visual::{CommonState, Ease, ScalarTrack, Spring, VisualState, motion_ms, track_pointer};
+use crate::zoom::div;
 
 type SelectHandler = Rc<dyn Fn(&SharedString, &mut Window, &mut App)>;
 type PaneHandler = Rc<dyn Fn(&bool, &mut Window, &mut App)>;

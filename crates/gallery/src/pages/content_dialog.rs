@@ -1,7 +1,8 @@
-use gpui_kit::{AnyElement, AppContext as _, Context, Entity, IntoElement as _, ParentElement as _, Styled as _, Window, div, px};
+use gpui_kit::{AnyElement, AppContext as _, Context, Entity, IntoElement as _, ParentElement as _, Styled as _, Window, px};
 use gpui_kit_winui::{Button, CheckBox, ContentDialog, ContentDialogButton, ContentDialogClosed, ContentDialogResult, ContentDialogState};
 
 use crate::{Gallery, body, sample};
+use gpui_kit_winui::zoom::div;
 
 /// State the page's samples keep between frames.
 pub(crate) struct State {

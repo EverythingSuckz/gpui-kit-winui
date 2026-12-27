@@ -5,7 +5,7 @@ use std::sync::{Arc, OnceLock};
 
 use gpui_kit::base::input::{InputEvent, InputState};
 use gpui_kit::{
-    AnyElement, Context, Entity, FontWeight, Image, ImageFormat, IntoElement, ParentElement, SharedString, Styled, Window, div, img,
+    AnyElement, Context, Entity, FontWeight, Image, ImageFormat, IntoElement, ParentElement, SharedString, Styled, Window, img,
     prelude::*, px, rgb,
 };
 use gpui_kit_winui::{
@@ -15,6 +15,7 @@ use gpui_kit_winui::{
 };
 
 use super::{Gallery, body, sample};
+use gpui_kit_winui::zoom::div;
 
 pub struct State {
     nb_expr: Entity<NumberBoxState>,
@@ -88,7 +89,7 @@ impl State {
     }
 }
 
-fn cliff() -> Arc<Image> {
+pub(crate) fn cliff() -> Arc<Image> {
     static IMAGE: OnceLock<Arc<Image>> = OnceLock::new();
     IMAGE.get_or_init(|| Arc::new(Image::from_bytes(ImageFormat::Jpeg, include_bytes!("../assets/cliff.jpg").to_vec()))).clone()
 }
@@ -115,8 +116,7 @@ pub fn unsupported(id: &str) -> Option<&'static str> {
         "MediaPlayerElement" => "Not implemented: gpui has no media playback. Decode with a media crate (ffmpeg, GStreamer) and paint frames with img().",
         "AnimatedVisualPlayer" | "AnimatedIcon" => "Not implemented: gpui has no Lottie renderer. The controls here animate their glyphs by hand.",
         "Sound" => "Not implemented: gpui has no audio. Play sounds with an audio crate such as rodio.",
-        "XamlCompInterop" | "Composition" | "ConnectedAnimation" | "ImplicitTransition" | "PageTransition" | "ThemeTransition"
-        | "ParallaxView" | "ThemeShadow" => {
+        "XamlCompInterop" | "Composition" | "ThemeShadow" => {
             "Not implemented: gpui has no composition layer. Animate in render with window.request_animation_frame, as the controls in this gallery do."
         }
         "AppNotification" | "BadgeNotificationManager" | "JumpList" => {

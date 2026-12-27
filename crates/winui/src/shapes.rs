@@ -479,8 +479,8 @@ impl Paint {
     }
 }
 
-fn trace(path: &mut PathBuilder, segments: &[Segment], origin: Point<Pixels>) {
-    let at = |p: P| origin + point(px(p.0), px(p.1));
+fn trace(path: &mut PathBuilder, segments: &[Segment], origin: Point<Pixels>, scale: f32) {
+    let at = |p: P| origin + point(px(p.0 * scale), px(p.1 * scale));
     for &segment in segments {
         match segment {
             Segment::Move(p) => path.move_to(at(p)),
@@ -494,8 +494,8 @@ fn trace(path: &mut PathBuilder, segments: &[Segment], origin: Point<Pixels>) {
 
 fn draw(geometry: Geometry, paint: Paint, measure: Size<Pixels>, style: StyleRefinement) -> impl IntoElement {
     let mut element = canvas(
-        |_: Bounds<Pixels>, _: &mut Window, _: &mut App| {},
-        move |bounds, _, window, _| {
+        |bounds: Bounds<Pixels>, _: &mut Window, _: &mut App| crate::zoom::place(bounds),
+        move |_, (bounds, scale), window, _| {
             if geometry.segments.is_empty() {
                 return;
             }
@@ -506,12 +506,12 @@ fn draw(geometry: Geometry, paint: Paint, measure: Size<Pixels>, style: StyleRef
             if let Some(color) = fill {
                 let options = FillOptions { fill_rule: geometry.fill_rule };
                 let mut path = PathBuilder::fill().with_style(PathStyle::Fill(options));
-                trace(&mut path, &geometry.segments, bounds.origin);
+                trace(&mut path, &geometry.segments, bounds.origin, scale);
                 if let Ok(path) = path.build() {
                     window.paint_path(path, color);
                 }
             }
-            let width = paint.width();
+            let width = paint.width() * scale;
             if let Some(color) = paint.stroke.filter(|_| width > px(0.)) {
                 let options = StrokeOptions {
                     line_width: width.as_f32(),
@@ -520,7 +520,7 @@ fn draw(geometry: Geometry, paint: Paint, measure: Size<Pixels>, style: StyleRef
                     ..Default::default()
                 };
                 let mut path = PathBuilder::stroke(width).with_style(PathStyle::Stroke(options));
-                trace(&mut path, &geometry.segments, bounds.origin);
+                trace(&mut path, &geometry.segments, bounds.origin, scale);
                 if let Ok(path) = path.build() {
                     window.paint_path(path, color);
                 }

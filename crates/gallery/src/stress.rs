@@ -3,6 +3,7 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use gpui_kit::base::Root;
+use gpui_kit_winui::ThemeVariant;
 use gpui_kit::{Modifiers, MouseButton, ScrollDelta, ScrollEvent, TestAppContext, VisualTestContext, point, px, size};
 
 use crate::{Gallery, catalog, gallery};
@@ -76,6 +77,48 @@ fn stress(cx: &mut TestAppContext) {
         }
         eprintln!("took {:.1} {page}", began.elapsed().as_secs_f32());
     }
+}
+
+/// Goes through all pages and back with the transitions running, so that each is
+/// drawn beside another.
+#[gpui_kit::test]
+fn pages_give_way_to_each_other(cx: &mut TestAppContext) {
+    cx.update(|cx| {
+        gpui_kit::init(cx);
+        gpui_kit_winui::init(cx);
+        crate::split::watch_states(cx);
+    });
+    let mut view = None;
+    let (_, cx) = cx.add_window_view(|window, cx| {
+        let gallery = gallery(window, cx);
+        view = Some(gallery.clone());
+        Root::new(gallery, window, cx)
+    });
+    let view = view.expect("the window was built");
+    let draw = |cx: &mut VisualTestContext| cx.update(|window, cx| window.draw(cx).clear(cx));
+    let leaves = |cx: &mut VisualTestContext| view.read_with(cx, |g, cx| g.frame.read(cx).is_navigating());
+    let built = catalog::GROUPS.iter().flat_map(|g| g.items.iter().map(|i| i.id)).filter(|id| crate::home::is_built(id)).chain(crate::home::DESIGN);
+    // Home, or what a test filter makes of it: the first argument names the page
+    let first = view.read_with(cx, |g, _| g.page.clone());
+    let pages: Vec<_> = std::iter::once(first).chain(built.chain(["Settings"]).map(Into::into)).collect();
+    for (i, page) in pages.iter().enumerate().skip(1) {
+        view.update(cx, |g, cx| {
+            // all but Suppress
+            g.transition = crate::TRANSITIONS[i % 4].0;
+            g.sample_theme = Some(ThemeVariant::Light);
+            g.navigate(page.clone(), cx);
+        });
+        draw(cx);
+        assert!(leaves(cx), "{page}");
+        // the page that leaves keeps its theme, the new one starts without
+        assert!(view.read_with(cx, |g, _| g.page == *page && g.sample_theme.is_none() && g.left.1.is_some()), "{page}");
+    }
+    for page in pages.iter().rev().skip(1) {
+        view.update(cx, |g, cx| g.go_back(cx));
+        draw(cx);
+        assert!(leaves(cx) && view.read_with(cx, |g, _| g.page == *page), "{page}");
+    }
+    assert!(!view.read_with(cx, |g, cx| g.frame.read(cx).can_go_back()));
 }
 
 macro_rules! workers {

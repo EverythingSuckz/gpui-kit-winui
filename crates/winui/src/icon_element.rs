@@ -9,11 +9,12 @@ use std::sync::Arc;
 use gpui_kit::{
     App, AvailableSpace, Bounds, Corners, Element, ElementId, Global, GlobalElementId, ImageFormat, ImageId, ImageSource,
     ImgResourceLoader, InspectorElementId, IntoElement, LayoutId, Length, ParentElement as _, Pixels, Refineable as _, RenderImage,
-    RenderOnce, Rgba, SMOOTH_SVG_SCALE_FACTOR, SharedString, Size, Style, StyleRefinement, Styled, Window, div, point, px, relative, size,
+    RenderOnce, Rgba, SMOOTH_SVG_SCALE_FACTOR, SharedString, Size, Style, StyleRefinement, Styled, Window, point, px, relative, size,
 };
 
 use crate::ActiveWinUiTheme as _;
 use crate::shapes::{Geometry, Path};
+use crate::zoom::{Pen, div};
 
 /// `g_ClientCoreFontSize` (icon.cpp): the size of a FontIcon and a SymbolIcon.
 const FONT_SIZE: Pixels = px(20.);
@@ -278,7 +279,7 @@ impl Picture {
 
 impl Element for Picture {
     type RequestLayoutState = ();
-    type PrepaintState = ();
+    type PrepaintState = Pen;
 
     fn id(&self) -> Option<ElementId> {
         None
@@ -327,7 +328,8 @@ impl Element for Picture {
         _: &mut (),
         _: &mut Window,
         _: &mut App,
-    ) {
+    ) -> Pen {
+        Pen::new()
     }
 
     fn paint(
@@ -336,7 +338,7 @@ impl Element for Picture {
         _: Option<&InspectorElementId>,
         bounds: Bounds<Pixels>,
         _: &mut (),
-        _: &mut (),
+        pen: &mut Pen,
         window: &mut Window,
         cx: &mut App,
     ) {
@@ -362,7 +364,7 @@ impl Element for Picture {
             data = made;
         }
         // nothing to do about an image the atlas won't take
-        let _ = window.paint_image(bounds, fitted, Corners::default(), data, 0, false);
+        let _ = window.paint_image(pen.bounds(bounds), pen.bounds(fitted), Corners::default(), data, 0, false);
     }
 }
 

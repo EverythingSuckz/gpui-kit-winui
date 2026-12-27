@@ -4,12 +4,13 @@ use gpui_kit::base::input::InputState;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, AppContext as _, Context, Entity, FontWeight, Image, ImageFormat, ParentElement, SharedString, Styled, Window,
-    div, img, px,
+    img, px,
 };
 use gpui_kit_winui::{AutoSuggestBox, TextBox, TextChangeReason};
 
 use crate::control_images::control_image;
 use crate::{Gallery, body, home, output, sample};
+use gpui_kit_winui::zoom::div;
 
 const NO_RESULTS: &str = "No results found";
 

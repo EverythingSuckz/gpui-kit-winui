@@ -3,7 +3,7 @@ use std::rc::Rc;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AbsoluteLength, AnyElement, App, DefiniteLength, ElementId, FocusHandle, Hsla, InteractiveElement as _, IntoElement, ParentElement, Pixels,
-    Refineable as _, RenderOnce, ScrollHandle, StatefulInteractiveElement as _, StyleRefinement, Styled, Window, canvas, div, point, px,
+    Refineable as _, RenderOnce, ScrollHandle, StatefulInteractiveElement as _, StyleRefinement, Styled, Window, canvas, point, px,
 };
 
 use crate::ActiveWinUiTheme as _;
@@ -11,6 +11,7 @@ use crate::list_view::{SelectionMode, clicked};
 use crate::scroll_viewer::ScrollViewer;
 use crate::tokens::keys;
 use crate::visual::{CommonState, VisualState, track_pointer};
+use crate::zoom::div;
 
 const SELECTION_BORDER: f32 = 3.;
 const CHECK_MARK: &str = "\u{e73e}";

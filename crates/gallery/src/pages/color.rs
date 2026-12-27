@@ -1,17 +1,17 @@
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, App, AppContext as _, Context, Div, Entity, FontWeight, HighlightStyle, Hsla, ImageFormat, IntoElement, ParentElement as _, SharedString,
-    Styled, StyledText, WeakEntity, Window, div, img, px, rgb,
+    AnyElement, App, AppContext as _, Context, Entity, FontWeight, HighlightStyle, Hsla, ImageFormat, IntoElement, ParentElement as _, SharedString,
+    Styled, WeakEntity, Window, img, px, rgb,
 };
 use gpui_kit_winui::tokens::keys;
-use gpui_kit_winui::{
-    ActiveWinUiTheme as _, Button, ButtonVariants as _, FontIcon, Hyperlink, InfoBar, InfoBarSeverity, RequestedTheme, ScrollViewer, SelectorBar,
+use gpui_kit_winui::{ActiveWinUiTheme as _, Button, ButtonVariants as _, FontIcon, Hyperlink, InfoBar, InfoBarSeverity, RequestedTheme, ScrollViewer, SelectorBar,
     SelectorBarItem, Slider, SliderState, TextBlock, ToggleSwitch, WinUiTheme,
 };
 
 use super::color_tiles::{BACKGROUND, Example, FILL, HIGH_CONTRAST, Paint, SIGNAL, STROKE, TEXT, Tile};
 use super::design::{CopyButton, caption};
-use crate::{Gallery, PageTransition, body, family, highlight, home};
+use crate::{Gallery, Slide, body, family, highlight, home};
+use gpui_kit_winui::zoom::{self, Div, div};
 
 const SECTIONS: [&str; 6] = ["Text", "Fill", "Stroke", "Background", "Signal", "High Contrast"];
 const EXAMPLES: [&[Example]; 5] = [TEXT, FILL, STROKE, BACKGROUND, SIGNAL];
@@ -20,7 +20,7 @@ const EXAMPLES: [&[Example]; 5] = [TEXT, FILL, STROKE, BACKGROUND, SIGNAL];
 pub(crate) struct State {
     section: usize,
     // when the section changed and which way it came in
-    changed: Option<(web_time::Instant, PageTransition)>,
+    changed: Option<(web_time::Instant, Slide)>,
     slider: Entity<SliderState>,
     switches: [bool; 2],
 }
@@ -309,8 +309,7 @@ impl Gallery {
                 .flex()
                 .flex_col()
                 .gap(px(4.))
-                .child(
-                    div()
+                .child(div()
                         .mt(px(36.))
                         .mb(px(8.))
                         .p(px(12.))
@@ -322,8 +321,7 @@ impl Gallery {
                         .text_color(example.foreground.color(cx))
                         .child(div().text_size(px(20.)).line_height(px(28.)).font_weight(FontWeight::SEMIBOLD).child(example.title))
                         .child(caption(example.description).mt(px(4.)).opacity(0.8))
-                        .child(div().mt(px(12.)).flex().justify_center().child(self.color_example(example.title, this, cx))),
-                )
+                        .child(div().mt(px(12.)).flex().justify_center().child(self.color_example(example.title, this, cx))))
                 .children(example.grids.iter().enumerate().map(|(i, row)| tiles(&format!("{}-{i}", example.title), &[row], phone, this, cx)))
         }))
     }
@@ -335,14 +333,14 @@ impl Gallery {
 
         let dark = WinUiTheme::app(cx).is_dark();
         let code = highlight::lines("div().text_color(cx.winui().color(\"TextFillColorPrimaryBrush\"))", true, dark).into_iter().map(|(line, runs)| {
-            StyledText::new(line).with_highlights(runs.into_iter().map(|(r, color)| (r, HighlightStyle { color: Some(color), ..Default::default() })))
+            zoom::text(line, runs.into_iter().map(|(r, color)| (r, HighlightStyle { color: Some(color), ..Default::default() })))
         });
         let bar = SelectorBar::new("ColorSections").items(SECTIONS.map(SelectorBarItem::new)).selected_index(Some(selected)).on_change({
             let this = this.clone();
             move |i, _, cx| {
                 let i = *i;
                 this.update(cx, |g, cx| {
-                    let way = if i > g.color_page.section { PageTransition::FromRight } else { PageTransition::FromLeft };
+                    let way = if i > g.color_page.section { Slide::FromRight } else { Slide::FromLeft };
                     g.color_page.changed = Some((web_time::Instant::now(), way));
                     g.color_page.section = i;
                     cx.notify();
@@ -354,24 +352,21 @@ impl Gallery {
             .flex_none()
             .px(gutter)
             .child(body("The brushes below are part of WinUI 3 and you can reference them in your app. For example:"))
-            .child(
-                ScrollViewer::new("color-code")
+            .child(ScrollViewer::new("color-code")
                     .horizontal(true)
                     .vertical(false)
                     .mt(px(16.))
-                    .child(div().whitespace_nowrap().font_family(family("Consolas")).text_size(px(14.)).line_height(px(16.)).children(code)),
-            )
+                    .child(div().whitespace_nowrap().font_family(family("Consolas")).text_size(px(14.)).line_height(px(16.)).children(code)))
             // six sections don't fit a phone
             .child(ScrollViewer::new("color-sections").horizontal(true).vertical(false).mt(px(15.)).mb(px(-2.)).ml(px(-12.)).child(div().flex().flex_none().child(bar)));
 
         let (dx, alpha) = match self.color_page.changed {
             Some((at, way)) => {
                 let ms = at.elapsed().as_secs_f32() * 1000.;
-                if ms < PageTransition::MS {
+                if ms < Slide::MS {
                     window.request_animation_frame();
                 }
-                let (dx, _, alpha) = way.frame(ms, false);
-                (dx, alpha)
+                way.frame(ms)
             }
             None => (0., 1.),
         };

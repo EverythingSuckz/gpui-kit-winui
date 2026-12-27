@@ -1,14 +1,14 @@
 use std::sync::Arc;
 
 use gpui_kit::{
-    App, Div, ElementId, Hsla, IntoElement, ParentElement as _, Pixels, Refineable as _, RenderOnce, StyleRefinement, Styled, Window, div,
-    px, relative,
+    App, ElementId, Hsla, IntoElement, ParentElement as _, Pixels, Refineable as _, RenderOnce, StyleRefinement, Styled, Window, px, relative,
 };
 use web_time::Instant;
 
 use crate::ActiveWinUiTheme as _;
 use crate::tokens::keys;
 use crate::visual::cubic_bezier;
+use crate::zoom::div;
 
 // the indeterminate storyboard loops every 2s; both indicators move as
 // fractions of the bar's width (ProgressBar.xaml, sized in
@@ -103,7 +103,7 @@ fn sweep(phase: f32) -> (f32, f32) {
     (first, second)
 }
 
-fn indicator(left: f32, width: f32, radius: Pixels, fill: Hsla) -> Div {
+fn indicator(left: f32, width: f32, radius: Pixels, fill: Hsla) -> crate::zoom::Div {
     div().absolute().top_0().bottom_0().left(relative(left)).w(relative(width)).rounded(radius).bg(fill)
 }
 
@@ -147,7 +147,8 @@ impl RenderOnce for ProgressBar {
                     .top(px((height - track_height) / 2.))
                     .h(px(track_height))
                     .rounded(track_radius)
-                    .bg(track),
+                    .bg(track)
+                    ,
             );
             let span = self.maximum - self.minimum;
             let fraction =

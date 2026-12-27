@@ -10,12 +10,13 @@ use gpui_kit::prelude::*;
 use gpui_kit::{
     AnyElement, App, Bounds, ElementId, FocusHandle, Hsla, IntoElement, MouseButton, ParentElement, Pixels, Point, RenderOnce, Size,
     StyleRefinement, Window, anchored,
-    canvas, deferred, div, point, px, size,
+    canvas, deferred, point, px, size,
 };
 
 use crate::ActiveWinUiTheme as _;
 use crate::tokens::keys;
 use crate::visual::{Ease, VisualState, motion_ms};
+use crate::zoom::div;
 
 /// How the pane of a [`SplitView`] shares space with the content.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

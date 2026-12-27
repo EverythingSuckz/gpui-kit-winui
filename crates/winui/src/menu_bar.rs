@@ -4,7 +4,7 @@ use std::sync::Arc;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     App, Bounds, DispatchPhase, ElementId, Entity, FocusHandle, InteractiveElement as _, IntoElement, MouseButton, MouseMoveEvent,
-    ParentElement as _, Pixels, RenderOnce, SharedString, Styled as _, Window, canvas, div, px,
+    ParentElement as _, Pixels, RenderOnce, SharedString, Styled as _, Window, canvas, px,
 };
 
 use crate::ActiveWinUiTheme as _;
@@ -13,6 +13,7 @@ use crate::flyout::{self, FlyoutState, LINE};
 use crate::templates::{CONTROL, Look, Template, styles};
 use crate::tokens::keys;
 use crate::visual::{VisualState, focus_rect, track_pointer};
+use crate::zoom::div;
 
 // lib.rs lists the menu types by name, so the split item goes out with this module's glob
 

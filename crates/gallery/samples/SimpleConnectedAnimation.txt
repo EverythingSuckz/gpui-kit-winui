@@ -1,0 +1,15 @@
+--- header
+A simple connected animation
+--- xaml
+<!-- SamplePage1 -->
+<Grid x:Name="SourceElement" MinWidth="250" MinHeight="150" Margin="5"
+      Background="{ThemeResource SystemAccentColor}" />
+
+<!-- SamplePage2 -->
+<Grid x:Name="DestinationElement" Width="150" Height="200" Margin="12"
+      Background="{ThemeResource SystemAccentColor}" />
+--- rust
+let animation = ConnectedAnimation::new(ConnectedAnimationConfiguration::$(Configuration));
+self.service.update(cx, |service, _| service.prepare("forward", "SourceElement"));
+self.frame.update(cx, |frame, cx| frame.navigate(Page::Two, NavigationTransition::Suppress, cx));
+self.service.update(cx, |service, cx| service.start("forward", "DestinationElement", animation, window, cx));

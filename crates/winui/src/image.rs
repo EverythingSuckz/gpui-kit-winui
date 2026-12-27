@@ -6,10 +6,10 @@ use std::time::Duration;
 
 use gpui_kit::prelude::*;
 use gpui_kit::{
-    AnyElement, App, AvailableSpace, Bounds, Context, Corners, ElementId, Entity, Image, IntoElement, Pixels, Task, Window, canvas, div,
-    point, px, size,
+    AnyElement, App, AvailableSpace, Bounds, Context, Corners, ElementId, Entity, Image, IntoElement, Pixels, Task, Window, canvas, point, px, size,
 };
 use web_time::Instant;
+use crate::zoom::{Pen, div};
 
 // the element's size and, inside it, the picture's [x, y, width, height]:
 // Stretch="Uniform", with a side that isn't given following from the other
@@ -77,14 +77,15 @@ impl RenderOnce for NineGridImage {
         let natural = (natural.width.0 as f32, natural.height.0 as f32);
         let (element, [x, y, width, height]) = uniform(natural, self.width, self.height);
         let [left, top, right, bottom] = self.insets;
-        let paint = move |bounds: Bounds<Pixels>, _: (), window: &mut Window, _: &mut App| {
+        let paint = move |bounds: Bounds<Pixels>, pen: Pen, window: &mut Window, _: &mut App| {
             let scale = window.scale_factor();
             let (source_x, dest_x) = slices(natural.0, width, left, right);
             let (source_y, dest_y) = slices(natural.1, height, top, bottom);
             // on device pixels, so neighbouring slices round to the same edge
             let snap = |v: f32| (v * scale).round() / scale;
-            let dest_x = dest_x.map(|v| snap(f32::from(bounds.origin.x) + x + v));
-            let dest_y = dest_y.map(|v| snap(f32::from(bounds.origin.y) + y + v));
+            let at = |x: f32, y: f32| pen.at(bounds.origin + point(px(x), px(y)));
+            let dest_x = dest_x.map(|v| snap(f32::from(at(x + v, 0.).x)));
+            let dest_y = dest_y.map(|v| snap(f32::from(at(0., y + v).y)));
             for row in 0..3 {
                 for column in 0..3 {
                     let (from_w, from_h) = (source_x[column + 1] - source_x[column], source_y[row + 1] - source_y[row]);
@@ -104,7 +105,7 @@ impl RenderOnce for NineGridImage {
                 }
             }
         };
-        canvas(|_, _, _| (), paint).flex_none().w(px(element.0)).h(px(element.1)).into_any_element()
+        canvas(|_, _, _| Pen::new(), paint).flex_none().w(px(element.0)).h(px(element.1)).into_any_element()
     }
 }
 
@@ -166,7 +167,8 @@ impl RenderOnce for SmoothImage {
             let offset = window.element_offset();
             let origin = bounds.origin + offset - window.pixel_snap_point(offset);
             let scale = window.scale_factor();
-            let at = [origin.x, origin.y, origin.x + width, origin.y + height].map(|v| f32::from(v) * scale);
+            let drawn = Pen::new().bounds(Bounds::new(origin, size(width, height)));
+            let at = [drawn.left(), drawn.top(), drawn.right(), drawn.bottom()].map(|v| f32::from(v) * scale);
             let last_at = last.read(cx).unwrap_or(at);
             let moves = |i: usize| (last_at[i] - at[i]).abs() > 0.001;
             let (across, down) = (moves(0) || moves(2), moves(1) || moves(3));
@@ -318,8 +320,8 @@ impl RenderOnce for AnimatedImage {
         let natural = data.size(frame);
         let (element, [x, y, width, height]) = uniform((natural.width.0 as f32, natural.height.0 as f32), self.width, self.height);
         let state = self.state;
-        let paint = move |bounds: Bounds<Pixels>, _: (), window: &mut Window, cx: &mut App| {
-            let picture = Bounds::new(bounds.origin + point(px(x), px(y)), size(px(width), px(height)));
+        let paint = move |bounds: Bounds<Pixels>, pen: Pen, window: &mut Window, cx: &mut App| {
+            let picture = pen.bounds(Bounds::new(bounds.origin + point(px(x), px(y)), size(px(width), px(height))));
             // fails only if the atlas can't take the image
             let _ = window.paint_image(picture, picture, Corners::default(), data.clone(), frame, false);
             let seen = picture.intersect(&window.content_mask().bounds);
@@ -328,7 +330,7 @@ impl RenderOnce for AnimatedImage {
                 state.update(cx, |state, cx| state.schedule(delay, frames, cx));
             }
         };
-        canvas(|_, _, _| (), paint).flex_none().w(px(element.0)).h(px(element.1)).into_any_element()
+        canvas(|_, _, _| Pen::new(), paint).flex_none().w(px(element.0)).h(px(element.1)).into_any_element()
     }
 }
 

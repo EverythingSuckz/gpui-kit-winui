@@ -3,14 +3,14 @@ use std::rc::Rc;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, AppContext as _, Bounds, ElementId, Entity, Hsla, InteractiveElement as _, IntoElement, ParentElement,
-    Pixels, Point, Refineable as _, RenderOnce, StatefulInteractiveElement as _, StyleRefinement, Styled, Window, canvas, div,
-    px,
+    Pixels, Point, Refineable as _, RenderOnce, StatefulInteractiveElement as _, StyleRefinement, Styled, Window, canvas, px,
 };
 
 use crate::ActiveWinUiTheme as _;
 use crate::list_view::{SelectionMode, clicked};
 use crate::tokens::keys;
 use crate::visual::{CommonState, VisualState, track_pointer};
+use crate::zoom::div;
 
 // DefaultGridViewItemStyle and ListViewBaseItemChrome.cpp's rounded GridViewItem
 const ITEM_MARGIN: [f32; 4] = [0., 0., 4., 4.];

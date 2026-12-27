@@ -8,10 +8,11 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use gpui_kit::{
-    App, BorderStyle, Bounds, ContentMask, Edges, ElementId, FontWeight, Hsla, IntoElement, PathBuilder, Pixels, Point, Refineable as _,
-    RenderOnce, ShapedLine, SharedString, StyleRefinement, Styled, TextAlign, TextRun, TransformationMatrix, Window, canvas, fill, font,
+    App, BorderStyle, Bounds, Edges, ElementId, FontWeight, Hsla, IntoElement, PathBuilder, Pixels, Point, Refineable as _,
+    RenderOnce, ShapedLine, SharedString, StyleRefinement, Styled, TextRun, TransformationMatrix, Window, canvas, fill, font,
     point, px, quad, rgb, size,
 };
+use crate::zoom::Pen;
 use jiff::civil::Date;
 
 use crate::ActiveWinUiTheme as _;
@@ -464,8 +465,14 @@ impl RenderOnce for Chart {
             let format = if format.is_empty() { "shortdate" } else { format };
             calendar.as_ref().map(|c| c.format(format, date)).unwrap_or_default()
         };
-        let scene = Scene::new(&self, Palette::new(cx), format_date);
-        let mut root = canvas(|_, _, _| {}, move |bounds, _, window, cx| scene.paint(bounds, window, cx)).w_full().h(px(320.));
+        let mut scene = Scene::new(&self, Palette::new(cx), format_date);
+        let mut root = canvas(
+            |_, _, _| Pen::new(),
+            move |bounds, pen, window, cx| {
+                scene.pen = pen;
+                scene.paint(bounds, window, cx)
+            },
+        ).w_full().h(px(320.));
         root.style().refine(&self.style);
         root
     }
@@ -826,6 +833,7 @@ struct Scene {
     transposed: bool,
     legend: bool,
     legend_title: Option<SharedString>,
+    pen: Pen,
 }
 
 impl Scene {
@@ -854,14 +862,15 @@ impl Scene {
             legend: chart.legend,
             legend_title: chart.legend_title.clone(),
             colors,
+            pen: Pen::default(),
         }
     }
 
-    fn shape(&self, text: SharedString, size: f32, color: Hsla, weight: FontWeight, window: &mut Window) -> ShapedLine {
+    fn shape(&self, text: SharedString, size: f32, color: Hsla, weight: FontWeight, window: &mut Window) -> Label {
         let mut face = font(self.colors.family.clone());
         face.weight = weight;
         let run = TextRun { len: text.len(), font: face, color, background_color: None, underline: None, strikethrough: None };
-        window.text_system().shape_line(text, px(size), &[run], None)
+        Label { line: window.text_system().shape_line(text, px(size), &[run], None), color }
     }
 
     fn visible(&self) -> impl Iterator<Item = &Plotted> {
@@ -869,10 +878,15 @@ impl Scene {
     }
 }
 
+struct Label {
+    line: ShapedLine,
+    color: Hsla,
+}
+
 /// The room an axis' ticks and title take, and its shaped labels.
 struct Ruler {
     /// Shares of the axis, from the left or the bottom, with their labels.
-    ticks: Vec<(f32, Option<ShapedLine>)>,
+    ticks: Vec<(f32, Option<Label>)>,
     minor: Vec<f32>,
     widest: f32,
 }
@@ -921,7 +935,7 @@ fn rect(left: f32, top: f32, width: f32, height: f32) -> Bounds<Pixels> {
     Bounds::new(point(px(left), px(top)), size(px(width), px(height)))
 }
 
-fn line(window: &mut Window, from: (f32, f32), to: (f32, f32), color: Hsla) {
+fn line(pen: Pen, window: &mut Window, from: (f32, f32), to: (f32, f32), color: Hsla) {
     // every line here is level or upright: a quad is crisper and cheaper than a path
     let (left, right) = (from.0.min(to.0), from.0.max(to.0));
     let (top, bottom) = (from.1.min(to.1), from.1.max(to.1));
@@ -929,22 +943,22 @@ fn line(window: &mut Window, from: (f32, f32), to: (f32, f32), color: Hsla) {
         true => rect(left, top - 0.5, right - left, 1.),
         false => rect(left - 0.5, top, 1., bottom - top),
     };
-    window.paint_quad(fill(bounds, color));
+    pen.quad(fill(bounds, color), window);
 }
 
-fn polyline(window: &mut Window, runs: &[Vec<(f32, f32)>], width: f32, dash: StrokeDashStyle, color: Hsla) {
+fn polyline(pen: Pen, window: &mut Window, runs: &[Vec<(f32, f32)>], width: f32, dash: StrokeDashStyle, color: Hsla) {
     if width <= 0. {
         return;
     }
-    let mut path = PathBuilder::stroke(px(width));
+    let mut path = PathBuilder::stroke(px(width * pen.scale()));
     if !dash.pattern().is_empty() {
-        let lengths: Vec<Pixels> = dash.pattern().iter().map(|l| px(l * width)).collect();
+        let lengths: Vec<Pixels> = dash.pattern().iter().map(|l| px(l * width * pen.scale())).collect();
         path = path.dash_array(&lengths);
     }
     for run in runs.iter().filter(|r| r.len() > 1) {
-        path.move_to(pt(run[0]));
+        path.move_to(pen.at(pt(run[0])));
         for &p in &run[1..] {
-            path.line_to(pt(p));
+            path.line_to(pen.at(pt(p)));
         }
     }
     if let Ok(path) = path.build() {
@@ -952,14 +966,14 @@ fn polyline(window: &mut Window, runs: &[Vec<(f32, f32)>], width: f32, dash: Str
     }
 }
 
-fn polygon(window: &mut Window, points: &[(f32, f32)], color: Hsla) {
+fn polygon(pen: Pen, window: &mut Window, points: &[(f32, f32)], color: Hsla) {
     let Some((first, rest)) = points.split_first() else {
         return;
     };
     let mut path = PathBuilder::fill();
-    path.move_to(pt(*first));
+    path.move_to(pen.at(pt(*first)));
     for &p in rest {
-        path.line_to(pt(p));
+        path.line_to(pen.at(pt(p)));
     }
     path.close();
     if let Ok(path) = path.build() {
@@ -967,7 +981,7 @@ fn polygon(window: &mut Window, points: &[(f32, f32)], color: Hsla) {
     }
 }
 
-fn marker(window: &mut Window, shape: MarkerShape, (x, y): (f32, f32), color: Hsla) {
+fn marker(pen: Pen, window: &mut Window, shape: MarkerShape, (x, y): (f32, f32), color: Hsla) {
     let r = MARKER / 2.;
     let around = |count: usize, radius: f32| -> Vec<(f32, f32)> {
         (0..count)
@@ -980,39 +994,40 @@ fn marker(window: &mut Window, shape: MarkerShape, (x, y): (f32, f32), color: Hs
     let bar = |w: f32, h: f32| rect(x - w / 2., y - h / 2., w, h);
     let strokes = |window: &mut Window, ends: &[(f32, f32)]| {
         let runs: Vec<_> = ends.iter().map(|&(dx, dy)| vec![(x - dx, y - dy), (x + dx, y + dy)]).collect();
-        polyline(window, &runs, 2.5, StrokeDashStyle::Solid, color);
+        polyline(pen, window, &runs, 2.5, StrokeDashStyle::Solid, color);
     };
     let d = r * 0.75;
     match shape {
-        MarkerShape::Circle => polygon(window, &around(24, r), color),
-        MarkerShape::Square => window.paint_quad(fill(bar(MARKER * 0.87, MARKER * 0.87), color)),
-        MarkerShape::Diamond => polygon(window, &around(4, r * 1.14), color),
-        MarkerShape::Triangle => polygon(window, &around(3, r * 1.2), color),
+        MarkerShape::Circle => polygon(pen, window, &around(24, r), color),
+        MarkerShape::Square => pen.quad(fill(bar(MARKER * 0.87, MARKER * 0.87), color), window),
+        MarkerShape::Diamond => polygon(pen, window, &around(4, r * 1.14), color),
+        MarkerShape::Triangle => polygon(pen, window, &around(3, r * 1.2), color),
         MarkerShape::X => strokes(window, &[(d, d), (d, -d)]),
         MarkerShape::Plus => strokes(window, &[(r, 0.), (0., r)]),
         MarkerShape::Asterisk => strokes(window, &[(d, d), (d, -d), (0., r)]),
-        MarkerShape::ShortDash => window.paint_quad(fill(bar(r, 3.), color)),
-        MarkerShape::LongDash => window.paint_quad(fill(bar(MARKER, 3.), color)),
+        MarkerShape::ShortDash => pen.quad(fill(bar(r, 3.), color), window),
+        MarkerShape::LongDash => pen.quad(fill(bar(MARKER, 3.), color), window),
     }
 }
 
 /// A box with a border centred on its edge.
-fn framed(window: &mut Window, bounds: Bounds<Pixels>, inside: Hsla, border: f32, edge: Hsla) {
+fn framed(pen: Pen, window: &mut Window, bounds: Bounds<Pixels>, inside: Hsla, border: f32, edge: Hsla) {
     let outer = bounds.dilate(px(border / 2.));
-    window.paint_quad(quad(outer, px(0.), inside, Edges::all(px(border)), edge, BorderStyle::Solid));
+    pen.quad(quad(outer, px(0.), inside, Edges::all(px(border)), edge, BorderStyle::Solid), window);
 }
 
-fn text(line: &ShapedLine, left: f32, top: f32, height: f32, window: &mut Window, cx: &mut App) {
-    line.paint(point(px(left), px(top)), px(height), TextAlign::Left, None, window, cx).ok();
+fn text(Label { line, color }: &Label, left: f32, top: f32, height: f32, pen: Pen, window: &mut Window, cx: &mut App) {
+    pen.line(line, rect(left, top, line.width.as_f32(), height), *color, window, cx);
 }
 
-fn width_of(line: &ShapedLine) -> f32 {
-    line.width.as_f32()
+fn width_of(label: &Label) -> f32 {
+    label.line.width.as_f32()
 }
 
 /// gpui can't turn text, so the y axis title is a one-line SVG reading upwards,
 /// centred on `middle`.
-fn upright_title(title: &SharedString, length: f32, left: f32, middle: f32, color: Hsla, window: &mut Window, cx: &mut App) {
+#[allow(clippy::too_many_arguments)]
+fn upright_title(title: &SharedString, length: f32, left: f32, middle: f32, color: Hsla, pen: Pen, window: &mut Window, cx: &mut App) {
     let (wide, long) = (Y_TITLE_WIDTH - Y_LABEL_GAP, (length + 4.).ceil());
     let escaped = title.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;");
     let svg = format!(
@@ -1021,7 +1036,10 @@ fn upright_title(title: &SharedString, length: f32, left: f32, middle: f32, colo
     );
     let bounds = rect(left, middle - long / 2., wide, long);
     let key: SharedString = format!("winui-chart-title:{title}").into();
-    window.paint_svg(bounds, key, Some(svg.as_bytes()), TransformationMatrix::unit(), color, cx).ok();
+    let device = window.scale_factor();
+    let still = pen.at(Point::default()).map(|v| v.as_f32() * device);
+    let zoom = TransformationMatrix { rotation_scale: [[pen.scale(), 0.], [0., pen.scale()]], translation: [still.x, still.y] };
+    window.paint_svg(bounds, key, Some(svg.as_bytes()), zoom, color, cx).ok();
 }
 
 impl Scene {
@@ -1071,7 +1089,7 @@ impl Scene {
 
         self.paint_grid(&plot, x, across, true, window);
         self.paint_grid(&plot, y, up, false, window);
-        let mask = ContentMask { bounds: rect(plot.left, plot.top, plot.width, plot.height).dilate(px(CLIP_BLEED)) };
+        let mask = self.pen.mask(rect(plot.left, plot.top, plot.width, plot.height).dilate(px(CLIP_BLEED)));
         window.with_content_mask(Some(mask), |window| self.paint_plot(&plot, &scale, window));
         self.paint_axis(&plot, x, across, true, window, cx);
         self.paint_axis(&plot, y, up, false, window, cx);
@@ -1080,14 +1098,14 @@ impl Scene {
         if let Some(title) = x.title() {
             let line = self.shape(title, TITLE_FONT, self.colors.secondary, FontWeight::NORMAL, window);
             let top = plot.bottom() + if x.labels() { X_TITLE_TOP } else { 8. };
-            text(&line, plot.x(0.5) - width_of(&line) / 2., top, TITLE_LINE, window, cx);
+            text(&line, plot.x(0.5) - width_of(&line) / 2., top, TITLE_LINE, self.pen, window, cx);
         }
         if let Some(title) = y.title() {
             let line = self.shape(title.clone(), TITLE_FONT, self.colors.secondary, FontWeight::NORMAL, window);
             if level_title {
-                text(&line, left + 2., plot.top - TITLE_LINE - 10., TITLE_LINE, window, cx);
+                text(&line, left + 2., plot.top - TITLE_LINE - 10., TITLE_LINE, self.pen, window, cx);
             } else {
-                upright_title(&title, width_of(&line), left, plot.y(0.5), self.colors.secondary, window, cx);
+                upright_title(&title, width_of(&line), left, plot.y(0.5), self.colors.secondary, self.pen, window, cx);
             }
         }
     }
@@ -1126,9 +1144,9 @@ impl Scene {
         }
         let mut grid = |share: f32, color: Hsla| {
             if across {
-                line(window, (plot.x(share), plot.top), (plot.x(share), plot.bottom()), color);
+                line(self.pen, window, (plot.x(share), plot.top), (plot.x(share), plot.bottom()), color);
             } else {
-                line(window, (plot.left, plot.y(share)), (plot.right(), plot.y(share)), color);
+                line(self.pen, window, (plot.left, plot.y(share)), (plot.right(), plot.y(share)), color);
             }
         };
         if axis.grid == ChartGridLines::Minor {
@@ -1143,17 +1161,17 @@ impl Scene {
             return;
         }
         if across {
-            line(window, (plot.left, plot.bottom()), (plot.right(), plot.bottom()), axis.line);
+            line(self.pen, window, (plot.left, plot.bottom()), (plot.right(), plot.bottom()), axis.line);
         } else {
-            line(window, (plot.left, plot.top), (plot.left, plot.bottom()), axis.line);
+            line(self.pen, window, (plot.left, plot.top), (plot.left, plot.bottom()), axis.line);
         }
         if axis.tick_marks {
             let half = TICK_LENGTH / 2.;
             for &(share, _) in &ruler.ticks {
                 if across {
-                    line(window, (plot.x(share), plot.bottom() - half), (plot.x(share), plot.bottom() + half), axis.tick);
+                    line(self.pen, window, (plot.x(share), plot.bottom() - half), (plot.x(share), plot.bottom() + half), axis.tick);
                 } else {
-                    line(window, (plot.left - half, plot.y(share)), (plot.left + half, plot.y(share)), axis.tick);
+                    line(self.pen, window, (plot.left - half, plot.y(share)), (plot.left + half, plot.y(share)), axis.tick);
                 }
             }
         }
@@ -1173,7 +1191,7 @@ impl Scene {
                 true => (plot.x(*share) - width_of(label) / 2., plot.bottom() + X_LABEL_TOP),
                 false => (plot.left - Y_LABEL_GAP - width_of(label), plot.y(*share) - TICK_LINE / 2.),
             };
-            text(label, left, top, TICK_LINE, window, cx);
+            text(label, left, top, TICK_LINE, self.pen, window, cx);
         }
     }
 
@@ -1191,7 +1209,7 @@ impl Scene {
                 Kind::Area => self.paint_area(plot, scale, plotted, base, window),
                 Kind::Line => {
                     let runs = self.line_runs(plot, scale, &series.values);
-                    polyline(window, &runs, series.thickness.unwrap_or(1.), series.dash, plotted.stroke);
+                    polyline(self.pen, window, &runs, series.thickness.unwrap_or(1.), series.dash, plotted.stroke);
                 }
             }
             if series.markers && series.kind != Kind::Bar {
@@ -1202,7 +1220,7 @@ impl Scene {
                     let at = plot.at(self.categories.at[index], scale.share(value));
                     let own = series.marker_overrides.get(&index);
                     let shape = own.map_or(series.shape, |o| o.shape);
-                    marker(window, shape, at, own.and_then(|o| o.color).unwrap_or(plotted.marker));
+                    marker(self.pen, window, shape, at, own.and_then(|o| o.color).unwrap_or(plotted.marker));
                 }
             }
         }
@@ -1235,9 +1253,9 @@ impl Scene {
         let mut outline = decimate(&top);
         outline.push(plot.at(self.categories.at[last], base));
         outline.push(plot.at(self.categories.at[first], base));
-        polygon(window, &outline, plotted.fill);
+        polygon(self.pen, window, &outline, plotted.fill);
         outline.push(outline[0]);
-        polyline(window, &[outline], series.thickness.unwrap_or(1.), series.dash, plotted.stroke);
+        polyline(self.pen, window, &[outline], series.thickness.unwrap_or(1.), series.dash, plotted.stroke);
     }
 
     /// `slot` of `slots` bar series share each category side by side.
@@ -1253,7 +1271,7 @@ impl Scene {
             let end = scale.share(value.clamp(scale.min, scale.max));
             let (a, b) = (plot.at(start, base), plot.at(start + share, end));
             let bounds = rect(a.0.min(b.0), a.1.min(b.1), (a.0 - b.0).abs(), (a.1 - b.1).abs());
-            framed(window, bounds, plotted.fill, border, plotted.stroke);
+            framed(self.pen, window, bounds, plotted.fill, border, plotted.stroke);
         }
     }
 
@@ -1300,7 +1318,7 @@ impl Scene {
                     };
                     (left, if above { y - POINT_LABEL } else { y })
                 };
-                text(&label, left.min(high - wide).max(low), top, POINT_LABEL, window, cx);
+                text(&label, left.min(high - wide).max(low), top, POINT_LABEL, self.pen, window, cx);
             }
         }
     }
@@ -1313,7 +1331,7 @@ impl Scene {
         let mut y = LEGEND_TOP;
         if let Some(title) = self.legend_title.clone().filter(|t| !t.is_empty()) {
             let line = self.shape(title, LEGEND_TITLE_FONT, self.colors.foreground, FontWeight::NORMAL, window);
-            text(&line, left + (width - width_of(&line)) / 2., top + y, LEGEND_TITLE_LINE, window, cx);
+            text(&line, left + (width - width_of(&line)) / 2., top + y, LEGEND_TITLE_LINE, self.pen, window, cx);
             y += LEGEND_TITLE_LINE + LEGEND_SPACING;
         }
         let items: Vec<_> = self
@@ -1333,7 +1351,7 @@ impl Scene {
             let mut x = left + (width - used) / 2.;
             for ((plotted, line), wide) in items[start..end].iter().zip(&widths[start..end]) {
                 self.paint_key(plotted, x, top + y + row / 2., window);
-                text(line, x + LEGEND_KEY + 4., top + y, row, window, cx);
+                text(line, x + LEGEND_KEY + 4., top + y, row, self.pen, window, cx);
                 x += wide + LEGEND_SPACING;
             }
             y += row;
@@ -1347,14 +1365,14 @@ impl Scene {
         let series = &plotted.series;
         if series.kind == Kind::Line {
             let run = vec![(left, middle), (left + LEGEND_KEY, middle)];
-            polyline(window, &[run], series.thickness.unwrap_or(1.), series.dash, plotted.stroke);
+            polyline(self.pen, window, &[run], series.thickness.unwrap_or(1.), series.dash, plotted.stroke);
             if series.markers {
-                marker(window, series.shape, (left + LEGEND_KEY / 2., middle), plotted.marker);
+                marker(self.pen, window, series.shape, (left + LEGEND_KEY / 2., middle), plotted.marker);
             }
         } else {
             let border = series.thickness.unwrap_or(1.);
             let swatch = rect(left, middle - LEGEND_SWATCH / 2., LEGEND_KEY, LEGEND_SWATCH).dilate(px(-border / 2.));
-            framed(window, swatch, plotted.fill, border, plotted.stroke);
+            framed(self.pen, window, swatch, plotted.fill, border, plotted.stroke);
         }
     }
 }

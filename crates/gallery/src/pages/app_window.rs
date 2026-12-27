@@ -3,7 +3,7 @@ use std::time::Duration;
 
 use gpui_kit::{
     AnyElement, App, AppContext as _, Context, DevicePixels, Entity, FontWeight, InteractiveElement as _, IntoElement as _,
-    ParentElement as _, SharedString, StatefulInteractiveElement as _, Styled as _, WeakEntity, Window, WindowBounds, WindowKind, div, px, size,
+    ParentElement as _, SharedString, StatefulInteractiveElement as _, Styled as _, WeakEntity, Window, WindowBounds, WindowKind, px, size,
 };
 use gpui_kit::base::input::InputState;
 use gpui_kit_winui::tokens::keys;
@@ -14,6 +14,7 @@ use gpui_kit_winui::{
 
 use crate::pages::windowing::{centred, launch, sample_window};
 use crate::{Gallery, body, sample};
+use gpui_kit_winui::zoom::div;
 
 const AFTER: Duration = Duration::from_secs(3);
 const SIZES: [(&str, CompactOverlaySize); 3] =
@@ -182,11 +183,11 @@ fn hide_buttons(cx: &App) -> AnyElement {
         .into_any_element()
 }
 
-fn title_text(text: &'static str) -> gpui_kit::Div {
+fn title_text(text: &'static str) -> gpui_kit_winui::zoom::Div {
     div().text_size(px(28.)).line_height(px(36.)).font_weight(FontWeight::SEMIBOLD).text_center().child(text)
 }
 
-fn section(text: &'static str) -> gpui_kit::Div {
+fn section(text: &'static str) -> gpui_kit_winui::zoom::Div {
     div().flex_1().flex().flex_col().items_start().w_full().gap(px(8.)).child(body(text))
 }
 

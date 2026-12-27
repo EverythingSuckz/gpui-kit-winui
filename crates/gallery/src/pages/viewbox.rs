@@ -3,11 +3,12 @@ use std::sync::{Arc, LazyLock};
 
 use gpui_kit::prelude::*;
 use gpui_kit::{
-    AnyElement, Context, Entity, Image, ImageFormat, ObjectFit, Pixels, SharedString, Size, Window, div, img, px, rgb,
+    AnyElement, Context, Entity, Image, ImageFormat, ObjectFit, Pixels, SharedString, Size, Window, img, px, rgb,
 };
 use gpui_kit_winui::{RadioButton, Slider, SliderEvent, SliderState, Stretch, StretchDirection, Viewbox};
 
 use crate::{Gallery, sample};
+use gpui_kit_winui::zoom::div;
 
 static SLICES: LazyLock<Arc<Image>> =
     LazyLock::new(|| Arc::new(Image::from_bytes(ImageFormat::Png, include_bytes!("../../assets/Slices.png").to_vec())));

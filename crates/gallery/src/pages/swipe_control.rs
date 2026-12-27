@@ -3,7 +3,7 @@ use std::sync::{Arc, OnceLock};
 
 use gpui_kit::{
     AnyElement, Context, ElementId, Hsla, Image, ImageFormat, IntoElement as _, ParentElement as _, SharedString, Styled as _, Window,
-    div, img, px, rgb, rgba, white,
+    img, px, rgb, rgba, white,
 };
 use gpui_kit_winui::tokens::keys;
 use gpui_kit_winui::{
@@ -11,6 +11,7 @@ use gpui_kit_winui::{
 };
 
 use crate::{Gallery, sample};
+use gpui_kit_winui::zoom::div;
 
 /// State the page's samples keep between frames.
 pub(crate) struct State {
@@ -45,7 +46,7 @@ fn coffee_cup(dark: bool) -> Arc<Image> {
 }
 
 /// The samples' content: a centred caption inside the control's 1px border.
-fn caption(text: &'static str, border: Hsla) -> gpui_kit::Div {
+fn caption(text: &'static str, border: Hsla) -> gpui_kit_winui::zoom::Div {
     div()
         .size_full()
         .flex()

@@ -8,7 +8,7 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     App, Bounds, BoxShadow, Context, DispatchPhase, ElementId, Entity, FocusHandle, Hsla, InteractiveElement as _, IntoElement,
     MouseButton, MouseDownEvent, MouseMoveEvent, ParentElement as _, Pixels, Point, RenderOnce, SharedString,
-    StatefulInteractiveElement as _, Styled as _, TextRun, Window, anchored, canvas, deferred, div, point, px, size,
+    StatefulInteractiveElement as _, Styled as _, TextRun, Window, anchored, canvas, deferred, point, px, size,
 };
 
 use crate::ActiveWinUiTheme as _;
@@ -18,6 +18,7 @@ use crate::flyout::{MARGIN, device_border};
 use crate::tokens::keys;
 use crate::visual::{CommonState, Ease, POPUP, VisualState, focus_rect, motion_ms, track_pointer};
 use crate::{AppBarButton, AppBarSeparator};
+use crate::zoom::div;
 
 // OpeningOpacityStoryboard and ClosingOpacityStoryboard: ControlFasterAnimationDuration, linear
 const FADE_MS: u32 = 83;

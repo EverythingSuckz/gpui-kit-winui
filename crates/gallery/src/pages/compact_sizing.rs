@@ -1,9 +1,10 @@
 use gpui_kit::base::input::InputState;
-use gpui_kit::{AnyElement, AppContext as _, Context, Entity, FontWeight, IntoElement as _, ParentElement as _, SharedString, Styled as _, Window, div, px};
+use gpui_kit::{AnyElement, AppContext as _, Context, Entity, FontWeight, IntoElement as _, ParentElement as _, SharedString, Styled as _, Window, px};
 use gpui_kit_winui::tokens::{Resource, keys};
 use gpui_kit_winui::{DatePicker, PasswordBox, RadioButton, Resources, RichTextBlock, Run, TextBlock, TextBox, ThemeResources};
 
 use crate::{Gallery, body, sample};
+use gpui_kit_winui::zoom::div;
 
 const CONTROLS: [&str; 10] =
     ["ListView", "TextBox", "PasswordBox", "AutoSuggestBox", "ComboBox", "DatePicker", "TimePicker", "TreeView", "NavigationView", "MenuBar"];

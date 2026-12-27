@@ -4,13 +4,14 @@ use web_time::Instant;
 use gpui_kit::base::{self, Disableable, Selectable};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, App, Div, ElementId, Hsla, InteractiveElement as _, IntoElement, ParentElement, Pixels,
-    Refineable as _, RenderOnce, SharedString, StyleRefinement, Styled, Window, div, px,
+    AnyElement, App, ElementId, Hsla, InteractiveElement as _, IntoElement, ParentElement, Pixels,
+    Refineable as _, RenderOnce, SharedString, StyleRefinement, Styled, Window, px,
 };
 
 use crate::button::focus_ring;
 use crate::templates::{CONTROL, Look, Override, Overrides, Template, styles};
 use crate::visual::{VisualState, motion_ms, track_pointer};
+use crate::zoom::{Div, div};
 
 type SelectHandler = Rc<dyn Fn(&mut Window, &mut App)>;
 

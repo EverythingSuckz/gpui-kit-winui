@@ -1,10 +1,11 @@
 use std::sync::{Arc, OnceLock};
 
 use gpui_kit::prelude::*;
-use gpui_kit::{AnyElement, Context, Image, ImageFormat, Window, div, img, px};
+use gpui_kit::{AnyElement, Context, Image, ImageFormat, Window, img, px};
 use gpui_kit_winui::{Button, TeachingTip, TeachingTipPlacement};
 
 use crate::{Gallery, sample};
+use gpui_kit_winui::zoom::div;
 
 // sunset.jpg is 400x266, scaled to the widest tip's inside (336 - 16 - 2)
 const HERO_WIDTH: f32 = 318.;

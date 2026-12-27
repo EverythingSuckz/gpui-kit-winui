@@ -5,13 +5,14 @@ use std::sync::Arc;
 
 use gpui_kit::{
     AnyElement, App, Bounds, ClickEvent, ElementId, FontWeight, Hsla, IntoElement, ParentElement, Pixels, RenderOnce, SharedString, Styled,
-    TextRun, Window, canvas, div, font, px,
+    TextRun, Window, canvas, font, px,
 };
 
 use crate::ActiveWinUiTheme as _;
 use crate::Button;
 use crate::templates::{CONTROL, Override, styles};
 use crate::tokens::keys;
+use crate::zoom::div;
 
 // InfoBar.xaml: the text blocks' line height at the 14px body size
 const LINE_HEIGHT: f32 = 20.;
@@ -422,6 +423,7 @@ impl RenderOnce for InfoBar {
             .border_color(border)
             .child(div().flex().flex_row().min_h(px(min_height)).pl(px(pad_left)).children(icon).child(panel).children(close))
             .children(content)
+
             .into_any_element()
     }
 }

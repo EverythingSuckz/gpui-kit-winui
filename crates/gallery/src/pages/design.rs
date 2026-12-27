@@ -3,11 +3,12 @@
 use std::collections::HashSet;
 
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{AnyElement, App, ClipboardItem, Context, Div, ElementId, Hsla, IntoElement, ParentElement as _, RenderOnce, SharedString, Styled, Window, div, px};
+use gpui_kit::{AnyElement, App, ClipboardItem, Context, ElementId, Hsla, IntoElement, ParentElement as _, RenderOnce, SharedString, Styled, Window, px};
 use gpui_kit_winui::tokens::keys;
 use gpui_kit_winui::{ActiveWinUiTheme as _, Button, ButtonVariants as _, FontIcon, TeachingTip};
 
 use crate::{Gallery, copy_glyphs};
+use gpui_kit_winui::zoom::{Div, div};
 
 /// The info buttons whose tips are open.
 #[derive(Default)]

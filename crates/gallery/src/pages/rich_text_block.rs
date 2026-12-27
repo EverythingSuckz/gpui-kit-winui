@@ -1,7 +1,8 @@
-use gpui_kit::{AnyElement, Context, FontWeight, IntoElement as _, ParentElement as _, Styled as _, Window, div, px, rgb};
+use gpui_kit::{AnyElement, Context, FontWeight, IntoElement as _, ParentElement as _, Styled as _, Window, px, rgb};
 use gpui_kit_winui::{ComboBox, Hyperlink, RichTextBlock, Run, TextAlignment, TextHighlighter};
 
 use crate::{Gallery, sample};
+use gpui_kit_winui::zoom::div;
 
 const HIGHLIGHTS: [(&str, u32); 3] = [("Yellow", 0xffff00), ("Red", 0xff0000), ("Blue", 0x0000ff)];
 const HYPERLINK_DOCS: &str = "https://learn.microsoft.com/windows/windows-app-sdk/api/winrt/microsoft.ui.xaml.Documents.Hyperlink";

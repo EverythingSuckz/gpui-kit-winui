@@ -4,10 +4,10 @@ use gpui_kit::base::input::{InputEvent, InputState};
 use gpui_kit::base::slider::{SliderEvent, SliderState};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    App, AppContext as _, Bounds, Context, DispatchPhase, ElementId, Entity, EventEmitter, HitboxBehavior, Hsla, InteractiveElement as _,
+    App, AppContext as _, Bounds, Context, Corners, DispatchPhase, ElementId, Entity, EventEmitter, HitboxBehavior, Hsla, InteractiveElement as _,
     IntoElement, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, ParentElement as _, Pixels, Point,
     Refineable as _, RenderOnce, Rgba, SharedString, StatefulInteractiveElement as _, StyleRefinement, Styled,
-    ImageSource, RenderImage, Subscription, TouchPhase, Window, canvas, deferred, div, img, linear_color_stop, linear_gradient, px,
+    ImageSource, RenderImage, Subscription, TouchPhase, Window, canvas, deferred, fill, img, linear_color_stop, linear_gradient, point, px,
     rgba,
 };
 
@@ -17,6 +17,7 @@ use crate::tokens::keys;
 use crate::touch::on_touch_drag;
 use crate::visual::{VisualState, track_pointer};
 use crate::{ComboBox, Slider, TextBox};
+use crate::zoom::{Pen, div};
 
 const SPECTRUM: f32 = 256.;
 const PREVIEW_WIDTH: f32 = 44.;
@@ -506,8 +507,8 @@ impl Styled for ColorPicker {
 /// `color`, kept to cells whose centre falls inside the rounded shape.
 fn checker(color: Hsla, radius: Pixels) -> impl IntoElement {
     canvas(
-        |_, _, _| {},
-        move |bounds: Bounds<Pixels>, _, window, _| {
+        |_, _, _| Pen::new(),
+        move |bounds: Bounds<Pixels>, pen, window, _| {
             let cell = 4.;
             let (w, h) = (bounds.size.width.as_f32(), bounds.size.height.as_f32());
             let r = radius.as_f32().min(w / 2.).min(h / 2.);
@@ -523,7 +524,7 @@ fn checker(color: Hsla, radius: Pixels) -> impl IntoElement {
                         continue;
                     }
                     let size = gpui_kit::size(px(cell.min(w - x)), px(cell.min(h - y)));
-                    window.paint_quad(gpui_kit::fill(Bounds::new(bounds.origin + gpui_kit::point(px(x), px(y)), size), color));
+                    pen.quad(gpui_kit::fill(Bounds::new(bounds.origin + gpui_kit::point(px(x), px(y)), size), color), window);
                 }
             }
         },
@@ -579,14 +580,26 @@ impl RenderOnce for ColorPicker {
             let [r, g, b] = hsv_to_rgb(k as f32 * 60., 1., 1.);
             Rgba { r, g, b, a: 1. }
         };
-        let hues = (0..6).map(|i| {
-            div()
-                .flex_1()
-                .h_full()
-                .bg(linear_gradient(90., linear_color_stop(pure(i), 0.), linear_color_stop(pure(i + 1), 1.)))
-                .when(i == 0, |d| d.rounded_l(radius))
-                .when(i == 5, |d| d.rounded_r(radius))
-        });
+        let hues = canvas(
+            |_, _, _| Pen::new(),
+            move |bounds, pen, window, _| {
+                // between pixels, what is behind would show through the seams
+                let edge = |i: u32| {
+                    let x = bounds.left() + bounds.size.width * (i as f32 / 6.);
+                    let there = pen.at(point(x, px(0.))).x;
+                    if i.is_multiple_of(6) { x } else { x + (window.pixel_snap(there) - there) / pen.scale() }
+                };
+                let edges: [Pixels; 7] = std::array::from_fn(|i| edge(i as u32));
+                for i in 0..6 {
+                    let band = Bounds::from_corners(point(edges[i], bounds.top()), point(edges[i + 1], bounds.bottom()));
+                    let (left, right) = (if i == 0 { radius } else { px(0.) }, if i == 5 { radius } else { px(0.) });
+                    let corners = Corners { top_left: left, bottom_left: left, top_right: right, bottom_right: right };
+                    let shades = linear_gradient(90., linear_color_stop(pure(i as u32), 0.), linear_color_stop(pure(i as u32 + 1), 1.));
+                    pen.quad(fill(band, shades).corner_radii(corners), window);
+                }
+            },
+        )
+        .size_full();
         let white = Hsla::white();
         let black: Hsla = gpui_kit::black();
         let [r, g, b] = [color.r, color.g, color.b];
@@ -688,7 +701,7 @@ impl RenderOnce for ColorPicker {
                             .inset_0()
                             .overflow_hidden()
                             .rounded(radius)
-                            .child(div().absolute().inset_0().flex().children(hues))
+                            .child(div().absolute().inset_0().child(hues))
                             .child(div().absolute().inset_0().rounded(radius).bg(linear_gradient(
                                 180.,
                                 linear_color_stop(white.opacity(0.), 0.),

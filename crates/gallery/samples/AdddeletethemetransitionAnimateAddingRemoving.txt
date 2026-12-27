@@ -1,0 +1,14 @@
+--- header
+Use AddDeleteThemeTransition to animate adding and removing items from a collection.
+--- xaml
+<ListView>
+    <ListView.ItemContainerTransitions>
+        <TransitionCollection>
+            <AddDeleteThemeTransition />
+        </TransitionCollection>
+    </ListView.ItemContainerTransitions>
+</ListView>
+--- rust
+// rows with keys come, go and make room by themselves
+let items = self.items.clone();
+ListView::new("AddRemoveListView").keyed_items(self.keys.clone(), move |index| items[index].clone())

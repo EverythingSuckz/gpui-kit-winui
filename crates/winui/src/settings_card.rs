@@ -7,13 +7,14 @@ use std::sync::Arc;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, Bounds, ClickEvent, ElementId, InteractiveElement as _, IntoElement, ParentElement, Pixels, RenderOnce,
-    SharedString, StatefulInteractiveElement as _, Styled, Window, canvas, div, px,
+    SharedString, StatefulInteractiveElement as _, Styled, Window, canvas, px,
 };
 
 use crate::ActiveWinUiTheme as _;
-use crate::Expander;
+use crate::{Expander};
 use crate::tokens::keys;
 use crate::visual::{CommonState, VisualState, track_pointer};
+use crate::zoom::div;
 
 // SettingsCard.xaml and SettingsExpander.xaml
 const MIN_HEIGHT: f32 = 68.;
@@ -277,9 +278,10 @@ impl RenderOnce for SettingsCard {
             Kind::ExpanderItem => root.bg(t.color(bg)).border_t_1().border_color(t.color(keys::CARD_STROKE_COLOR_DEFAULT)),
         };
         match (self.on_click, self.disabled) {
-            (Some(handler), false) => track_pointer(root.cursor_pointer().on_click(move |e, window, cx| handler(e, window, cx)), &visual)
-                .into_any_element(),
-            _ => root.into_any_element(),
+            (Some(handler), false) => {
+                track_pointer(root.cursor_pointer().on_click(move |e, window, cx| handler(e, window, cx)), &visual)
+            }
+            _ => root,
         }
     }
 }

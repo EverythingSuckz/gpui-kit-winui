@@ -1,8 +1,9 @@
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{AnyElement, App, Context, IntoElement as _, ParentElement as _, Styled as _, WeakEntity, Window, div, px};
+use gpui_kit::{AnyElement, App, Context, IntoElement as _, ParentElement as _, Styled as _, WeakEntity, Window, px};
 use gpui_kit_winui::{ActiveWinUiTheme as _, AppBarButton, AppBarSeparator, Button, CommandBar, CommandBarDefaultLabelPosition};
 
 use crate::{Gallery, body, sample};
+use gpui_kit_winui::zoom::div;
 
 #[derive(Default)]
 pub(crate) struct State {

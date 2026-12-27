@@ -8,15 +8,17 @@ use std::sync::Arc;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    App, AvailableSpace, Bounds, ClipboardItem, ContentMask, Context, CursorStyle, DispatchPhase, Element, ElementId, Entity, FocusHandle, Font, FontId, GlobalElementId,
+    App, AvailableSpace, Bounds, ClipboardItem, Context, CursorStyle, DispatchPhase, Element, ElementId, Entity, FocusHandle, Font, FontId, GlobalElementId,
     GlyphId, Hitbox, HitboxBehavior, Hsla, InspectorElementId, InteractiveElement as _, IntoElement, KeyDownEvent, LayoutId, LineLayout, MouseButton,
     MouseDownEvent, MouseMoveEvent, MouseUpEvent, ParentElement as _, Pixels, Point, Refineable as _, RenderOnce, SharedString, Size, StrikethroughStyle, Style,
-    StyleRefinement, Styled, TextAlign, TextRun, TextStyle, TextStyleRefinement, UnderlineStyle, Window, div, fill, point, px, relative, rems, size,
+    StyleRefinement, Styled, TextAlign, TextRun, TextStyle, TextStyleRefinement, UnderlineStyle, Window, fill, point, px, relative, rems, size,
 };
 
 use crate::tokens::{ActiveWinUiTheme as _, ThemeVariant, keys};
 use crate::flyout::{self, FlyoutState};
 use crate::{MenuFlyout, MenuFlyoutItem};
+use crate::zoom_text;
+use crate::zoom::{Pen, div};
 
 /// Text with its own look, set with gpui's text styling (`Run`, `Bold`, `Italic`, `Underline`).
 ///
@@ -952,6 +954,7 @@ struct Placed {
     layout: Rc<TextLayout>,
     content: Rc<Content>,
     hitbox: Option<Hitbox>,
+    pen: Pen,
 }
 
 impl Element for TextView {
@@ -1020,7 +1023,7 @@ impl Element for TextView {
             });
             window.insert_hitbox(bounds, HitboxBehavior::Normal)
         });
-        Some(Placed { layout, content, hitbox })
+        Some(Placed { layout, content, hitbox, pen: Pen::new() })
     }
 
     fn paint(
@@ -1033,17 +1036,17 @@ impl Element for TextView {
         window: &mut Window,
         cx: &mut App,
     ) {
-        let Some(Placed { layout, content, hitbox }) = placed.take() else { return };
+        let Some(Placed { layout, content, hitbox, pen }) = placed.take() else { return };
         let mask = (layout.size.width > bounds.size.width + px(0.5) && content.wrapping == TextWrapping::NoWrap)
-            .then_some(ContentMask { bounds });
+            .then(|| pen.mask(bounds));
         window.with_content_mask(mask, |window| {
             let visible = window.content_mask().bounds;
             for line in &layout.lines {
                 let origin = bounds.origin + point(line.shift, line.top);
-                if origin.y > visible.bottom() || origin.y + line.height < visible.top() {
+                if pen.at(origin).y > visible.bottom() || pen.at(origin).y + line.height * pen.scale() < visible.top() {
                     continue;
                 }
-                paint_line(line, origin, &content, window, cx);
+                paint_line(line, origin, &content, pen, window, cx);
             }
         });
         if let (Some(state), Some(hitbox)) = (&content.state, hitbox) {
@@ -1052,7 +1055,7 @@ impl Element for TextView {
     }
 }
 
-fn paint_line(line: &Line, origin: Point<Pixels>, content: &Content, window: &mut Window, cx: &mut App) {
+fn paint_line(line: &Line, origin: Point<Pixels>, content: &Content, pen: Pen, window: &mut Window, cx: &mut App) {
     let highlight_of = |b: &CharBox| content.highlights.iter().rposition(|(range, ..)| range.contains(&b.start));
     let highlights: Vec<Option<usize>> =
         if content.highlights.is_empty() { Vec::new() } else { line.boxes.iter().map(highlight_of).collect() };
@@ -1062,35 +1065,36 @@ fn paint_line(line: &Line, origin: Point<Pixels>, content: &Content, window: &mu
         if let Some(h) = highlights[i] {
             let (left, right) = (line.boxes[i].left, line.boxes[i + run - 1].right);
             let bounds = Bounds::new(origin + point(left, px(0.)), size(right - left, line.height));
-            window.paint_quad(fill(bounds, content.highlights[h].2));
+            pen.quad(fill(bounds, content.highlights[h].2), window);
         }
         i += run;
     }
     let foreground = |b: usize| highlights.get(b).copied().flatten().and_then(|h| content.highlights[h].1);
 
     let baseline = origin + point(px(0.), line.ascent);
-    for glyph in &line.glyphs {
-        let at = baseline + glyph.at;
-        let painted = if glyph.emoji {
-            window.paint_emoji(at, glyph.font, glyph.id, glyph.size)
-        } else {
-            let color = foreground(glyph.char_box).unwrap_or(glyph.color);
-            window.paint_glyph(at, glyph.font, glyph.id, glyph.size, color)
-        };
-        painted.ok();
-    }
+    let glyphs = line.glyphs.iter().map(|glyph| zoom_text::Glyph {
+        font: glyph.font,
+        id: glyph.id,
+        at: baseline + glyph.at,
+        size: glyph.size,
+        color: foreground(glyph.char_box).unwrap_or(glyph.color),
+        emoji: glyph.emoji,
+    });
+    let width = line.boxes.last().map_or(px(0.), |b| b.right);
+    pen.glyphs(glyphs.collect(), Bounds::new(origin, size(width, line.height)), window, cx);
     for decoration in &line.decorations {
         let boxes = &line.boxes[decoration.boxes.clone()];
         let (Some(first), Some(last)) = (boxes.first(), boxes.last()) else { continue };
         let left = baseline + point(first.left, px(0.));
+        let long = (last.right - first.left) * pen.scale();
         let color = foreground(decoration.boxes.start).unwrap_or(decoration.color);
         if let Some(underline) = decoration.underline {
-            let style = UnderlineStyle { color: Some(underline.color.unwrap_or(color)), ..underline };
-            window.paint_underline(left + point(px(0.), decoration.size * UNDERLINE_OFFSET), last.right - first.left, &style);
+            let style = UnderlineStyle { color: Some(underline.color.unwrap_or(color)), thickness: underline.thickness * pen.scale(), ..underline };
+            window.paint_underline(pen.at(left + point(px(0.), decoration.size * UNDERLINE_OFFSET)), long, &style);
         }
         if let Some(strikethrough) = decoration.strikethrough {
             let style = StrikethroughStyle { color: Some(strikethrough.color.unwrap_or(color)), ..strikethrough };
-            window.paint_strikethrough(left - point(px(0.), decoration.size * STRIKETHROUGH_OFFSET), last.right - first.left, &style);
+            window.paint_strikethrough(pen.at(left - point(px(0.), decoration.size * STRIKETHROUGH_OFFSET)), long, &style);
         }
         if let (Some(link), Some(state)) = (decoration.link, &content.state)
             && window.last_input_was_keyboard()
@@ -1102,7 +1106,7 @@ fn paint_line(line: &Line, origin: Point<Pixels>, content: &Content, window: &mu
                 (theme.color(keys::SYSTEM_CONTROL_FOCUS_VISUAL_PRIMARY_BRUSH), theme.color(keys::SYSTEM_CONTROL_FOCUS_VISUAL_SECONDARY_BRUSH));
             for (grow, width, color) in [(px(3.), px(2.), outer), (px(1.), px(1.), inner)] {
                 let ring = gpui_kit::quad(bounds.dilate(grow), px(3.) + grow, gpui_kit::transparent_black(), width, color, Default::default());
-                window.paint_quad(ring);
+                pen.quad(ring, window);
             }
         }
     }

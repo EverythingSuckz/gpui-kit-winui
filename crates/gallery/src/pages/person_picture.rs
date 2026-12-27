@@ -2,10 +2,11 @@
 
 use std::sync::{Arc, OnceLock};
 
-use gpui_kit::{AnyElement, Context, Image, ImageFormat, IntoElement, ParentElement, SharedString, Styled, div, px};
+use gpui_kit::{AnyElement, Context, Image, ImageFormat, IntoElement, ParentElement, SharedString, Styled, px};
 use gpui_kit_winui::{PersonPicture, RadioButton};
 
 use crate::{Gallery, act, body, sample};
+use gpui_kit_winui::zoom::div;
 
 /// State the page's samples keep between frames.
 #[derive(Default)]

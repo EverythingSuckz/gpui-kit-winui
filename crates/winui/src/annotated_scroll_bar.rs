@@ -9,7 +9,7 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     Anchor, App, Bounds, DispatchPhase, ElementId, Entity, FontWeight, HitboxBehavior, IntoElement, MouseButton, MouseDownEvent,
     MouseMoveEvent, MouseUpEvent, ParentElement, Pixels, Refineable as _, RenderOnce, SharedString, StyleRefinement, Styled, TextRun, TouchPhase,
-    Window, anchored, canvas, deferred, div, font, point, px,
+    Window, anchored, canvas, deferred, font, point, px,
 };
 
 use crate::ActiveWinUiTheme as _;
@@ -18,6 +18,7 @@ use crate::tokens::keys;
 use crate::touch::on_touch_drag;
 use crate::visual::{POPUP, motion_ms};
 use crate::{RepeatButton, ScrollViewState, ScrollingAnimation};
+use crate::zoom::div;
 
 // AnnotatedScrollBar_themeresources
 const THUMB_W: f32 = 30.;

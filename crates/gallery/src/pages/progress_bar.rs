@@ -1,10 +1,11 @@
 use gpui_kit::{
     AnyElement, App, AppContext as _, Context, Entity, IntoElement, ParentElement as _, Render, RenderOnce, SharedString, Styled,
-    WeakEntity, Window, div, px,
+    WeakEntity, Window, px,
 };
 use gpui_kit_winui::{ActiveWinUiTheme as _, NumberBox, NumberBoxChanged, NumberBoxState, ProgressBar, RadioButton, tokens::keys};
 
 use crate::{Gallery, body, sample};
+use gpui_kit_winui::zoom::div;
 
 /// State the page's samples keep between frames.
 #[derive(Default)]

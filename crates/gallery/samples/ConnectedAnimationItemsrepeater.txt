@@ -1,0 +1,54 @@
+--- header
+Connected animation with ItemsRepeater
+--- xaml
+<!-- Unlike ListView/GridView, ItemsRepeater does not have built-in
+     ConnectedAnimation methods. Use ConnectedAnimationService directly. -->
+
+<!-- TabFocusNavigation="Once" makes the repeater a single tab stop, so Tab enters the group
+     once instead of stepping through every item. Arrow keys move between items via the
+     ItemsRepeater's XYFocusKeyboardNavigation="Enabled". -->
+<ScrollViewer
+    x:Name="scrollViewer"
+    TabFocusNavigation="Once">
+    <ItemsRepeater
+        x:Name="repeater"
+        ItemsSource="{x:Bind Items}"
+        XYFocusKeyboardNavigation="Enabled">
+        <ItemsRepeater.Layout>
+            <UniformGridLayout
+                MinColumnSpacing="8"
+                MinItemHeight="120"
+                MinItemWidth="150"
+                MinRowSpacing="8" />
+        </ItemsRepeater.Layout>
+        <ItemsRepeater.ItemTemplate>
+            <DataTemplate x:DataType="local:CustomDataObject">
+                <Grid AutomationProperties.Name="{x:Bind Title}"
+                      CornerRadius="4"
+                      IsTabStop="True"
+                      UseSystemFocusVisuals="True">
+                    <!-- The element named "connectedElement" will be animated -->
+                    <Image x:Name="connectedElement"
+                           Source="{x:Bind ImageLocation}"
+                           Stretch="UniformToFill" />
+                    <Border VerticalAlignment="Bottom"
+                            Background="{ThemeResource AcrylicBackgroundFillColorBaseBrush}"
+                            Padding="8,4">
+                        <TextBlock Text="{x:Bind Title}"
+                                   Style="{ThemeResource CaptionTextBlockStyle}" />
+                    </Border>
+                </Grid>
+            </DataTemplate>
+        </ItemsRepeater.ItemTemplate>
+    </ItemsRepeater>
+</ScrollViewer>
+--- rust
+// every list works the same way: wrap what should fly in a ConnectedElement
+let service = self.service.clone();
+ItemsRepeater::new("repeater", 13, move |index, _, _| {
+    ConnectedElement::new(("item", index), &service, move |size, _, _, _| picture(index, size))
+        .size_full()
+        .child(picture(index, size(px(150.), px(120.))))
+        .into_any_element()
+})
+.layout(RepeaterLayout::UniformGrid { min_item: Some(size(150., 120.)), min_row_spacing: 8., min_column_spacing: 8. })

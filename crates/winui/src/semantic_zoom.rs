@@ -10,7 +10,7 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, Bounds, DispatchPhase, ElementId, Entity, FocusHandle, FontWeight, HitboxBehavior, InteractiveElement as _,
     IntoElement, KeyDownEvent, MouseButton, MouseMoveEvent, ParentElement, Pixels, Refineable as _, RenderOnce, ScrollEvent,
-    ScrollHandle, SharedString, StatefulInteractiveElement as _, StyleRefinement, Styled, Window, canvas, div, point, px,
+    ScrollHandle, SharedString, StatefulInteractiveElement as _, StyleRefinement, Styled, Window, canvas, point, px,
 };
 
 use crate::ActiveWinUiTheme as _;
@@ -18,6 +18,7 @@ use crate::templates::{CONTROL, Override};
 use crate::tokens::keys;
 use crate::visual::{Ease, focus_rect, motion_ms};
 use crate::{Button, GridView, ListView, ScrollViewer, SelectionMode};
+use crate::zoom::div;
 
 // FadeInThemeAnimation / FadeOutThemeAnimation
 const FADE_MS: u32 = 167;
@@ -461,7 +462,7 @@ impl SemanticZoom {
     }
 
     /// The zoom-out button: up while the pointer moves, gone 3s after.
-    fn button(&self, state: &Entity<ZoomState>, window: &mut Window, cx: &mut App) -> Option<gpui_kit::Div> {
+    fn button(&self, state: &Entity<ZoomState>, window: &mut Window, cx: &mut App) -> Option<crate::zoom::Div> {
         let (shown, moved) = state.read(cx).button?;
         let now = Instant::now();
         let fade = Duration::from_millis(motion_ms(FADE_MS, cx) as u64);

@@ -1,6 +1,6 @@
 //! WinUI Gallery's Easing Functions page.
 use gpui_kit::prelude::*;
-use gpui_kit::{AnyElement, App, Context, Entity, SharedString, Window, div, px, rgb};
+use gpui_kit::{AnyElement, App, Context, Entity, SharedString, Window, px, rgb};
 use gpui_kit_winui::tokens::AccentShade;
 use gpui_kit_winui::visual::motion_ms;
 use gpui_kit_winui::{
@@ -9,6 +9,7 @@ use gpui_kit_winui::{
 use web_time::Instant;
 
 use crate::{Gallery, body, sample};
+use gpui_kit_winui::zoom::div;
 
 const MODES: [(&str, EasingMode); 3] =
     [("EaseOut", EasingMode::EaseOut), ("EaseIn", EasingMode::EaseIn), ("EaseInOut", EasingMode::EaseInOut)];

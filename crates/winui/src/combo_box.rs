@@ -11,13 +11,14 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     App, BoxShadow, DispatchPhase, ElementId, Entity, FocusHandle, Focusable as _, HitboxBehavior, Hsla, InteractiveElement as _, IntoElement, ParentElement, Pixels,
     Refineable as _, RenderOnce, SharedString, StatefulInteractiveElement as _, StyleRefinement, Styled, Window,
-    ScrollEvent, ScrollSource, anchored, canvas, deferred, div, point, px,
+    ScrollEvent, ScrollSource, anchored, canvas, deferred, point, px,
 };
 
 use crate::visual::focus_rect;
 use crate::templates::{CONTROL, Look, Override, Overrides, Template, styles};
 use crate::tokens::keys;
 use crate::visual::{Chrome, Ease, VisualState, motion_ms, track_pointer};
+use crate::zoom::div;
 
 type ChangeHandler = Rc<dyn Fn(&usize, &mut Window, &mut App)>;
 type SubmitHandler = Rc<dyn Fn(&SharedString, &mut Window, &mut App)>;
@@ -596,7 +597,8 @@ impl RenderOnce for ComboBox {
                     .h(px(theme.number(keys::COMBO_BOX_ITEM_PILL_HEIGHT)))
                     .rounded(px(theme.number(keys::COMBO_BOX_ITEM_PILL_WIDTH) / 2.))
                     .bg(theme.color(keys::COMBO_BOX_ITEM_PILL_FILL_BRUSH))
-                    .opacity(pill_a),
+                    .opacity(pill_a)
+                    ,
             )
             .child(
                 canvas(

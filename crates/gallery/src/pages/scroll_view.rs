@@ -5,13 +5,14 @@ use std::time::Duration;
 use web_time::Instant;
 
 use gpui_kit::prelude::*;
-use gpui_kit::{AnyElement, Context, Div, Entity, Image, ImageFormat, SharedString, WeakEntity, Window, div, px};
+use gpui_kit::{AnyElement, Context, Entity, Image, ImageFormat, SharedString, WeakEntity, Window, px};
 use gpui_kit_winui::{
     Button, ComboBox, NumberBox, NumberBoxChanged, NumberBoxState, ScrollBarVisibility, ScrollKeyFrame, ScrollView, ScrollViewState,
     ScrollingAnimation, ScrollingContentOrientation, ScrollingEasing, ScrollingScrollMode, ScrollingZoomMode, SmoothImage,
 };
 
 use crate::{Gallery, body, landscape, sample, scenery};
+use gpui_kit_winui::zoom::{Div, div};
 
 const SCROLL_MODES: [(&str, ScrollingScrollMode); 3] =
     [("Enabled", ScrollingScrollMode::Enabled), ("Disabled", ScrollingScrollMode::Disabled), ("Auto", ScrollingScrollMode::Auto)];
@@ -193,8 +194,8 @@ fn options(min_width: f32) -> Div {
 
 impl Gallery {
     pub(crate) fn scroll_view_samples(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> Vec<AnyElement> {
-        if self.scroll_view.entered != Some(self.entered.1) {
-            self.scroll_view.entered = Some(self.entered.1);
+        if self.scroll_view.entered != Some(self.entered) {
+            self.scroll_view.entered = Some(self.entered);
             self.scroll_view.zoom_in(cx);
         }
         vec![self.scroll_view_content(cx), self.scroll_view_velocity(cx), self.scroll_view_animation(cx)]

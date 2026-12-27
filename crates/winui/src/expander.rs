@@ -4,12 +4,13 @@ use web_time::Instant;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, Bounds, Corners, ElementId, Hsla, InteractiveElement as _, IntoElement, ParentElement, Pixels,
-    RenderOnce, StatefulInteractiveElement as _, Styled, Window, canvas, div, px,
+    RenderOnce, StatefulInteractiveElement as _, Styled, Window, canvas, px,
 };
 
-use crate::ActiveWinUiTheme as _;
+use crate::{ActiveWinUiTheme as _};
 use crate::tokens::keys;
 use crate::visual::{CommonState, Ease, ScalarTrack, VisualState, motion_ms, track_pointer};
+use crate::zoom::div;
 
 type ToggleHandler = Rc<dyn Fn(&bool, &mut Window, &mut App)>;
 
@@ -187,6 +188,7 @@ impl RenderOnce for Expander {
         // the chevron turns with the content: up when open (down for an upward expander)
         let turn = if up { tuck } else { 1. - tuck };
 
+        let header = self.header;
         let header = {
             let state = state.clone();
             let on_toggle = self.on_toggle.clone();
@@ -211,7 +213,7 @@ impl RenderOnce for Expander {
                     .rounded_bl(header_corners.bottom_left)
                     .rounded_br(header_corners.bottom_right)
                     .text_color(theme.color(fg))
-                    .child(div().flex_1().min_w_0().children(self.header))
+                    .child(div().flex_1().min_w_0().children(header))
                     .child(
                         div()
                             .flex_none()
@@ -269,8 +271,7 @@ impl RenderOnce for Expander {
                 .inset_0()
             };
             let shift = height.map_or(0., |h| if up { h * tuck } else { -h * tuck });
-            div().overflow_hidden().child(
-                div()
+            div().overflow_hidden().child(div()
                     .relative()
                     .top(px(shift))
                     .when(height.is_none() && tuck > 0., |this| this.opacity(0.))
@@ -286,8 +287,7 @@ impl RenderOnce for Expander {
                     .rounded_bl(content_corners.bottom_left)
                     .rounded_br(content_corners.bottom_right)
                     .child(measure)
-                    .children(self.content),
-            )
+                    .children(self.content))
         });
 
         if up {

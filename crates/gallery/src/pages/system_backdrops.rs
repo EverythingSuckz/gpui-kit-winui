@@ -3,13 +3,14 @@ use std::cell::Cell;
 use std::rc::Rc;
 
 use gpui_kit::{
-    AnyElement, App, Context, FontWeight, IntoElement as _, ParentElement as _, SharedString, Styled as _, Window, div, img, px, size,
+    AnyElement, App, Context, FontWeight, IntoElement as _, ParentElement as _, SharedString, Styled as _, Window, img, px, size,
 };
 use gpui_kit_winui::tokens::ThemeVariant;
 use gpui_kit_winui::{AppWindowTitleBar, ComboBox, RichTextBlock, Run, SystemBackdrop, titlebar_options};
 
 use crate::pages::windowing::{launch, sample_window};
 use crate::{Gallery, logo, sample};
+use gpui_kit_winui::zoom::div;
 
 const TYPES: &str = "A window can use one of the following system backdrops:
 1. *Mica:* An opaque material that samples the desktop wallpaper once to tint the window background. Best for main app windows.

@@ -11,16 +11,17 @@ use web_time::Instant;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, App, Background, Bounds, DispatchPhase, Div, ElementId, Entity, FontWeight, Global, HitboxBehavior, Hsla,
+    AnyElement, App, Background, Bounds, DispatchPhase, ElementId, Entity, FontWeight, Global, HitboxBehavior, Hsla,
     InteractiveElement as _, IntoElement, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, ParentElement, Pixels, Point,
     Refineable as _, RenderOnce, ScrollEvent, ScrollSource, SharedString, Size, StatefulInteractiveElement as _, StyleRefinement, Styled,
-    Subscription, TouchPhase, WeakEntity, Window, canvas, div, linear_color_stop, linear_gradient, px, relative,
+    Subscription, TouchPhase, WeakEntity, Window, canvas, linear_color_stop, linear_gradient, px, relative,
 };
 
 use crate::ActiveWinUiTheme as _;
 use crate::tokens::keys;
 use crate::touch::{Pan, PanStep, Samples, stop_fling};
 use crate::visual::{VisualState, track_pointer};
+use crate::zoom::{Div, div};
 
 // SwipeControl.cpp: c_ThresholdValue and c_MinimumCloseVelocity
 const THRESHOLD: f32 = 100.;

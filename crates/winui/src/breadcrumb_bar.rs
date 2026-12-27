@@ -5,13 +5,14 @@ use gpui_kit::base;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, Bounds, BoxShadow, ElementId, Font, Hsla, InteractiveElement as _, IntoElement, ParentElement as _, Pixels,
-    RenderOnce, SharedString, Styled as _, TextRun, Window, canvas, div, font, px,
+    RenderOnce, SharedString, Styled as _, TextRun, Window, canvas, font, px,
 };
 
 use crate::ActiveWinUiTheme as _;
 use crate::tokens::keys;
 use crate::visual::{CommonState, VisualState, track_pointer};
 use crate::{MenuFlyout, MenuFlyoutItem};
+use crate::zoom::div;
 
 type ClickHandler = Rc<dyn Fn(usize, &mut Window, &mut App)>;
 
@@ -157,7 +158,7 @@ fn crumb(
         .line_height(px(LINE_HEIGHT))
         .text_color(fg)
         .focus_visible(|s| s.shadow(palette.focus.clone()))
-        .child(label);
+        .child(div().child(label));
     let button = track_pointer(button, &visual);
     div()
         .flex()

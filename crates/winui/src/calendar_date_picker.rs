@@ -8,7 +8,7 @@ use jiff::civil::Date;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     App, ElementId, FocusHandle, InteractiveElement as _, IntoElement, MouseButton, ParentElement as _, RenderOnce, SharedString,
-    StatefulInteractiveElement as _, Styled as _, Window, div, px,
+    StatefulInteractiveElement as _, Styled as _, Window, px,
 };
 
 use crate::calendar_view::date_range;
@@ -17,6 +17,7 @@ use crate::templates::{CONTROL, Look, Template, styles};
 use crate::tokens::keys;
 use crate::visual::{Chrome, VisualState, focus_rect, track_pointer};
 use crate::{ActiveWinUiTheme as _, CalendarView, Flyout, FlyoutPlacement, flyout};
+use crate::zoom::div;
 
 const CALENDAR_GLYPH: &str = "\u{e787}";
 const GLYPH_COLUMN: f32 = 32.; // the template's third column

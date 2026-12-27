@@ -5,8 +5,9 @@
 
 use gpui_kit::{
     AnyElement, App, AvailableSpace, Bounds, ContentMask, Element, ElementId, GlobalElementId, InspectorElementId, IntoElement,
-    LayoutId, ParentElement as _, Pixels, Refineable as _, Size, Style, StyleRefinement, Styled, Window, div, point, px, size,
+    LayoutId, ParentElement as _, Pixels, Refineable as _, Size, Style, StyleRefinement, Styled, Window, point, px, size,
 };
+use crate::zoom::{Pen, div};
 
 /// WinUI's `Stretch`: how a [`Viewbox`] fits its content.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -113,7 +114,8 @@ fn offset(room: f32, content: f32, start: bool) -> f32 {
 impl Element for Viewbox {
     /// The content's natural size.
     type RequestLayoutState = Size<f32>;
-    type PrepaintState = AnyElement;
+    /// The scaled content, and what cuts it off.
+    type PrepaintState = (AnyElement, ContentMask<Pixels>);
 
     fn id(&self) -> Option<ElementId> {
         Some(self.id.clone())
@@ -174,21 +176,22 @@ impl Element for Viewbox {
             .into_any_element();
         content.layout_as_root(scaled.map(|s| AvailableSpace::Definite(px(s))), window, cx);
         let origin = bounds.origin + point(px(offset(room.width, scaled.width, false)), px(offset(room.height, scaled.height, self.top)));
-        window.with_content_mask(Some(ContentMask { bounds }), |window| content.prepaint_at(origin, window, cx));
-        content
+        let mask = Pen::new().mask(bounds);
+        window.with_content_mask(Some(mask), |window| content.prepaint_at(origin, window, cx));
+        (content, mask)
     }
 
     fn paint(
         &mut self,
         _: Option<&GlobalElementId>,
         _: Option<&InspectorElementId>,
-        bounds: Bounds<Pixels>,
+        _: Bounds<Pixels>,
         _: &mut Self::RequestLayoutState,
-        content: &mut Self::PrepaintState,
+        (content, mask): &mut Self::PrepaintState,
         window: &mut Window,
         cx: &mut App,
     ) {
-        window.with_content_mask(Some(ContentMask { bounds }), |window| content.paint(window, cx));
+        window.with_content_mask(Some(*mask), |window| content.paint(window, cx));
     }
 }
 

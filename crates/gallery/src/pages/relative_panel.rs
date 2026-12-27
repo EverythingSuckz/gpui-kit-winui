@@ -1,7 +1,8 @@
-use gpui_kit::{AnyElement, Context, Styled as _, Window, div, px, rgb};
+use gpui_kit::{AnyElement, Context, Styled as _, Window, px, rgb};
 use gpui_kit_winui::{Relative, RelativePanel};
 
 use crate::{Gallery, sample};
+use gpui_kit_winui::zoom::div;
 
 impl Gallery {
     pub(crate) fn relative_panel_samples(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> Vec<AnyElement> {

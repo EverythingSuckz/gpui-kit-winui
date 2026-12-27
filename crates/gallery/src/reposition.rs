@@ -22,6 +22,7 @@ const EASE: Ease = Ease::Bezier([0., 0., 0., 1.]);
 pub struct Place {
     // the top relative to the page content, and the width it was laid out at
     at: Option<(f32, f32)>,
+    moved: Option<Instant>,
     track: Option<ScalarTrack>,
 }
 
@@ -80,10 +81,14 @@ impl Element for Reposition {
         let mut place = self.place.borrow_mut();
         let shown = place.track.as_ref().map_or(0., |t| t.value(now));
         if let Some((old, old_width)) = place.at
-            && (old - top).abs() > 0.5
+            // less is a step of something that eases already
+            && (old - top).abs() > 4.
         {
-            // a reflow from a new width moves everything at once: follow it
-            place.track = (old_width == width && ms > 0).then(|| ScalarTrack {
+            // a reflow from a new width moves everything at once, and a sample that
+            // animates its own height moves it every frame: follow those
+            let gliding = place.moved.is_some_and(|at| now.saturating_duration_since(at) < Duration::from_millis(HOLD_MS));
+            place.moved = Some(now);
+            place.track = (old_width == width && !gliding && ms > 0).then(|| ScalarTrack {
                 from: old + shown - top,
                 to: 0.,
                 start: now + Duration::from_millis(HOLD_MS),

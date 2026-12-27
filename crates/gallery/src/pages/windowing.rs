@@ -5,7 +5,7 @@ use std::rc::Rc;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, AnyWindowHandle, App, AppContext as _, Bounds, Context, DevicePixels, Entity, FocusHandle, InteractiveElement as _,
-    IntoElement, ParentElement as _, Pixels, Render, Size, Styled as _, Window, WindowBounds, WindowOptions, div, point, px, size,
+    IntoElement, ParentElement as _, Pixels, Render, Size, Styled as _, Window, WindowBounds, WindowOptions, point, px, size,
 };
 use gpui_kit_winui::tokens::{ThemeVariant, keys};
 use gpui_kit_winui::{
@@ -14,6 +14,7 @@ use gpui_kit_winui::{
 };
 
 use crate::{Gallery, body, sample};
+use gpui_kit_winui::zoom::div;
 
 pub(crate) const WEB_NOTE: &str = "This sample opens a second window, which a browser page can't. Run the gallery on the desktop to try it.";
 
@@ -159,7 +160,7 @@ pub(crate) fn launch(
 }
 
 /// A window's content centred in it.
-pub(crate) fn centred() -> gpui_kit::Div {
+pub(crate) fn centred() -> gpui_kit_winui::zoom::Div {
     div().size_full().flex().flex_col().items_center().justify_center().gap(px(8.))
 }
 

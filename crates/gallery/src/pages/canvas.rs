@@ -1,10 +1,11 @@
 use gpui_kit::{
-    AnyElement, AppContext as _, Context, Entity, IntoElement as _, ParentElement as _, Styled as _, Window, div, px, rgb,
+    AnyElement, AppContext as _, Context, Entity, IntoElement as _, ParentElement as _, Styled as _, Window, px, rgb,
 };
 use gpui_kit_winui::{Slider, SliderEvent, SliderState, TickPlacement};
 
 use super::grid::{reversed_slider, reversed_state};
 use crate::{Gallery, sample};
+use gpui_kit_winui::zoom::div;
 
 /// State the page's samples keep between frames.
 pub(crate) struct State {

@@ -3,7 +3,7 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     App, AppContext as _, BoxShadow, Context, DispatchPhase, ElementId, Entity, EventEmitter, Focusable as _, HitboxBehavior, Hsla,
     InteractiveElement as _, IntoElement, ParentElement, Refineable as _, RenderOnce, ScrollEvent, SharedString,
-    StyleRefinement, Styled, Subscription, Window, anchored, canvas, deferred, div, point, px,
+    StyleRefinement, Styled, Subscription, Window, anchored, canvas, deferred, point, px,
 };
 
 use crate::ActiveWinUiTheme as _;
@@ -11,6 +11,7 @@ use crate::button::RepeatButton;
 use crate::templates::Override;
 use crate::text_box::TextBox;
 use crate::tokens::keys;
+use crate::zoom::div;
 
 const POPUP_INDICATOR: &str = "\u{ec8f}";
 const POPUP_H_OFFSET: f32 = -21.;

@@ -1,0 +1,12 @@
+--- header
+Implicitly animate when the Background changes
+--- xaml
+<ContentPresenter x:Name="BrushPresenter" Background="Blue" Width="50" Height="50">
+    <ContentPresenter.BackgroundTransition>
+        <BrushTransition />
+    </ContentPresenter.BackgroundTransition>
+</ContentPresenter>
+--- rust
+// self.background = if self.background == blue { yellow } else { blue };
+let background = BrushTransition::default().animate("background", self.background, window, cx);
+div().size(px(50.)).bg(background)

@@ -1,8 +1,9 @@
-use gpui_kit::{AnyElement, Context, FontWeight, ImageFormat, IntoElement, ParentElement as _, Styled, div, img, px};
+use gpui_kit::{AnyElement, Context, FontWeight, ImageFormat, IntoElement, ParentElement as _, Styled, img, px};
 use gpui_kit_winui::{ActiveWinUiTheme as _, Hyperlink, RichTextBlock, ScrollViewer};
 
 use super::design::{CopyButton, caption, heading, row};
 use crate::{Gallery, family, home, sample};
+use gpui_kit_winui::zoom::div;
 
 const FONTS: &str = "https://learn.microsoft.com/windows/apps/design/downloads/#fonts";
 /// The type ramp: name, optical size, size and line height, SemiBold.

@@ -1,0 +1,23 @@
+--- header
+Use the EntranceThemeTransition when adding items to your page.
+--- xaml
+<StackPanel x:Name="EntranceStackPanel" Orientation="Horizontal">
+    <StackPanel.ChildrenTransitions>
+        <TransitionCollection>
+            <EntranceThemeTransition IsStaggeringEnabled="True" />
+        </TransitionCollection>
+    </StackPanel.ChildrenTransitions>
+    <Rectangle Width="50" Height="50" Margin="5" Fill="LightBlue" />
+    <Rectangle Width="50" Height="50" Margin="5" Fill="LightBlue" />
+    <Rectangle Width="50" Height="50" Margin="5" Fill="LightBlue" />
+    <Rectangle Width="50" Height="50" Margin="5" Fill="LightBlue" />
+    <Rectangle Width="50" Height="50" Margin="5" Fill="LightBlue" />
+</StackPanel>
+--- rust
+let mut panel = ChildrenTransitions::new("EntranceStackPanel")
+    .flex()
+    .flex_wrap()
+    .entrance(EntranceThemeTransition { staggering: true, ..Default::default() });
+for id in &self.rectangles {
+    panel = panel.child(*id, div().size(px(50.)).m(px(5.)).bg(rgb(0xadd8e6)));
+}

@@ -1,0 +1,26 @@
+--- header
+Page transitions
+--- xaml
+<Frame x:Name="ContentFrame">
+    <Frame.ContentTransitions>
+        <TransitionCollection>
+            <NavigationThemeTransition  />
+        </TransitionCollection>
+    </Frame.ContentTransitions>
+</Frame>
+--- rust
+// in the view: frame: cx.new(|_| FrameState::new(Page::One))
+Frame::new("ContentFrame", &self.frame, |page, scale, _, _| match page {
+    Page::One => sample_page_1(scale),
+    Page::Two => sample_page_2(scale),
+})
+.h(px(600.))
+
+// a page made with gpui_kit_winui::zoom::div zooms on its own. Common needs its sizes times `scale` too
+div()
+    .child(div().size(px(250. * scale)).bg(accent))
+    .child(div().text_size(px(14. * scale)).child("Lorem ipsum dolor sit amet"))
+
+// forwards, and back the way it came
+self.frame.update(cx, |frame, cx| frame.navigate(Page::Two, NavigationTransition::$(Transition), cx));
+self.frame.update(cx, |frame, cx| frame.go_back(cx));

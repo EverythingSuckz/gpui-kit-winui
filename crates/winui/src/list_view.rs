@@ -1,16 +1,17 @@
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 use web_time::Instant;
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, App, AppContext as _, ElementId, Entity, Pixels, ScrollHandle, SharedString, Hsla, MouseButton, InteractiveElement as _, IntoElement, ParentElement, Refineable as _, RenderOnce, StatefulInteractiveElement as _, StyleRefinement, Styled, Window, canvas, div, px,
+    AnyElement, App, AppContext as _, ElementId, Entity, Pixels, ScrollHandle, SharedString, Hsla, MouseButton, InteractiveElement as _, IntoElement, ParentElement, Refineable as _, RenderOnce, StatefulInteractiveElement as _, StyleRefinement, Styled, Window, canvas, px,
 };
 
 use crate::ActiveWinUiTheme as _;
 use crate::{MenuFlyout, ScrollViewer};
 use crate::tokens::keys;
 use crate::visual::{CommonState, Spring, VisualState, cubic_bezier, motion_ms, track_pointer};
+use crate::zoom::{Pen, div};
 
 const BACKPLATE_MARGIN: [f32; 4] = [4., 2., 4., 2.];
 const INDICATOR_SIZE: (f32, f32) = (3., 16.);
@@ -88,6 +89,24 @@ struct KeyedRows {
     /// Each item's row in the scroll handle.
     rows: Rc<Vec<usize>>,
     gone: Vec<GoneRow>,
+    new: Vec<NewRow>,
+}
+
+/// An added row on its way in, its slot opening. One that takes a removed one's
+/// place opens as fast as that closes, so the list keeps its height.
+struct NewRow {
+    key: ElementId,
+    start: Instant,
+    slot: Option<(Spring, f32)>,
+}
+
+impl NewRow {
+    // AddDeleteThemeTransition's, without the wait before it
+    const MS: f32 = 333.;
+
+    fn t(&self, now: Instant) -> f32 {
+        now.saturating_duration_since(self.start).as_secs_f32() * 1000. / Self::MS
+    }
 }
 
 /// A removed row on its way out, its slot closing under the rows below.
@@ -105,7 +124,18 @@ impl KeyedRows {
     /// Takes the new items; `height` is a row's as last laid out, if it was in view.
     fn follow(&mut self, keys: Vec<ElementId>, build: ItemBuilder, height: impl Fn(usize) -> Option<f32>, now: Instant) {
         self.gone.retain(|g| !g.slot.done(now));
+        self.new.retain(|n| n.t(now) < 1. || n.slot.is_some_and(|(slot, _)| !slot.done(now)));
         if self.keys != keys {
+            if self.build.is_some() {
+                let known: HashSet<&ElementId> = self.keys.iter().collect();
+                // the rows laid out so far say how tall a new one will be
+                let full = self.rows.iter().find_map(|row| height(*row));
+                for key in keys.iter().filter(|key| !known.contains(key)) {
+                    let slot = full.map(|full| (Spring::at(0., now).retarget(full, now), full));
+                    self.new.push(NewRow { key: key.clone(), start: now, slot });
+                }
+                self.new.retain(|n| keys.contains(&n.key));
+            }
             let here: HashSet<&ElementId> = keys.iter().collect();
             let mut earlier = std::mem::take(&mut self.gone);
             earlier.retain(|g| !here.contains(&g.key));
@@ -182,6 +212,7 @@ pub struct ListView {
     context_flyout: Option<Rc<dyn Fn(usize) -> MenuFlyout>>,
     bottom_up: bool,
     scroll: Option<ScrollHandle>,
+    header: Option<AnyElement>,
     groups: Vec<(usize, HeaderBuilder)>,
     sticky: bool,
     drag: Option<(SharedString, PreviewBuilder)>,
@@ -204,6 +235,7 @@ impl ListView {
             context_flyout: None,
             bottom_up: false,
             scroll: None,
+            header: None,
             groups: Vec::new(),
             sticky: false,
             drag: None,
@@ -220,7 +252,8 @@ impl ListView {
     }
 
     /// The items by name instead of place, `build` drawing item `i`. When one is
-    /// removed it fades out while the rows below glide up. It is still drawn
+    /// removed it fades out while the rows below glide up, and one that is added
+    /// makes room and grows in. A removed one is still drawn
     /// then, by the `build` it was last there for, so that needs its own copy
     /// of the data.
     pub fn keyed_items<K: Into<ElementId>, E: IntoElement>(
@@ -296,6 +329,13 @@ impl ListView {
         self
     }
 
+    /// `ListView.Header`: sits over the items and scrolls away with them. Its
+    /// row counts as the first one for [`ListView::track_scroll`].
+    pub fn header(mut self, header: impl IntoElement) -> Self {
+        self.header = Some(header.into_any_element());
+        self
+    }
+
     /// Starts a group: a ListViewHeaderItem with `header`'s content goes before
     /// the items added after this (`GroupStyle.HeaderTemplate`). Headers are rows
     /// of the scroll handle too; item indices count items only.
@@ -348,7 +388,7 @@ fn item_id(list: &ElementId, key: &ElementId) -> ElementId {
 }
 
 /// The ListViewHeaderItem: content at 20px in its padding, a divider below.
-fn header_item(content: AnyElement, divider: Hsla) -> gpui_kit::Div {
+fn header_item(content: AnyElement, divider: Hsla) -> crate::zoom::Div {
     let [left, top, right] = HEADER_PADDING;
     div()
         .min_h(px(HEADER_MIN_HEIGHT))
@@ -597,6 +637,8 @@ impl RenderOnce for ListView {
         let keyed_key = ElementId::NamedChild(std::sync::Arc::new(self.id.clone()), "keyed".into());
         let keyed_state = self.keyed.is_some().then(|| window.use_keyed_state(keyed_key, cx, |_, _| KeyedRows::default()));
         let mut item_keys = Vec::new();
+        // how far added rows are, and their slots
+        let mut new: HashMap<ElementId, (f32, Option<f32>)> = HashMap::new();
         // removed rows by the index they come before
         let mut gone: Vec<(usize, AnyElement)> = Vec::new();
         if let Some(((keys, build), state)) = self.keyed.take().zip(keyed_state.as_ref()) {
@@ -635,9 +677,18 @@ impl RenderOnce for ListView {
                         .child(div().absolute().inset_0().occlude());
                     (at, slot.into_any_element())
                 };
+                new = s
+                    .new
+                    .iter()
+                    .filter(|_| !still)
+                    .map(|n| {
+                        let slot = n.slot.filter(|(slot, _)| !slot.done(now)).map(|(slot, full)| slot.value(now).clamp(0., full));
+                        (n.key.clone(), (n.t(now).min(1.), slot))
+                    })
+                    .collect();
                 s.gone.iter().map(draw).collect()
             });
-            if !gone.is_empty() {
+            if !gone.is_empty() || !new.is_empty() {
                 window.request_animation_frame();
             }
         }
@@ -681,6 +732,21 @@ impl RenderOnce for ListView {
                 })
                 .collect()
         };
+        // a jump may bring rows into view that this frame left out
+        let settled = skip.iter().any(Option::is_some).then(|| {
+            let (handle, seen) = (handle.clone(), handle.bounds());
+            canvas(
+                move |_, window, _| {
+                    let view = handle.bounds();
+                    if (view.top() - seen.top()).abs() > px(100.) || (view.bottom() - seen.bottom()).abs() > px(100.) {
+                        window.request_animation_frame();
+                    }
+                },
+                |_, _, _, _| {},
+            )
+            .absolute()
+            .size_0()
+        });
         // WinUI's read-only mode: nothing to select or click, so no hover or press either
         let read_only = self.mode == SelectionMode::None && self.on_item_click.is_none();
         let rows = self.items.into_iter().enumerate().map(|(index, content)| {
@@ -718,8 +784,8 @@ impl RenderOnce for ListView {
             let indicator = (opacity > 0.).then(|| {
                 let fill = look.indicator.opacity(opacity);
                 gpui_kit::canvas(
-                    |_, _, _| (),
-                    move |bounds, _, window, _| {
+                    |_, _, _| Pen::new(),
+                    move |bounds, pen, window, _| {
                         let available = f32::from(bounds.size.height);
                         let full = indicator_height(available);
                         let shrunk = |pressed: bool| if pressed { full - INDICATOR_SHRINK } else { full };
@@ -734,7 +800,7 @@ impl RenderOnce for ListView {
                             gpui_kit::point(bounds.origin.x + px(INDICATOR_LEFT), top),
                             gpui_kit::size(px(INDICATOR_SIZE.0), px(height)),
                         );
-                        window.paint_quad(gpui_kit::fill(quad, fill).corner_radii(px(INDICATOR_RADIUS)));
+                        pen.quad(gpui_kit::fill(quad, fill).corner_radii(px(INDICATOR_RADIUS)), window);
                     },
                 )
                 .absolute()
@@ -771,17 +837,22 @@ impl RenderOnce for ListView {
             let on_click = self.on_item_click.clone();
             let mode = self.mode;
             let (dy, opacity) = self.motion.get(index).copied().unwrap_or((0., 1.));
+            let (arrived, slot) = new.get(&key).copied().unwrap_or((1., None));
+            // it grows in from 0.9 of its size, about its middle
+            let grown = 0.9 + 0.1 * cubic_bezier(0.1, 0.9, 0.2, 1., arrived);
+            let side = (1. - grown) / 2. * handle.bounds().size.width.as_f32();
             let row = div()
                 .id(item_id)
                 .relative()
+                .when(arrived < 1., |d| d.text_size(px(font_size * grown)))
                 .when(dy != 0., |d| d.top(px(dy)))
-                .when(opacity < 1., |d| d.opacity(opacity))
+                .when(opacity * arrived < 1., |d| d.opacity(opacity * arrived))
                 .flex()
                 .items_center()
                 .min_h(px(min_height))
                 .min_w(px(min_width))
-                .pl(px(CONTENT_PADDING[0] + prefix))
-                .pr(px(CONTENT_PADDING[2]))
+                .pl(px((CONTENT_PADDING[0] + prefix) * grown + side))
+                .pr(px(CONTENT_PADDING[2] * grown + side))
                 .text_color(look.foreground)
                 .when(disabled, |d| d.opacity(disabled_opacity))
                 .child(backplate)
@@ -828,7 +899,7 @@ impl RenderOnce for ListView {
                 _ => row,
             };
             let row = if disabled { row } else { track_pointer(row, &visual) };
-            match self.context_flyout.clone() {
+            let row = match self.context_flyout.clone() {
                 Some(menu) if !disabled => {
                     let owner = ElementId::NamedChild(std::sync::Arc::new(self.id.clone()), format!("context-{index}").into());
                     let state = crate::flyout::state(&owner, window, cx);
@@ -845,17 +916,22 @@ impl RenderOnce for ListView {
                     }
                 }
                 _ => row.into_any_element(),
+            };
+            match slot {
+                Some(slot) => div().h(px(slot)).overflow_hidden().child(row).into_any_element(),
+                None => row,
             }
         });
 
         let rows: Vec<AnyElement> = rows.collect();
         let mut header_rows = Vec::with_capacity(self.groups.len());
         enum Row {
+            Top,
             Header(usize),
             Item,
             Gone,
         }
-        let mut all: Vec<(Row, AnyElement)> = Vec::new();
+        let mut all: Vec<(Row, AnyElement)> = self.header.map(|header| (Row::Top, header)).into_iter().collect();
         let mut gone = gone.into_iter().peekable();
         let mut groups = self.groups.iter().enumerate().peekable();
         for (index, row) in rows.into_iter().enumerate() {
@@ -917,6 +993,7 @@ impl RenderOnce for ListView {
         let mut rows: Vec<AnyElement> = all
             .into_iter()
             .map(|(kind, row)| match kind {
+                Row::Top => div().flex_none().child(row).into_any_element(),
                 Row::Gone => row,
                 Row::Header(g) => header_item(row, divider)
                     .flex_none()
@@ -1045,7 +1122,7 @@ impl RenderOnce for ListView {
             }
         }
         root.style().refine(&self.style);
-        root.children(overlay).children(probe)
+        root.children(overlay).children(probe).children(settled)
     }
 }
 
@@ -1071,6 +1148,23 @@ mod tests {
         assert_eq!(clicked(SelectionMode::Extended, &[2], 5, false, true), Some(vec![2, 3, 4, 5]));
         assert_eq!(clicked(SelectionMode::Extended, &[2, 4], 3, true, false), Some(vec![2, 4, 3]));
         assert_eq!(clicked(SelectionMode::None, &[], 3, false, false), None);
+    }
+
+    #[test]
+    fn a_row_for_a_row_keeps_the_list_its_height() {
+        let keys = |range: std::ops::Range<usize>| range.map(ElementId::from).collect::<Vec<_>>();
+        let build: ItemBuilder = Rc::new(|_| div().into_any_element());
+        let start = Instant::now();
+        let mut rows = KeyedRows::default();
+        rows.follow(keys(0..3), build.clone(), |_| Some(40.), start);
+        rows.rows = Rc::new(vec![0, 1, 2]);
+        rows.follow(keys(1..4), build, |_| Some(40.), start);
+        assert_eq!((rows.gone.len(), rows.new.len()), (1, 1));
+        for ms in [0, 50, 100, 200, 400] {
+            let now = start + std::time::Duration::from_millis(ms);
+            let slots = rows.gone[0].slot.value(now) + rows.new[0].slot.expect("a slot").0.value(now);
+            assert!((slots - 40.).abs() < 0.01, "{slots} at {ms}ms");
+        }
     }
 
     #[test]

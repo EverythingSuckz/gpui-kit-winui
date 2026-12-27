@@ -10,13 +10,18 @@ use gpui_kit::App;
 pub(crate) const TEXT_FAMILY: &str = "Selawik";
 pub(crate) const ICON_FAMILY: &str = "gpui-kit-winui Icons";
 
+/// The text family's fonts by weight.
+pub(crate) const TEXT: [(u32, &[u8]); 4] = [
+    (400, include_bytes!("../assets/web/selawk.ttf")),
+    (600, include_bytes!("../assets/web/selawksb.ttf")),
+    (700, include_bytes!("../assets/web/selawkb.ttf")),
+    (300, include_bytes!("../assets/web/selawkl.ttf")),
+];
+
+pub(crate) const ICONS: &[u8] = include_bytes!("../assets/web/winui-icons.ttf");
+
 pub(crate) fn load_fonts(cx: &mut App) {
-    let fonts: Vec<Cow<'static, [u8]>> = vec![
-        Cow::Borrowed(include_bytes!("../assets/web/selawk.ttf")),
-        Cow::Borrowed(include_bytes!("../assets/web/selawksb.ttf")),
-        Cow::Borrowed(include_bytes!("../assets/web/selawkb.ttf")),
-        Cow::Borrowed(include_bytes!("../assets/web/selawkl.ttf")),
-        Cow::Borrowed(include_bytes!("../assets/web/winui-icons.ttf")),
-    ];
+    let mut fonts: Vec<Cow<'static, [u8]>> = TEXT.iter().map(|(_, font)| Cow::Borrowed(*font)).collect();
+    fonts.push(Cow::Borrowed(ICONS));
     cx.text_system().add_fonts(fonts).expect("the bundled web fonts parse");
 }

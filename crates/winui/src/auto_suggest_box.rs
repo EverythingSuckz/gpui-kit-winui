@@ -8,7 +8,7 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     App, BoxShadow, Bounds, ElementId, Entity, Focusable as _, Hsla, InteractiveElement as _, IntoElement, ParentElement, Pixels, Refineable as _,
     RenderOnce, ScrollHandle, SharedString, StatefulInteractiveElement as _, StyleRefinement, Styled, Subscription, Window, anchored,
-    canvas, deferred, div, point, px,
+    canvas, deferred, point, px,
 };
 
 use crate::list_view::{ListView, SelectionMode};
@@ -16,6 +16,7 @@ use crate::templates::{CONTROL, Override};
 use crate::text_box::TextBox;
 use crate::tokens::{ActiveWinUiTheme as _, keys};
 use crate::visual::{CommonState, VisualState, cubic_bezier, motion_ms, track_pointer};
+use crate::zoom::div;
 
 // AutoSuggestListMaxHeight, AutoSuggestListMargin (top/bottom), AutoSuggestListBorderThemeThickness
 const LIST_MAX_HEIGHT: f32 = 374.;
@@ -232,7 +233,7 @@ fn submit(state: &Entity<SuggestState>, input: &Entity<InputState>, chosen: Opti
 
 /// QueryButton / DeleteButton: `TextControlButton*` brushes, the inner margin
 /// leaving a 30x22 face in the 32x28 button.
-fn inner_button(id: ElementId, glyph: SharedString, size: f32, window: &mut Window, cx: &mut App) -> gpui_kit::Stateful<gpui_kit::Div> {
+fn inner_button(id: ElementId, glyph: SharedString, size: f32, window: &mut Window, cx: &mut App) -> gpui_kit::Stateful<crate::zoom::Div> {
     let visual = VisualState::of(&id, window, cx);
     let t = cx.winui();
     let (bg, border, fg) = match visual.read(cx).common(false) {

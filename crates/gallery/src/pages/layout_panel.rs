@@ -1,12 +1,13 @@
 //! WinUI's LayoutPanel.
 use gpui_kit::prelude::*;
-use gpui_kit::{AnyElement, Bounds, Context, Div, Entity, FontWeight, SharedString, Size, Window, div, point, px, size};
+use gpui_kit::{AnyElement, Bounds, Context, Entity, FontWeight, SharedString, Size, Window, point, px, size};
 use gpui_kit_winui::tokens::keys;
 use gpui_kit_winui::{
     ActiveWinUiTheme as _, Arranged, LayoutPanel, RadioButton, RepeaterLayout, Slider, SliderEvent, SliderState, TickPlacement,
 };
 
 use crate::{Gallery, sample};
+use gpui_kit_winui::zoom::{Div, div};
 
 /// The tiles after the featured one, with their heights.
 const TILES: [(&str, f32); 8] = [

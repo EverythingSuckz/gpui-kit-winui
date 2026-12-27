@@ -8,7 +8,7 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, ClickEvent, ElementId, Entity, FocusHandle, Hsla, InteractiveElement, IntoElement, KeyboardClickEvent, Keystroke,
     ParentElement, Refineable as _, RenderOnce, SharedString, StatefulInteractiveElement as _, StyleRefinement, Styled, Subscription,
-    Window, div, px,
+    Window, px,
 };
 
 use crate::ActiveWinUiTheme as _;
@@ -16,6 +16,7 @@ use crate::WinUiTheme;
 use crate::command_bar::CommandBarDefaultLabelPosition as LabelPosition;
 use crate::tokens::keys;
 use crate::visual::{CommonState, VisualState, focus_rect, motion_ms, track_pointer};
+use crate::zoom::div;
 
 // DefaultAppBarButtonStyle: a 68px wide button, icon above the label.
 const WIDTH: f32 = 68.;

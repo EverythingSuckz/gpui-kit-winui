@@ -5,12 +5,13 @@ use gpui_kit::base::{self, Disableable, Selectable};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     App, ElementId, InteractiveElement as _, IntoElement, ParentElement, Pixels, Refineable as _,
-    RenderOnce, SharedString, StyleRefinement, Styled, Window, div, px,
+    RenderOnce, SharedString, StyleRefinement, Styled, Window, px,
 };
 
 use crate::button::focus_ring;
 use crate::templates::{CONTROL, Look, Override, Overrides, Template, styles};
 use crate::visual::{Ease, VisualState, motion_ms, track_pointer};
+use crate::zoom::div;
 
 type ChangeHandler = Rc<dyn Fn(&bool, &mut Window, &mut App)>;
 
@@ -225,6 +226,7 @@ impl RenderOnce for ToggleSwitch {
                 .rounded(px(w.min(h) / 2.))
                 .bg(fill)
                 .opacity(opacity)
+
         };
 
         let switch_area = div()
@@ -238,7 +240,8 @@ impl RenderOnce for ToggleSwitch {
                     .bg(outer_fill)
                     .border(look.px("OuterBorder", "StrokeThickness"))
                     .border_color(outer_stroke)
-                    .opacity(outer_a),
+                    .opacity(outer_a)
+                    ,
             )
             .child(
                 rect(track_w, track_h)
@@ -246,7 +249,8 @@ impl RenderOnce for ToggleSwitch {
                     .bg(look.color("SwitchKnobBounds", "Fill"))
                     .border(look.px("SwitchKnobBounds", "StrokeThickness"))
                     .border_color(look.color("SwitchKnobBounds", "Stroke"))
-                    .opacity(bounds_a),
+                    .opacity(bounds_a)
+                    ,
             )
             .child(knob("SwitchKnobOff", off_w, off_h, look.color("SwitchKnobOff", "Fill"), off_a))
             .child(knob("SwitchKnobOn", on_w, on_h, look.color("SwitchKnobOn", "Background"), on_a));

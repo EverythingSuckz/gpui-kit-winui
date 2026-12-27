@@ -1,8 +1,9 @@
 //! WinUI's PagerControl.
-use gpui_kit::{AnyElement, App, Context, FontWeight, IntoElement, ParentElement, Styled, WeakEntity, Window, div, px};
+use gpui_kit::{AnyElement, App, Context, FontWeight, IntoElement, ParentElement, Styled, WeakEntity, Window, px};
 use gpui_kit_winui::{PagerControl, PagerControlButtonVisibility, PagerControlDisplayMode};
 
 use crate::{Gallery, body, sample};
+use gpui_kit_winui::zoom::div;
 
 /// State the page's samples keep between frames: each pager's selected page.
 pub(crate) struct State {
