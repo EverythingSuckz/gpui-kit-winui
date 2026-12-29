@@ -28,9 +28,14 @@ if (Get-Command wasm-opt -ErrorAction SilentlyContinue) {
 }
 
 $size = (Get-Item (Join-Path $out 'wasm/gallery_bg.wasm')).Length
-$html = (Get-Content (Join-Path $root 'crates/gallery/web/index.html') -Raw).Replace('{{WASM_BYTES}}', "$size")
+# the README's list of ported controls, one line per section
+$controls = foreach ($section in [regex]::Matches((Get-Content (Join-Path $root 'README.md') -Raw), '(?s)<b>([^<]+)</b> &nbsp;.*?</details>')) {
+    $names = [regex]::Matches($section.Value, '(?m)^\| (.+?) \|[^|]*Done \|') | ForEach-Object { $_.Groups[1].Value }
+    if ($names) { "          <li>$([Net.WebUtility]::HtmlEncode("$($section.Groups[1].Value): $($names -join ', ')"))</li>" }
+}
+$html = (Get-Content (Join-Path $root 'crates/gallery/web/index.html') -Raw).Replace('{{WASM_BYTES}}', "$size").Replace('{{CONTROLS}}', $controls -join "`n")
 [IO.File]::WriteAllText((Join-Path $out 'index.html'), $html)
-Copy-Item (Join-Path $root 'docs/logo.svg') $out
+Copy-Item (Join-Path $root 'docs/logo.svg'), (Join-Path $root 'docs/screenshot.png') $out
 Write-Host ("target/site: {0:N1} MB wasm" -f ($size / 1MB))
 
 if ($Serve) {

@@ -5,7 +5,8 @@
 <h1 align="center">gpui-kit-winui</h1>
 
 <p align="center">
-  WinUI 3 controls for <a href="https://github.com/longbridge/gpui-kit">GPUI Kit</a>, true to the pixel.
+  WinUI 3 controls for GPUI apps in Rust, true to the pixel.<br>
+  The Fluent look of Windows 11, built on <a href="https://github.com/longbridge/gpui-kit">GPUI Kit</a>.
 </p>
 
 <p align="center">

@@ -1,6 +1,6 @@
 [package]
 name = "gpui-kit-winui"
-description = "WinUI 3 (Windows 11) design tokens and controls for Longbridge GPUI Kit"
+description = "WinUI 3 controls for GPUI: pixel-accurate Windows 11 (Fluent UI) components, built on GPUI Kit"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -8,7 +8,7 @@ license.workspace = true
 repository.workspace = true
 readme = "../../README.md"
 documentation = "https://docs.rs/gpui-kit-winui"
-keywords = ["winui", "windows", "gpui", "ui", "desktop"]
+keywords = ["winui", "gpui", "fluent", "windows", "gui"]
 categories = ["gui"]
 
 # docs.rs builds on Linux, where gpui needs system libraries; the controls target Windows
