@@ -2,7 +2,7 @@
 //! is laid out larger each frame jitters. It can transform a one-colour SVG
 //! freely though, so a zooming text becomes one: a picture of the bitmaps gpui draws
 //! its glyphs with. Those are fitted to the pixels, which outlines aren't, and would
-//! show it when they land.
+//! show it when they land. Turned text goes the same way.
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::hash::{DefaultHasher, Hash, Hasher};
@@ -10,8 +10,8 @@ use std::ops::Range;
 use std::rc::Rc;
 
 use gpui_kit::{
-    App, Bounds, ContentMask, FontId, FontStyle, GlyphId, HighlightStyle, Hsla, Pixels, Point, Rgba, SharedString, TextAlign, TextLayout, TextStyle,
-    TransformationMatrix, UnderlineStyle, Window, WrapBoundary,
+    App, Bounds, ContentMask, Font, FontId, FontStyle, GlyphId, HighlightStyle, Hsla, Pixels, Point, Rgba, ShapedLine, SharedString, TextAlign, TextLayout,
+    TextStyle, TransformationMatrix, UnderlineStyle, Window, WrapBoundary,
     get_gamma_correction_ratios, point, px, size,
 };
 
@@ -111,6 +111,58 @@ fn corrected([red, green, blue]: [f32; 3]) -> [f32; 256] {
 /// A scale, and the point that stays.
 type Scaling = (f32, Point<Pixels>);
 
+/// Where a text's pixels at rest end up on the screen.
+#[derive(Clone, Copy, Debug)]
+struct Way {
+    matrix: [[f32; 2]; 2],
+    shift: [f32; 2],
+    turned: bool,
+}
+
+impl Way {
+    /// Turned to read upwards about a pixel's corner, if one is given, and then scaled.
+    fn new(turned_about: Option<(f32, f32)>, (scale, pivot): Scaling, device: f32) -> Self {
+        let pivot = (pivot.x.as_f32() * device, pivot.y.as_f32() * device);
+        let matrix = match turned_about {
+            None => [[scale, 0.], [0., scale]],
+            Some(_) => [[0., scale], [-scale, 0.]],
+        };
+        let (x, y) = turned_about.unwrap_or(pivot);
+        let shift = [
+            pivot.0 + (x - pivot.0) * scale - matrix[0][0] * x - matrix[0][1] * y,
+            pivot.1 + (y - pivot.1) * scale - matrix[1][0] * x - matrix[1][1] * y,
+        ];
+        Self { matrix, shift, turned: turned_about.is_some() }
+    }
+
+    fn at(&self, (x, y): (f32, f32)) -> (f32, f32) {
+        let [across, down] = self.matrix;
+        (across[0] * x + across[1] * y + self.shift[0], down[0] * x + down[1] * y + self.shift[1])
+    }
+
+    fn scale(&self) -> f32 {
+        self.matrix[0][0].max(self.matrix[0][1])
+    }
+
+    /// The box from one corner to the other, in our pixels, made smaller by `inset` of
+    /// the screen's.
+    fn bounds(&self, from: (f32, f32), to: (f32, f32), inset: f32, device: f32) -> Bounds<Pixels> {
+        let (a, b) = (self.at(from), self.at(to));
+        let corner = |x: f32, y: f32| point(px(x / device), px(y / device));
+        Bounds::from_corners(
+            corner(a.0.min(b.0) + inset, a.1.min(b.1) + inset),
+            corner(a.0.max(b.0) - inset, a.1.max(b.1) - inset),
+        )
+    }
+
+    /// How far past a pixel's edge the picture starts, along it and down it.
+    fn offset(&self, origin: (f32, f32)) -> (f32, f32) {
+        let (x, y) = self.at(origin);
+        let (along, down) = if self.turned { (-y, x) } else { (x, y) };
+        (along.rem_euclid(1.), down.rem_euclid(1.))
+    }
+}
+
 type Highlights = [(Range<usize>, HighlightStyle)];
 
 fn face(font: FontId, window: &Window) -> Option<Face> {
@@ -152,10 +204,6 @@ impl Glyph {
         };
         painted.ok();
     }
-}
-
-fn scaled(b: Bounds<Pixels>, (scale, pivot): Scaling) -> Bounds<Pixels> {
-    Bounds::from_corners(pivot + (b.origin - pivot) * scale, pivot + (b.bottom_right() - pivot) * scale)
 }
 
 /// Paints a text that was laid out at rest, scaled about `pivot`.
@@ -223,17 +271,58 @@ fn highlighted(color: Hsla, highlight: &HighlightStyle) -> Hsla {
     color
 }
 
+/// Whether every glyph of `line` can be drawn turned. `font` is what it was shaped with.
+pub(crate) fn can_turn(line: &ShapedLine, font: &Font, window: &Window) -> bool {
+    line.runs.iter().all(|run| {
+        // gpui keeps to itself which font stands in for one that lacks a character,
+        // until it is asked for that font by name
+        let known = window.text_system().get_font_for_id(run.font_id).is_some()
+            || run.glyphs.iter().any(|glyph| {
+                let stands_in = draw::stand_in(&line.text, glyph.index, font);
+                stands_in.is_some_and(|font| window.text_system().resolve_font(&font) == run.font_id)
+            });
+        known && face(run.font_id, window).is_some_and(|face| draw::has(&face))
+    })
+}
+
+/// Paints a line that reads upwards from `foot`, where its baseline starts.
+pub(crate) fn paint_upright(line: &ShapedLine, foot: Point<Pixels>, color: Hsla, zoom: Option<Scaling>, window: &mut Window, cx: &App) {
+    let device = window.scale_factor();
+    // a quarter turn about a corner of a pixel puts pixels on pixels
+    let corner = ((foot.x.as_f32() * device).round(), (foot.y.as_f32() * device).round());
+    let foot = point(px(corner.0 / device), px(corner.1 / device));
+    let glyphs = line.runs.iter().flat_map(|run| {
+        run.glyphs.iter().map(|glyph| Glyph {
+            font: run.font_id,
+            id: glyph.id,
+            at: foot + glyph.position,
+            size: line.font_size,
+            color,
+            emoji: glyph.is_emoji,
+        })
+    });
+    let bounds = Bounds::new(point(foot.x, foot.y - line.ascent), size(line.width, line.ascent + line.descent));
+    let way = Way::new(Some(corner), zoom.unwrap_or((1., Point::default())), device);
+    paint_way(glyphs.collect(), bounds, way, window, cx);
+}
+
 /// Paints the glyphs of a text in `bounds`, scaled about `pivot`.
 pub(crate) fn paint_glyphs(glyphs: Vec<Glyph>, bounds: Bounds<Pixels>, zoom: Scaling, window: &mut Window, cx: &App) {
-    // a pixel or two of a glyph may reach out of its line
-    if !scaled(bounds, zoom).dilate(px(EDGE)).intersects(&window.content_mask().bounds) {
-        return;
-    }
+    let way = Way::new(None, zoom, window.scale_factor());
+    paint_way(glyphs, bounds, way, window, cx);
+}
+
+fn paint_way(glyphs: Vec<Glyph>, bounds: Bounds<Pixels>, way: Way, window: &mut Window, cx: &App) {
     let device = window.scale_factor();
     let (left, top) = (bounds.left().as_f32() * device, bounds.top().as_f32() * device);
+    let end = (bounds.right().as_f32() * device, bounds.bottom().as_f32() * device);
+    // a pixel or two of a glyph may reach out of its line
+    if !way.bounds((left, top), end, -EDGE, device).intersects(&window.content_mask().bounds) {
+        return;
+    }
     let origin = ((left - EDGE).floor(), (top - EDGE).floor());
     let even = |v: f32| (v / 2.).ceil() * 2.;
-    let (width, height) = (even(bounds.right().as_f32() * device + EDGE - origin.0), even(bounds.bottom().as_f32() * device + EDGE - origin.1));
+    let (width, height) = (even(end.0 + EDGE - origin.0), even(end.1 + EDGE - origin.1));
     let mut faces: Vec<(FontId, Option<Face>)> = Vec::new();
     // the glyphs of each colour
     let mut inks: Vec<(Hsla, Vec<Placed>)> = Vec::new();
@@ -242,10 +331,11 @@ pub(crate) fn paint_glyphs(glyphs: Vec<Glyph>, bounds: Bounds<Pixels>, zoom: Sca
             faces.push((glyph.font, face(glyph.font, window).filter(draw::has)));
             faces.len() - 1
         });
-        let Some(face) = faces[known].1.clone().filter(|_| !glyph.emoji) else {
+        // turned, an emoji is its shape in the text's colour
+        let Some(face) = faces[known].1.clone().filter(|_| way.turned || !glyph.emoji) else {
             // the nearest gpui can do on its own
-            let at = zoom.1 + (glyph.at - zoom.1) * zoom.0;
-            Glyph { at, size: glyph.size * zoom.0, ..glyph }.paint(window);
+            let (x, y) = way.at((glyph.at.x.as_f32() * device, glyph.at.y.as_f32() * device));
+            Glyph { at: point(px(x / device), px(y / device)), size: glyph.size * way.scale(), ..glyph }.paint(window);
             continue;
         };
         let ink = inks.iter().position(|(color, _)| *color == glyph.color).unwrap_or_else(|| {
@@ -262,22 +352,21 @@ pub(crate) fn paint_glyphs(glyphs: Vec<Glyph>, bounds: Bounds<Pixels>, zoom: Sca
         });
     }
     for (color, glyphs) in inks {
-        paint_ink(&glyphs, color, Page { bounds, origin, width, height, device }, zoom, window, cx);
+        paint_ink(&glyphs, color, Page { origin, width, height, device }, way, window, cx);
     }
 }
 
-/// The text's box, and the picture's in pixels of the screen, of which there are
-/// `device` to one of ours.
+/// The picture's box at rest, in pixels of the screen, of which there are `device` to
+/// one of ours.
 struct Page {
-    bounds: Bounds<Pixels>,
     origin: (f32, f32),
     width: f32,
     height: f32,
     device: f32,
 }
 
-fn paint_ink(glyphs: &[Placed], color: Hsla, page: Page, (scale, pivot): Scaling, window: &mut Window, cx: &App) {
-    let Page { bounds, origin, width, height, device } = page;
+fn paint_ink(glyphs: &[Placed], color: Hsla, page: Page, way: Way, window: &mut Window, cx: &App) {
+    let Page { origin, width, height, device } = page;
     let mut hasher = DefaultHasher::new();
     (width.to_bits(), height.to_bits()).hash(&mut hasher);
     for g in glyphs {
@@ -294,43 +383,24 @@ fn paint_ink(glyphs: &[Placed], color: Hsla, page: Page, (scale, pivot): Scaling
         });
         made
     });
+    // its last pixels are mixed with the picture next to it in gpui's texture
+    let mask = ContentMask { bounds: way.bounds(origin, (origin.0 + width, origin.1 + height), 1., device) };
     // gpui makes an SVG at twice the size it is asked for, so ask for less and let
     // the transform make up for it. It skips one that is out of view before the
     // transform, hence a place in the middle of what is seen of the text.
     let share = 0.5;
-    let grow = scale / share;
-    let seen = bounds.intersect(&window.content_mask().bounds).center();
+    let seen = mask.bounds.intersect(&window.content_mask().bounds).center();
     let from = (
         (seen.x.as_f32() * device - width * share / 2.).round(),
         (seen.y.as_f32() * device - height * share / 2.).round(),
     );
-    let shift = |pivot: Pixels, origin: f32, from: f32| {
-        let pivot = pivot.as_f32() * device;
-        pivot + (origin - pivot) * scale - from * grow
-    };
     let place = Bounds::new(point(px(from.0 / device), px(from.1 / device)), size(px(width * share / device), px(height * share / device)));
-    let transformation = TransformationMatrix {
-        rotation_scale: [[grow, 0.], [0., grow]],
-        translation: [shift(pivot.x, origin.0, from.0), shift(pivot.y, origin.1, from.1)],
-    };
-    let part = |pivot: Pixels, origin: f32| {
-        let pivot = pivot.as_f32() * device;
-        (pivot + (origin - pivot) * scale).rem_euclid(1.)
-    };
-    let brightness = made.brightness(scale, (part(pivot.x, origin.0), part(pivot.y, origin.1)), color.into());
+    let start = way.at((origin.0 - from.0 / share, origin.1 - from.1 / share));
+    let transformation =
+        TransformationMatrix { rotation_scale: way.matrix.map(|row| row.map(|v| v / share)), translation: [start.0, start.1] };
+    let brightness = made.brightness(way.scale(), way.offset(origin), color.into());
     let color = color.opacity((1. / brightness).min(1.));
     let name = format!("winui-zoom-text:{key:x}").into();
-    // its last pixels are mixed with the picture next to it in gpui's texture
-    let edge = |pivot: Pixels, at: f32, inset: f32| {
-        let pivot = pivot.as_f32() * device;
-        px((pivot + (at - pivot) * scale + inset) / device)
-    };
-    let mask = ContentMask {
-        bounds: Bounds::from_corners(
-            point(edge(pivot.x, origin.0, 1.), edge(pivot.y, origin.1, 1.)),
-            point(edge(pivot.x, origin.0 + width, -1.), edge(pivot.y, origin.1 + height, -1.)),
-        ),
-    };
     window.with_content_mask(Some(mask), |window| {
         window.paint_svg(place, name, Some(made.svg.as_bytes()), transformation, color, cx).ok();
     });
@@ -391,10 +461,11 @@ mod draw {
     use std::cell::RefCell;
     use std::collections::HashMap;
 
-    use gpui_kit::FontStyle;
+    use gpui_kit::{Font, FontFeatures, FontStyle, FontWeight};
     use windows::Win32::Foundation::RECT;
+    use windows::Win32::Globalization::GetUserDefaultLocaleName;
     use windows::Win32::Graphics::DirectWrite::*;
-    use windows::core::{HSTRING, Interface as _, Result};
+    use windows::core::{BOOL, HSTRING, Interface as _, PCWSTR, Result, implement, w};
 
     use super::{Cover, Face};
 
@@ -422,20 +493,23 @@ mod draw {
 
         fn face(&mut self, face: &Face) -> Option<IDWriteFontFace3> {
             let find = |set: &IDWriteFontSet| {
-                let style = match face.style {
-                    FontStyle::Normal => DWRITE_FONT_STYLE_NORMAL,
-                    FontStyle::Italic => DWRITE_FONT_STYLE_ITALIC,
-                    FontStyle::Oblique => DWRITE_FONT_STYLE_OBLIQUE,
-                };
                 let family = HSTRING::from(face.family.as_ref());
                 // SAFETY: plain COM calls on a live font set
                 unsafe {
-                    let fonts = set.GetMatchingFonts(&family, DWRITE_FONT_WEIGHT(face.weight as i32), DWRITE_FONT_STRETCH_NORMAL, style).ok()?;
+                    let fonts = set.GetMatchingFonts(&family, DWRITE_FONT_WEIGHT(face.weight as i32), DWRITE_FONT_STRETCH_NORMAL, style(face.style)).ok()?;
                     fonts.GetFontFaceReference(0).ok()?.CreateFontFace().ok()
                 }
             };
             let set = &self.set;
             self.faces.entry(face.clone()).or_insert_with(|| find(set)).clone()
+        }
+    }
+
+    fn style(style: FontStyle) -> DWRITE_FONT_STYLE {
+        match style {
+            FontStyle::Normal => DWRITE_FONT_STYLE_NORMAL,
+            FontStyle::Italic => DWRITE_FONT_STYLE_ITALIC,
+            FontStyle::Oblique => DWRITE_FONT_STYLE_OBLIQUE,
         }
     }
 
@@ -450,6 +524,118 @@ mod draw {
 
     pub(super) fn has(face: &Face) -> bool {
         with_fonts(|fonts| fonts.face(face).is_some()).unwrap_or(false)
+    }
+
+    /// The font Windows takes for the character at `index` of a text in `font`.
+    pub(super) fn stand_in(text: &str, index: usize, font: &Font) -> Option<Font> {
+        let at = text.get(..index)?.encode_utf16().count() as u32;
+        let mut locale = [0u16; 85];
+        // SAFETY: the buffer is as long as a locale's name can be
+        let length = unsafe { GetUserDefaultLocaleName(&mut locale) };
+        let locale = HSTRING::from_wide(&locale[..(length.max(1) - 1) as usize]);
+        let text: Vec<u16> = text.encode_utf16().collect();
+        let rest = (text.len() as u32).checked_sub(at)?;
+        let source: IDWriteTextAnalysisSource = Text { text, locale: locale.clone() }.into();
+        with_fonts(|fonts| {
+            let (mut mapped, mut found, mut scale) = (0, None, 1.);
+            // SAFETY: plain COM calls, the out pointers are live locals
+            unsafe {
+                let fallback = fonts.factory.GetSystemFontFallback().ok()?;
+                fallback
+                    .MapCharacters(
+                        &source,
+                        at,
+                        rest,
+                        None,
+                        &HSTRING::from(font.family.as_ref()),
+                        DWRITE_FONT_WEIGHT(font.weight.0 as i32),
+                        style(font.style),
+                        DWRITE_FONT_STRETCH_NORMAL,
+                        &mut mapped,
+                        &mut found,
+                        &mut scale,
+                    )
+                    .ok()?;
+                let face: IDWriteFontFace3 = found?.CreateFontFace().ok()?.cast().ok()?;
+                // named as gpui names it
+                Some(Font {
+                    family: name(&face.GetFamilyNames().ok()?, &locale).ok()?.into(),
+                    features: FontFeatures::default(),
+                    fallbacks: None,
+                    weight: FontWeight(face.GetWeight().0 as f32),
+                    style: match face.GetStyle() {
+                        DWRITE_FONT_STYLE_ITALIC => FontStyle::Italic,
+                        DWRITE_FONT_STYLE_OBLIQUE => FontStyle::Oblique,
+                        _ => FontStyle::Normal,
+                    },
+                })
+            }
+        })
+        .flatten()
+    }
+
+    fn name(names: &IDWriteLocalizedStrings, locale: &HSTRING) -> Result<String> {
+        let (mut index, mut exists) = (0, BOOL(0));
+        // SAFETY: plain COM calls, the buffer has room for the closing zero
+        unsafe {
+            names.FindLocaleName(locale, &mut index, &mut exists)?;
+            if !exists.as_bool() {
+                names.FindLocaleName(w!("en-US"), &mut index, &mut exists)?;
+            }
+            let index = if exists.as_bool() { index } else { 0 };
+            let mut name = vec![0; names.GetStringLength(index)? as usize + 1];
+            names.GetString(index, &mut name)?;
+            name.pop();
+            Ok(String::from_utf16_lossy(&name))
+        }
+    }
+
+    /// A text for DirectWrite to look at.
+    #[implement(IDWriteTextAnalysisSource)]
+    struct Text {
+        text: Vec<u16>,
+        locale: HSTRING,
+    }
+
+    impl IDWriteTextAnalysisSource_Impl for Text_Impl {
+        fn GetTextAtPosition(&self, at: u32, text: *mut *mut u16, length: *mut u32) -> Result<()> {
+            let rest = self.text.get(at as usize..).unwrap_or_default();
+            // SAFETY: the caller passes live out pointers and only reads the text
+            unsafe {
+                *text = if rest.is_empty() { std::ptr::null_mut() } else { rest.as_ptr().cast_mut() };
+                *length = rest.len() as u32;
+            }
+            Ok(())
+        }
+
+        fn GetTextBeforePosition(&self, at: u32, text: *mut *mut u16, length: *mut u32) -> Result<()> {
+            let before = self.text.get(..at as usize).unwrap_or_default();
+            // SAFETY: as above
+            unsafe {
+                *text = if before.is_empty() { std::ptr::null_mut() } else { before.as_ptr().cast_mut() };
+                *length = before.len() as u32;
+            }
+            Ok(())
+        }
+
+        fn GetParagraphReadingDirection(&self) -> DWRITE_READING_DIRECTION {
+            DWRITE_READING_DIRECTION_LEFT_TO_RIGHT
+        }
+
+        fn GetLocaleName(&self, at: u32, length: *mut u32, name: *mut *mut u16) -> Result<()> {
+            // SAFETY: as above
+            unsafe {
+                *length = (self.text.len() as u32).saturating_sub(at);
+                *name = PCWSTR(self.locale.as_ptr()).0.cast_mut();
+            }
+            Ok(())
+        }
+
+        fn GetNumberSubstitution(&self, at: u32, length: *mut u32, substitution: windows::core::OutRef<IDWriteNumberSubstitution>) -> Result<()> {
+            // SAFETY: as above
+            unsafe { *length = (self.text.len() as u32).saturating_sub(at) };
+            substitution.write(None)
+        }
     }
 
     pub(super) fn cover(face: &Face, id: u16, size: f32, _: f32, x: f32) -> Option<Cover> {
@@ -533,7 +719,7 @@ mod draw {
 mod draw {
     use std::cell::RefCell;
 
-    use gpui_kit::FontStyle;
+    use gpui_kit::{Font, FontStyle};
     use swash::scale::{Render, ScaleContext, Source, StrikeWith};
     use swash::zeno::{Format, Vector};
 
@@ -554,6 +740,10 @@ mod draw {
 
     pub(super) fn has(face: &Face) -> bool {
         font(face).is_some()
+    }
+
+    pub(super) fn stand_in(_: &str, _: usize, _: &Font) -> Option<Font> {
+        None
     }
 
     /// The gamma and contrast gpui corrects text with.
@@ -579,10 +769,16 @@ mod draw {
 /// The controls are for Windows and the web: elsewhere text keeps its size.
 #[cfg(not(any(windows, target_family = "wasm")))]
 mod draw {
+    use gpui_kit::Font;
+
     use super::{Cover, Face};
 
     pub(super) fn has(_: &Face) -> bool {
         false
+    }
+
+    pub(super) fn stand_in(_: &str, _: usize, _: &Font) -> Option<Font> {
+        None
     }
 
     pub(super) fn correction() -> (f32, f32) {
@@ -601,6 +797,40 @@ mod tests {
     #[test]
     fn base64_pads() {
         assert_eq!([b"Man".as_slice(), b"Ma", b"M"].map(base64), ["TWFu", "TWE=", "TQ=="]);
+    }
+
+    #[test]
+    fn a_quarter_turn_puts_pixels_on_pixels() {
+        let way = Way::new(Some((100., 200.)), (1., Point::default()), 1.25);
+        // the baseline's start stays, what follows it goes up, what is above it left
+        assert_eq!([(100., 200.), (107., 200.), (100., 190.)].map(|p| way.at(p)), [(100., 200.), (100., 193.), (90., 200.)]);
+        assert_eq!(way.offset((96., 180.)), (0., 0.));
+        // and a zoom scales what was turned
+        let zoomed = Way::new(Some((100., 200.)), (0.5, point(px(80.), px(160.))), 1.);
+        assert_eq!([(100., 200.), (107., 200.)].map(|p| zoomed.at(p)), [(90., 180.), (90., 176.5)]);
+        assert_eq!(zoomed.offset((107., 200.)), (0.5, 0.));
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn stand_ins_are_found_by_name() {
+        let text = gpui_kit::platform::current_platform(false).text_system();
+        let mut app = gpui_kit::TestApp::with_text_system(text);
+        let mut window = app.open_window(|_, _| gpui_kit::Empty);
+        window.update(|_, window, _| {
+            let turns = |text: &'static str, family: &'static str| {
+                let font = gpui_kit::font(family);
+                let run = gpui_kit::TextRun { len: text.len(), font: font.clone(), color: Hsla::default(), background_color: None, underline: None, strikethrough: None };
+                can_turn(&window.text_system().shape_line(text.into(), px(11.), &[run], None), &font, window)
+            };
+            for text in ["Profit", "利益 (円)", "利润", "이익", "Прибыль", "ربح العام", "लाभ", "Profit 🎉", ""] {
+                assert!(turns(text, "Segoe UI"), "{text}");
+            }
+            // one the app brings itself isn't known to Windows
+            let icons = include_bytes!("../assets/web/winui-icons.ttf");
+            window.text_system().add_fonts(vec![icons.as_slice().into()]).unwrap();
+            assert!(!turns("\u{e700}", "gpui-kit-winui Icons"));
+        });
     }
 
     #[test]

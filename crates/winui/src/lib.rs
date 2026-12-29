@@ -217,6 +217,9 @@ mod web;
 pub fn init(cx: &mut App) {
     #[cfg(target_family = "wasm")]
     web::load_fonts(cx);
+    // or the first page with a date on it would wait
+    #[cfg(windows)]
+    cx.background_executor().spawn(async { globalization::warm_up() }).detach();
     let variant = ThemeVariant::from_appearance(cx.window_appearance());
     WinUiTheme::set_variant(variant, cx);
 }

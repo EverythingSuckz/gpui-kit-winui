@@ -109,6 +109,11 @@ impl Pen {
         self.glyphs(glyphs.collect(), bounds, window, cx);
     }
 
+    /// A line that reads upwards from `foot`, where its baseline starts.
+    pub(crate) fn upright_line(self, line: &ShapedLine, foot: Point<Pixels>, color: Hsla, window: &mut Window, cx: &App) {
+        zoom_text::paint_upright(line, foot, color, self.0, window, cx);
+    }
+
     /// `glyphs` of a text in `bounds`.
     pub(crate) fn glyphs(self, glyphs: Vec<Glyph>, bounds: Bounds<Pixels>, window: &mut Window, cx: &App) {
         let Some(zoom) = self.0 else {

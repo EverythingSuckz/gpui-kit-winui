@@ -40,7 +40,7 @@ Where gpui-kit-winui differs from WinUI 3, and why. The gallery's home page show
 - **Image:** Large pictures are always decoded at full size (no DecodePixelWidth or DecodePixelHeight).
 - **Shapes:** No Stretch, dashes, line caps or line join settings.
 - **TableView:** All rows share one height.
-- **Chart:** One x and one y axis, with the same x values for every series. Screen readers get no name for it. In the browser the y axis title lies flat.
+- **Chart:** One x and one y axis, with the same x values for every series. Screen readers get no name for it. In a font that only the app itself has, the y axis title lies flat.
 - **RichEditBox:** No spell check, images, links or paragraph formatting. Copied text loses its formatting, and right-to-left text isn't handled.
 - **ScrollView:** Zooms with Ctrl and the wheel or from code, not by pinching.
 - **SemanticZoom:** Can't be pinched.

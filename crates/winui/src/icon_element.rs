@@ -7,7 +7,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use gpui_kit::{
-    App, AvailableSpace, Bounds, Corners, Element, ElementId, Global, GlobalElementId, ImageFormat, ImageId, ImageSource,
+    App, Asset, AvailableSpace, Bounds, Corners, Element, ElementId, Global, GlobalElementId, ImageFormat, ImageId, ImageSource,
     ImgResourceLoader, InspectorElementId, IntoElement, LayoutId, Length, ParentElement as _, Pixels, Refineable as _, RenderImage,
     RenderOnce, Rgba, SMOOTH_SVG_SCALE_FACTOR, SharedString, Size, Style, StyleRefinement, Styled, Window, point, px, relative, size,
 };
@@ -186,11 +186,33 @@ struct IconImages {
 
 impl Global for IconImages {}
 
+/// An SVG drawn in the background, at a scale given in bits.
+struct BackgroundVector;
+
+impl Asset for BackgroundVector {
+    type Source = (Arc<gpui_kit::Image>, u32);
+    type Output = Option<Arc<RenderImage>>;
+
+    fn load((image, scale): Self::Source, cx: &mut App) -> impl Future<Output = Self::Output> + Send + 'static {
+        let renderer = cx.svg_renderer();
+        async move { renderer.render_single_frame(&image.bytes, f32::from_bits(scale)).ok() }
+    }
+}
+
+/// Whether there may be text in the SVG. A packed one doesn't tell.
+fn may_have_text(svg: &[u8]) -> bool {
+    svg.starts_with(&[0x1f, 0x8b]) || svg.windows(4).any(|word| word == b"text")
+}
+
 /// The SVG at `scale` times its own size (gpui renders each at twice that for smoothness).
-fn vector(image: &gpui_kit::Image, scale: f32, cx: &mut App) -> Option<Arc<RenderImage>> {
+fn vector(image: &Arc<gpui_kit::Image>, scale: f32, window: &mut Window, cx: &mut App) -> Option<Arc<RenderImage>> {
     let key = (image.id, scale.to_bits());
     if let Some(found) = cx.default_global::<IconImages>().vectors.get(&key) {
         return Some(found.clone());
+    }
+    // the first text in any SVG has gpui load every installed font
+    if may_have_text(&image.bytes) {
+        return window.use_asset::<BackgroundVector>(&(image.clone(), scale.to_bits()), cx)?;
     }
     let rendered = cx.svg_renderer().render_single_frame(&image.bytes, scale).ok()?;
     cx.default_global::<IconImages>().vectors.insert(key, rendered.clone());
@@ -207,7 +229,7 @@ fn svg(source: &ImageSource) -> Option<&Arc<gpui_kit::Image>> {
 /// The decoded image and its own size; none while it loads.
 fn load(source: &ImageSource, window: &mut Window, cx: &mut App) -> Option<(Arc<RenderImage>, Size<Pixels>)> {
     let (data, density) = match source {
-        _ if svg(source).is_some() => (vector(svg(source)?, 1., cx)?, SMOOTH_SVG_SCALE_FACTOR),
+        _ if svg(source).is_some() => (vector(svg(source)?, 1., window, cx)?, SMOOTH_SVG_SCALE_FACTOR),
         ImageSource::Image(image) => (image.clone().use_render_image(window, cx)?, 1.),
         ImageSource::Render(data) => (data.clone(), 1.),
         ImageSource::Custom(load) => (load(window, cx)?.ok()?, 1.),
@@ -350,9 +372,8 @@ impl Element for Picture {
         if let Some(image) = svg(&self.source).filter(|_| natural.width > px(0.)) {
             let device = fitted.size.width.as_f32() * window.scale_factor();
             let scale = device / (natural.width.as_f32() * SMOOTH_SVG_SCALE_FACTOR);
-            match vector(image, scale, cx) {
-                Some(sharp) => data = sharp,
-                None => return,
+            if let Some(sharp) = vector(image, scale, window, cx) {
+                data = sharp;
             }
         }
         if self.monochrome {

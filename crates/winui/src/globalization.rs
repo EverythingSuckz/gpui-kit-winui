@@ -220,6 +220,14 @@ pub(crate) fn user_language() -> SharedString {
     TAG.get_or_init(|| read().unwrap_or_else(|| DEFAULT_LANGUAGE.into())).clone()
 }
 
+/// Has Windows load what it reads dates with, which takes it about 50ms the first time.
+#[cfg(windows)]
+pub(crate) fn warm_up() {
+    let calendar = Calendar::new(CalendarIdentifier::Gregorian, user_language());
+    calendar.month_text(today());
+    calendar.format("shortdate", today());
+}
+
 /// Today where the user is.
 pub(crate) fn today() -> Date {
     jiff::ZonedDateTime::now().date()

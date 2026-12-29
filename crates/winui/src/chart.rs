@@ -9,10 +9,11 @@ use std::sync::Arc;
 
 use gpui_kit::{
     App, BorderStyle, Bounds, Edges, ElementId, FontWeight, Hsla, IntoElement, PathBuilder, Pixels, Point, Refineable as _,
-    RenderOnce, ShapedLine, SharedString, StyleRefinement, Styled, TextRun, TransformationMatrix, Window, canvas, fill, font,
+    RenderOnce, ShapedLine, SharedString, StyleRefinement, Styled, TextRun, Window, canvas, fill, font,
     point, px, quad, rgb, size,
 };
 use crate::zoom::Pen;
+use crate::zoom_text::can_turn;
 use jiff::civil::Date;
 
 use crate::ActiveWinUiTheme as _;
@@ -1024,24 +1025,6 @@ fn width_of(label: &Label) -> f32 {
     label.line.width.as_f32()
 }
 
-/// gpui can't turn text, so the y axis title is a one-line SVG reading upwards,
-/// centred on `middle`.
-#[allow(clippy::too_many_arguments)]
-fn upright_title(title: &SharedString, length: f32, left: f32, middle: f32, color: Hsla, pen: Pen, window: &mut Window, cx: &mut App) {
-    let (wide, long) = (Y_TITLE_WIDTH - Y_LABEL_GAP, (length + 4.).ceil());
-    let escaped = title.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;");
-    let svg = format!(
-        r#"<svg xmlns="http://www.w3.org/2000/svg" width="{wide}" height="{long}"><text transform="translate({Y_TITLE_BASELINE},{}) rotate(-90)" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="{TITLE_FONT}">{escaped}</text></svg>"#,
-        long / 2.
-    );
-    let bounds = rect(left, middle - long / 2., wide, long);
-    let key: SharedString = format!("winui-chart-title:{title}").into();
-    let device = window.scale_factor();
-    let still = pen.at(Point::default()).map(|v| v.as_f32() * device);
-    let zoom = TransformationMatrix { rotation_scale: [[pen.scale(), 0.], [0., pen.scale()]], translation: [still.x, still.y] };
-    window.paint_svg(bounds, key, Some(svg.as_bytes()), zoom, color, cx).ok();
-}
-
 impl Scene {
     fn paint(&self, bounds: Bounds<Pixels>, window: &mut Window, cx: &mut App) {
         let (left, top) = (bounds.origin.x.as_f32(), bounds.origin.y.as_f32());
@@ -1059,11 +1042,12 @@ impl Scene {
         };
 
         let legend_height = self.paint_legend(left, top, width, window, cx);
-        // the web's SVG renderer has no fonts: the y title lies over its axis there
-        let level_title = cfg!(target_family = "wasm") && y.title().is_some();
+        let y_title = y.title().map(|title| self.shape(title, TITLE_FONT, self.colors.secondary, FontWeight::NORMAL, window));
+        // in a font that can't be turned it lies over its axis
+        let level_title = y_title.as_ref().is_some_and(|title| !can_turn(&title.line, &font(self.colors.family.clone()), window));
         let mut plot_top = legend_height.map_or(PLOT_INSET, |h| h + LEGEND_BOTTOM);
         plot_top += if level_title { TITLE_LINE + 4. } else { 0. };
-        let titled = y.title().is_some() && !level_title;
+        let titled = y_title.is_some() && !level_title;
         let mut plot_left = if titled { Y_TITLE_WIDTH } else { 2. };
         if y.labels() {
             plot_left += up.widest + Y_LABEL_GAP;
@@ -1100,12 +1084,12 @@ impl Scene {
             let top = plot.bottom() + if x.labels() { X_TITLE_TOP } else { 8. };
             text(&line, plot.x(0.5) - width_of(&line) / 2., top, TITLE_LINE, self.pen, window, cx);
         }
-        if let Some(title) = y.title() {
-            let line = self.shape(title.clone(), TITLE_FONT, self.colors.secondary, FontWeight::NORMAL, window);
+        if let Some(title) = y_title {
             if level_title {
-                text(&line, left + 2., plot.top - TITLE_LINE - 10., TITLE_LINE, self.pen, window, cx);
+                text(&title, left + 2., plot.top - TITLE_LINE - 10., TITLE_LINE, self.pen, window, cx);
             } else {
-                upright_title(&title, width_of(&line), left, plot.y(0.5), self.colors.secondary, self.pen, window, cx);
+                let foot = point(px(left + Y_TITLE_BASELINE), px(plot.y(0.5) + width_of(&title) / 2.));
+                self.pen.upright_line(&title.line, foot, title.color, window, cx);
             }
         }
     }
