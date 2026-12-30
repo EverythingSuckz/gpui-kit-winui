@@ -175,13 +175,13 @@ Generated from the gallery with `cargo run -p xtask -- progress`. "Not ported" o
 | SemanticZoom | ✅ Done |
 
 </details>
-<details><summary><b>Shell</b> &nbsp;0 / 0</summary>
+<details><summary><b>Shell</b> &nbsp;3 / 3</summary>
 
 | Control | Status |
 |---|---|
-| App notifications | Not ported |
-| Badge notifications | Not ported |
-| JumpList | Not ported |
+| App notifications | ✅ Done |
+| Badge notifications | ✅ Done |
+| JumpList | ✅ Done |
 
 </details>
 <details><summary><b>Status & info</b> &nbsp;5 / 5</summary>

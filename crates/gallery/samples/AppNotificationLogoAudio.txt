@@ -1,0 +1,11 @@
+--- header
+Informational notification with logo and custom audio
+--- rust
+AppNotification::new()
+    .text("Control Highlight: PersonPicture")
+    .text("Use the PersonPicture control to display user avatars with initials or images.")
+    .app_logo_override(person_picture, AppNotificationImageCrop::Circle)
+    .audio_event(AppNotificationSoundEvent::$(SelectedAppNotificationSoundEvent))
+    .time_stamp(SystemTime::now())
+    .show(cx)
+    .detach_and_log_err(cx);

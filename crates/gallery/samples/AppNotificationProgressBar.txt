@@ -1,0 +1,15 @@
+--- header
+Notification with ProgressBar
+--- rust
+let bar = AppNotificationProgressBar::new("In progress...").title("Demo Progress");
+
+AppNotification::new()
+    .tag("demo-progress")
+    .text("Progress Bar Example")
+    .text("This is a sample notification showing how to use a progress bar.")
+    .progress_bar(bar.clone().value(0.6)) // 60%
+    .show(cx)
+    .detach_and_log_err(cx);
+
+// later, as the work goes on
+AppNotification::update_progress("demo-progress", bar.value(0.65), cx).detach_and_log_err(cx);

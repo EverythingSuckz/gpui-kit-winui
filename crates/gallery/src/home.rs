@@ -161,6 +161,8 @@ fn limitation_page(what: &str) -> Option<&'static str> {
         "Fewer icons in the browser" | "Iconography" => "IconElement",
         "One window in the browser" => "Windowing",
         "The browser's own file pickers" => "StoragePickers",
+        "The browser's own notifications" | "App notifications" => "AppNotification",
+        "Badge notifications" => "BadgeNotificationManager",
         "System backdrops" => "SystemBackdrops",
         "No math" => "RichEditBox",
         "Some controls have nothing to run on" => "WebView2",

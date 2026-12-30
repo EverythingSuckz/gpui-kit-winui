@@ -1,0 +1,13 @@
+--- header
+Adding tasks to the jump list
+--- rust
+// saving replaces the whole list
+JumpList::new()
+    .item(JumpListItem::new("/compose", "New Message").description("Compose a new message").logo(logo))
+    .save(cx)
+    .detach_and_log_err(cx);
+
+// the task starts the app again, with its arguments on the command line
+if std::env::args().nth(1).as_deref() == Some("/compose") {
+    compose_message(cx);
+}

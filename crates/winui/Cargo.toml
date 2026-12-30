@@ -31,8 +31,8 @@ gpui-fast = ["gpui-kit/gpui-fast"]
 # std::time::Instant panics in the browser; this is std on native
 web-time = "1"
 gpui-kit = { workspace = true, features = ["gpui-pre"] }
-# the colour ring bitmap, in the frame type gpui images take
-image = { version = "0.25", default-features = false, features = ["png"] }
+# the colour ring bitmap, in the frame type gpui images take, and jump list icons
+image = { version = "0.25", default-features = false, features = ["ico", "png"] }
 
 # the pickers' dates, in the types gpui-base's own calendar uses
 jiff = "1"
@@ -40,7 +40,7 @@ jiff = "1"
 futures-channel = "0.3"
 
 [target.'cfg(windows)'.dependencies]
-windows = { version = "0.62", features = ["Foundation_Collections", "Globalization_DateTimeFormatting", "System_UserProfile", "UI", "UI_ViewManagement", "Win32_Foundation", "Win32_Globalization", "Win32_Graphics_DirectWrite", "Win32_Graphics_Dwm", "Win32_Graphics_Gdi", "Win32_System_Com", "Win32_UI_Shell", "Win32_UI_Shell_Common", "Win32_UI_WindowsAndMessaging"] }
+windows = { version = "0.62", features = ["Data_Xml_Dom", "Foundation_Collections", "Globalization_DateTimeFormatting", "System_UserProfile", "UI", "UI_Notifications", "UI_ViewManagement", "Win32_Foundation", "Win32_Globalization", "Win32_Graphics_DirectWrite", "Win32_Graphics_Dwm", "Win32_Graphics_Gdi", "Win32_Storage_Packaging_Appx", "Win32_System_Com", "Win32_System_Com_StructuredStorage", "Win32_System_Registry", "Win32_System_Variant", "Win32_UI_HiDpi", "Win32_UI_Shell", "Win32_UI_Shell_Common", "Win32_UI_Shell_PropertiesSystem", "Win32_UI_WindowsAndMessaging"] }
 raw-window-handle = "0.6"
 windows-core = "0.62"
 windows-collections = "0.3"
@@ -50,7 +50,7 @@ js-sys = "0.3"
 swash = "0.2"
 wasm-bindgen = "0.2"
 wasm-bindgen-futures = "0.4"
-web-sys = { version = "0.3", features = ["Blob", "Document", "Element", "EventTarget", "File", "FileList", "HtmlAnchorElement", "HtmlElement", "HtmlInputElement", "Url", "Window"] }
+web-sys = { version = "0.3", features = ["Blob", "BlobPropertyBag", "CanvasRenderingContext2d", "Document", "Element", "EventTarget", "File", "FileList", "HtmlAnchorElement", "HtmlCanvasElement", "HtmlElement", "HtmlImageElement", "HtmlInputElement", "HtmlLinkElement", "ImageData", "MessageEvent", "Navigator", "Notification", "NotificationOptions", "NotificationPermission", "ServiceWorker", "ServiceWorkerContainer", "ServiceWorkerRegistration", "Url", "Window"] }
 
 [dev-dependencies]
 gpui-kit = { workspace = true, features = ["gpui-pre", "test-support"] }

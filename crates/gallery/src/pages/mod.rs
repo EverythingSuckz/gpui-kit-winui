@@ -120,11 +120,14 @@ pub(crate) const FILES: [&str; 58] = [
     "app_window_title_bar",
     "windowing",
 ];
+pub(crate) mod app_notification;
+pub(crate) mod badge_notification;
 pub(crate) mod clipboard;
 pub(crate) mod storage_pickers;
 pub(crate) mod system_backdrops;
 pub(crate) mod connected_animation;
 pub(crate) mod implicit_transition;
+pub(crate) mod jump_list;
 pub(crate) mod page_transition;
 pub(crate) mod parallax_view;
 pub(crate) mod theme_transition;

@@ -1,0 +1,12 @@
+--- header
+Adding items to a custom group
+--- rust
+JumpList::new()
+    .item(
+        JumpListItem::new("/project-alpha", "Project Alpha")
+            .group_name("Projects")
+            .description("Open Project Alpha")
+            .logo(logo),
+    )
+    .save(cx)
+    .detach_and_log_err(cx);

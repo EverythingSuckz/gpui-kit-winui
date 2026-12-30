@@ -39,7 +39,10 @@ const FONTS: [&str; 5] = ["Arial", "Comic Sans MS", "Courier New", "Segoe UI", "
 const COLOURS: [&str; 4] = ["Blue", "Green", "Red", "Yellow"];
 const CHOICES: [&str; 3] = ["Green", "Yellow", "White"];
 const ICONOGRAPHY: &str = "The icons below use Segoe Fluent Icons on Windows 11 and Segoe MDL2 Assets on Windows 10.";
-const BUILT: [&str; 92] = [
+const BUILT: [&str; 95] = [
+    "AppNotification",
+    "BadgeNotificationManager",
+    "JumpList",
     "Clipboard",
     "StoragePickers",
     "SystemBackdrops",
@@ -567,6 +570,9 @@ struct Gallery {
     app_window: pages::app_window::State,
     app_window_title_bar: pages::app_window_title_bar::State,
     windowing: pages::windowing::State,
+    app_notification: pages::app_notification::State,
+    badge_notification: pages::badge_notification::State,
+    jump_list: pages::jump_list::State,
     clipboard: pages::clipboard::State,
     storage_pickers: pages::storage_pickers::State,
     page_transition: pages::page_transition::State,
@@ -754,7 +760,8 @@ mod url_page {
 
     #[cfg(not(target_family = "wasm"))]
     pub fn initial() -> Option<String> {
-        std::env::args().nth(1)
+        // what the jump list starts the gallery with isn't a page
+        std::env::args().nth(1).filter(|page| !page.starts_with('/'))
     }
 
     /// Each page is its own history entry, so the browser's Back goes to the page before.
@@ -1223,6 +1230,9 @@ impl Gallery {
             "AppWindow" => self.app_window_samples(window, cx),
             "AppWindowTitleBar" => self.app_window_title_bar_samples(window, cx),
             "Windowing" => self.windowing_samples(window, cx),
+            "AppNotification" => self.app_notification_samples(window, cx),
+            "BadgeNotificationManager" => self.badge_notification_samples(window, cx),
+            "JumpList" => self.jump_list_samples(window, cx),
             "Clipboard" => self.clipboard_samples(window, cx),
             "StoragePickers" => self.storage_pickers_samples(window, cx),
             "SystemBackdrops" => self.system_backdrops_samples(window, cx),
@@ -4158,6 +4168,9 @@ fn gallery(window: &mut Window, cx: &mut App) -> Entity<Gallery> {
             app_window: pages::app_window::State::new(window, cx),
             app_window_title_bar: pages::app_window_title_bar::State::new(window, cx),
             windowing: pages::windowing::State::new(window, cx),
+            app_notification: Default::default(),
+            badge_notification: pages::badge_notification::State::new(window, cx),
+            jump_list: Default::default(),
             clipboard: pages::clipboard::State::new(window, cx),
             storage_pickers: pages::storage_pickers::State::new(window, cx),
             page_transition: pages::page_transition::State::new(window, cx),
@@ -4319,6 +4332,7 @@ fn main() {
     app.run(|cx: &mut App| {
         gpui_kit::init(cx);
         gpui_kit_winui::init(cx);
+        gpui_kit_winui::register_app("EverythingSuckz.GpuiKitWinuiGallery", "gpui-kit-winui Gallery", Some(logo()), cx);
         split::watch_states(cx);
         #[cfg(target_family = "wasm")]
         cx.text_system()

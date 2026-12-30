@@ -92,6 +92,12 @@ mod semantic_zoom;
 mod rich_edit_box;
 mod app_window;
 mod storage_pickers;
+mod shell;
+// browsers have no text boxes, lists or sounds in notifications
+#[cfg_attr(not(windows), allow(dead_code))]
+mod app_notification;
+mod badge_notification;
+mod jump_list;
 mod frame;
 pub mod zoom;
 mod zoom_text;
@@ -194,6 +200,10 @@ pub use semantic_zoom::*;
 pub use rich_edit_box::*;
 pub use app_window::*;
 pub use storage_pickers::*;
+pub use shell::register_app;
+pub use app_notification::*;
+pub use badge_notification::*;
+pub use jump_list::*;
 pub use frame::*;
 pub use theme_transitions::*;
 pub use implicit_transitions::*;

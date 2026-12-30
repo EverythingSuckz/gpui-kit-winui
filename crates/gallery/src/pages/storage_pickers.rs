@@ -98,7 +98,7 @@ impl State {
 }
 
 /// Text with what is between asterisks in semibold.
-fn marked(id: &'static str, text: &'static str) -> RichTextBlock {
+pub(crate) fn marked(id: &'static str, text: &'static str) -> RichTextBlock {
     let runs = text.split('*').enumerate().map(|(i, text)| match i % 2 {
         0 => text.into(),
         _ => Run::new(text).font_weight(FontWeight::SEMIBOLD).into(),

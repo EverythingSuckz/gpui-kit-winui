@@ -119,9 +119,6 @@ pub fn unsupported(id: &str) -> Option<&'static str> {
         "XamlCompInterop" | "Composition" | "ThemeShadow" => {
             "Not implemented: gpui has no composition layer. Animate in render with window.request_animation_frame, as the controls in this gallery do."
         }
-        "AppNotification" | "BadgeNotificationManager" | "JumpList" => {
-            "Shell APIs, not UI: call them through the windows crate (Windows.UI.Notifications, Windows.UI.StartScreen)."
-        }
         "StandardUICommand" | "XamlUICommand" => {
             "Not needed: these bundle a label, icon, shortcut and handler for XAML. Share a function that builds the button or menu item, or use gpui's actions and key bindings."
         }

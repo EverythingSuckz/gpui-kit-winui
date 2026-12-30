@@ -176,6 +176,8 @@
             },
           });
         }
+        // the notifications page needs it for buttons, and on phones; there is none on http://
+        navigator.serviceWorker?.register("sw.js").catch(console.warn);
         await init({ module_or_path: bytes });
         await Promise.race([drawn, new Promise((resolve) => setTimeout(resolve, 10000))]);
         await settled();

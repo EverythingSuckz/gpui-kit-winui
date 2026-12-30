@@ -131,7 +131,15 @@ GLYPHS = {
     0xEDDC: ("Caret Down", "filled"),
     0xEC4F: ("Music Note 1", "regular"),
     0xF136: ("Circle", "filled"),
-    0xF13C: ("Important", "regular"),
+    0xEDAB: ("Arrow Sync", "regular"),
+    0xEDAC: ("Alert", "regular"),
+    0xEDAD: ("Text Asterisk", "regular"),
+    0xEDAE: ("Dismiss", "regular"),
+    0xEDB1: ("Important", "filled"),
+    0xEDB3: ("Mail", "regular"),
+    0xEDB4: ("Pause", "regular"),
+    0xEDB5: ("Play", "regular"),
+    0xF13C: ("Info", "regular"),
     0xF13D: ("Dismiss", "regular"),
     0xF13E: ("Checkmark", "regular"),
     0xF13F: ("Info", "regular"),
@@ -192,7 +200,9 @@ def fetch_svg(folder, style):
 
 
 # the control draws its own circle under these
-BARE = {0xF13F}
+BARE = {0xF13C, 0xF13F}
+# an i upside down is a !
+FLIPPED = {0xF13C}
 
 
 def without_ring(ops):
@@ -247,12 +257,13 @@ def main():
     glyphs[".notdef"] = TTGlyphPen(None).glyph()
     for cp, (folder, style) in sorted(GLYPHS.items()):
         box = segoe_box(cp)
-        key = (folder, style, box)
+        flipped = cp in FLIPPED
+        key = (folder, style, box, flipped)
         if key not in cache:
             svg, _ = fetch_svg(folder, style)
             # svg is y-down; flip it, then fit its bounds into the segoe glyph's box, centred
             rec = RecordingPen()
-            SVGPath.fromstring(svg.encode()).draw(TransformPen(rec, (1, 0, 0, -1, 0, 0)))
+            SVGPath.fromstring(svg.encode()).draw(TransformPen(rec, (-1, 0, 0, 1, 0, 0) if flipped else (1, 0, 0, -1, 0, 0)))
             if cp in BARE:
                 rec.value = without_ring(rec.value)
             bp = BoundsPen(None)

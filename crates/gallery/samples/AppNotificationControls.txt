@@ -1,0 +1,22 @@
+--- header
+Notification with AppNotification controls
+--- rust
+AppNotification::new()
+    .text("Survey")
+    .text("Please select your satisfaction level and leave a comment.")
+    .combo_box(
+        AppNotificationComboBox::new("satisfaction")
+            .item("1", "Very Bad")
+            .item("2", "Bad")
+            .item("3", "Neutral")
+            .item("4", "Good")
+            .item("5", "Excellent")
+            .selected_item("3"),
+    )
+    .text_box("comment", "Leave a comment here...", "")
+    .button(AppNotificationButton::new("Submit").argument("action", "submit_survey"))
+    .on_invoked(|activated, _| {
+        println!("{:?} {:?}", activated.arguments, activated.user_input);
+    })
+    .show(cx)
+    .detach_and_log_err(cx);

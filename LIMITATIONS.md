@@ -16,6 +16,7 @@ Where gpui-kit-winui differs from WinUI 3, and why. The gallery's home page show
 - **Fewer icons in the browser.** The web build can't ship Segoe Fluent Icons, so its Iconography page only lists the icons the gallery itself uses.
 - **One window in the browser.** Samples that open a second window only work on the desktop.
 - **The browser's own file pickers.** On the web they only take the file types, and a saved file is a download. Copying files, and the clipboard's history and roaming options, need Windows.
+- **The browser's own notifications.** On the web they show text, pictures and buttons, but no sounds, lists, text boxes or moving progress bars. Badges go on the tab's icon, and there are no jump lists.
 - **No math.** gpui can't lay out formulas, so RichEditBox has no math mode: it neither shows MathML nor turns what you type into formulas.
 - **Some controls have nothing to run on.** WebView2, MapControl, InkCanvas, MediaPlayerElement, CaptureElement and Lottie animations need engines gpui doesn't have. Their gallery pages suggest alternatives.
 
@@ -46,6 +47,9 @@ Where gpui-kit-winui differs from WinUI 3, and why. The gallery's home page show
 - **SemanticZoom:** Can't be pinched.
 - **AnnotatedScrollBar:** No label templates and no way to cancel a scroll.
 - **Iconography:** Icons can't be copied as SVG.
+- **App notifications:** Clicks only reach the app while it runs, and there are no scheduled notifications.
+- **Badge notifications:** The badge belongs to a window and goes when it closes.
+- **JumpList:** An app can't read back the list it saved, so it saves the whole list each time.
 - **AppWindow:** No SetIcon. A window's place is only remembered while the app runs.
 
 ## By design

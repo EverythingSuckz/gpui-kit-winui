@@ -1,0 +1,11 @@
+--- header
+Basic notification
+--- rust
+// once, before the first window opens
+register_app("Contoso.Notes", "Contoso Notes", Some(logo), cx);
+
+AppNotification::new()
+    .text("Welcome to the gpui-kit-winui Gallery")
+    .text("Explore interactive samples and discover the power of modern Windows UI.")
+    .show(cx)
+    .detach_and_log_err(cx);

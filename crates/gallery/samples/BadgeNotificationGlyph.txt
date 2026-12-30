@@ -1,0 +1,10 @@
+--- header
+Setting badge notifications with Glyph
+--- rust
+Button::new("set-badge").label("Set badge glyph").on_click(|_, window, cx| {
+    BadgeNotificationManager::set_badge_as_glyph(BadgeNotificationGlyph::$(SelectedGlyph), window, cx).detach_and_log_err(cx);
+})
+
+Button::new("clear-badge").label("Clear badge").on_click(|_, window, cx| {
+    BadgeNotificationManager::clear_badge(window, cx).detach_and_log_err(cx);
+})

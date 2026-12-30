@@ -1,0 +1,12 @@
+--- header
+Visual notification with hero image and attribution
+--- rust
+let harbor = Image::from_bytes(ImageFormat::Jpeg, include_bytes!("harbor.jpg").to_vec());
+
+AppNotification::new()
+    .text("Harbor Scene with Boats")
+    .text("A quiet harbor with boats gently anchored in view.")
+    .hero_image(Arc::new(harbor))
+    .attribution_text("WinUI gallery assets")
+    .show(cx)
+    .detach_and_log_err(cx);

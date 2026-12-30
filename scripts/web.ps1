@@ -35,7 +35,7 @@ $controls = foreach ($section in [regex]::Matches((Get-Content (Join-Path $root 
 }
 $html = (Get-Content (Join-Path $root 'crates/gallery/web/index.html') -Raw).Replace('{{WASM_BYTES}}', "$size").Replace('{{CONTROLS}}', $controls -join "`n")
 [IO.File]::WriteAllText((Join-Path $out 'index.html'), $html)
-Copy-Item (Join-Path $root 'docs/logo.svg'), (Join-Path $root 'docs/screenshot.png') $out
+Copy-Item (Join-Path $root 'docs/logo.svg'), (Join-Path $root 'docs/screenshot.png'), (Join-Path $root 'crates/gallery/web/sw.js') $out
 Write-Host ("target/site: {0:N1} MB wasm" -f ($size / 1MB))
 
 if ($Serve) {

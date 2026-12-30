@@ -444,6 +444,42 @@ fn picture(glyphs: &[Placed], device: f32, (width, height): (usize, usize)) -> P
     Picture { page, width, svg, halfway: Cell::new(None) }
 }
 
+/// A short text cut to its ink, as how much of each pixel it covers.
+pub(crate) struct Mask {
+    pub width: usize,
+    pub height: usize,
+    pub pixels: Vec<u8>,
+}
+
+/// None if the font isn't there.
+#[cfg_attr(not(any(windows, target_family = "wasm")), allow(dead_code))]
+pub(crate) fn mask(text: &str, family: SharedString, weight: u32, size: f32) -> Option<Mask> {
+    let face = Face { family, weight, style: FontStyle::Normal };
+    let mut covers = Vec::new();
+    let mut x = 0.;
+    for (id, advance) in draw::line(&face, text, size)? {
+        let cover = draw::cover(&face, id, size, 1., 0.)?;
+        if !cover.pixels.is_empty() {
+            covers.push((x as i32 + cover.left, cover));
+        }
+        x += advance;
+    }
+    let bottom = |cover: &Cover| cover.top + (cover.pixels.len() / cover.width) as i32;
+    let left = covers.iter().map(|(x, _)| *x).min()?;
+    let top = covers.iter().map(|(_, cover)| cover.top).min()?;
+    let width = covers.iter().map(|(x, cover)| x + cover.width as i32).max()? - left;
+    let height = covers.iter().map(|(_, cover)| bottom(cover)).max()? - top;
+    let (width, height) = (width as usize, height as usize);
+    let mut pixels = vec![0u8; width * height];
+    for (x, cover) in &covers {
+        for (i, c) in cover.pixels.iter().enumerate() {
+            let at = ((cover.top - top) as usize + i / cover.width) * width + (x - left) as usize + i % cover.width;
+            pixels[at] = pixels[at].max(*c);
+        }
+    }
+    Some(Mask { width, height, pixels })
+}
+
 fn base64(data: &[u8]) -> String {
     const DIGITS: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     let mut out = String::with_capacity(data.len().div_ceil(3) * 4);
@@ -472,6 +508,7 @@ mod draw {
     struct Fonts {
         factory: IDWriteFactory5,
         set: IDWriteFontSet,
+        /// None: there is no such font.
         faces: HashMap<Face, Option<IDWriteFontFace3>>,
     }
 
@@ -492,16 +529,25 @@ mod draw {
         }
 
         fn face(&mut self, face: &Face) -> Option<IDWriteFontFace3> {
-            let find = |set: &IDWriteFontSet| {
+            if let Some(found) = self.faces.get(face) {
+                return found.clone();
+            }
+            let find = || -> Result<Option<IDWriteFontFace3>> {
                 let family = HSTRING::from(face.family.as_ref());
                 // SAFETY: plain COM calls on a live font set
                 unsafe {
-                    let fonts = set.GetMatchingFonts(&family, DWRITE_FONT_WEIGHT(face.weight as i32), DWRITE_FONT_STRETCH_NORMAL, style(face.style)).ok()?;
-                    fonts.GetFontFaceReference(0).ok()?.CreateFontFace().ok()
+                    let fonts =
+                        self.set.GetMatchingFonts(&family, DWRITE_FONT_WEIGHT(face.weight as i32), DWRITE_FONT_STRETCH_NORMAL, style(face.style))?;
+                    if fonts.GetFontCount() == 0 {
+                        return Ok(None);
+                    }
+                    fonts.GetFontFaceReference(0)?.CreateFontFace().map(Some)
                 }
             };
-            let set = &self.set;
-            self.faces.entry(face.clone()).or_insert_with(|| find(set)).clone()
+            // a font that is there but didn't open is tried again the next time
+            let found = find().ok()?;
+            self.faces.insert(face.clone(), found.clone());
+            found
         }
     }
 
@@ -647,6 +693,26 @@ mod draw {
         .flatten()
     }
 
+    /// The glyphs of a text and how far each moves the pen.
+    pub(super) fn line(face: &Face, text: &str, size: f32) -> Option<Vec<(u16, f32)>> {
+        with_fonts(|fonts| {
+            let face = fonts.face(face)?;
+            let points: Vec<u32> = text.chars().map(|c| c as u32).collect();
+            let mut ids = vec![0u16; points.len()];
+            let mut metrics = vec![DWRITE_GLYPH_METRICS::default(); points.len()];
+            let mut font = DWRITE_FONT_METRICS::default();
+            // SAFETY: the buffers hold as many entries as the calls are told
+            unsafe {
+                face.GetGlyphIndices(points.as_ptr(), points.len() as u32, ids.as_mut_ptr()).ok()?;
+                face.GetDesignGlyphMetrics(ids.as_ptr(), ids.len() as u32, metrics.as_mut_ptr(), false).ok()?;
+                (*face).GetMetrics(&mut font as *mut _ as *mut _);
+            }
+            let scale = size / font.designUnitsPerEm as f32;
+            Some(ids.into_iter().zip(metrics).map(|(id, m)| (id, m.advanceWidth as f32 * scale)).collect())
+        })
+        .flatten()
+    }
+
     /// The gamma and contrast gpui corrects text with.
     pub(super) fn correction() -> (f32, f32) {
         with_fonts(|fonts| {
@@ -746,6 +812,14 @@ mod draw {
         None
     }
 
+    /// The glyphs of a text and how far each moves the pen.
+    pub(super) fn line(face: &Face, text: &str, size: f32) -> Option<Vec<(u16, f32)>> {
+        let font = swash::FontRef::from_index(font(face)?, 0)?;
+        let widths = font.glyph_metrics(&[]).scale(size);
+        let ids = text.chars().map(|c| font.charmap().map(c));
+        Some(ids.map(|id| (id, widths.advance_width(id))).collect())
+    }
+
     /// The gamma and contrast gpui corrects text with.
     pub(super) fn correction() -> (f32, f32) {
         (1.8, 1.)
@@ -786,6 +860,10 @@ mod draw {
     }
 
     pub(super) fn cover(_: &Face, _: u16, _: f32, _: f32, _: f32) -> Option<Cover> {
+        None
+    }
+
+    pub(super) fn line(_: &Face, _: &str, _: f32) -> Option<Vec<(u16, f32)>> {
         None
     }
 }

@@ -1,0 +1,10 @@
+--- header
+Setting badge notifications with count
+--- rust
+Button::new("set-badge").label("Set badge as count").on_click(|_, window, cx| {
+    BadgeNotificationManager::set_badge_as_count($(BadgeCount), window, cx).detach_and_log_err(cx);
+})
+
+Button::new("clear-badge").label("Clear badge").on_click(|_, window, cx| {
+    BadgeNotificationManager::clear_badge(window, cx).detach_and_log_err(cx);
+})
