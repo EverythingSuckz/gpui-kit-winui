@@ -30,15 +30,15 @@ const LINKS: [(&str, &str, &str, &str); 6] = [
 
 /// The home page's Recently added, and whether each is new or updated since the last release.
 const NEWS: [(&str, bool); 9] = [
-    ("TableView", true),
-    ("Chart", true),
-    ("RichEditBox", true),
-    ("SemanticZoom", true),
-    ("SwipeControl", true),
-    ("CalendarView", true),
-    ("ListView", false),
-    ("TabView", false),
-    ("PullToRefresh", false),
+    ("ConnectedAnimation", true),
+    ("PageTransition", true),
+    ("ParallaxView", true),
+    ("AppNotification", true),
+    ("BadgeNotificationManager", true),
+    ("JumpList", true),
+    ("StoragePickers", true),
+    ("SystemBackdrops", true),
+    ("Chart", false),
 ];
 
 /// Titles of the pages outside the control catalog (the nav's Fundamentals,

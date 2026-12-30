@@ -2747,7 +2747,7 @@ dependencies = [
 
 [[package]]
 name = "gpui-kit-winui"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "futures-channel",
  "gpui-kit",
@@ -2767,7 +2767,7 @@ dependencies = [
 
 [[package]]
 name = "gpui-kit-winui-gallery"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "futures-channel",
  "gpui-kit",

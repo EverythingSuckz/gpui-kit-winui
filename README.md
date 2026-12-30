@@ -252,7 +252,7 @@ Generated from the gallery with `cargo run -p xtask -- progress`. "Not ported" o
 ```toml
 [dependencies]
 gpui-kit = "1"
-gpui-kit-winui = "0.5"
+gpui-kit-winui = "0.6"
 ```
 
 ```rust
