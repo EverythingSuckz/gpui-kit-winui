@@ -650,7 +650,6 @@ fn wheel(
             cx.stop_propagation();
             // a notch moves one item whatever the system's line count; touchpads add up to an item
             let steps = match e.delta {
-                ScrollDelta::Lines(lines) => -(lines.y.signum() as i64) * i64::from(lines.y != 0.),
                 ScrollDelta::Pixels(delta) => wheel.update(cx, |s, _| {
                     let w = &mut s.wheels[index];
                     w.scrolled += delta.y.as_f32();
@@ -658,6 +657,11 @@ fn wheel(
                     w.scrolled -= steps * ITEM;
                     -steps as i64
                 }),
+                // lines, and the pages of gpui-fast
+                notch => {
+                    let y = notch.pixel_delta(px(1.)).y.as_f32();
+                    -(y.signum() as i64) * i64::from(y != 0.)
+                }
             };
             if steps != 0 {
                 scroll(&wheel, index, |target, _| target + steps, &wheel_select, window, cx);

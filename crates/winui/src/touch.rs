@@ -81,7 +81,7 @@ pub(crate) fn stop_fling(window: &mut Window, cx: &mut App) {
     window.defer(cx, |window, cx| {
         for phase in [TouchPhase::Started, TouchPhase::Cancelled] {
             // no finger's number, and nowhere anything could take it
-            let touch = TouchEvent { id: TouchId(u64::MAX), phase, position: point(px(-1.), px(-1.)), predicted_position: None, force: None };
+            let touch = TouchEvent { id: TouchId(u64::MAX), phase, position: point(px(-1.), px(-1.)), ..Default::default() };
             window.dispatch_event(PlatformInput::Touch(touch), cx);
         }
     });
